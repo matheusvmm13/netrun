@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dcrolf7im0l0u"]
+
+[ext_resource type="Script" uid="uid://d4apbkqd5gcke" path="res://src/ui/components/action_pad.gd" id="1_33vsb"]
+
+[node name="ActionPad" type="Control" unique_id=1596932395]
+custom_minimum_size = Vector2(56, 60)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 60.0
+script = ExtResource("1_33vsb")
+
+[node name="Run" type="Button" parent="." unique_id=2004999538]
+custom_minimum_size = Vector2(48, 18)
+layout_mode = 0
+offset_left = 5.0
+offset_right = 53.0
+offset_bottom = 18.0
+theme_type_variation = &"ButtonRun"
+text = "RUN"
+
+[node name="Discard" type="Button" parent="." unique_id=1894043123]
+custom_minimum_size = Vector2(48, 18)
+layout_mode = 0
+offset_left = 5.0
+offset_top = 32.0
+offset_right = 53.0
+offset_bottom = 50.0
+theme_type_variation = &"ButtonDiscard"
+text = "DISCARD"
+
+[node name="RunPips" type="HBoxContainer" parent="." unique_id=284598769]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 22.0
+offset_right = 53.0
+offset_bottom = 27.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="DiscardPips" type="HBoxContainer" parent="." unique_id=606266885]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 54.0
+offset_right = 53.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1

@@ -1,0 +1,701 @@
+[gd_scene format=3 uid="uid://rtkmc7k0rfv7"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_sgm76"]
+[ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_7v0g6"]
+
+[node name="CardGallery" type="Control" unique_id=681384851]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_sgm76")
+
+[node name="Board" type="ColorRect" parent="." unique_id=1071400632]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
+
+[node name="Title" type="Label" parent="." unique_id=566305376]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 308.0
+offset_bottom = 14.0
+theme_type_variation = &"LabelDisplay"
+text = "ALL CARDS (MINI 32x45): CORNER MARKS ONLY"
+
+[node name="Card_s0" parent="." unique_id=64450085 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 19.0
+offset_top = 22.0
+offset_right = 51.0
+offset_bottom = 67.0
+mini = true
+
+[node name="Card_s1" parent="." unique_id=1623749583 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 53.0
+offset_top = 22.0
+offset_right = 85.0
+offset_bottom = 67.0
+rank_index = 1
+mini = true
+
+[node name="Card_s2" parent="." unique_id=2029138093 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 87.0
+offset_top = 22.0
+offset_right = 119.0
+offset_bottom = 67.0
+rank_index = 2
+mini = true
+
+[node name="Card_s3" parent="." unique_id=2145445205 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 121.0
+offset_top = 22.0
+offset_right = 153.0
+offset_bottom = 67.0
+rank_index = 3
+mini = true
+
+[node name="Card_s4" parent="." unique_id=373516807 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 155.0
+offset_top = 22.0
+offset_right = 187.0
+offset_bottom = 67.0
+rank_index = 4
+mini = true
+
+[node name="Card_s5" parent="." unique_id=224496407 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 189.0
+offset_top = 22.0
+offset_right = 221.0
+offset_bottom = 67.0
+rank_index = 5
+mini = true
+
+[node name="Card_s6" parent="." unique_id=1484143187 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 223.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 67.0
+rank_index = 6
+mini = true
+
+[node name="Card_s7" parent="." unique_id=876019524 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 257.0
+offset_top = 22.0
+offset_right = 289.0
+offset_bottom = 67.0
+rank_index = 7
+mini = true
+
+[node name="Card_s8" parent="." unique_id=60717029 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 291.0
+offset_top = 22.0
+offset_right = 323.0
+offset_bottom = 67.0
+rank_index = 8
+mini = true
+
+[node name="Card_s9" parent="." unique_id=1715582475 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 325.0
+offset_top = 22.0
+offset_right = 357.0
+offset_bottom = 67.0
+rank_index = 9
+mini = true
+
+[node name="Card_s10" parent="." unique_id=1485334089 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 359.0
+offset_top = 22.0
+offset_right = 391.0
+offset_bottom = 67.0
+rank_index = 10
+mini = true
+
+[node name="Card_s11" parent="." unique_id=1261396374 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 393.0
+offset_top = 22.0
+offset_right = 425.0
+offset_bottom = 67.0
+rank_index = 11
+mini = true
+
+[node name="Card_s12" parent="." unique_id=1498147489 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 427.0
+offset_top = 22.0
+offset_right = 459.0
+offset_bottom = 67.0
+rank_index = 12
+mini = true
+
+[node name="Card_h0" parent="." unique_id=193750810 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 19.0
+offset_top = 69.0
+offset_right = 51.0
+offset_bottom = 114.0
+suit_index = 1
+mini = true
+
+[node name="Card_h1" parent="." unique_id=1268387417 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 53.0
+offset_top = 69.0
+offset_right = 85.0
+offset_bottom = 114.0
+rank_index = 1
+suit_index = 1
+mini = true
+
+[node name="Card_h2" parent="." unique_id=598257559 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 87.0
+offset_top = 69.0
+offset_right = 119.0
+offset_bottom = 114.0
+rank_index = 2
+suit_index = 1
+mini = true
+
+[node name="Card_h3" parent="." unique_id=780725939 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 121.0
+offset_top = 69.0
+offset_right = 153.0
+offset_bottom = 114.0
+rank_index = 3
+suit_index = 1
+mini = true
+
+[node name="Card_h4" parent="." unique_id=2010073704 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 155.0
+offset_top = 69.0
+offset_right = 187.0
+offset_bottom = 114.0
+rank_index = 4
+suit_index = 1
+mini = true
+
+[node name="Card_h5" parent="." unique_id=2006569811 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 189.0
+offset_top = 69.0
+offset_right = 221.0
+offset_bottom = 114.0
+rank_index = 5
+suit_index = 1
+mini = true
+
+[node name="Card_h6" parent="." unique_id=95648608 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 223.0
+offset_top = 69.0
+offset_right = 255.0
+offset_bottom = 114.0
+rank_index = 6
+suit_index = 1
+mini = true
+
+[node name="Card_h7" parent="." unique_id=958571207 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 257.0
+offset_top = 69.0
+offset_right = 289.0
+offset_bottom = 114.0
+rank_index = 7
+suit_index = 1
+mini = true
+
+[node name="Card_h8" parent="." unique_id=661243992 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 291.0
+offset_top = 69.0
+offset_right = 323.0
+offset_bottom = 114.0
+rank_index = 8
+suit_index = 1
+mini = true
+
+[node name="Card_h9" parent="." unique_id=1413891853 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 325.0
+offset_top = 69.0
+offset_right = 357.0
+offset_bottom = 114.0
+rank_index = 9
+suit_index = 1
+mini = true
+
+[node name="Card_h10" parent="." unique_id=2142599553 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 359.0
+offset_top = 69.0
+offset_right = 391.0
+offset_bottom = 114.0
+rank_index = 10
+suit_index = 1
+mini = true
+
+[node name="Card_h11" parent="." unique_id=1623511619 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 393.0
+offset_top = 69.0
+offset_right = 425.0
+offset_bottom = 114.0
+rank_index = 11
+suit_index = 1
+mini = true
+
+[node name="Card_h12" parent="." unique_id=323394733 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 427.0
+offset_top = 69.0
+offset_right = 459.0
+offset_bottom = 114.0
+rank_index = 12
+suit_index = 1
+mini = true
+
+[node name="Card_d0" parent="." unique_id=65492340 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 19.0
+offset_top = 116.0
+offset_right = 51.0
+offset_bottom = 161.0
+suit_index = 2
+mini = true
+
+[node name="Card_d1" parent="." unique_id=309936463 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 53.0
+offset_top = 116.0
+offset_right = 85.0
+offset_bottom = 161.0
+rank_index = 1
+suit_index = 2
+mini = true
+
+[node name="Card_d2" parent="." unique_id=1119455359 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 87.0
+offset_top = 116.0
+offset_right = 119.0
+offset_bottom = 161.0
+rank_index = 2
+suit_index = 2
+mini = true
+
+[node name="Card_d3" parent="." unique_id=831390797 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 121.0
+offset_top = 116.0
+offset_right = 153.0
+offset_bottom = 161.0
+rank_index = 3
+suit_index = 2
+mini = true
+
+[node name="Card_d4" parent="." unique_id=1880983483 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 155.0
+offset_top = 116.0
+offset_right = 187.0
+offset_bottom = 161.0
+rank_index = 4
+suit_index = 2
+mini = true
+
+[node name="Card_d5" parent="." unique_id=1327000496 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 189.0
+offset_top = 116.0
+offset_right = 221.0
+offset_bottom = 161.0
+rank_index = 5
+suit_index = 2
+mini = true
+
+[node name="Card_d6" parent="." unique_id=29462144 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 223.0
+offset_top = 116.0
+offset_right = 255.0
+offset_bottom = 161.0
+rank_index = 6
+suit_index = 2
+mini = true
+
+[node name="Card_d7" parent="." unique_id=448101172 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 257.0
+offset_top = 116.0
+offset_right = 289.0
+offset_bottom = 161.0
+rank_index = 7
+suit_index = 2
+mini = true
+
+[node name="Card_d8" parent="." unique_id=59226824 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 291.0
+offset_top = 116.0
+offset_right = 323.0
+offset_bottom = 161.0
+rank_index = 8
+suit_index = 2
+mini = true
+
+[node name="Card_d9" parent="." unique_id=1914939628 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 325.0
+offset_top = 116.0
+offset_right = 357.0
+offset_bottom = 161.0
+rank_index = 9
+suit_index = 2
+mini = true
+
+[node name="Card_d10" parent="." unique_id=512954074 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 359.0
+offset_top = 116.0
+offset_right = 391.0
+offset_bottom = 161.0
+rank_index = 10
+suit_index = 2
+mini = true
+
+[node name="Card_d11" parent="." unique_id=1898038304 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 393.0
+offset_top = 116.0
+offset_right = 425.0
+offset_bottom = 161.0
+rank_index = 11
+suit_index = 2
+mini = true
+
+[node name="Card_d12" parent="." unique_id=77076652 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 427.0
+offset_top = 116.0
+offset_right = 459.0
+offset_bottom = 161.0
+rank_index = 12
+suit_index = 2
+mini = true
+
+[node name="Card_c0" parent="." unique_id=793636016 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 19.0
+offset_top = 163.0
+offset_right = 51.0
+offset_bottom = 208.0
+suit_index = 3
+mini = true
+
+[node name="Card_c1" parent="." unique_id=1365586502 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 53.0
+offset_top = 163.0
+offset_right = 85.0
+offset_bottom = 208.0
+rank_index = 1
+suit_index = 3
+mini = true
+
+[node name="Card_c2" parent="." unique_id=1687957309 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 87.0
+offset_top = 163.0
+offset_right = 119.0
+offset_bottom = 208.0
+rank_index = 2
+suit_index = 3
+mini = true
+
+[node name="Card_c3" parent="." unique_id=989681375 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 121.0
+offset_top = 163.0
+offset_right = 153.0
+offset_bottom = 208.0
+rank_index = 3
+suit_index = 3
+mini = true
+
+[node name="Card_c4" parent="." unique_id=482677941 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 155.0
+offset_top = 163.0
+offset_right = 187.0
+offset_bottom = 208.0
+rank_index = 4
+suit_index = 3
+mini = true
+
+[node name="Card_c5" parent="." unique_id=365194724 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 189.0
+offset_top = 163.0
+offset_right = 221.0
+offset_bottom = 208.0
+rank_index = 5
+suit_index = 3
+mini = true
+
+[node name="Card_c6" parent="." unique_id=2028573515 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 223.0
+offset_top = 163.0
+offset_right = 255.0
+offset_bottom = 208.0
+rank_index = 6
+suit_index = 3
+mini = true
+
+[node name="Card_c7" parent="." unique_id=1865672736 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 257.0
+offset_top = 163.0
+offset_right = 289.0
+offset_bottom = 208.0
+rank_index = 7
+suit_index = 3
+mini = true
+
+[node name="Card_c8" parent="." unique_id=1870835348 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 291.0
+offset_top = 163.0
+offset_right = 323.0
+offset_bottom = 208.0
+rank_index = 8
+suit_index = 3
+mini = true
+
+[node name="Card_c9" parent="." unique_id=124020844 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 325.0
+offset_top = 163.0
+offset_right = 357.0
+offset_bottom = 208.0
+rank_index = 9
+suit_index = 3
+mini = true
+
+[node name="Card_c10" parent="." unique_id=566013935 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 359.0
+offset_top = 163.0
+offset_right = 391.0
+offset_bottom = 208.0
+rank_index = 10
+suit_index = 3
+mini = true
+
+[node name="Card_c11" parent="." unique_id=1717768252 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 393.0
+offset_top = 163.0
+offset_right = 425.0
+offset_bottom = 208.0
+rank_index = 11
+suit_index = 3
+mini = true
+
+[node name="Card_c12" parent="." unique_id=1534233150 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 427.0
+offset_top = 163.0
+offset_right = 459.0
+offset_bottom = 208.0
+rank_index = 12
+suit_index = 3
+mini = true
+
+[node name="SpecialTitle" type="Label" parent="." unique_id=1204669453]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 209.0
+offset_right = 468.0
+offset_bottom = 222.0
+theme_type_variation = &"LabelSecondary"
+text = "SPECIAL CARDS: CENTER EMBLEM (SAGE COMMON, TEAL UNCOMMON, CRIMSON RARE)"
+
+[node name="Special0" parent="." unique_id=114555920 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 19.0
+offset_top = 223.0
+offset_right = 51.0
+offset_bottom = 268.0
+kind = 1
+mini = true
+
+[node name="Special1" parent="." unique_id=1097846297 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 53.0
+offset_top = 223.0
+offset_right = 85.0
+offset_bottom = 268.0
+kind = 1
+special_index = 1
+mini = true
+
+[node name="Special2" parent="." unique_id=714953985 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 87.0
+offset_top = 223.0
+offset_right = 119.0
+offset_bottom = 268.0
+kind = 1
+special_index = 2
+mini = true
+
+[node name="Special3" parent="." unique_id=2005342319 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 121.0
+offset_top = 223.0
+offset_right = 153.0
+offset_bottom = 268.0
+kind = 1
+special_index = 3
+mini = true
+
+[node name="Special4" parent="." unique_id=2145815379 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 155.0
+offset_top = 223.0
+offset_right = 187.0
+offset_bottom = 268.0
+kind = 1
+special_index = 4
+mini = true
+
+[node name="Special5" parent="." unique_id=152545280 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 189.0
+offset_top = 223.0
+offset_right = 221.0
+offset_bottom = 268.0
+kind = 1
+special_index = 5
+mini = true
+
+[node name="Special6" parent="." unique_id=1128821960 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 223.0
+offset_top = 223.0
+offset_right = 255.0
+offset_bottom = 268.0
+kind = 1
+special_index = 6
+mini = true
+
+[node name="Special7" parent="." unique_id=749372611 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 257.0
+offset_top = 223.0
+offset_right = 289.0
+offset_bottom = 268.0
+kind = 1
+special_index = 7
+mini = true
+
+[node name="Special8" parent="." unique_id=706559716 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 291.0
+offset_top = 223.0
+offset_right = 323.0
+offset_bottom = 268.0
+kind = 1
+special_index = 8
+mini = true
+
+[node name="Special9" parent="." unique_id=592100613 instance=ExtResource("2_7v0g6")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_left = 325.0
+offset_top = 223.0
+offset_right = 357.0
+offset_bottom = 268.0
+kind = 1
+special_index = 9
+mini = true

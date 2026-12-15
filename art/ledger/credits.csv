@@ -1,0 +1,7 @@
+date,stage,asset_id,operation,credits,request_id,result_asset_ids,local_path,balance_after
+2026-12-15,stage0,qual_ice_a1,generate,3,req_a2bc9f76-bc42-441d-8c4c-7a399f362e19,3f019f0b-63d3-42b2-8993-63c622283879,art/concepts/raw/3f019f0b-63d3-42b2-8993-63c622283879.png,349
+2026-12-15,stage0,qual_ice_a2,generate,3,req_a4619b4a-2987-41c3-bbad-e41cdb71744c,ec7bf862-b55c-4c6c-aafa-e960a37aa571,art/concepts/raw/ec7bf862-b55c-4c6c-aafa-e960a37aa571.png,346
+2026-12-15,stage0,qual_ice_a3,generate,3,req_4e4cd343-e66e-4420-a2e1-6f9d71bebb6c,276ba9a4-dfd7-43fa-bfd7-ed41ded059c8,art/concepts/raw/276ba9a4-dfd7-43fa-bfd7-ed41ded059c8.png,343
+2026-12-15,stage0,qual_daemon_a1,generate,3,req_1df07789-95bb-4622-91e9-46a2155fa997,2536ebea-6817-4d51-aa06-23aefc8c82c1,art/concepts/raw/2536ebea-6817-4d51-aa06-23aefc8c82c1.png,340
+2026-12-15,stage0,qual_daemon_a2,generate,3,req_4ee75e17-f843-4966-b11a-0cd4c846f3a3,042dcd7e-b440-4bbb-b6cc-46fe218bae71,art/concepts/raw/042dcd7e-b440-4bbb-b6cc-46fe218bae71.png,337
+2026-12-15,stage0,qual_daemon_a3,generate,3,req_0714abfb-9e49-4b82-a79c-79d2f8ef2500,810e4740-9539-467b-a616-0938f9519e27,art/concepts/raw/810e4740-9539-467b-a616-0938f9519e27.png,334

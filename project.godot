@@ -38,9 +38,21 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/godot
 
 [gui]
 
-theme/custom_font="res://assets/fonts/Silkscreen-Regular.ttf"
+theme/default_font_antialiasing=0
+theme/custom="res://src/ui/theme/netrun_theme.tres"
+theme/custom_font="res://assets/fonts/galmuri9.ttf"
 common/auto_focus_strategy=1
-theme/custom_font_size=8
+theme/custom_font_size=10
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": false,
+"process/fix_alpha_border": false,
+"process/premult_alpha": false
+}
 
 [input_devices]
 

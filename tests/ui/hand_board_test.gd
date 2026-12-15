@@ -1,0 +1,279 @@
+extends GdUnitTestSuite
+## The bottom hand is cropped by the viewport; hovering or focusing a card reveals it, and activating a card moves it
+## between the selected row and the hand. These tests drive the real gameplay screen scene.
+
+const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
+
+
+func _open() -> GameplayScreen:
+	var screen := auto_free(load(SCREEN).instantiate()) as GameplayScreen
+	add_child(screen)
+	await get_tree().process_frame
+	return screen
+
+
+func _card(screen: Control, n: int) -> CardView:
+	return screen.get_node("Board/Cards/Card%d" % n) as CardView
+
+
+func _tip(screen: Control, n: int) -> TipSource:
+	return screen.get_node("Board/Cards/Card%d/Tip" % n) as TipSource
+
+
+func _click(tip: TipSource) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	tip._gui_input(click)
+
+
+func _accept(tip: TipSource) -> void:
+	var accept := InputEventAction.new()
+	accept.action = &"ui_accept"
+	accept.pressed = true
+	tip._gui_input(accept)
+
+
+func _rail_text(screen: Control, path: String) -> String:
+	return (screen.get_node("ScoreRail/" + path) as Label).text
+
+
+func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
+	assert_int(board.hand_cards().size()).is_equal(3)
+	for card in board.selected_cards():
+		assert_float(card.position.y).is_equal(HandBoard.SELECT_Y)
+	for card in board.hand_cards():
+		assert_float(card.position.y).is_greater_equal(HandBoard.HAND_REST_Y)
+	assert_int(board.selected_cards().size()).is_equal(5)
+
+
+func test_every_card_is_in_exactly_one_row_with_a_unique_slot() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var seen := {}
+	for n in range(1, 9):
+		var card := _card(screen, n)
+		assert_bool(board.is_selected(card) != (card in board.hand_cards())).is_true()
+		var pos := board.rest_position(card)
+		assert_bool(seen.has(pos)).override_failure_message("two cards share %s" % pos).is_false()
+		seen[pos] = true
+	assert_int(board.cards().size()).is_equal(8)
+	assert_int(board.selected_cards().size() + board.hand_cards().size()).is_equal(8)
+
+
+func test_click_and_accept_move_a_card_between_the_rows_without_duplicating_it() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	_click(_tip(screen, 8))
+	assert_bool(board.is_selected(_card(screen, 8))).is_false()
+	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
+	_accept(_tip(screen, 7))
+	assert_bool(board.is_selected(_card(screen, 7))).is_false()
+	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6])
+	assert_int(board.hand_cards().size()).is_equal(4)
+	assert_int(board.cards().size()).is_equal(8)
+	assert_vector(board.rest_position(_card(screen, 7))).is_equal(board.rest_position(board.hand_cards()[board.hand_cards().find(_card(screen, 7))]))
+	_accept(_tip(screen, 7))
+	assert_bool(board.is_selected(_card(screen, 7))).is_true()
+	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
+
+
+func test_a_mouse_click_does_not_leave_the_card_pinned_open_by_focus() -> void:
+	var screen := await _open()
+	var tip := _tip(screen, 1)
+	tip.grab_focus()
+	_click(tip)
+	assert_bool(tip.has_focus()).is_false()
+	tip.grab_focus()
+	_accept(tip)
+	assert_bool(tip.has_focus()).is_true()
+
+
+func test_a_deselected_card_returns_to_its_place_in_the_hand_order() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	_click(_tip(screen, 3))
+	var hand_uids: Array[int] = []
+	for card in board.hand_cards():
+		hand_uids.append(board.uid_of(card))
+	assert_array(hand_uids).is_equal([1, 3, 4, 8])
+	var xs: Array[float] = []
+	for card in board.hand_cards():
+		xs.append(board.rest_position(card).x)
+	assert_bool(xs[0] < xs[1] and xs[1] < xs[2] and xs[2] < xs[3]).is_true()
+
+
+func test_the_selected_row_holds_at_most_five_cards() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var rejected: Array[CardView] = []
+	board.selection_rejected.connect(func(card: CardView): rejected.append(card))
+	_click(_tip(screen, 1))
+	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
+	assert_int(rejected.size()).is_equal(1)
+	assert_object(rejected[0]).is_same(_card(screen, 1))
+	assert_bool(board.is_selected(_card(screen, 1))).is_false()
+	_click(_tip(screen, 2))
+	_click(_tip(screen, 1))
+	assert_array(board.selected_uids()).is_equal([1, 3, 5, 6, 7])
+	assert_int(HandBoard.MAX_SELECTED).is_equal(LevelTable.MAX_PLAY_CARDS)
+
+
+func test_pointer_hover_reveals_a_hand_card_and_leaving_returns_it() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var card := _card(screen, 1)
+	var rest := board.rest_position(card)
+	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_greater(270.0)
+	_tip(screen, 1).mouse_entered.emit()
+	assert_float(card.position.y).is_equal(rest.y - HandBoard.PEEK_RAISE)
+	assert_int(card.z_index).is_equal(HandBoard.Z_PEEK)
+	assert_float(card.position.y + board.position.y + HandBoard.CARD_SIZE.y).override_failure_message("a revealed card is fully readable").is_greater_equal(270.0 - 6.0)
+	_tip(screen, 1).mouse_exited.emit()
+	assert_vector(card.position).is_equal(rest)
+	assert_int(card.z_index).is_equal(HandBoard.Z_HAND)
+
+
+func test_keyboard_focus_reveals_and_releases_a_hand_card() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var card := _card(screen, 4)
+	var rest := board.rest_position(card)
+	_tip(screen, 4).grab_focus()
+	assert_float(card.position.y).is_equal(rest.y - HandBoard.PEEK_RAISE)
+	_tip(screen, 8).grab_focus()
+	assert_vector(card.position).is_equal(rest)
+	assert_float(_card(screen, 8).position.y).is_equal(board.rest_position(_card(screen, 8)).y - HandBoard.PEEK_RAISE)
+	_tip(screen, 8).release_focus()
+	assert_vector(_card(screen, 8).position).is_equal(board.rest_position(_card(screen, 8)))
+
+
+func test_a_selected_card_is_not_raised_when_hovered() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var card := _card(screen, 2)
+	_tip(screen, 2).mouse_entered.emit()
+	assert_vector(card.position).is_equal(board.rest_position(card))
+	assert_int(card.z_index).is_equal(HandBoard.Z_SELECTED)
+
+
+func test_arrow_keys_stay_in_a_row_and_up_and_down_switch_rows() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var hand := board.hand_cards()
+	var first := board.tip_of(hand[0])
+	assert_object(first.get_node(first.focus_neighbor_left)).is_same(first)
+	assert_object(first.get_node(first.focus_neighbor_right)).is_same(board.tip_of(hand[1]))
+	var up := first.get_node(first.focus_neighbor_top) as Control
+	assert_bool(board.selected_cards().any(func(c: CardView): return board.tip_of(c) == up)).is_true()
+	var picked := board.selected_cards()
+	var down := picked[0].get_node("Tip").get_node((picked[0].get_node("Tip") as Control).focus_neighbor_bottom) as Control
+	assert_bool(hand.any(func(c: CardView): return board.tip_of(c) == down)).is_true()
+
+
+func test_tab_visits_every_source_once_in_a_closed_chain() -> void:
+	var screen := await _open()
+	var start := _tip(screen, 1)
+	var visited := {}
+	var current: Control = start
+	for i in 40:
+		assert_bool(visited.has(current)).override_failure_message("chain revisits %s early" % current.get_path()).is_false()
+		visited[current] = true
+		current = current.get_node(current.focus_next) as Control
+		if current == start:
+			break
+	assert_object(current).is_same(start)
+	var sources := screen.find_children("Tip", "TipSource", true, false)
+	assert_int(visited.size()).is_greater_equal(sources.size())
+	var board := screen.get_node("Board") as HandBoard
+	var chain := board.focus_chain()
+	assert_object(chain[0]).is_same(board.tip_of(board.hand_cards()[0]))
+	assert_object(chain[board.hand_cards().size()]).is_same(board.tip_of(board.selected_cards()[0]))
+
+
+func test_run_and_discard_follow_the_selection() -> void:
+	var screen := await _open()
+	var pad := screen.get_node("SideRail/Actions") as ActionPad
+	assert_bool(pad.run_button.disabled).is_false()
+	assert_bool(pad.discard_button.disabled).is_false()
+	(screen.get_node("Board") as HandBoard).clear_selection()
+	assert_bool(pad.run_button.disabled).is_true()
+	assert_bool(pad.discard_button.disabled).is_true()
+	_click(_tip(screen, 2))
+	assert_bool(pad.run_button.disabled).is_false()
+
+
+func test_run_and_discard_show_what_is_left_as_pips() -> void:
+	var screen := await _open()
+	var pad := screen.get_node("SideRail/Actions") as ActionPad
+	assert_array(_pip_textures(pad, "RunPips")).is_equal([ActionPad.PIP_RUN, ActionPad.PIP_RUN, ActionPad.PIP_RUN, ActionPad.PIP_SPENT])
+	assert_array(_pip_textures(pad, "DiscardPips")).is_equal([ActionPad.PIP_DISCARD, ActionPad.PIP_SPENT])
+	pad.set_state(1, 20, 0, 20, 0)
+	assert_int(pad.get_node("RunPips").get_child_count()).is_equal(ActionPad.MAX_PIPS)
+	assert_int(pad.get_node("DiscardPips").get_child_count()).is_equal(0)
+	assert_bool(pad.discard_button.disabled).is_true()
+
+
+func _pip_textures(pad: ActionPad, row: String) -> Array:
+	var out: Array = []
+	for pip in pad.get_node(row).get_children():
+		out.append((pip as TextureRect).texture)
+	return out
+
+
+func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	assert_object(board.get_node_or_null("Count")).is_null()
+	assert_object(board.get_node_or_null("CountTab")).is_null()
+	var counter := RegEx.create_from_string("^\\d+\\s*/\\s*\\d+$")
+	for n in [5, 2, 0]:
+		var picks: Array[int] = []
+		for i in n:
+			picks.append(i)
+		board.set_selection(picks)
+		await get_tree().process_frame
+		assert_int(board.selected_cards().size()).is_equal(n)
+		var labels := board.find_children("*", "Label", true, false)
+		labels.append_array(screen.get_node("ScoreRail").find_children("*", "Label", true, false))
+		for label in labels:
+			var text := (label as Label).text
+			assert_object(counter.search(text)).override_failure_message("counter-like label '%s' at %d selected" % [text, n]).is_null()
+	board.set_selection([0, 1, 2, 3, 4] as Array[int])
+	var rejected: Array[CardView] = []
+	board.selection_rejected.connect(func(card: CardView): rejected.append(card))
+	board.toggle(board.hand_cards()[0])
+	assert_int(rejected.size()).is_equal(1)
+	assert_int(board.selected_cards().size()).is_equal(HandBoard.MAX_SELECTED)
+
+
+func test_the_rail_previews_the_selection_with_the_engine() -> void:
+	var screen := await _open()
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("Flush")
+	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("85")
+	assert_str(_rail_text(screen, "Hand/MultValue")).is_equal("4")
+	_click(_tip(screen, 7))
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("High Card")
+	(screen.get_node("Board") as HandBoard).clear_selection()
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("No hand")
+	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("0")
+
+
+func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var tab := InputEventAction.new()
+	tab.action = &"ui_focus_next"
+	tab.pressed = true
+	screen._input(tab)
+	assert_object(screen.get_viewport().gui_get_focus_owner()).is_same(board.tip_of(board.hand_cards()[0]))
+	screen.get_viewport().gui_release_focus()
+	var back := InputEventAction.new()
+	back.action = &"ui_focus_prev"
+	back.pressed = true
+	screen._input(back)
+	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_null()
+	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_same(board.tip_of(board.hand_cards()[0]))

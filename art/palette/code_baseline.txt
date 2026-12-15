@@ -1,0 +1,2 @@
+# Files exempt from the color-literal scan until they are migrated to Palette.* (Stage 1).
+src/ui/theme_helper.gd

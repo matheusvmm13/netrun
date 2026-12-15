@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dcnc4vjmmmf6f"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_o78ob"]
+[ext_resource type="PackedScene" uid="uid://bjrx0ibesi6o3" path="res://src/ui/screens/gameplay_screen.tscn" id="2_x86cx"]
+
+[node name="InPcHandPreview" type="Control" unique_id=1442241698]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_o78ob")
+
+[node name="Screen" parent="." unique_id=274635170 instance=ExtResource("2_x86cx")]
+layout_mode = 0
+initial_selection = Array[int]([1, 2])

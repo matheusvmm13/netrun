@@ -1,0 +1,5 @@
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://d1rwtc2t85wjq"]
+
+[resource]
+bg_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+anti_aliasing = false

@@ -1,0 +1,87 @@
+{
+ "regular": {
+  "file": "cards_regular_48x68.png",
+  "cell": [
+   48,
+   68
+  ],
+  "cols": 13,
+  "ranks": [
+   "a",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "j",
+   "q",
+   "k"
+  ],
+  "suits": [
+   "spade",
+   "heart",
+   "diamond",
+   "club"
+  ]
+ },
+ "regular_mini": {
+  "file": "cards_regular_mini_32x45.png",
+  "cell": [
+   32,
+   45
+  ],
+  "cols": 13
+ },
+ "special": {
+  "file": "cards_special_48x68.png",
+  "cell": [
+   48,
+   68
+  ],
+  "cols": 10,
+  "ids": [
+   "bonus_packet",
+   "recycler",
+   "lockpick",
+   "payload",
+   "shielded_chip",
+   "breaker",
+   "wide_net",
+   "surge_chip",
+   "chameleon",
+   "glass_cannon"
+  ]
+ },
+ "special_mini": {
+  "file": "cards_special_mini_32x45.png",
+  "cell": [
+   32,
+   45
+  ],
+  "cols": 10
+ },
+ "back": {
+  "file": "cards_backs_48x68.png",
+  "cell": [
+   48,
+   68
+  ]
+ },
+ "modes": {
+  "file": "cards_modes_48x68.png",
+  "cell": [
+   48,
+   68
+  ],
+  "cols": 7,
+  "rows": [
+   "four_color",
+   "classic",
+   "high_contrast"
+  ]
+ }
+}

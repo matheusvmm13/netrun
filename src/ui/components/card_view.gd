@@ -1,0 +1,103 @@
+@tool
+class_name CardView
+extends Control
+## One card drawn from the baked sheets in assets/cards (ui-art-direction.md 3 and 9.5).
+## Regular and special cards share one Control; mini uses the 32x45 sheets. Activating a card (click or accept on its
+## TipSource) only emits `activated`; the HandBoard decides which row the card belongs to.
+
+enum Kind { REGULAR, SPECIAL, BACK }
+
+const CELL := Vector2(48, 68)
+const MINI_CELL := Vector2(32, 45)
+const RARE_SPECIALS: Array[int] = [8, 9]
+const SHEET_REGULAR := preload("res://assets/cards/cards_regular_48x68.png")
+const SHEET_REGULAR_MINI := preload("res://assets/cards/cards_regular_mini_32x45.png")
+const SHEET_SPECIAL := preload("res://assets/cards/cards_special_48x68.png")
+const SHEET_SPECIAL_MINI := preload("res://assets/cards/cards_special_mini_32x45.png")
+const SHEET_BACK := preload("res://assets/cards/cards_backs_48x68.png")
+
+@export var kind: Kind = Kind.REGULAR:
+	set(value):
+		kind = value
+		_refresh()
+## Column in the regular sheets: A, 2 to 10, J, Q, K.
+@export_range(0, 12) var rank_index := 0:
+	set(value):
+		rank_index = value
+		_refresh()
+## Row in the regular sheets: spades, hearts, diamonds, clubs.
+@export_range(0, 3) var suit_index := 0:
+	set(value):
+		suit_index = value
+		_refresh()
+## Column in the special sheets (catalogue order of the GDD 4.4).
+@export_range(0, 9) var special_index := 0:
+	set(value):
+		special_index = value
+		_refresh()
+@export var mini := false:
+	set(value):
+		mini = value
+		_refresh()
+
+signal activated(card: CardView)
+## Emitted when hover or keyboard focus starts or ends on the card (the TipSource drives it).
+signal peek_changed(card: CardView, peeking: bool)
+
+var peeking := false
+
+@onready var _face: TextureRect = $Face
+@onready var _shadow: ColorRect = $Shadow
+@onready var _cast: TextureRect = $Cast
+
+
+func _ready() -> void:
+	_refresh()
+
+
+func is_rare() -> bool:
+	return kind == Kind.SPECIAL and special_index in RARE_SPECIALS
+
+
+func _refresh() -> void:
+	if not is_node_ready():
+		return
+	var cell := MINI_CELL if mini and kind != Kind.BACK else CELL
+	var sheet: Texture2D
+	var region := Rect2(Vector2.ZERO, cell)
+	match kind:
+		Kind.REGULAR:
+			sheet = SHEET_REGULAR_MINI if mini else SHEET_REGULAR
+			region.position = Vector2(rank_index * cell.x, suit_index * cell.y)
+		Kind.SPECIAL:
+			sheet = SHEET_SPECIAL_MINI if mini else SHEET_SPECIAL
+			region.position = Vector2(special_index * cell.x, 0)
+		_:
+			sheet = SHEET_BACK
+	var atlas := _face.texture as AtlasTexture
+	atlas.atlas = sheet
+	atlas.region = region
+	custom_minimum_size = cell
+	size = cell
+	_face.size = cell
+	_shadow.size = Vector2(44, 66)
+	_shadow.visible = is_rare() and not mini
+	_cast.visible = not mini
+
+
+func set_peek(on: bool) -> void:
+	if on != peeking:
+		peeking = on
+		peek_changed.emit(self, on)
+
+
+func activate() -> void:
+	activated.emit(self)
+
+
+## The engine card this view stands for (specials carry their fixed rank, suit and effect).
+func to_instance(uid: int) -> CardInstance:
+	if kind == Kind.SPECIAL:
+		var def: Dictionary = CardCatalogue.SPECIALS[special_index]
+		return CardInstance.make(uid, int(def["rank"]), int(def["suit"]), def["effect"], def["id"])
+	return CardInstance.make(uid, 14 if rank_index == 0 else rank_index + 1, suit_index)

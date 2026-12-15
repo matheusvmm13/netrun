@@ -1,0 +1,75 @@
+// General UI icons (coin, crate, arrow, subroutines). o soot  g gold  a amber  l lime  c crimson  f frost  m magenta  s sage
+map . transparent o soot g gold a amber l lime c crimson f frost m magenta s sage
+glyph icon_coin_9x9 9 9
+..ooooo..
+.oggggao.
+ogggoggao
+ogggoggao
+ogggoggao
+ogggoggao
+oggggggao
+.oaaaaao.
+..ooooo..
+glyph icon_coin_7x7 7 7
+.ooooo.
+ogggggo
+oggoggo
+oggoggo
+oggoggo
+oaaaaao
+.ooooo.
+glyph icon_crate_9x9 9 9
+ooooooooo
+ogggggggo
+oaaaaaaao
+ooooooooo
+oaaaaaaao
+oaaaaaaao
+oaaaaaaao
+oaaaaaaao
+ooooooooo
+glyph icon_crate_12x12 12 12
+.oooooooooo.
+ooggggggggoo
+oaaaaaaaaaao
+oooooooooooo
+oaaaaaaaaaao
+oaaaaaaaaaao
+oaaaaaaaaaao
+oaaaaaaaaaao
+oaaaaaaaaaao
+oaaaaaaaaaao
+oooooooooooo
+.oooooooooo.
+glyph icon_arrow_down_7x7 7 7
+..ooo..
+..oco..
+ooocooo
+occccco
+.occco.
+..oco..
+...o...
+glyph icon_sub_sever_11x11 11 11
+mmmmmmmmmmm
+mfmmmmmmmfm
+mmfmmmmmfmm
+mmmfmmmfmmm
+mmmmfmfmmmm
+mmmmmfmmmmm
+mmmmfmfmmmm
+mmmfmmmfmmm
+mmfmmmmmfmm
+mfmmmmmmmfm
+mmmmmmmmmmm
+glyph icon_sub_shred_11x11 11 11
+mmmmmmmmmmm
+mmmmmmmmmmm
+mfmmmfmmmfm
+mfmmmfmmmfm
+mfmmmfmmmfm
+mfmfmfmmmfm
+mfmfmfmfmfm
+mfmfmfmfmfm
+mfmfmfmfmfm
+mmmmmmmmmmm
+mmmmmmmmmmm

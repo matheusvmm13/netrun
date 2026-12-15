@@ -1,0 +1,9 @@
+# Credit budget enforced by tools/art/sf.py. Numbers only. Hard cap 330 in total, 22 credits always left.
+# Reserve (69) is drawn only with `sf.py generate --reserve` and a written reason by the Art lead.
+stage0: 18
+stage1: 0
+stage2: 27
+stage3: 216
+stage4: 0
+stage5: 0
+reserve: 69

@@ -1,0 +1,10 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://dtr6342o3n2l6"]
+
+[ext_resource type="Texture2D" uid="uid://ce4nw6clrxkmv" path="res://assets/ui/buttons/ui_button_amber_normal_16x16.png" id="1_i586l"]
+
+[resource]
+texture = ExtResource("1_i586l")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Palette gate: fails (exit 1) on any off-palette pixel or color literal.
+
+usage: palette_check.py [--fix] [--code] [paths...]
+
+Without paths it checks every PNG under assets/ and art/ (art/concepts is exempt: raw concept output).
+Image rules: every opaque pixel is one of the 17 palette colors, alpha is only 0 or 255, transparent pixels
+are 0,0,0,0, the file is 8-bit non-interlaced RGBA without gAMA/iCCP/sRGB chunks, the name is snake_case and
+the file is not over the weight cap. --fix normalizes transparent pixels and strips the color chunks.
+--code also scans src/, art_preview/ and assets/ text resources for color literals that are not palette colors.
+"""
+import argparse
+import re
+import struct
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import palette as pal  # noqa: E402
+
+ROOT = pal.ROOT
+NAME_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*\.png$")
+BAD_CHUNKS = {b"gAMA", b"iCCP", b"sRGB", b"cHRM"}
+SPRITE_MAX = 64 * 1024
+SHEET_MAX = 512 * 1024
+EXEMPT_DIRS = ("art/concepts",)
+CODE_ROOTS = ("src", "art_preview", "assets")
+CODE_EXTS = {".gd", ".tscn", ".tres", ".gdshader"}
+CODE_BASELINE = ROOT / "art" / "palette" / "code_baseline.txt"
+GENERATED_PALETTE_GD = "src/ui/palette.gd"
+
+
+def rel(p):
+    try:
+        return str(Path(p).resolve().relative_to(ROOT))
+    except ValueError:
+        return str(p)
+
+
+def png_chunks(path):
+    data = Path(path).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None, None
+    pos, chunks, ihdr = 8, [], None
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        if kind == b"IHDR":
+            ihdr = struct.unpack(">IIBBBBB", data[pos + 8:pos + 8 + 13])
+        chunks.append(kind)
+        pos += 12 + length
+    return chunks, ihdr
+
+
+def check_png(path, fix=False):
+    errors = []
+    name = Path(path).name
+    if not NAME_RE.match(name):
+        errors.append("name is not snake_case .png")
+    size = Path(path).stat().st_size
+    sheet = bool(re.search(r"(sheet|cards_|_480x270|preview|gallery|mockup)", name)) or "style-bible" in str(path)
+    cap = SHEET_MAX if sheet else SPRITE_MAX
+    if size > cap:
+        errors.append(f"file is {size} bytes, over the {cap} byte cap")
+    chunks, ihdr = png_chunks(path)
+    if chunks is None:
+        return errors + ["not a PNG file"]
+    bad = sorted({c.decode() for c in chunks if c in BAD_CHUNKS})
+    needs_fix = bool(bad)
+    if bad:
+        errors.append("has color chunks " + ",".join(bad))
+    _, _, depth, ctype, _, _, interlace = ihdr
+    if depth != 8 or ctype != 6:
+        errors.append(f"not 8-bit RGBA (depth {depth}, color type {ctype})")
+    if interlace:
+        errors.append("is interlaced")
+    im = Image.open(path).convert("RGBA")
+    px = im.load()
+    w, h = im.size
+    off, alpha_bad, dirty = {}, 0, 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                if (r, g, b) != (0, 0, 0):
+                    dirty += 1
+                    px[x, y] = (0, 0, 0, 0)
+            elif a != 255:
+                alpha_bad += 1
+            elif (r, g, b) not in pal.RGB_SET:
+                key = "%02x%02x%02x" % (r, g, b)
+                if key not in off:
+                    off[key] = [0, (x, y)]
+                off[key][0] += 1
+    for key, (n, at) in sorted(off.items(), key=lambda kv: -kv[1][0])[:6]:
+        errors.append(f"off-palette #{key} x{n}, first at {at}")
+    if len(off) > 6:
+        errors.append(f"... and {len(off) - 6} more off-palette colors")
+    if alpha_bad:
+        errors.append(f"{alpha_bad} pixels with alpha other than 0 or 255")
+    if dirty:
+        errors.append(f"{dirty} transparent pixels with non-zero RGB")
+        needs_fix = True
+    if fix and needs_fix and not off and not alpha_bad:
+        im.save(path, format="PNG", optimize=True)
+        errors = [e for e in errors if not (e.startswith("has color chunks") or "transparent pixels" in e)]
+    return errors
+
+
+def load_baseline():
+    if not CODE_BASELINE.exists():
+        return set()
+    return {ln.strip() for ln in CODE_BASELINE.read_text().splitlines() if ln.strip() and not ln.startswith("#")}
+
+
+COLOR_CALL = re.compile(r"Color\(\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*(?:,\s*([-\d.eE+]+)\s*)?\)")
+HEX_LIT = re.compile(r"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b")
+GD_LIT = re.compile(r"\bColor8?\s*\(|\bColor\.[A-Z_]+\b|\bColor\(\s*\"")
+
+
+def check_code_file(path):
+    errors = []
+    text = path.read_text(errors="replace")
+    suffix = path.suffix
+    if suffix in (".tscn", ".tres"):
+        for m in COLOR_CALL.finditer(text):
+            r, g, b = (round(float(m.group(i)) * 255) for i in (1, 2, 3))
+            a = float(m.group(4)) if m.group(4) is not None else 1.0
+            if a == 0.0 and (r, g, b) == (0, 0, 0):
+                continue
+            if a != 1.0 and a != 0.0:
+                errors.append(f"semi-transparent color {m.group(0)}")
+            elif (r, g, b) not in pal.RGB_SET:
+                errors.append("off-palette color %s (#%02x%02x%02x)" % (m.group(0), r, g, b))
+        for m in HEX_LIT.finditer(text):
+            if m.group(0)[1:7].lower() not in pal.NAMES:
+                errors.append(f"off-palette hex literal {m.group(0)}")
+    elif suffix == ".gd":
+        for n, line in enumerate(text.splitlines(), 1):
+            code = line.split("#", 1)[0] if not HEX_LIT.search(line) else line
+            if GD_LIT.search(code) or HEX_LIT.search(line):
+                errors.append(f"line {n}: color literal (use Palette.*): {line.strip()[:80]}")
+    elif suffix == ".gdshader":
+        for m in HEX_LIT.finditer(text):
+            errors.append(f"hex color literal {m.group(0)}")
+    return errors
+
+
+def check_code():
+    baseline = load_baseline()
+    results = {}
+    for root in CODE_ROOTS:
+        base = ROOT / root
+        if not base.exists():
+            continue
+        for p in sorted(base.rglob("*")):
+            if p.suffix not in CODE_EXTS or not p.is_file():
+                continue
+            r = rel(p)
+            if r == GENERATED_PALETTE_GD or r in baseline:
+                continue
+            errs = check_code_file(p)
+            if errs:
+                results[r] = errs
+    return results
+
+
+def check_palette_files():
+    errors = []
+    hexes = pal.read_hex()
+    if len(hexes) != 17 or len(set(hexes)) != 17:
+        errors.append("palette .hex must hold 17 distinct colors")
+    for h in hexes:
+        if h not in pal.NAMES:
+            errors.append(f"palette color {h} has no canonical name")
+    gen = ROOT / "tools" / "art" / "gen_palette_gd.py"
+    if gen.exists():
+        import subprocess
+        r = subprocess.run([sys.executable, str(gen), "--check"], capture_output=True, text=True)
+        if r.returncode != 0:
+            errors.append("src/ui/palette.gd is stale: run tools/art/gen_palette_gd.py")
+    return errors
+
+
+def default_images():
+    out = []
+    for base in ("assets", "art"):
+        for p in sorted((ROOT / base).rglob("*.png")):
+            r = rel(p)
+            if any(r.startswith(e) for e in EXEMPT_DIRS):
+                continue
+            out.append(p)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("paths", nargs="*")
+    ap.add_argument("--fix", action="store_true")
+    ap.add_argument("--code", action="store_true")
+    args = ap.parse_args(argv)
+
+    failed = 0
+    files = []
+    for p in args.paths:
+        p = Path(p)
+        files.extend(sorted(p.rglob("*.png")) if p.is_dir() else [p])
+    if not args.paths:
+        files = default_images()
+    for p in files:
+        errs = check_png(p, fix=args.fix)
+        if errs:
+            failed += 1
+            print(f"FAIL {rel(p)}")
+            for e in errs:
+                print(f"     {e}")
+    pal_errs = check_palette_files() if not args.paths or args.code else []
+    for e in pal_errs:
+        failed += 1
+        print(f"FAIL palette: {e}")
+    if args.code:
+        for r, errs in check_code().items():
+            failed += 1
+            print(f"FAIL {r}")
+            for e in errs[:8]:
+                print(f"     {e}")
+    print(f"palette_check: {len(files)} images checked, {failed} failing")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

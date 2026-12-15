@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI-style checks: GdUnit4 suites, a sim smoke run with zero rejected commands, and the repo hygiene guard.
+# CI-style checks: the art palette gate, GdUnit4 suites, a sim smoke run with zero rejected commands, and the repo hygiene guard.
 # Usage: GODOT=/path/to/godot4.7.2 tools/ci.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,11 @@ if grep -rEIiw --exclude-dir=.git --exclude-dir=.godot --exclude-dir=addons --ex
 	echo "Found terms that belong to the superseded game" >&2
 	exit 1
 fi
+
+echo "== Art gate: palette (images, palette files, color literals) and art tool tests"
+python3 tools/art/gen_palette_gd.py --check
+python3 tools/art/palette_check.py --code
+python3 -m unittest discover -s tests/art -p 'test_*.py'
 
 echo "== GdUnit4 suites"
 tools/test.sh

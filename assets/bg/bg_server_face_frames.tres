@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cu2y1l7nycp5s"]
+
+[ext_resource type="Texture2D" uid="uid://csr27vd6egryo" path="res://assets/bg/bg_server_face_168x100_2f.png" id="1_d3m40"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hostg"]
+atlas = ExtResource("1_d3m40")
+region = Rect2(0, 0, 168, 100)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uwvvm"]
+atlas = ExtResource("1_d3m40")
+region = Rect2(168, 0, 168, 100)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 6.0,
+"texture": SubResource("AtlasTexture_hostg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uwvvm")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}]
