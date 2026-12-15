@@ -95,7 +95,7 @@ Daemon slots, quiet Run/Discard and the deck. `HandBoard` keeps the selected row
 - **Rails**: both rails are one piece of chrome (`ui_rail_*`): a lit edge toward the room, rivets, a dither shadow cast onto the room, and every block
   on a plate on the same 4 px rhythm (creds, RAM and Daemons module, actions, deck on the right; name, target, score plate and hand plate on the left).
 - **Counters**: Run and Discard show what is left as pips under the button (lime and amber lit, dark when spent) instead of badges over the label; the
-  deck count straddles the deck's top edge; the selection counter is a tab beside the row that turns lime at 5/5 and flashes amber on a rejected pick.
+  deck count straddles the deck's top edge.
 - **Cards and slots**: every card has a dither drop shadow (`ui_card_cast_50x72.png`); empty selected slots are dashed outlines (`ui_card_slot_48x68.png`).
 - **Feedback**: cards rise on hover and focus; Databases and Daemons show the focus ring on hover as well as keyboard focus.
 - **Pay Scrape**: shield icons replace the placeholder squares, each row sits in a well, each ICE cost is a score deduction in points (`-40 pts`, no coin), Net score and Breach are two aligned stat blocks and the room

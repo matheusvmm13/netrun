@@ -47,7 +47,7 @@ func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> vo
 		assert_float(card.position.y).is_equal(HandBoard.SELECT_Y)
 	for card in board.hand_cards():
 		assert_float(card.position.y).is_greater_equal(HandBoard.HAND_REST_Y)
-	assert_str((screen.get_node("Board/Count") as Label).text).is_equal("5/5")
+	assert_int(board.selected_cards().size()).is_equal(5)
 
 
 func test_every_card_is_in_exactly_one_row_with_a_unique_slot() -> void:
@@ -224,12 +224,30 @@ func _pip_textures(pad: ActionPad, row: String) -> Array:
 	return out
 
 
-func test_the_selection_counter_turns_lime_when_full() -> void:
+func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 	var screen := await _open()
 	var board := screen.get_node("Board") as HandBoard
-	assert_str(str((board.get_node("Count") as Label).theme_type_variation)).is_equal("LabelLime")
-	board.clear_selection()
-	assert_str(str((board.get_node("Count") as Label).theme_type_variation)).is_equal("LabelSecondary")
+	assert_object(board.get_node_or_null("Count")).is_null()
+	assert_object(board.get_node_or_null("CountTab")).is_null()
+	var counter := RegEx.create_from_string("^\\d+\\s*/\\s*\\d+$")
+	for n in [5, 2, 0]:
+		var picks: Array[int] = []
+		for i in n:
+			picks.append(i)
+		board.set_selection(picks)
+		await get_tree().process_frame
+		assert_int(board.selected_cards().size()).is_equal(n)
+		var labels := board.find_children("*", "Label", true, false)
+		labels.append_array(screen.get_node("ScoreRail").find_children("*", "Label", true, false))
+		for label in labels:
+			var text := (label as Label).text
+			assert_object(counter.search(text)).override_failure_message("counter-like label '%s' at %d selected" % [text, n]).is_null()
+	board.set_selection([0, 1, 2, 3, 4] as Array[int])
+	var rejected: Array[CardView] = []
+	board.selection_rejected.connect(func(card: CardView): rejected.append(card))
+	board.toggle(board.hand_cards()[0])
+	assert_int(rejected.size()).is_equal(1)
+	assert_int(board.selected_cards().size()).is_equal(HandBoard.MAX_SELECTED)
 
 
 func test_the_rail_previews_the_selection_with_the_engine() -> void:
