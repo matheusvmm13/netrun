@@ -4,9 +4,9 @@ extends Control
 ## Makes its parent a tooltip source: hover or keyboard focus shows the GameTooltip (group "game_tooltip"),
 ## leaving or losing focus hides it. It covers the parent, shows a focus ring and forwards click or accept to the parent.
 
-enum Kind { AUTO, DAEMON, RULE }
+enum Kind { AUTO, DAEMON }
 
-## AUTO reads the parent (CardView, IceNode or DatabaseNode); DAEMON and RULE read `entry_id`.
+## AUTO reads the parent (CardView or DatabaseNode); DAEMON reads `entry_id`. Only cards, Databases and Daemons have tips.
 @export var kind := Kind.AUTO
 @export var entry_id: StringName
 
@@ -31,8 +31,6 @@ func content() -> Dictionary:
 	match kind:
 		Kind.DAEMON:
 			return TooltipContent.for_daemon(entry_id)
-		Kind.RULE:
-			return TooltipContent.for_rule(entry_id)
 	if parent is CardView:
 		var card := parent as CardView
 		if card.kind == CardView.Kind.SPECIAL:
@@ -40,11 +38,9 @@ func content() -> Dictionary:
 		if card.kind == CardView.Kind.REGULAR:
 			var rank := 14 if card.rank_index == 0 else card.rank_index + 1
 			return TooltipContent.for_regular(rank, card.suit_index)
-	elif parent is IceNode:
-		return TooltipContent.for_ice((parent as IceNode).ice_id)
 	elif parent is DatabaseNode:
 		var db := parent as DatabaseNode
-		return TooltipContent.for_database(db.node_name, db.tier, db.defense())
+		return TooltipContent.for_database(db.defense(), db.scrape_costs)
 	return TooltipContent.empty()
 
 

@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cotq37ll1dpha"]
+
+[ext_resource type="Texture2D" uid="uid://vbsk8f8cmy5t" path="res://assets/nodes/node_database_aura_54x44_2f.png" id="1_vihek"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qijyo"]
+atlas = ExtResource("1_vihek")
+region = Rect2(0, 0, 54, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qwfwp"]
+atlas = ExtResource("1_vihek")
+region = Rect2(54, 0, 54, 44)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qijyo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qwfwp")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
+}]

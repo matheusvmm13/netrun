@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The numbers shown in the HUD mockup (preview strip, left panel, pay prompt) are the numbers the engine computes
+## The numbers shown in the HUD mockup (score rail, Database tooltips, pay prompt) are the numbers the engine computes
 ## for the sample run, so the mockup never teaches a wrong score formula.
 
 const COMPONENTS := "res://src/ui/components/"
@@ -58,22 +58,22 @@ func test_scrape_and_overflow_match_the_pay_prompt() -> void:
 	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/Breach")).ends_with("+120")
 
 
-func test_the_rail_shows_base_minus_ice_equals_hand_score_from_the_engine() -> void:
+func test_the_rail_shows_the_engine_hand_name_points_and_mult_and_nothing_else() -> void:
 	var s := _sample()
-	var bare: RunComputation = s["without_ice"]
 	var hit: RunComputation = s["with_ice"]
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
 	add_child(screen)
 	await get_tree().process_frame
-	assert_str(_screen_text(screen, "ScoreRail/Math/PointsValue")).is_equal(str(bare.points))
-	assert_str(_screen_text(screen, "ScoreRail/Math/MultValue")).is_equal(str(int(bare.mult)))
-	assert_str(_screen_text(screen, "ScoreRail/Math/HandName")).is_equal(Combos.combo_name(bare.combo))
-	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/Base")).is_equal(str(bare.hand_score))
-	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/IceTag")).is_equal("ICE")
-	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/IceNum")).is_equal(str(bare.hand_score - hit.hand_score))
-	assert_str(_screen_text(screen, "ScoreRail/Preview/ScoreRow/Score")).is_equal(str(hit.hand_score))
-	var minus := screen.get_node("ScoreRail/Preview/Deduction/Minus") as ColorRect
-	assert_vector(minus.custom_minimum_size).is_equal(Vector2(7, 2))
-	var overflow := hit.hand_score - int(s["defense"])
-	assert_str(_screen_text(screen, "ScoreRail/Preview/Result")).is_equal("BREACH +%d" % overflow)
-	assert_str(_screen_text(screen, "ScoreRail/Server/Defense")).is_equal(str(s["defense"]))
+	assert_str(_screen_text(screen, "ScoreRail/Hand/HandName")).is_equal(Combos.combo_name(hit.combo))
+	assert_str(_screen_text(screen, "ScoreRail/Hand/PointsValue")).is_equal(str(hit.points))
+	assert_str(_screen_text(screen, "ScoreRail/Hand/MultValue")).is_equal(str(int(hit.mult)))
+	assert_int(hit.points * int(hit.mult)).is_equal(hit.hand_score)
+	assert_str(_screen_text(screen, "ScoreRail/ServerName")).is_equal("Main Server")
+	assert_str(_screen_text(screen, "ScoreRail/TargetValue")).is_equal(str(LEVEL_TARGET))
+	assert_str(_screen_text(screen, "ScoreRail/ScoreValue")).is_equal("240")
+	var names: Array[String] = []
+	for child in screen.get_node("ScoreRail").get_children():
+		names.append(child.name)
+	for gone in ["Preview", "Server", "Math", "ScoreBar", "RuleChip", "DeckBack", "LevelName"]:
+		assert_bool(names.has(gone)).override_failure_message("%s should be gone from the rail" % gone).is_false()
+	assert_bool(screen.get_node("ScoreRail").find_children("*", "ProgressBar", true, false).is_empty()).is_true()

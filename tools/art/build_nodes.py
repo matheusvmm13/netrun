@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 0 node art and the ICE/Daemon sprites taken from the generator qualification run.
 
-Main Server (64x38) and Database tiers I to III (40x30) are placeholders drawn by script (the generated
+Database tiers I to III (40x30) are placeholders drawn by script (the generated
 versions are Stage 3). The ICE and Daemon sprites are the qualification winners from art/ledger/credits.csv,
 cleaned with cleanup.py. The ICE idle sheet is 2 frames: the red LEDs are on, then dimmed.
 """
@@ -35,27 +35,6 @@ def box(im, x, y, w, h, fill, outline="soot"):
     rect(im, x + 1, y + 1, w - 2, h - 2, fill)
 
 
-def main_server():
-    im = new(64, 38)
-    box(im, 0, 0, 64, 38, "slate")
-    rect(im, 1, 1, 62, 1, "sage")
-    rect(im, 1, 1, 1, 36, "sage")
-    rect(im, 1, 36, 62, 1, "navy")
-    rect(im, 62, 1, 1, 36, "navy")
-    box(im, 5, 4, 54, 22, "navy")
-    rect(im, 6, 5, 52, 20, "teal")
-    dither(im, 6, 5, 52, 3, "teal", "frost")
-    for i, ln in enumerate((38, 30, 44, 22)):
-        rect(im, 9, 9 + i * 4, ln, 2, "soot")
-    rect(im, 9, 21, 6, 2, "frost")
-    for k in range(4):
-        box(im, 6 + k * 13, 29, 11, 5, "olive")
-        rect(im, 8 + k * 13, 31, 7, 1, "soot")
-    for i, c in enumerate(("gold", "gold", "amber", "lime")):
-        rect(im, 44 + i * 4, 30, 2, 2, c)
-    return im
-
-
 def database(tier):
     im = new(40, 30)
     n = tier
@@ -81,7 +60,6 @@ def database(tier):
 def main():
     out = ROOT / "assets" / "nodes"
     out.mkdir(parents=True, exist_ok=True)
-    main_server().save(out / "node_main_server_64x38.png", optimize=True)
     for t in (1, 2, 3):
         database(t).save(out / f"node_database_t{t}_40x30.png", optimize=True)
     rows = list(csv.DictReader(open(ROOT / "art/ledger/credits.csv")))

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Art for the "inside the PC" gameplay layout: the perspective room, the server face behind it, the ICE aura,
+"""Art for the "inside the PC" gameplay layout: the perspective room, the server face behind it, the Database protection aura and protected Database sprites, the small RAM pips and Daemon chips,
 the target plate and the shield icon. Everything is drawn from palette names, so every pixel is on the palette.
 
 Outputs: assets/bg/bg_in_pc_room_480x270.png, assets/bg/bg_server_face_168x100_2f.png (2 frames side by side),
-assets/ice/ice_aura_44x40_2f.png (2 frames), assets/ui/frames/ui_target_plate_80x38.png,
+assets/nodes/node_database_aura_54x44_2f.png (2 frames), assets/nodes/node_database_t*_ice_40x30.png, assets/ui/icons/ui_ram_pip_*_5x5.png, assets/daemons/daemon_chip_*_16x16.png, assets/ui/frames/ui_target_plate_80x38.png,
 assets/ui/icons/ui_icon_shield_9x9.png.
 """
 import sys
@@ -149,35 +149,87 @@ def face():
     save(sheet, "assets/bg/bg_server_face_168x100_2f.png")
 
 
+AURA_W, AURA_H = 54, 44
+AURA_ART = (7, 7)
+
+
 def aura_frame(phase):
-    im = new(44, 40)
-    pts = [(11, 1), (33, 1), (43, 20), (33, 38), (11, 38), (1, 20)]
-    inner = [(15, 6), (29, 6), (36, 20), (29, 33), (15, 33), (8, 20)]
-    mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).polygon(pts, fill=255)
-    ImageDraw.Draw(mask).polygon(inner, fill=0)
-    mp = mask.load()
+    """A dashed protection outline with corner brackets and a violet/magenta halo, drawn behind a 40x30 Database."""
+    im = new(AURA_W, AURA_H)
+    box = (1, 1, AURA_W - 2, AURA_H - 2)
+    halo = Image.new("L", im.size, 0)
+    hd = ImageDraw.Draw(halo)
+    hd.rectangle(box, fill=255)
+    hd.rectangle((AURA_ART[0] - 3, AURA_ART[1] - 3, AURA_ART[0] + 42, AURA_ART[1] + 32), fill=0)
+    hp = halo.load()
     for y in range(im.height):
         for x in range(im.width):
-            if mp[x, y]:
+            if hp[x, y]:
                 put(im, x, y, "violet" if (x + y) % 2 == 0 else "magenta")
-    path = []
-    for a, b in zip(pts, pts[1:] + pts[:1]):
-        n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
-        for k in range(n):
-            path.append((round(a[0] + (b[0] - a[0]) * k / n), round(a[1] + (b[1] - a[1]) * k / n)))
-    for i, (x, y) in enumerate(path):
-        put(im, x, y, "teal" if (i + phase) % 4 < 3 else "frost")
-    for x, y in pts:
-        rect(im, x - 1, y - 1, 3, 3, "frost")
+    perimeter = []
+    x0, y0, x1, y1 = box
+    for x in range(x0, x1 + 1):
+        perimeter.append((x, y0))
+    for y in range(y0 + 1, y1 + 1):
+        perimeter.append((x1, y))
+    for x in range(x1 - 1, x0 - 1, -1):
+        perimeter.append((x, y1))
+    for y in range(y1 - 1, y0, -1):
+        perimeter.append((x0, y))
+    for i, (x, y) in enumerate(perimeter):
+        put(im, x, y, "frost" if (i + phase) % 6 < 2 else "teal")
+    for cx, cy, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        for k in range(4):
+            put(im, cx + dx * k, cy, "frost")
+            put(im, cx, cy + dy * k, "frost")
+    for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        put(im, cx, cy, "soot")
     return im
 
 
 def aura():
-    sheet = new(88, 40)
+    sheet = new(AURA_W * 2, AURA_H)
     sheet.paste(aura_frame(0), (0, 0))
-    sheet.paste(aura_frame(2), (44, 0))
-    save(sheet, "assets/ice/ice_aura_44x40_2f.png")
+    sheet.paste(aura_frame(3), (AURA_W, 0))
+    save(sheet, "assets/nodes/node_database_aura_54x44_2f.png")
+
+
+def protected_databases():
+    """The same Database sprites, recolored (teal screens, rose lamps, frost rims) for a Database guarded by ICE."""
+    swap = {pal.RGB["lime"]: pal.RGB["teal"], pal.RGB["gold"]: pal.RGB["rose"], pal.RGB["sage"]: pal.RGB["frost"]}
+    for tier in (1, 2, 3):
+        im = Image.open(ROOT / f"assets/nodes/node_database_t{tier}_40x30.png").convert("RGBA")
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = px[x, y]
+                if a and (r, g, b) in swap:
+                    px[x, y] = swap[(r, g, b)] + (255,)
+        save(im, f"assets/nodes/node_database_t{tier}_ice_40x30.png")
+
+
+def ram_pips():
+    for name, fill in (("filled", "teal"), ("empty", None)):
+        im = new(5, 5)
+        for x in range(5):
+            for y in range(5):
+                edge = x in (0, 4) or y in (0, 4)
+                if edge:
+                    put(im, x, y, "slate" if fill is None else "soot")
+                else:
+                    put(im, x, y, "umber" if fill is None else fill)
+        save(im, f"assets/ui/icons/ui_ram_pip_{name}_5x5.png")
+
+
+def small_daemons():
+    """16x16 daemon chips: the 32x32 art halved with nearest-neighbor sampling (still palette-only)."""
+    for letter in "abc":
+        im = Image.open(ROOT / f"assets/daemons/daemon_chip_{letter}_32x32.png").convert("RGBA")
+        out = new(16, 16)
+        for y in range(16):
+            for x in range(16):
+                out.putpixel((x, y), im.getpixel((x * 2 + 1, y * 2 + 1)))
+        save(out, f"assets/daemons/daemon_chip_{letter}_16x16.png")
 
 
 def target_plate():
@@ -225,5 +277,8 @@ if __name__ == "__main__":
     room()
     face()
     aura()
+    protected_databases()
+    ram_pips()
+    small_daemons()
     target_plate()
     shield()

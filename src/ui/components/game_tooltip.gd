@@ -1,8 +1,8 @@
 @tool
 class_name GameTooltip
 extends Control
-## Balatro-style tooltip: a dark plate with the item name, a caption line, an inner well with the exact effect
-## (key terms accented with palette colors) and a rarity badge only when the payload carries one.
+## Balatro-style tooltip: a dark plate with a title, an optional caption line, an optional inner well with the exact
+## effect (key terms accented with palette colors) and a rarity badge only when the payload carries one (Daemons).
 ## It sits next to the source Control, inside the 480x270 canvas, and never covers the source.
 
 signal placed(rect: Rect2)
@@ -53,7 +53,9 @@ func present(from: Control, content: Dictionary) -> void:
 	var caption: String = content.get("caption", "")
 	_caption.text = "[center]%s[/center]" % caption
 	_caption.visible = caption != ""
-	_text.text = content.get("body", "")
+	var body: String = content.get("body", "")
+	_text.text = body
+	_well.visible = body != ""
 	var rarity: int = content.get("rarity", -1)
 	_badge_row.visible = rarity >= 0
 	if rarity >= 0:

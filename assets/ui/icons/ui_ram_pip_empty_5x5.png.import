@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvwks723rm2ky"
-path="res://.godot/imported/ice_aura_44x40_2f.png-73877304703b4552da79634fc6a41fbd.ctex"
+uid="uid://d1y4hd44xmnnf"
+path="res://.godot/imported/ui_ram_pip_empty_5x5.png-a1036472d81dd69653c7e06cfa8b5077.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ice/ice_aura_44x40_2f.png"
-dest_files=["res://.godot/imported/ice_aura_44x40_2f.png-73877304703b4552da79634fc6a41fbd.ctex"]
+source_file="res://assets/ui/icons/ui_ram_pip_empty_5x5.png"
+dest_files=["res://.godot/imported/ui_ram_pip_empty_5x5.png-a1036472d81dd69653c7e06cfa8b5077.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=0.0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=0.0

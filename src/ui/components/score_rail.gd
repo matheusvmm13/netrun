@@ -1,18 +1,21 @@
 @tool
 class_name ScoreRail
 extends Control
-## Left rail: level, bold target, score, the selected hand's name with Points x Mult, the previewed Hand Score with the ICE
-## deduction as its own term, and the selected server. Only the preview block changes while playing.
+## Left rail, top to bottom: the Main Server's name, the bold target, the current score, and a compartmented plate with the
+## selected hand's name and its Points x Mult. Nothing else; the hand preview is the only part that changes while playing.
 
-@onready var _hand_name: Label = $Math/HandName
-@onready var _points: Label = $Math/PointsValue
-@onready var _mult: Label = $Math/MultValue
-@onready var _preview: Control = $Preview
-@onready var _deduction: Control = $Preview/Deduction
-@onready var _base: Label = $Preview/Deduction/Base
-@onready var _ice_num: Label = $Preview/Deduction/IceNum
-@onready var _score: Label = $Preview/ScoreRow/Score
-@onready var _result: Label = $Preview/Result
+@onready var _server: Label = $ServerName
+@onready var _target: Label = $TargetValue
+@onready var _score: Label = $ScoreValue
+@onready var _hand_name: Label = $Hand/HandName
+@onready var _points: Label = $Hand/PointsValue
+@onready var _mult: Label = $Hand/MultValue
+
+
+func set_level(server_name: String, target: int, score: int) -> void:
+	_server.text = server_name
+	_target.text = str(target)
+	_score.text = str(score)
 
 
 func show_preview(p: Dictionary) -> void:
@@ -20,19 +23,3 @@ func show_preview(p: Dictionary) -> void:
 	_hand_name.text = p["combo"] if ok else "No hand"
 	_points.text = str(p["points"]) if ok else "0"
 	_mult.text = HandPreview.mult_text(p["mult"]) if ok else "0"
-	_preview.visible = ok
-	if not ok:
-		return
-	_deduction.visible = p["ice_loss"] > 0
-	_base.text = str(p["base_score"])
-	_ice_num.text = str(p["ice_loss"])
-	_score.text = str(p["hand_score"])
-	if not p["is_database"]:
-		_result.text = "+%d SCORE" % p["gain"]
-		_result.theme_type_variation = &"LabelLime"
-	elif p["breach"]:
-		_result.text = "BREACH +%d" % p["gain"]
-		_result.theme_type_variation = &"LabelLime"
-	else:
-		_result.text = "NO BREACH"
-		_result.theme_type_variation = &"LabelAmber"

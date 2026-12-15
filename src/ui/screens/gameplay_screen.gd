@@ -1,9 +1,9 @@
 @tool
 class_name GameplayScreen
 extends Control
-## Gameplay screen mockup, "inside the PC": a perspective room with the Databases and their ICE on the back wall, a score
-## rail on the left, Daemons and actions on the right, and a selected row over a cropped hand at the bottom. It previews
-## the selection with the engine and links Tab order; it does not run the game loop.
+## Gameplay screen mockup, "inside the PC": a perspective room with the Databases on the back wall (one guarded by ICE,
+## one not), a score rail on the left, Daemons, actions and the deck on the right, and a selected row over a cropped hand
+## at the bottom. It previews the selection with the engine and links Tab order; it does not run the game loop.
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
@@ -11,6 +11,8 @@ extends Control
 @onready var _board: HandBoard = $Board
 @onready var _rail: ScoreRail = $ScoreRail
 @onready var _pad: ActionPad = $SideRail/Actions
+@onready var _archive: DatabaseNode = $NodeZone/Database1
+@onready var _vault: DatabaseNode = $NodeZone/Database2
 
 var sample: Dictionary
 var _chain: Array[Control] = []
@@ -20,6 +22,15 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	sample = InPcSample.make()
+	var level: LevelState = sample["level"]
+	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
+		var node: DatabaseNode = pair[0]
+		var target: TargetNode = pair[1]
+		node.node_name = target.node_name
+		node.tier = target.tier
+		node.target = level.target_score
+		node.set_guards(target.ice)
 	_board.selection_changed.connect(_on_selection_changed)
 	_board.layout_changed.connect(_link_focus)
 	_board.set_selection(initial_selection)

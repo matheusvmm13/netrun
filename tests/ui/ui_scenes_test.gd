@@ -4,9 +4,7 @@ extends GdUnitTestSuite
 const SCENES := [
 	"res://src/ui/components/card_view.tscn",
 	"res://src/ui/components/hand_board.tscn",
-	"res://src/ui/components/ice_node.tscn",
 	"res://src/ui/components/database_node.tscn",
-	"res://src/ui/components/main_server_node.tscn",
 	"res://src/ui/components/score_rail.tscn",
 	"res://src/ui/components/side_rail.tscn",
 	"res://src/ui/components/action_pad.tscn",
@@ -86,3 +84,40 @@ func test_theme_uses_only_palette_colors_and_pixel_fonts() -> void:
 	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/galmuri9.ttf")
 	assert_int(theme.default_font_size).is_equal(10)
 	assert_int(Palette.ALL.size()).is_equal(17)
+
+
+func test_a_guarded_database_is_the_same_rack_with_a_different_sprite_aura_and_seal() -> void:
+	var scene := load("res://src/ui/components/database_node.tscn") as PackedScene
+	var open := auto_free(scene.instantiate()) as DatabaseNode
+	var guarded := auto_free(scene.instantiate()) as DatabaseNode
+	add_child(open)
+	add_child(guarded)
+	for db: DatabaseNode in [open, guarded]:
+		db.tier = 2
+	guarded.scrape_costs = [40, 50]
+	await get_tree().process_frame
+	assert_bool(open.is_guarded()).is_false()
+	assert_bool(guarded.is_guarded()).is_true()
+	assert_bool((open.get_node("Aura") as Node2D).visible).is_false()
+	assert_bool((open.get_node("Seal") as Control).visible).is_false()
+	assert_bool((guarded.get_node("Aura") as Node2D).visible).is_true()
+	assert_bool((guarded.get_node("Seal") as Control).visible).is_true()
+	var open_art := (open.get_node("Art") as TextureRect).texture
+	var guarded_art := (guarded.get_node("Art") as TextureRect).texture
+	assert_vector(guarded_art.get_size()).is_equal(open_art.get_size())
+	assert_object(guarded_art).is_not_same(open_art)
+	assert_int(guarded.defense()).is_equal(open.defense())
+	var animation := (guarded.get_node("Aura") as AnimatedSprite2D)
+	assert_int(animation.sprite_frames.get_frame_count(&"idle")).is_equal(2)
+
+
+func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_or_server_sprites() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
+	add_child(screen)
+	await get_tree().process_frame
+	var guarded := screen.get_node("NodeZone/Database1") as DatabaseNode
+	var open := screen.get_node("NodeZone/Database2") as DatabaseNode
+	assert_array(guarded.scrape_costs).is_equal([40, 50])
+	assert_array(open.scrape_costs).is_empty()
+	assert_int(screen.get_node("NodeZone").get_child_count()).is_equal(3)
+	assert_bool((screen.get_node("NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()

@@ -22,12 +22,8 @@ func _all_payloads() -> Array[Dictionary]:
 		out.append(TooltipContent.for_special_index(i))
 	for id in DaemonCatalogue.ids():
 		out.append(TooltipContent.for_daemon(id))
-	for id in IceCatalogue.ids():
-		out.append(TooltipContent.for_ice(id))
 	for tier in range(1, 4):
-		out.append(TooltipContent.for_database("Archive-7", tier))
-	for id in TooltipContent.RULES:
-		out.append(TooltipContent.for_rule(id))
+		out.append(TooltipContent.for_database(LevelTable.defense_of(tier, 520), [40, 50]))
 	return out
 
 
@@ -38,51 +34,52 @@ func _open_screen() -> Control:
 	return screen
 
 
-func test_special_card_payloads_repeat_the_catalogue_text_and_rarity() -> void:
+func test_regular_card_tooltip_is_the_title_and_the_points_line_only() -> void:
+	var seven := TooltipContent.for_regular(7, 0)
+	assert_str(seven["name"]).is_equal("7 of Spades")
+	assert_str(_plain(seven["caption"])).is_equal("+7 points")
+	assert_str(seven["body"]).is_empty()
+	assert_int(seven["rarity"]).is_equal(-1)
+	var ace := TooltipContent.for_regular(14, 0)
+	assert_str(ace["name"]).is_equal("Ace of Spades")
+	assert_str(_plain(ace["caption"])).is_equal("+11 points")
+	assert_str(_plain(TooltipContent.for_regular(12, 1)["caption"])).is_equal("+10 points")
+	assert_str(TooltipContent.for_regular(12, 1)["name"]).is_equal("Queen of Hearts")
+
+
+func test_special_card_tooltip_adds_only_the_effect_description() -> void:
 	for i in CardCatalogue.SPECIALS.size():
 		var entry: Dictionary = CardCatalogue.SPECIALS[i]
 		var effect: Dictionary = CardCatalogue.EFFECTS[entry["effect"]]
 		var payload := TooltipContent.for_special_index(i)
-		assert_str(payload["name"]).is_equal(entry["name"])
-		assert_int(payload["rarity"]).is_equal(effect["rarity"])
+		assert_str(payload["name"]).is_equal(TooltipContent.card_title(entry["rank"], entry["suit"]))
+		assert_str(_plain(payload["caption"])).is_equal("+%d points" % CardInstance.rank_points_of(entry["rank"]))
 		assert_str(_plain(payload["body"])).is_equal(effect["text"])
-		assert_str(_plain(payload["caption"])).contains(TooltipContent.card_title(entry["rank"], entry["suit"]))
+		assert_int(payload["rarity"]).is_equal(-1)
+		for field in ["name", "caption"]:
+			assert_str(_plain(payload[field])).not_contains(entry["name"])
 
 
-func test_regular_card_payloads_have_no_rarity_and_state_the_rank_points() -> void:
-	var ace := TooltipContent.for_regular(14, 0)
-	assert_str(ace["name"]).is_equal("Ace of Spades")
-	assert_int(ace["rarity"]).is_equal(-1)
-	assert_str(_plain(ace["body"])).contains("11 Points")
-	assert_str(_plain(TooltipContent.for_regular(12, 1)["body"])).contains("10 Points")
-	assert_str(_plain(TooltipContent.for_regular(7, 3)["body"])).contains("7 Points")
-
-
-func test_daemon_ice_and_database_payloads_reuse_existing_facts() -> void:
+func test_daemon_payloads_reuse_the_catalogue() -> void:
 	var daemon := TooltipContent.for_daemon(&"overdrive")
 	assert_str(_plain(daemon["body"])).contains(DaemonCatalogue.def(&"overdrive")["text"])
 	assert_int(daemon["rarity"]).is_equal(2)
-	var ice := TooltipContent.for_ice(&"tripwire")
-	assert_str(_plain(ice["body"])).contains("SR-01 SHRED")
-	assert_str(_plain(ice["body"])).contains("The last scoring card loses 5 points.")
-	assert_int(ice["rarity"]).is_equal(-1)
-	var kill_switch := TooltipContent.for_ice(&"kill_switch")
-	assert_str(_plain(kill_switch["body"])).contains("below 30% of the target")
-	var database := TooltipContent.for_database("Vault-2", 3)
-	assert_str(_plain(database["body"])).contains("1 of 4 data cards")
-	assert_str(_plain(TooltipContent.for_rule(&"rationed_net")["body"])).is_equal("2 discards instead of 3.")
 
 
-func test_ice_tooltips_never_reveal_salvage_and_database_tooltips_carry_the_defense_in_the_caption() -> void:
-	for id in IceCatalogue.ids():
-		var text := _plain(TooltipContent.for_ice(id)["body"]).to_lower()
-		assert_bool(text.contains("salvage") or text.contains("drop") or text.contains("chance")).override_failure_message("ICE %s leaks Salvage" % id).is_false()
-	for tier in range(1, 4):
-		var text := _plain(TooltipContent.for_database("Archive-7", tier)["body"])
-		assert_bool(text.contains(str(LevelTable.DB_TIERS[tier]["defense_pct"]))).is_false()
-	var with_defense := TooltipContent.for_database("Archive-7", 2, 180)
-	assert_str(_plain(with_defense["caption"])).contains("Defense 180")
-	assert_str(_plain(TooltipContent.for_database("Archive-7", 2)["caption"])).not_contains("Defense")
+func test_database_tooltip_is_the_defense_and_one_line_per_ice_scrape_cost() -> void:
+	var open := TooltipContent.for_database(105)
+	assert_str(open["name"]).is_equal("Defense 105")
+	assert_str(open["caption"]).is_empty()
+	assert_str(open["body"]).is_empty()
+	var guarded := TooltipContent.for_database(180, [40, 50])
+	assert_str(guarded["name"]).is_equal("Defense 180")
+	var lines := (guarded["body"] as String).split("\n")
+	assert_int(lines.size()).is_equal(2)
+	assert_str(_plain(lines[0])).is_equal("ICE Scrape 40")
+	assert_str(_plain(lines[1])).is_equal("ICE Scrape 50")
+	assert_str(_plain(guarded["body"])).not_contains("90")
+	var single := TooltipContent.for_database(180, [40])
+	assert_str(_plain(single["body"])).is_equal("ICE Scrape 40")
 
 
 func test_every_payload_color_is_on_the_palette() -> void:
@@ -134,9 +131,10 @@ func test_keyboard_focus_shows_the_tooltip_and_losing_focus_hides_it() -> void:
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_bool(tip.is_showing()).is_true()
-	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Glass Cannon")
-	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_true()
-	assert_str((tip.get_node("Frame/Margin/Column/BadgeRow/Badge/Label") as Label).text).is_equal("Rare")
+	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("2 of Clubs")
+	assert_str(_plain((tip.get_node("Frame/Margin/Column/Caption") as RichTextLabel).text)).is_equal("+2 points")
+	assert_bool((tip.get_node("Frame/Margin/Column/Well") as Control).visible).is_true()
+	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_false()
 	var rect := tip.tip_rect()
 	assert_bool(GameTooltip.VIEW.encloses(rect)).is_true()
 	assert_bool(rect.intersects(source.get_global_rect())).is_false()
@@ -151,10 +149,11 @@ func test_focus_moves_between_sources_and_arrow_keys_reach_them() -> void:
 	var tip := screen.get_node("Tooltip") as GameTooltip
 	(screen.get_node("Board/Cards/Card1/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
-	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Surge Chip")
+	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("3 of Clubs")
 	(screen.get_node("Board/Cards/Card2/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("King of Spades")
+	assert_bool((tip.get_node("Frame/Margin/Column/Well") as Control).visible).is_false()
 	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_false()
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	assert_object(focus_owner).is_not_null()
@@ -164,10 +163,10 @@ func test_focus_moves_between_sources_and_arrow_keys_reach_them() -> void:
 func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("NodeZone/Database1Ice1/Tip") as TipSource
+	var source := screen.get_node("NodeZone/Database1/Tip") as TipSource
 	source.mouse_entered.emit()
 	await await_signal_on(tip, "placed", [], 2000)
-	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Tripwire")
+	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Defense 180")
 	assert_bool(tip.tip_rect().intersects(source.get_global_rect())).is_false()
 	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_false()
 	source.mouse_exited.emit()
@@ -208,10 +207,42 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 	assert_bool(tip.is_showing()).is_true()
 
 
-func test_every_hand_card_ice_database_and_daemon_is_a_focusable_tooltip_source() -> void:
+func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
-	assert_int(sources.size()).is_equal(16)
+	assert_int(sources.size()).is_equal(12)
+	var counts := {"card": 0, "database": 0, "daemon": 0}
 	for s in sources:
-		assert_int((s as Control).focus_mode).is_equal(Control.FOCUS_ALL)
-		assert_str((s as TipSource).content()["name"]).is_not_empty()
+		var source := s as TipSource
+		var parent := source.get_parent()
+		if parent is CardView:
+			counts["card"] += 1
+			assert_int((parent as CardView).kind).is_not_equal(CardView.Kind.BACK)
+		elif parent is DatabaseNode:
+			counts["database"] += 1
+		else:
+			assert_int(source.kind).is_equal(TipSource.Kind.DAEMON)
+			counts["daemon"] += 1
+		assert_int(source.focus_mode).is_equal(Control.FOCUS_ALL)
+		assert_str(source.content()["name"]).is_not_empty()
+	assert_dict(counts).is_equal({"card": 8, "database": 2, "daemon": 2})
+	assert_array(TipSource.Kind.keys()).is_equal(["AUTO", "DAEMON"])
+	assert_object(screen.find_child("MainServer", true, false)).is_null()
+	assert_object(screen.find_child("Deck", true, false).get_node_or_null("Tip")).is_null()
+
+
+func test_the_two_databases_show_their_defense_and_the_guarded_one_its_exact_scrape_costs() -> void:
+	var screen := await _open_screen()
+	var s: Dictionary = (screen as GameplayScreen).sample
+	var archive: TargetNode = s["archive"]
+	var vault: TargetNode = s["vault"]
+	var guarded := (screen.get_node("NodeZone/Database1/Tip") as TipSource).content()
+	assert_str(guarded["name"]).is_equal("Defense %d" % archive.defense)
+	var lines := (guarded["body"] as String).split("\n")
+	assert_int(lines.size()).is_equal(archive.ice.size())
+	for i in lines.size():
+		assert_str(_plain(lines[i])).is_equal("ICE Scrape %d" % archive.ice[i].scrape_cost)
+	var open := (screen.get_node("NodeZone/Database2/Tip") as TipSource).content()
+	assert_str(open["name"]).is_equal("Defense %d" % vault.defense)
+	assert_str(open["body"]).is_empty()
+	assert_str(open["caption"]).is_empty()

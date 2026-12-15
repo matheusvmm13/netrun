@@ -208,19 +208,14 @@ func test_run_and_discard_follow_the_selection() -> void:
 
 func test_the_rail_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
-	assert_str(_rail_text(screen, "Math/HandName")).is_equal("Flush")
-	assert_str(_rail_text(screen, "Math/PointsValue")).is_equal("90")
-	assert_str(_rail_text(screen, "Math/MultValue")).is_equal("4")
-	assert_str(_rail_text(screen, "Preview/Deduction/Base")).is_equal("360")
-	assert_str(_rail_text(screen, "Preview/Deduction/IceNum")).is_equal("20")
-	assert_str(_rail_text(screen, "Preview/ScoreRow/Score")).is_equal("340")
-	assert_str(_rail_text(screen, "Preview/Result")).is_equal("BREACH +160")
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("Flush")
+	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("85")
+	assert_str(_rail_text(screen, "Hand/MultValue")).is_equal("4")
 	_click(_tip(screen, 7))
-	assert_str(_rail_text(screen, "Math/HandName")).is_equal("High Card")
-	assert_str(_rail_text(screen, "Preview/Result")).is_equal("NO BREACH")
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("High Card")
 	(screen.get_node("Board") as HandBoard).clear_selection()
-	assert_bool((screen.get_node("ScoreRail/Preview") as Control).visible).is_false()
-	assert_str(_rail_text(screen, "Math/HandName")).is_equal("No hand")
+	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("No hand")
+	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("0")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:

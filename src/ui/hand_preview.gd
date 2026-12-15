@@ -1,31 +1,20 @@
 class_name HandPreview
 extends RefCounted
-## The numbers the score rail shows for the selected cards: the engine's own preview against one target, plus the same
-## hand against a copy of the target with no ICE: Points x Mult is the base score and the ICE deduction is its own term. The result line assumes
-## "pay nothing"; paying Scrape is the pay prompt's decision.
+## What the score rail shows for the selected cards: the engine's own preview against one target (hand name, Points and
+## Mult after the target's ICE, and the Hand Score they make). It is a read-only view of the engine; the rail itself
+## shows only the name, Points and Mult.
 
 
 static func build(job: JobState, target: TargetNode, cards: Array) -> Dictionary:
 	if cards.is_empty() or cards.size() > LevelTable.MAX_PLAY_CARDS:
 		return {"valid": false}
-	var preview := PreviewBuilder.build_for_cards(job, target, cards)
-	var comp: RunComputation = preview["computation"]
-	var bare := TargetNode.new()
-	bare.is_main = target.is_main
-	bare.uid = target.uid
-	var base := RunResolver.compute(job, job.level, bare, cards)
-	var settlement: Settlement = preview["options"][0]["settlement"]
+	var comp: RunComputation = PreviewBuilder.build_for_cards(job, target, cards)["computation"]
 	return {
 		"valid": true,
 		"combo": Combos.combo_name(comp.combo),
-		"points": base.points,
-		"mult": base.mult,
-		"base_score": base.hand_score,
-		"ice_loss": base.hand_score - comp.hand_score,
+		"points": comp.points,
+		"mult": comp.mult,
 		"hand_score": comp.hand_score,
-		"is_database": settlement.is_database,
-		"breach": settlement.breach,
-		"gain": settlement.overflow if settlement.is_database else settlement.main_gain,
 	}
 
 
