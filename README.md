@@ -2,11 +2,11 @@
 
 Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, kept in the project store, not in this repo). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
 
-This repository currently holds the **pure-logic core, a headless balance simulation and tests**. There is no playable UI yet: `src/scenes/main.tscn` is a placeholder shell.
+This repository holds the **pure-logic core, a headless balance simulation, tests and an interactive gameplay mockup**. The project entry `src/scenes/main.tscn` is still a placeholder; there is no full game loop yet.
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
-- Font: Silkscreen (OFL, `assets/fonts`).
+- UI and card ranks: Space Grotesk Bold (SIL OFL 1.1, `assets/fonts`).
 
 ## Layout
 
@@ -49,6 +49,12 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 ## Art and UI
 
+Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip. The score preview uses the engine. Run and Discard emit signals only; open `art_preview/gameplay_pay_scrape.tscn` separately for the locked post-run prompt.
+
+![In-PC gameplay, rendered at 1440×810](art/style-bible/gameplay_480x270_3x.png)
+
+The 480×270 logical layout uses integer `canvas_items` stretch: nearest-filtered artwork stays pixel-sharp and the font rasterizes at the window resolution. See the [style bible](art/style-bible/README.md) for the separate artwork and glyph-coverage checks.
+
 The UI is built as Godot content (scenes in `src/ui/components` and `src/ui/screens`, the Theme `src/ui/theme/netrun_theme.tres`, SpriteFrames next to the ICE sprites), authored through the Godot MCP toolkit below. `art/` holds the palette, pixmap sources, the credit ledger and the style bible (`art/style-bible/README.md`); `art_preview/` holds the mockup scenes. Run `python3 tools/art/palette_check.py --code` for the palette gate (also part of `tools/ci.sh`) and `tools/art/render_previews.sh` to re-render the previews from the scenes under Xvfb. Sprite Fusion calls go through `tools/art/sf.py` only (key from `SPRITE_FUSION_API_KEY`, 330-credit hard cap, 22-credit floor).
 
 ## Godot MCP toolkit (optional, for AI-assisted editor work)
@@ -77,4 +83,4 @@ Standard Issue per-level clears (competent): 98.8 / 85.1 / 84.2 / 73.4%. The Mon
 
 ## Status
 
-Core rules, content, sim and tests are done. Next: the playable UI on top of the command/event API.
+Core rules, content, sim and an interactive hand preview are in place. Full command/event UI integration is still pending.

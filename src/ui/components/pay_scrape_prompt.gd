@@ -1,7 +1,7 @@
 @tool
 class_name PayScrapePrompt
 extends Control
-## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x92 over the selected target.
+## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x104 over the selected target.
 ## It slides down 12 px with a 2 px overshoot (AnimationPlayer "open"); PAY NOTHING owns the default focus.
 
 signal pay_confirmed(paid_rows: Array[int])

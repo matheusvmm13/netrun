@@ -1,12 +1,13 @@
 @tool
 class_name CardView
 extends Control
-## One card drawn from the baked sheets in assets/cards (ui-art-direction.md 3 and 9.5).
+## Native rank labels over the suit and special sheets in assets/cards (ui-art-direction.md 3 and 9.5).
 ## Regular and special cards share one Control; mini uses the 32x45 sheets. Activating a card (click or accept on its
 ## TipSource) only emits `activated`; the HandBoard decides which row the card belongs to.
 
 enum Kind { REGULAR, SPECIAL, BACK }
 
+const RANKS := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 const CELL := Vector2(48, 68)
 const MINI_CELL := Vector2(32, 45)
 const RARE_SPECIALS: Array[int] = [8, 9]
@@ -20,7 +21,7 @@ const SHEET_BACK := preload("res://assets/cards/cards_backs_48x68.png")
 	set(value):
 		kind = value
 		_refresh()
-## Column in the regular sheets: A, 2 to 10, J, Q, K.
+## Rank order: A, 2 to 10, J, Q, K.
 @export_range(0, 12) var rank_index := 0:
 	set(value):
 		rank_index = value
@@ -40,12 +41,21 @@ const SHEET_BACK := preload("res://assets/cards/cards_backs_48x68.png")
 		mini = value
 		_refresh()
 
+@export var selected := false:
+	set(value):
+		selected = value
+		if is_node_ready():
+			_selection.visible = selected and not mini and kind != Kind.BACK
+
 signal activated(card: CardView)
 ## Emitted when hover or keyboard focus starts or ends on the card (the TipSource drives it).
 signal peek_changed(card: CardView, peeking: bool)
 
 var peeking := false
 
+@onready var _selection: TextureRect = $Selection
+@onready var _top: Label = $TopRank
+@onready var _bottom: Label = $BottomRank
 @onready var _face: TextureRect = $Face
 @onready var _shadow: ColorRect = $Shadow
 @onready var _cast: TextureRect = $Cast
@@ -68,7 +78,7 @@ func _refresh() -> void:
 	match kind:
 		Kind.REGULAR:
 			sheet = SHEET_REGULAR_MINI if mini else SHEET_REGULAR
-			region.position = Vector2(rank_index * cell.x, suit_index * cell.y)
+			region.position = Vector2(0, suit_index * cell.y)
 		Kind.SPECIAL:
 			sheet = SHEET_SPECIAL_MINI if mini else SHEET_SPECIAL
 			region.position = Vector2(special_index * cell.x, 0)
@@ -80,9 +90,31 @@ func _refresh() -> void:
 	custom_minimum_size = cell
 	size = cell
 	_face.size = cell
-	_shadow.size = Vector2(44, 66)
+	_selection.visible = selected and not mini and kind != Kind.BACK
 	_shadow.visible = is_rare() and not mini
 	_cast.visible = not mini
+	_refresh_ranks(cell)
+
+
+func _refresh_ranks(cell: Vector2) -> void:
+	_top.visible = kind != Kind.BACK
+	_bottom.visible = _top.visible
+	if not _top.visible:
+		return
+	var rank := rank_index
+	var suit := suit_index
+	if kind == Kind.SPECIAL:
+		var entry: Dictionary = CardCatalogue.SPECIALS[special_index]
+		rank = (int(entry["rank"]) - 1) % 13
+		suit = entry["suit"]
+	for mark: Label in [_top, _bottom]:
+		mark.text = RANKS[rank]
+		mark.add_theme_color_override(&"font_color", TooltipContent.SUIT_INK[suit])
+		mark.add_theme_font_size_override(&"font_size", 9 if mini else 13)
+		mark.size = Vector2(12, 11) if mini else Vector2(17, 16)
+	_top.position = Vector2(3, 1) if mini else Vector2(4, 1)
+	_bottom.position = cell - _top.position - _bottom.size
+	_bottom.pivot_offset = _bottom.size / 2.0
 
 
 func set_peek(on: bool) -> void:

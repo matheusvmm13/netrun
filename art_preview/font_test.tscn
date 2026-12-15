@@ -32,7 +32,7 @@ offset_left = 8.0
 offset_top = 25.0
 offset_right = 468.0
 offset_bottom = 39.0
-text = "Galmuri9 10: Pair of aces, RUN, DISCARD 0123456789"
+text = "Space Grotesk 10: Pair of aces, RUN, DISCARD 0123456789"
 
 [node name="Row2" type="Label" parent="." unique_id=2093648286]
 layout_mode = 0
@@ -57,7 +57,7 @@ offset_top = 73.0
 offset_right = 468.0
 offset_bottom = 87.0
 theme_type_variation = &"LabelCaption"
-text = "GALMURI7 8: TARGET REWARD SCORE RUNS DISCARDS 0123456789"
+text = "SPACE GROTESK 8: TARGET REWARD SCORE RUNS DISCARDS 0123456789"
 
 [node name="Row5" type="Label" parent="." unique_id=883466755]
 layout_mode = 0
@@ -66,7 +66,7 @@ offset_top = 89.0
 offset_right = 468.0
 offset_bottom = 103.0
 theme_type_variation = &"LabelDisplay"
-text = "Galmuri11 Bold 12: 1234567890 Score 240"
+text = "Space Grotesk Bold 12: 1234567890 Score 240"
 
 [node name="Row6" type="Label" parent="." unique_id=1043456382]
 layout_mode = 0

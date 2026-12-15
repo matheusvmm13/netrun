@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://6rev1e1y8qqn" path="res://src/ui/components/score_rail.gd" id="1_kognl"]
 [ext_resource type="Texture2D" uid="uid://dw38gm1kdt0q1" path="res://assets/ui/frames/ui_rail_left_88x270.png" id="2_v8na0"]
-[ext_resource type="Texture2D" uid="uid://7xseld5a8jri" path="res://assets/ui/frames/ui_target_plate_80x38.png" id="4_efum8"]
 
 [node name="ScoreRail" type="Control" unique_id=1592631504]
 custom_minimum_size = Vector2(88, 270)
@@ -20,79 +19,73 @@ mouse_filter = 2
 texture = ExtResource("2_v8na0")
 
 [node name="ServerName" type="Label" parent="." unique_id=1057463055]
+texture_filter = 2
 layout_mode = 0
-offset_left = 5.0
-offset_top = 7.0
-offset_right = 85.0
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 82.0
 offset_bottom = 39.0
 theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 12
 text = "NightMarket Core"
+vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ServerRule" type="ColorRect" parent="." unique_id=767050366]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 40.0
-offset_right = 84.0
-offset_bottom = 41.0
-mouse_filter = 2
-color = Color(0.20392157, 0.21176471, 0.14117648, 1)
-
 [node name="TargetCaption" type="Label" parent="." unique_id=1365640614]
+texture_filter = 2
 layout_mode = 0
-offset_left = 5.0
-offset_top = 46.0
-offset_right = 65.0
-offset_bottom = 59.0
+offset_left = 6.0
+offset_top = 45.0
+offset_right = 80.0
+offset_bottom = 58.0
 theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 9
 text = "TARGET"
-
-[node name="TargetPlate" type="TextureRect" parent="." unique_id=1831119051]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 56.0
-offset_right = 84.0
-offset_bottom = 94.0
-mouse_filter = 2
-texture = ExtResource("4_efum8")
+vertical_alignment = 1
 
 [node name="TargetValue" type="Label" parent="." unique_id=1755447993]
+texture_filter = 2
 layout_mode = 0
-offset_left = 4.0
-offset_top = 63.0
-offset_right = 84.0
-offset_bottom = 93.0
+offset_left = 6.0
+offset_top = 55.0
+offset_right = 80.0
+offset_bottom = 91.0
 theme_type_variation = &"LabelSlam"
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 27
 text = "520"
 horizontal_alignment = 1
-
-[node name="ScorePlate" type="Panel" parent="." unique_id=385942014]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 102.0
-offset_right = 84.0
-offset_bottom = 128.0
-mouse_filter = 2
-theme_type_variation = &"BoxWell"
+vertical_alignment = 1
 
 [node name="ScoreCaption" type="Label" parent="." unique_id=1856781204]
+texture_filter = 2
 layout_mode = 0
-offset_left = 9.0
-offset_top = 111.0
-offset_right = 49.0
+offset_left = 6.0
+offset_top = 99.0
+offset_right = 40.0
 offset_bottom = 125.0
 theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+theme_override_font_sizes/font_size = 9
 text = "SCORE"
+vertical_alignment = 1
 
 [node name="ScoreValue" type="Label" parent="." unique_id=330274489]
+texture_filter = 2
 layout_mode = 0
-offset_left = 30.0
-offset_top = 109.0
+offset_left = 38.0
+offset_top = 99.0
 offset_right = 80.0
-offset_bottom = 123.0
+offset_bottom = 125.0
 theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 17
 text = "240"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Hand" type="Control" parent="." unique_id=2025921966]
 anchors_preset = 0
@@ -102,75 +95,57 @@ offset_right = 84.0
 offset_bottom = 182.0
 mouse_filter = 2
 
-[node name="Plate" type="Panel" parent="Hand" unique_id=859688217]
-layout_mode = 0
-offset_right = 80.0
-offset_bottom = 46.0
-mouse_filter = 2
-theme_type_variation = &"BoxPlate"
-
 [node name="HandName" type="Label" parent="Hand" unique_id=1684605012]
+texture_filter = 2
 layout_mode = 0
-offset_top = 4.0
-offset_right = 80.0
-offset_bottom = 18.0
+offset_top = -4.0
+offset_right = 78.0
+offset_bottom = 20.0
 theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 13
 text = "Flush"
 horizontal_alignment = 1
-
-[node name="Rule" type="ColorRect" parent="Hand" unique_id=1143023167]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 17.0
-offset_right = 79.0
-offset_bottom = 18.0
-mouse_filter = 2
-color = Color(0.20392157, 0.21176471, 0.14117648, 1)
-
-[node name="PointsChip" type="Panel" parent="Hand" unique_id=354603390]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 24.0
-offset_right = 36.0
-offset_bottom = 40.0
-mouse_filter = 2
-theme_type_variation = &"BoxChipTeal"
+vertical_alignment = 1
 
 [node name="PointsValue" type="Label" parent="Hand" unique_id=318671075]
+texture_filter = 2
 layout_mode = 0
-offset_left = 4.0
-offset_top = 27.0
-offset_right = 36.0
-offset_bottom = 41.0
+offset_left = 2.0
+offset_top = 22.0
+offset_right = 32.0
+offset_bottom = 44.0
 theme_type_variation = &"LabelDisplaySoot"
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 14
 text = "85"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Times" type="Label" parent="Hand" unique_id=993493710]
+texture_filter = 2
 layout_mode = 0
-offset_left = 36.0
-offset_top = 27.0
-offset_right = 44.0
-offset_bottom = 41.0
+offset_left = 32.0
+offset_top = 22.0
+offset_right = 46.0
+offset_bottom = 44.0
 theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 12
 text = "×"
 horizontal_alignment = 1
-
-[node name="MultChip" type="Panel" parent="Hand" unique_id=68871368]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 24.0
-offset_right = 76.0
-offset_bottom = 40.0
-mouse_filter = 2
-theme_type_variation = &"BoxChipCrimson"
+vertical_alignment = 1
 
 [node name="MultValue" type="Label" parent="Hand" unique_id=1683546975]
+texture_filter = 2
 layout_mode = 0
-offset_left = 44.0
-offset_top = 27.0
+offset_left = 46.0
+offset_top = 22.0
 offset_right = 76.0
-offset_bottom = 41.0
+offset_bottom = 44.0
 theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 14
 text = "4"
 horizontal_alignment = 1
+vertical_alignment = 1

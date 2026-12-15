@@ -64,10 +64,15 @@ def build_frames():
     save(plate, "frames", "ui_nameplate_16x16.png")
     gold_panel = framed(24, 24, ["soot", "gold", "gold", "soot"], "umber")
     save(gold_panel, "frames", "ui_panel_gold_24x24.png")
-    ring_gold = framed(16, 16, ["soot", "gold", "soot"], None)
-    save(ring_gold, "frames", "ui_ring_gold_16x16.png")
-    ring_focus = framed(16, 16, ["soot", "frost", "soot"], None)
-    save(ring_focus, "frames", "ui_ring_focus_16x16.png")
+    # Nine-slice with a transparent middle: the brackets never stretch.
+    for name, ink in (("gold", "gold"), ("focus", "frost")):
+        ring = new(16, 16)
+        for x in range(16):
+            for y in range(16):
+                dx, dy = min(x, 15-x), min(y, 15-y)
+                if max(dx, dy) < 7 and min(dx, dy) < 2:
+                    put(ring, x, y, ink)
+        save(ring, "frames", f"ui_ring_{name}_16x16.png")
     bar = framed(16, 10, ["soot", "umber"], "soot")
     save(bar, "bars", "ui_bar_frame_16x10.png")
     fill = new(8, 6)

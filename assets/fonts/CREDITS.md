@@ -1,11 +1,18 @@
 # Font credits
 
-The UI uses the Galmuri family by Lee Minseo (quiple), released under the SIL Open Font License 1.1.
+The interface and both ranks on every card use `space_grotesk_bold.ttf`, the Latin 700 face of
+[Space Grotesk](https://github.com/floriankarsten/space-grotesk), copyright 2020 The Space Grotesk Project Authors.
+The Midnight Exchange source used `@fontsource/space-grotesk` 5.3.1, unpacked from WOFF2 to TTF using fontTools.
+Keep `OFL-SpaceGrotesk.txt` with the font (SIL Open Font License 1.1).
+
+## Previous artwork and font studies
+
+The earlier UI used the Galmuri family by Lee Minseo (quiple), released under the SIL Open Font License 1.1.
 Source: https://github.com/quiple/galmuri, release v2.40.4 (the vector `.ttf` files of the release zip), downloaded on 2026-12-15.
 The licence text is `OFL-Galmuri.txt` (copied from the repository's `LICENSE.txt`). It declares no Reserved Font Name, so subsetting and renaming are allowed.
 
 Every Galmuri file here is a Latin subset (Basic Latin, Latin-1 punctuation, the arrows and symbols the UI uses) made with fontTools
-(`python3 -m fontTools.subset`), which keeps each file near 30 KB. They are rendered with antialiasing off, hinting off and subpixel
+(`python3 -m fontTools.subset`), which keeps each file near 30 KB. They were rendered with antialiasing off, hinting off and subpixel
 positioning off, and only at the design sizes below, so each glyph pixel lands on one screen pixel.
 
 | File | Design size | Use | Notes |
@@ -13,7 +20,7 @@ positioning off, and only at the design sizes below, so each glyph pixel lands o
 | `galmuri9.ttf` | 10 | body text, tooltips, buttons | clean sans, caps 9 px tall, lower case legible at 480x270 |
 | `galmuri7.ttf` | 8 | captions and section titles (sage, uppercase) | caps 7 px tall |
 | `galmuri11_bold.ttf` | 12 and 24 | numerals, hand name, headings, slam text, Mult chip | caps 11 px at 12, bold numerals |
-| `m5x7.ttf` | 16 | baked into the card art by `tools/art/build_cards.py` only (mini card ranks) | Daniel Linssen (managore), CC0 per https://managore.itch.io/m5x7 |
+| `m5x7.ttf` | 16 | former mini card ranks | Daniel Linssen (managore), CC0 per https://managore.itch.io/m5x7 |
 | `Silkscreen-Regular.ttf` | n/a | unused, kept with `OFL.txt` until it is removed | SIL OFL 1.1 |
 
 Licence check (Stage 0 revision): the Galmuri repository ships `LICENSE.txt` with the OFL 1.1 text and the copyright line
@@ -23,4 +30,4 @@ Re-check the repository before a release.
 
 Attribution line for the credits screen:
 
-> Fonts: Galmuri by Lee Minseo (SIL OFL 1.1). Card ranks: m5x7 by Daniel Linssen.
+> Space Grotesk by The Space Grotesk Project Authors (SIL OFL 1.1).

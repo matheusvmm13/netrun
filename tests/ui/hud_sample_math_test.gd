@@ -97,7 +97,14 @@ func test_the_rail_shows_the_fixture_main_server_name_without_the_rule_line() ->
 		assert_float(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message("'%s' is wider than the rail" % word).is_less_equal(label.size.x)
 	assert_int(label.get_line_count()).is_equal(2)
 	assert_float(float(label.get_line_count() * label.get_line_height())).is_less_equal(label.size.y)
-	assert_float(rail.get_node("ServerRule").position.y).is_greater_equal(label.position.y + label.size.y)
+	var bg := (rail.get_node("Bg") as TextureRect).texture.get_image()
+	var gap_start := int(label.position.y + label.size.y)
+	var gap_end := int(rail.get_node("TargetCaption").position.y)
+	var rule_visible := false
+	for y in range(gap_start, gap_end):
+		if bg.get_pixel(40, y) == Palette.NAVY:
+			rule_visible = true
+	assert_bool(rule_visible).is_true()
 	assert_bool(label.get_global_rect().end.x <= rail.get_global_rect().end.x).is_true()
 	for label_node: Node in rail.find_children("*", "Label", true, false):
 		assert_str((label_node as Label).text).not_contains(String(level.rule).replace("_", " ").capitalize())

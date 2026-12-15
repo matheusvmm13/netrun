@@ -5,7 +5,7 @@
    48,
    68
   ],
-  "cols": 13,
+  "cols": 1,
   "ranks": [
    "a",
    "2",
@@ -34,7 +34,7 @@
    32,
    45
   ],
-  "cols": 13
+  "cols": 1
  },
  "special": {
   "file": "cards_special_48x68.png",

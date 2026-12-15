@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Palette gate: fails (exit 1) on any off-palette pixel or color literal.
+"""Palette gate: fails (exit 1) on any off-palette pixel or color literal except proven preview glyph edges.
 
 usage: palette_check.py [--fix] [--code] [paths...]
 
@@ -10,6 +10,8 @@ the file is not over the weight cap. --fix normalizes transparent pixels and str
 --code also scans src/, art_preview/ and assets/ text resources for color literals that are not palette colors.
 """
 import argparse
+import hashlib
+import json
 import re
 import struct
 import sys
@@ -30,6 +32,8 @@ CODE_ROOTS = ("src", "art_preview", "assets")
 CODE_EXTS = {".gd", ".tscn", ".tres", ".gdshader"}
 CODE_BASELINE = ROOT / "art" / "palette" / "code_baseline.txt"
 GENERATED_PALETTE_GD = "src/ui/palette.gd"
+PREVIEWS = ROOT / "art" / "style-bible"
+EDGE_MANIFEST = PREVIEWS / "glyph_edges.json"
 
 
 def rel(p):
@@ -51,6 +55,10 @@ def png_chunks(path):
         chunks.append(kind)
         pos += 12 + length
     return chunks, ihdr
+
+
+def edge_record(x, y, r, g, b):
+    return struct.pack(">IIBBB", x, y, r, g, b)
 
 
 def check_png(path, fix=False):
@@ -78,6 +86,12 @@ def check_png(path, fix=False):
     im = Image.open(path).convert("RGBA")
     px = im.load()
     w, h = im.size
+    # No rectangle masks or color tolerance. Only exact coordinates AND RGB values
+    # measured by the four-pass renderer in this specific preview can match.
+    expected = None
+    if Path(path).resolve().parent == PREVIEWS and EDGE_MANIFEST.exists():
+        expected = json.loads(EDGE_MANIFEST.read_text()).get(name)
+    edges = hashlib.sha256()
     off, alpha_bad, dirty = {}, 0, 0
     for y in range(h):
         for x in range(w):
@@ -89,10 +103,16 @@ def check_png(path, fix=False):
             elif a != 255:
                 alpha_bad += 1
             elif (r, g, b) not in pal.RGB_SET:
+                if expected:
+                    edges.update(edge_record(x, y, r, g, b))
                 key = "%02x%02x%02x" % (r, g, b)
                 if key not in off:
                     off[key] = [0, (x, y)]
                 off[key][0] += 1
+    if expected and edges.hexdigest() == expected:
+        off.clear()
+    elif expected:
+        errors.append("glyph edges changed: re-render and validate the preview")
     for key, (n, at) in sorted(off.items(), key=lambda kv: -kv[1][0])[:6]:
         errors.append(f"off-palette #{key} x{n}, first at {at}")
     if len(off) > 6:

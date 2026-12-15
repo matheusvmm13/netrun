@@ -107,7 +107,7 @@ layout_mode = 0
 offset_left = 8.0
 offset_top = 1.0
 offset_right = 308.0
-offset_bottom = 14.0
+offset_bottom = 16.0
 theme_type_variation = &"LabelDisplay"
 text = "SUIT MODES"
 
@@ -129,6 +129,32 @@ offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_iuk2p")
 
+[node name="TopRank" type="Label" parent="M1_1" unique_id=1193710792]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_1" unique_id=1006711527]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
 [node name="M1_2" type="TextureRect" parent="." unique_id=1258926157]
 layout_mode = 0
 offset_left = 154.0
@@ -137,6 +163,32 @@ offset_right = 202.0
 offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_25rbr")
+
+[node name="TopRank" type="Label" parent="M1_2" unique_id=1415778629]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_2" unique_id=131361648]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
 
 [node name="M1_3" type="TextureRect" parent="." unique_id=1535144430]
 layout_mode = 0
@@ -147,6 +199,32 @@ offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_lcer3")
 
+[node name="TopRank" type="Label" parent="M1_3" unique_id=897025021]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.4, 0.20392157, 0.56078434, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_3" unique_id=2026903385]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.4, 0.20392157, 0.56078434, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
 [node name="M1_4" type="TextureRect" parent="." unique_id=1277068208]
 layout_mode = 0
 offset_left = 262.0
@@ -155,6 +233,32 @@ offset_right = 310.0
 offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_pq6o4")
+
+[node name="TopRank" type="Label" parent="M1_4" unique_id=125006993]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_4" unique_id=71795714]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
 
 [node name="M1_5" type="TextureRect" parent="." unique_id=429222486]
 layout_mode = 0
@@ -165,6 +269,32 @@ offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_be6og")
 
+[node name="TopRank" type="Label" parent="M1_5" unique_id=1850460774]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_5" unique_id=544467417]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M1_6" type="TextureRect" parent="." unique_id=1942360503]
 layout_mode = 0
 offset_left = 370.0
@@ -174,6 +304,32 @@ offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3tqqx")
 
+[node name="TopRank" type="Label" parent="M1_6" unique_id=480616447]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.4, 0.20392157, 0.56078434, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_6" unique_id=70802901]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.4, 0.20392157, 0.56078434, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M1_7" type="TextureRect" parent="." unique_id=928685025]
 layout_mode = 0
 offset_left = 424.0
@@ -182,6 +338,32 @@ offset_right = 472.0
 offset_bottom = 92.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_v11sh")
+
+[node name="TopRank" type="Label" parent="M1_7" unique_id=1488853002]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M1_7" unique_id=1035213732]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.20392157, 0.21176471, 0.14117648, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1
 
 [node name="Mode2" type="Label" parent="." unique_id=173193094]
 layout_mode = 0
@@ -201,6 +383,32 @@ offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_31ih6")
 
+[node name="TopRank" type="Label" parent="M2_1" unique_id=315675572]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_1" unique_id=854599749]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
 [node name="M2_2" type="TextureRect" parent="." unique_id=1877107350]
 layout_mode = 0
 offset_left = 154.0
@@ -209,6 +417,32 @@ offset_right = 202.0
 offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_ue7tr")
+
+[node name="TopRank" type="Label" parent="M2_2" unique_id=219468508]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_2" unique_id=1456785335]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
 
 [node name="M2_3" type="TextureRect" parent="." unique_id=994733328]
 layout_mode = 0
@@ -219,6 +453,32 @@ offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_p7eki")
 
+[node name="TopRank" type="Label" parent="M2_3" unique_id=1724076508]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_3" unique_id=1383995645]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
 [node name="M2_4" type="TextureRect" parent="." unique_id=1771852717]
 layout_mode = 0
 offset_left = 262.0
@@ -227,6 +487,32 @@ offset_right = 310.0
 offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_umeos")
+
+[node name="TopRank" type="Label" parent="M2_4" unique_id=247331434]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_4" unique_id=834647551]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
 
 [node name="M2_5" type="TextureRect" parent="." unique_id=605487667]
 layout_mode = 0
@@ -237,6 +523,32 @@ offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3haw8")
 
+[node name="TopRank" type="Label" parent="M2_5" unique_id=1786131154]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_5" unique_id=954981362]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M2_6" type="TextureRect" parent="." unique_id=574071052]
 layout_mode = 0
 offset_left = 370.0
@@ -246,6 +558,32 @@ offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_m37ob")
 
+[node name="TopRank" type="Label" parent="M2_6" unique_id=23993618]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_6" unique_id=1270647438]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.7294118, 0.18431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M2_7" type="TextureRect" parent="." unique_id=1586329089]
 layout_mode = 0
 offset_left = 424.0
@@ -254,6 +592,32 @@ offset_right = 472.0
 offset_bottom = 164.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_uaue4")
+
+[node name="TopRank" type="Label" parent="M2_7" unique_id=1232548852]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M2_7" unique_id=834218774]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1
 
 [node name="Mode3" type="Label" parent="." unique_id=1348116352]
 layout_mode = 0
@@ -273,6 +637,32 @@ offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_ku6mw")
 
+[node name="TopRank" type="Label" parent="M3_1" unique_id=575078320]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_1" unique_id=1556726323]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "A"
+vertical_alignment = 1
+
 [node name="M3_2" type="TextureRect" parent="." unique_id=335533920]
 layout_mode = 0
 offset_left = 154.0
@@ -281,6 +671,32 @@ offset_right = 202.0
 offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_s1acr")
+
+[node name="TopRank" type="Label" parent="M3_2" unique_id=86551519]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_2" unique_id=742238047]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "7"
+vertical_alignment = 1
 
 [node name="M3_3" type="TextureRect" parent="." unique_id=851331126]
 layout_mode = 0
@@ -291,6 +707,32 @@ offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_o0m5j")
 
+[node name="TopRank" type="Label" parent="M3_3" unique_id=316969591]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_3" unique_id=440342468]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "10"
+vertical_alignment = 1
+
 [node name="M3_4" type="TextureRect" parent="." unique_id=524563194]
 layout_mode = 0
 offset_left = 262.0
@@ -299,6 +741,32 @@ offset_right = 310.0
 offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_kdqv6")
+
+[node name="TopRank" type="Label" parent="M3_4" unique_id=1671929941]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_4" unique_id=118092148]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "K"
+vertical_alignment = 1
 
 [node name="M3_5" type="TextureRect" parent="." unique_id=844552237]
 layout_mode = 0
@@ -309,6 +777,32 @@ offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_wu13h")
 
+[node name="TopRank" type="Label" parent="M3_5" unique_id=545454761]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_5" unique_id=1514502760]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M3_6" type="TextureRect" parent="." unique_id=384346828]
 layout_mode = 0
 offset_left = 370.0
@@ -318,6 +812,32 @@ offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_oqomc")
 
+[node name="TopRank" type="Label" parent="M3_6" unique_id=1740400948]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_6" unique_id=1840820445]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "3"
+vertical_alignment = 1
+
 [node name="M3_7" type="TextureRect" parent="." unique_id=305883068]
 layout_mode = 0
 offset_left = 424.0
@@ -326,3 +846,29 @@ offset_right = 472.0
 offset_bottom = 236.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_i1j4o")
+
+[node name="TopRank" type="Label" parent="M3_7" unique_id=2011512397]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1
+
+[node name="BottomRank" type="Label" parent="M3_7" unique_id=1317854143]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 44.0
+offset_bottom = 67.0
+rotation = 3.1415927
+pivot_offset = Vector2(8, 7.5)
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_override_font_sizes/font_size = 13
+text = "2"
+vertical_alignment = 1

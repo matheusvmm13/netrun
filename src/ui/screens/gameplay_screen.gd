@@ -21,6 +21,7 @@ var _pay_scrape_open := false
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
+		_board.set_selection(initial_selection)
 		return
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
@@ -61,14 +62,13 @@ func selected_instances() -> Array:
 
 func _on_selection_changed(uids: Array[int]) -> void:
 	_rail.show_preview(HandPreview.build(sample["job"], target(), selected_instances()))
-	var level: LevelState = sample["level"]
 	_refresh_pad(uids.size())
 	_link_focus()
 
 
 func _refresh_pad(selected_count: int) -> void:
 	var level: LevelState = sample["level"]
-	_pad.set_state(selected_count, level.runs_left, level.discards_left, level.runs_total, sample["discards_total"], _pay_scrape_open)
+	_pad.set_state(selected_count, level.runs_left, level.discards_left, _pay_scrape_open)
 
 
 ## Mockup of the moment the Pay Scrape prompt opens: the run is already committed, so one run is spent and Run and Discard are

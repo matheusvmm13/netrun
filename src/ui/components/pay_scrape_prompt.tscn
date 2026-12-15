@@ -26,13 +26,15 @@ offset_bottom = 104.0
 theme_type_variation = &"BoxPlateGold"
 
 [node name="Header" type="Label" parent="Slide" unique_id=1093205837]
+texture_filter = 2
 layout_mode = 0
 offset_left = 19.0
-offset_top = 4.0
+offset_top = 2.0
 offset_right = 109.0
-offset_bottom = 18.0
+offset_bottom = 17.0
 theme_type_variation = &"LabelDisplay"
 text = "PAY SCRAPE?"
+vertical_alignment = 1
 
 [node name="HeaderRule" type="ColorRect" parent="Slide" unique_id=1654872045]
 layout_mode = 0
@@ -77,21 +79,25 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row1" unique_id=1981362066]
+texture_filter = 2
 layout_mode = 0
 offset_left = 31.0
-offset_top = 3.0
+offset_top = 1.0
 offset_right = 91.0
-offset_bottom = 17.0
+offset_bottom = 15.0
 text = "Tripwire"
+vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Slide/Row1" unique_id=11416804]
+texture_filter = 2
 layout_mode = 0
 offset_left = 98.0
-offset_top = 3.0
+offset_top = 1.0
 offset_right = 146.0
-offset_bottom = 17.0
+offset_bottom = 15.0
 theme_type_variation = &"LabelTeal"
 text = "-40 pts"
+vertical_alignment = 1
 
 [node name="SubA" type="TextureRect" parent="Slide/Row1" unique_id=1772271469]
 layout_mode = 0
@@ -135,21 +141,25 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row2" unique_id=1175542271]
+texture_filter = 2
 layout_mode = 0
 offset_left = 31.0
-offset_top = 3.0
+offset_top = 1.0
 offset_right = 91.0
-offset_bottom = 17.0
+offset_bottom = 15.0
 text = "Tarpit"
+vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Slide/Row2" unique_id=1116194482]
+texture_filter = 2
 layout_mode = 0
 offset_left = 98.0
-offset_top = 3.0
+offset_top = 1.0
 offset_right = 146.0
-offset_bottom = 17.0
+offset_bottom = 15.0
 theme_type_variation = &"LabelTeal"
 text = "-50 pts"
+vertical_alignment = 1
 
 [node name="Crate" type="TextureRect" parent="Slide/Row2" unique_id=843024614]
 layout_mode = 0
@@ -170,50 +180,59 @@ mouse_filter = 2
 theme_type_variation = &"BoxChipCrimson"
 
 [node name="Code" type="Label" parent="Slide/Row2/SubA" unique_id=461602725]
+texture_filter = 2
 layout_mode = 0
-offset_top = 2.0
 offset_right = 17.0
-offset_bottom = 16.0
+offset_bottom = 14.0
 theme_type_variation = &"LabelDisplay"
 text = "10"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="NetLabel" type="Label" parent="Slide" unique_id=62631426]
+texture_filter = 2
 layout_mode = 0
 offset_left = 8.0
-offset_top = 59.0
+offset_top = 57.0
 offset_right = 68.0
-offset_bottom = 69.0
+offset_bottom = 67.0
 theme_type_variation = &"LabelCaption"
 text = "NET SCORE"
+vertical_alignment = 1
 
 [node name="NetValue" type="Label" parent="Slide" unique_id=1281426777]
+texture_filter = 2
 layout_mode = 0
 offset_left = 8.0
-offset_top = 67.0
+offset_top = 65.0
 offset_right = 88.0
-offset_bottom = 81.0
+offset_bottom = 80.0
 theme_type_variation = &"LabelDisplay"
 text = "300"
+vertical_alignment = 1
 
 [node name="RunsLeft" type="Label" parent="Slide" unique_id=630283871]
+texture_filter = 2
 layout_mode = 0
 offset_left = 100.0
-offset_top = 5.0
+offset_top = 3.0
 offset_right = 194.0
-offset_bottom = 19.0
+offset_bottom = 17.0
 theme_type_variation = &"LabelSecondary"
 text = "RUNS LEFT 2"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Breach" type="Label" parent="Slide" unique_id=1642074744]
+texture_filter = 2
 layout_mode = 0
 offset_left = 108.0
-offset_top = 67.0
+offset_top = 65.0
 offset_right = 194.0
-offset_bottom = 81.0
+offset_bottom = 80.0
 theme_type_variation = &"LabelDisplayLime"
 text = "BREACH +120"
+vertical_alignment = 1
 
 [node name="PayAndScore" type="Button" parent="Slide" unique_id=1036713781]
 layout_mode = 0
@@ -243,13 +262,15 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="BreachCaption" type="Label" parent="Slide" unique_id=1375046147]
+texture_filter = 2
 layout_mode = 0
 offset_left = 108.0
-offset_top = 59.0
+offset_top = 57.0
 offset_right = 194.0
-offset_bottom = 69.0
+offset_bottom = 67.0
 theme_type_variation = &"LabelCaption"
 text = "DATABASE"
+vertical_alignment = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=142826430]
 libraries/ = ExtResource("6_oor4x")

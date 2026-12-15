@@ -2,7 +2,7 @@
 class_name TipSource
 extends Control
 ## Makes its parent a tooltip source: hover or keyboard focus shows the GameTooltip (group "game_tooltip"),
-## leaving or losing focus hides it. It covers the parent, shows a focus ring (cards rise on hover instead) and forwards click or accept to the parent.
+## leaving or losing focus hides it. It covers the parent, shows a focus ring and forwards click or accept to the parent.
 
 enum Kind { AUTO, DAEMON }
 
@@ -18,12 +18,26 @@ var _focused := false
 
 func _ready() -> void:
 	_ring.visible = false
+	if get_parent() is DatabaseNode:
+		# Overlay the target corners exactly; frost means focus, gold means targeted.
+		_ring.theme_type_variation = &"BoxRingFocus"
+		_ring.z_index = 1
+		_ring.offset_left = -4
+		_ring.offset_top = -4
+		_ring.offset_right = 4
+		_ring.offset_bottom = 4
 	if Engine.is_editor_hint():
 		return
 	mouse_entered.connect(func(): _set_state(true, _focused))
 	mouse_exited.connect(func(): _set_state(false, _focused))
 	focus_entered.connect(func(): _set_state(_hovered, true))
 	focus_exited.connect(func(): _set_state(_hovered, false))
+
+
+## Keep the old pointer target while drawing the focus corners around the raised card.
+func set_overhang(height: float) -> void:
+	offset_bottom = height
+	_ring.offset_bottom = 1.0 - height
 
 
 func content() -> Dictionary:
@@ -48,7 +62,7 @@ func _set_state(hovered: bool, focused: bool) -> void:
 	_hovered = hovered
 	_focused = focused
 	var card := get_parent() as CardView
-	_ring.visible = focused or (hovered and card == null)
+	_ring.visible = focused or hovered
 	if card != null:
 		card.set_peek(hovered or focused)
 	var tip := get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip
