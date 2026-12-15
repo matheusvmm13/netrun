@@ -47,11 +47,35 @@ func test_gameplay_screen_is_a_room_between_two_rails_over_a_cropped_hand() -> v
 	assert_vector(screen.get_node("Room").size).is_equal(Vector2(480, 270))
 
 
-func test_pay_scrape_prompt_is_200_by_92() -> void:
+func test_pay_scrape_prompt_is_200_by_104() -> void:
 	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
-	assert_vector(prompt.size).is_equal(Vector2(200, 92))
+	assert_vector(prompt.size).is_equal(Vector2(200, 104))
 	var anim := prompt.get_node("AnimationPlayer") as AnimationPlayer
 	assert_bool(anim.has_animation(&"open")).is_true()
+
+
+func test_pay_scrape_prompt_shows_each_ice_cost_on_its_own_row_with_shield_icons() -> void:
+	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
+	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("40")
+	assert_str((prompt.get_node("Slide/Row2/Cost") as Label).text).is_equal("50")
+	for row in ["Row1", "Row2"]:
+		assert_bool(prompt.get_node("Slide/%s/IceMini" % row) is TextureRect).is_true()
+	assert_str((prompt.get_node("Slide/Breach") as Label).text).is_equal("BREACH +120")
+
+
+func test_databases_stand_on_the_shelf_with_a_contact_shadow() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
+	add_child(screen)
+	await get_tree().process_frame
+	var shelf := screen.get_node("Shelf") as TextureRect
+	for name in ["Database1", "Database2"]:
+		var db := screen.get_node("NodeZone/" + name) as DatabaseNode
+		var art := db.get_node("Art") as TextureRect
+		var feet := art.get_global_rect().end.y
+		assert_float(feet).is_between(shelf.global_position.y, shelf.global_position.y + 4.0)
+		assert_float(db.global_position.x).is_greater_equal(shelf.global_position.x)
+		assert_float(db.get_global_rect().end.x).is_less_equal(shelf.get_global_rect().end.x)
+		assert_bool((db.get_node("Shadow") as TextureRect).visible).is_true()
 
 
 func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> void:
@@ -67,7 +91,9 @@ func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> voi
 	assert_bool(card.get_node("Shadow").visible).is_true()
 	card.special_index = 2
 	assert_bool(card.get_node("Shadow").visible).is_false()
+	assert_bool(card.get_node("Cast").visible).is_true()
 	card.mini = true
+	assert_bool(card.get_node("Cast").visible).is_false()
 	assert_vector(card.size).is_equal(Vector2(32, 45))
 	card.queue_free()
 

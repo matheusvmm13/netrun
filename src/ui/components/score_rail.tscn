@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ckxvbjyk4oh4u"]
 
 [ext_resource type="Script" uid="uid://6rev1e1y8qqn" path="res://src/ui/components/score_rail.gd" id="1_kognl"]
+[ext_resource type="Texture2D" uid="uid://dw38gm1kdt0q1" path="res://assets/ui/frames/ui_rail_left_88x270.png" id="2_v8na0"]
 [ext_resource type="Texture2D" uid="uid://7xseld5a8jri" path="res://assets/ui/frames/ui_target_plate_80x38.png" id="4_efum8"]
 
 [node name="ScoreRail" type="Control" unique_id=1592631504]
@@ -11,20 +12,12 @@ offset_right = 88.0
 offset_bottom = 270.0
 script = ExtResource("1_kognl")
 
-[node name="Bg" type="ColorRect" parent="." unique_id=2053529492]
+[node name="Bg" type="TextureRect" parent="." unique_id=1053795411]
 layout_mode = 0
 offset_right = 88.0
 offset_bottom = 270.0
 mouse_filter = 2
-color = Color(0.15294118, 0.10980392, 0.08235294, 1)
-
-[node name="Edge" type="ColorRect" parent="." unique_id=1309637087]
-layout_mode = 0
-offset_left = 87.0
-offset_right = 88.0
-offset_bottom = 270.0
-mouse_filter = 2
-color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+texture = ExtResource("2_v8na0")
 
 [node name="ServerName" type="Label" parent="." unique_id=1057463055]
 layout_mode = 0
@@ -73,30 +66,40 @@ theme_type_variation = &"LabelSlam"
 text = "520"
 horizontal_alignment = 1
 
+[node name="ScorePlate" type="Panel" parent="." unique_id=385942014]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 102.0
+offset_right = 84.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
 [node name="ScoreCaption" type="Label" parent="." unique_id=1856781204]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 107.0
-offset_right = 65.0
-offset_bottom = 121.0
+offset_left = 9.0
+offset_top = 111.0
+offset_right = 49.0
+offset_bottom = 125.0
 theme_type_variation = &"LabelCaption"
 text = "SCORE"
 
 [node name="ScoreValue" type="Label" parent="." unique_id=330274489]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 117.0
-offset_right = 85.0
-offset_bottom = 131.0
+offset_left = 30.0
+offset_top = 109.0
+offset_right = 80.0
+offset_bottom = 123.0
 theme_type_variation = &"LabelDisplay"
 text = "240"
+horizontal_alignment = 2
 
 [node name="Hand" type="Control" parent="." unique_id=2025921966]
 anchors_preset = 0
 offset_left = 4.0
-offset_top = 150.0
+offset_top = 136.0
 offset_right = 84.0
-offset_bottom = 196.0
+offset_bottom = 182.0
 mouse_filter = 2
 
 [node name="Plate" type="Panel" parent="Hand" unique_id=859688217]

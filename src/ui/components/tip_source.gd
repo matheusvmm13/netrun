@@ -2,7 +2,7 @@
 class_name TipSource
 extends Control
 ## Makes its parent a tooltip source: hover or keyboard focus shows the GameTooltip (group "game_tooltip"),
-## leaving or losing focus hides it. It covers the parent, shows a focus ring and forwards click or accept to the parent.
+## leaving or losing focus hides it. It covers the parent, shows a focus ring (cards rise on hover instead) and forwards click or accept to the parent.
 
 enum Kind { AUTO, DAEMON }
 
@@ -47,8 +47,8 @@ func content() -> Dictionary:
 func _set_state(hovered: bool, focused: bool) -> void:
 	_hovered = hovered
 	_focused = focused
-	_ring.visible = focused
 	var card := get_parent() as CardView
+	_ring.visible = focused or (hovered and card == null)
 	if card != null:
 		card.set_peek(hovered or focused)
 	var tip := get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip

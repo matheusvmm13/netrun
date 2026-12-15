@@ -169,8 +169,20 @@ func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Defense 180")
 	assert_bool(tip.tip_rect().intersects(source.get_global_rect())).is_false()
 	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_false()
+	assert_bool((source.get_node("FocusRing") as Control).visible).is_true()
 	source.mouse_exited.emit()
 	assert_bool(tip.is_showing()).is_false()
+	assert_bool((source.get_node("FocusRing") as Control).visible).is_false()
+
+
+func test_hovering_a_card_raises_it_without_a_ring() -> void:
+	var screen := await _open_screen()
+	var board := screen.get_node("Board") as HandBoard
+	var source := board.tip_of(board.hand_cards()[0]) as TipSource
+	source.mouse_entered.emit()
+	assert_bool((source.get_node("FocusRing") as Control).visible).is_false()
+	assert_bool((source.get_parent() as CardView).peeking).is_true()
+	source.mouse_exited.emit()
 
 
 func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:

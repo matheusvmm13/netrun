@@ -48,6 +48,7 @@ var peeking := false
 
 @onready var _face: TextureRect = $Face
 @onready var _shadow: ColorRect = $Shadow
+@onready var _cast: TextureRect = $Cast
 
 
 func _ready() -> void:
@@ -81,6 +82,7 @@ func _refresh() -> void:
 	_face.size = cell
 	_shadow.size = Vector2(44, 66)
 	_shadow.visible = is_rare() and not mini
+	_cast.visible = not mini
 
 
 func set_peek(on: bool) -> void:

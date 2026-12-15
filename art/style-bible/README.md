@@ -86,7 +86,20 @@ the same rack sprite recolored (teal screens, rose lamps, frost rims) inside an 
 by silhouette and markings as well as color; an open Database has none of these. The left rail holds only the Main Server name, the target,
 the current score and a compartmented plate with the hand name and Points x Mult; the right rail holds creds, a small RAM readout, small
 Daemon slots, quiet Run/Discard and the deck. `HandBoard` keeps the selected row over a hand cropped by the bottom of the screen
-(`tests/ui/hand_board_test.gd`). The pay prompt (`gameplay_pay_scrape`) is unchanged and still lists each ICE cost on its own row.
+(`tests/ui/hand_board_test.gd`). The pay prompt (`gameplay_pay_scrape`) still lists each ICE cost on its own row.
+
+### Polish pass (`tools/art/build_in_pc.py`)
+
+- **Room and depth**: the back wall has bays, a faint violet glow behind the face and a baseboard; the Databases stand on a lit shelf drawn over the face
+  (`bg_in_pc_shelf_248x21.png`) with a dithered contact shadow under each one. The shelf front carries the name strips, so nothing floats.
+- **Rails**: both rails are one piece of chrome (`ui_rail_*`): a lit edge toward the room, rivets, a dither shadow cast onto the room, and every block
+  on a plate on the same 4 px rhythm (creds, RAM and Daemons module, actions, deck on the right; name, target, score plate and hand plate on the left).
+- **Counters**: Run and Discard show what is left as pips under the button (lime and amber lit, dark when spent) instead of badges over the label; the
+  deck count straddles the deck's top edge; the selection counter is a tab beside the row that turns lime at 5/5 and flashes amber on a rejected pick.
+- **Cards and slots**: every card has a dither drop shadow (`ui_card_cast_50x72.png`); empty selected slots are dashed outlines (`ui_card_slot_48x68.png`).
+- **Feedback**: cards rise on hover and focus; Databases and Daemons show the focus ring on hover as well as keyboard focus.
+- **Pay Scrape**: shield icons replace the placeholder squares, each row sits in a well, Net score and Breach are two aligned stat blocks and the room
+  behind is dimmed with a 1-in-4 dither (`ui_scrim_336x134.png`), all on the 17-color palette without alpha.
 
 ## Card faces (second feedback)
 
@@ -97,7 +110,7 @@ so rarity never depends on color alone. Effect text stays in the tooltip. `tests
 
 ## Placeholders that Stage 1 to 3 replace
 
-- The 12x12 ICE mini sprite in the pay prompt and the subroutine code chips (ICE tiles show a numbered chip for subroutines that have no icon yet) are placeholders.
+- The subroutine icon and code chip in the pay prompt (ICE tiles show a numbered chip for subroutines that have no icon yet) are placeholders.
 - Database node art and the protection aura are scripted placeholders; the three ICE qualification sprites are not used by the gameplay screen any more.
 - The Database defense number sits on a small plate over the lower right corner of the node art because the 60 px name strip cannot hold both.
 - Special card emblems reuse the 12x12 effect icons; larger hand-drawn or generated emblems are a Stage 2 decision.

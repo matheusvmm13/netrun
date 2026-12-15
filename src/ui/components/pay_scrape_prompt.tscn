@@ -1,36 +1,37 @@
 [gd_scene format=3 uid="uid://1l0423dyrkpo"]
 
 [ext_resource type="Script" uid="uid://bpr8677qmva46" path="res://src/ui/components/pay_scrape_prompt.gd" id="1_4mx65"]
+[ext_resource type="Texture2D" uid="uid://d2eh7xc1n8bn2" path="res://assets/ui/icons/ui_icon_shield_9x9.png" id="2_4mx65"]
 [ext_resource type="Texture2D" uid="uid://dlvk88wur321j" path="res://assets/ui/icons/ui_icon_coin_7x7.png" id="2_cy7k8"]
 [ext_resource type="Texture2D" uid="uid://dc4lolc43jxbh" path="res://assets/ui/icons/ui_icon_sub_shred_11x11.png" id="4_p5pr1"]
 [ext_resource type="Texture2D" uid="uid://csytikqee7yeq" path="res://assets/ui/icons/ui_icon_crate_9x9.png" id="5_yhxst"]
 [ext_resource type="AnimationLibrary" uid="uid://dqeeydpnr4cu7" path="res://src/ui/components/pay_scrape_prompt_anims.tres" id="6_oor4x"]
 
 [node name="PayScrapePrompt" type="Control" unique_id=697699192]
-custom_minimum_size = Vector2(200, 92)
+custom_minimum_size = Vector2(200, 104)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 200.0
-offset_bottom = 92.0
+offset_bottom = 104.0
 script = ExtResource("1_4mx65")
 
 [node name="Slide" type="Control" parent="." unique_id=1115258669]
 anchors_preset = 0
 offset_right = 200.0
-offset_bottom = 92.0
+offset_bottom = 104.0
 
 [node name="Frame" type="Panel" parent="Slide" unique_id=723809442]
 layout_mode = 0
 offset_right = 200.0
-offset_bottom = 92.0
+offset_bottom = 104.0
 theme_type_variation = &"BoxPlateGold"
 
 [node name="Header" type="Label" parent="Slide" unique_id=1093205837]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 3.0
-offset_right = 126.0
-offset_bottom = 17.0
+offset_left = 19.0
+offset_top = 4.0
+offset_right = 109.0
+offset_bottom = 18.0
 theme_type_variation = &"LabelDisplay"
 text = "PAY SCRAPE?"
 
@@ -46,195 +47,228 @@ color = Color(0.39607844, 0.4392157, 0.5529412, 1)
 [node name="Row1" type="Control" parent="Slide" unique_id=1748790964]
 anchors_preset = 0
 offset_left = 6.0
-offset_top = 20.0
+offset_top = 22.0
 offset_right = 194.0
-offset_bottom = 34.0
+offset_bottom = 38.0
+
+[node name="Well" type="Panel" parent="Slide/Row1" unique_id=1904212573]
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
 
 [node name="Check" type="CheckBox" parent="Slide/Row1" unique_id=552814140]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 11.0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 13.0
+offset_bottom = 12.0
 focus_mode = 0
 button_pressed = true
 
-[node name="IceMini" type="ColorRect" parent="Slide/Row1" unique_id=1661001744]
+[node name="IceMini" type="TextureRect" parent="Slide/Row1" unique_id=1659725925]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 1.0
+offset_left = 17.0
+offset_top = 3.0
 offset_right = 26.0
-offset_bottom = 13.0
+offset_bottom = 12.0
 mouse_filter = 2
-color = Color(0.5137255, 0.09803922, 0.38039216, 1)
+texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row1" unique_id=1981362066]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 2.0
-offset_right = 96.0
-offset_bottom = 16.0
+offset_left = 31.0
+offset_top = 3.0
+offset_right = 91.0
+offset_bottom = 17.0
 text = "Tripwire"
 
 [node name="Coin" type="TextureRect" parent="Slide/Row1" unique_id=1951987856]
 layout_mode = 0
 offset_left = 98.0
-offset_top = 4.0
+offset_top = 5.0
 offset_right = 105.0
-offset_bottom = 11.0
+offset_bottom = 12.0
 mouse_filter = 2
 texture = ExtResource("2_cy7k8")
 
 [node name="Cost" type="Label" parent="Slide/Row1" unique_id=11416804]
 layout_mode = 0
 offset_left = 108.0
-offset_top = 2.0
-offset_right = 128.0
-offset_bottom = 16.0
+offset_top = 3.0
+offset_right = 132.0
+offset_bottom = 17.0
 theme_type_variation = &"LabelGold"
 text = "40"
 
 [node name="SubA" type="TextureRect" parent="Slide/Row1" unique_id=1772271469]
 layout_mode = 0
-offset_left = 136.0
-offset_top = 1.0
-offset_right = 147.0
-offset_bottom = 12.0
+offset_left = 150.0
+offset_top = 2.0
+offset_right = 161.0
+offset_bottom = 13.0
 mouse_filter = 2
 texture = ExtResource("4_p5pr1")
 
 [node name="Row2" type="Control" parent="Slide" unique_id=1640867872]
 anchors_preset = 0
 offset_left = 6.0
-offset_top = 34.0
+offset_top = 40.0
 offset_right = 194.0
-offset_bottom = 48.0
+offset_bottom = 56.0
+
+[node name="Well" type="Panel" parent="Slide/Row2" unique_id=2136304735]
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
 
 [node name="Check" type="CheckBox" parent="Slide/Row2" unique_id=471902798]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 11.0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 13.0
+offset_bottom = 12.0
 focus_mode = 0
 
-[node name="IceMini" type="ColorRect" parent="Slide/Row2" unique_id=18202226]
+[node name="IceMini" type="TextureRect" parent="Slide/Row2" unique_id=272094747]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 1.0
+offset_left = 17.0
+offset_top = 3.0
 offset_right = 26.0
-offset_bottom = 13.0
+offset_bottom = 12.0
 mouse_filter = 2
-color = Color(0.5137255, 0.09803922, 0.38039216, 1)
+texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row2" unique_id=1175542271]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 2.0
-offset_right = 96.0
-offset_bottom = 16.0
+offset_left = 31.0
+offset_top = 3.0
+offset_right = 91.0
+offset_bottom = 17.0
 text = "Tarpit"
 
 [node name="Coin" type="TextureRect" parent="Slide/Row2" unique_id=569009817]
 layout_mode = 0
 offset_left = 98.0
-offset_top = 4.0
+offset_top = 5.0
 offset_right = 105.0
-offset_bottom = 11.0
+offset_bottom = 12.0
 mouse_filter = 2
 texture = ExtResource("2_cy7k8")
 
 [node name="Cost" type="Label" parent="Slide/Row2" unique_id=1116194482]
 layout_mode = 0
 offset_left = 108.0
-offset_top = 2.0
-offset_right = 128.0
-offset_bottom = 16.0
+offset_top = 3.0
+offset_right = 132.0
+offset_bottom = 17.0
 theme_type_variation = &"LabelGold"
 text = "50"
 
-[node name="SubA" type="ColorRect" parent="Slide/Row2" unique_id=263297164]
-layout_mode = 0
-offset_left = 136.0
-offset_top = 1.0
-offset_right = 147.0
-offset_bottom = 12.0
-mouse_filter = 2
-color = Color(0.5137255, 0.09803922, 0.38039216, 1)
-
-[node name="Code" type="Label" parent="Slide/Row2/SubA" unique_id=12611602]
-layout_mode = 0
-offset_top = 1.0
-offset_right = 11.0
-offset_bottom = 15.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-text = "10"
-horizontal_alignment = 1
-
 [node name="Crate" type="TextureRect" parent="Slide/Row2" unique_id=843024614]
 layout_mode = 0
-offset_left = 152.0
-offset_top = 2.0
-offset_right = 161.0
-offset_bottom = 11.0
+offset_left = 171.0
+offset_top = 4.0
+offset_right = 180.0
+offset_bottom = 13.0
 mouse_filter = 2
 texture = ExtResource("5_yhxst")
 
+[node name="SubA" type="Panel" parent="Slide/Row2" unique_id=1825805797]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 1.0
+offset_right = 167.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme_type_variation = &"BoxChipCrimson"
+
+[node name="Code" type="Label" parent="Slide/Row2/SubA" unique_id=461602725]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 17.0
+offset_bottom = 16.0
+theme_type_variation = &"LabelDisplay"
+text = "10"
+horizontal_alignment = 1
+
 [node name="NetLabel" type="Label" parent="Slide" unique_id=62631426]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 51.0
-offset_right = 66.0
-offset_bottom = 65.0
+offset_left = 8.0
+offset_top = 59.0
+offset_right = 68.0
+offset_bottom = 69.0
 theme_type_variation = &"LabelCaption"
 text = "NET SCORE"
 
 [node name="NetValue" type="Label" parent="Slide" unique_id=1281426777]
 layout_mode = 0
-offset_left = 56.0
-offset_top = 48.0
-offset_right = 96.0
-offset_bottom = 62.0
+offset_left = 8.0
+offset_top = 67.0
+offset_right = 88.0
+offset_bottom = 81.0
 theme_type_variation = &"LabelDisplay"
 text = "300"
 
 [node name="RunsLeft" type="Label" parent="Slide" unique_id=630283871]
 layout_mode = 0
-offset_left = 118.0
-offset_top = 50.0
+offset_left = 100.0
+offset_top = 5.0
 offset_right = 194.0
-offset_bottom = 64.0
+offset_bottom = 19.0
 theme_type_variation = &"LabelSecondary"
 text = "RUNS LEFT 2"
 horizontal_alignment = 2
 
 [node name="Breach" type="Label" parent="Slide" unique_id=1642074744]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 61.0
-offset_right = 146.0
-offset_bottom = 75.0
-theme_type_variation = &"LabelLime"
-text = "DATABASE: BREACH +120"
+offset_left = 108.0
+offset_top = 67.0
+offset_right = 194.0
+offset_bottom = 81.0
+theme_type_variation = &"LabelDisplayLime"
+text = "BREACH +120"
 
 [node name="PayAndScore" type="Button" parent="Slide" unique_id=1036713781]
 layout_mode = 0
 offset_left = 6.0
-offset_top = 71.0
+offset_top = 82.0
 offset_right = 98.0
-offset_bottom = 90.0
+offset_bottom = 100.0
 theme_type_variation = &"ButtonGold"
 text = "PAY & SCORE"
 
 [node name="PayNothing" type="Button" parent="Slide" unique_id=1133848573]
 layout_mode = 0
 offset_left = 102.0
-offset_top = 71.0
+offset_top = 82.0
 offset_right = 194.0
-offset_bottom = 90.0
+offset_bottom = 100.0
 theme_type_variation = &"ButtonSage"
 text = "PAY NOTHING"
+
+[node name="HeaderIcon" type="TextureRect" parent="Slide" unique_id=917660303]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 5.0
+offset_right = 16.0
+offset_bottom = 14.0
+mouse_filter = 2
+texture = ExtResource("2_4mx65")
+
+[node name="BreachCaption" type="Label" parent="Slide" unique_id=1375046147]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 59.0
+offset_right = 194.0
+offset_bottom = 69.0
+theme_type_variation = &"LabelCaption"
+text = "DATABASE"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=142826430]
 libraries/ = ExtResource("6_oor4x")

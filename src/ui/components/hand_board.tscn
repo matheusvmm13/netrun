@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://blypcds5uygy3"]
 
 [ext_resource type="Script" uid="uid://dohve48anv4as" path="res://src/ui/components/hand_board.gd" id="1_x8anu"]
+[ext_resource type="Texture2D" uid="uid://cv7o8ee2ki0fd" path="res://assets/ui/frames/ui_card_slot_48x68.png" id="2_iblx8"]
 [ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_y3scr"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_iblx8"]
 
@@ -19,60 +20,69 @@ offset_right = 336.0
 offset_bottom = 136.0
 mouse_filter = 2
 
-[node name="Slot1" type="Panel" parent="Slots" unique_id=63878141]
+[node name="Slot1" type="TextureRect" parent="Slots" unique_id=815435943]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 4.0
 offset_right = 92.0
 offset_bottom = 72.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+texture = ExtResource("2_iblx8")
 
-[node name="Slot2" type="Panel" parent="Slots" unique_id=529029363]
+[node name="Slot2" type="TextureRect" parent="Slots" unique_id=1834243095]
 layout_mode = 0
 offset_left = 94.0
 offset_top = 4.0
 offset_right = 142.0
 offset_bottom = 72.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+texture = ExtResource("2_iblx8")
 
-[node name="Slot3" type="Panel" parent="Slots" unique_id=73434697]
+[node name="Slot3" type="TextureRect" parent="Slots" unique_id=1556437728]
 layout_mode = 0
 offset_left = 144.0
 offset_top = 4.0
 offset_right = 192.0
 offset_bottom = 72.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+texture = ExtResource("2_iblx8")
 
-[node name="Slot4" type="Panel" parent="Slots" unique_id=1967287323]
+[node name="Slot4" type="TextureRect" parent="Slots" unique_id=1210322482]
 layout_mode = 0
 offset_left = 194.0
 offset_top = 4.0
 offset_right = 242.0
 offset_bottom = 72.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+texture = ExtResource("2_iblx8")
 
-[node name="Slot5" type="Panel" parent="Slots" unique_id=1369329704]
+[node name="Slot5" type="TextureRect" parent="Slots" unique_id=1985101528]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 4.0
 offset_right = 292.0
 offset_bottom = 72.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+texture = ExtResource("2_iblx8")
+
+[node name="CountTab" type="Panel" parent="." unique_id=1504980904]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 31.0
+offset_right = 38.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
 
 [node name="Count" type="Label" parent="." unique_id=1763749318]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 33.0
+offset_left = 8.0
+offset_top = 34.0
 offset_right = 38.0
-offset_bottom = 47.0
+offset_bottom = 48.0
 theme_type_variation = &"LabelCaption"
 text = "0/5"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
 [node name="Cards" type="Control" parent="." unique_id=1566145256]
 anchors_preset = 0

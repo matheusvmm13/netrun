@@ -61,7 +61,7 @@ func selected_instances() -> Array:
 func _on_selection_changed(uids: Array[int]) -> void:
 	_rail.show_preview(HandPreview.build(sample["job"], target(), selected_instances()))
 	var level: LevelState = sample["level"]
-	_pad.set_state(uids.size(), level.runs_left, level.discards_left)
+	_pad.set_state(uids.size(), level.runs_left, level.discards_left, level.runs_total, sample["discards_total"])
 	_link_focus()
 
 

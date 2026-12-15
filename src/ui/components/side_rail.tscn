@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bgcqqsefvsasb"]
 
 [ext_resource type="Texture2D" uid="uid://dr7qalc27c4mh" path="res://assets/ui/icons/ui_icon_coin_9x9.png" id="1_h1swg"]
+[ext_resource type="Texture2D" uid="uid://dye7fnwf3pske" path="res://assets/ui/frames/ui_rail_right_56x270.png" id="1_kjy38"]
 [ext_resource type="Texture2D" uid="uid://cyp6nkc274ed2" path="res://assets/ui/icons/ui_icon_gear_12x12.png" id="2_1oljv"]
 [ext_resource type="Texture2D" uid="uid://b2ofxfdupyl0t" path="res://assets/ui/icons/ui_ram_pip_filled_5x5.png" id="3_1oljv"]
 [ext_resource type="Texture2D" uid="uid://d1y4hd44xmnnf" path="res://assets/ui/icons/ui_ram_pip_empty_5x5.png" id="4_kjy38"]
@@ -18,26 +19,28 @@ anchors_preset = 0
 offset_right = 56.0
 offset_bottom = 270.0
 
-[node name="Bg" type="ColorRect" parent="." unique_id=1402197970]
+[node name="Bg" type="TextureRect" parent="." unique_id=1995613085]
 layout_mode = 0
 offset_right = 56.0
 offset_bottom = 270.0
 mouse_filter = 2
-color = Color(0.15294118, 0.10980392, 0.08235294, 1)
+texture = ExtResource("1_kjy38")
 
-[node name="Edge" type="ColorRect" parent="." unique_id=1224856837]
+[node name="CredsPlate" type="Panel" parent="." unique_id=201554073]
 layout_mode = 0
-offset_right = 1.0
-offset_bottom = 270.0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 20.0
 mouse_filter = 2
-color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+theme_type_variation = &"BoxWell"
 
 [node name="Creds" type="HBoxContainer" parent="." unique_id=1780382620]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 6.0
-offset_right = 37.0
-offset_bottom = 20.0
+offset_left = 9.0
+offset_top = 5.0
+offset_right = 35.0
+offset_bottom = 23.0
 
 [node name="Coin" type="TextureRect" parent="Creds" unique_id=1204390810]
 custom_minimum_size = Vector2(9, 9)
@@ -50,6 +53,15 @@ texture = ExtResource("1_h1swg")
 layout_mode = 2
 theme_type_variation = &"LabelDisplayGold"
 text = "12"
+
+[node name="Module" type="Panel" parent="." unique_id=396819719]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 24.0
+offset_right = 53.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
 
 [node name="Gear" type="Button" parent="." unique_id=316196747]
 custom_minimum_size = Vector2(16, 16)
@@ -65,25 +77,25 @@ icon_alignment = 1
 
 [node name="RamBlock" type="Control" parent="." unique_id=872956688]
 anchors_preset = 0
-offset_left = 7.0
-offset_top = 26.0
-offset_right = 51.0
-offset_bottom = 34.0
+offset_left = 9.0
+offset_top = 29.0
+offset_right = 49.0
+offset_bottom = 37.0
 
 [node name="Title" type="Label" parent="RamBlock" unique_id=2018122778]
 layout_mode = 0
-offset_top = 1.0
-offset_right = 20.0
-offset_bottom = 15.0
+offset_right = 18.0
+offset_bottom = 14.0
 theme_type_variation = &"LabelCaption"
 text = "RAM"
 
 [node name="Pips" type="HBoxContainer" parent="RamBlock" unique_id=693631714]
 layout_mode = 0
-offset_left = 21.0
+offset_left = 23.0
 offset_top = 1.0
-offset_right = 44.0
-offset_bottom = 6.0
+offset_right = 42.0
+offset_bottom = 7.0
+theme_override_constants/separation = 2
 
 [node name="Pip1" type="TextureRect" parent="RamBlock/Pips" unique_id=541109623]
 layout_mode = 2
@@ -102,10 +114,10 @@ texture = ExtResource("4_kjy38")
 
 [node name="DaemonSlot1" type="Control" parent="." unique_id=446423607]
 anchors_preset = 0
-offset_left = 17.0
-offset_top = 40.0
-offset_right = 39.0
-offset_bottom = 62.0
+offset_left = 18.0
+offset_top = 42.0
+offset_right = 40.0
+offset_bottom = 64.0
 
 [node name="Frame" type="ColorRect" parent="DaemonSlot1" unique_id=255129147]
 layout_mode = 0
@@ -141,10 +153,10 @@ entry_id = &"cache_line"
 
 [node name="DaemonSlot2" type="Control" parent="." unique_id=615208483]
 anchors_preset = 0
-offset_left = 17.0
-offset_top = 66.0
-offset_right = 39.0
-offset_bottom = 88.0
+offset_left = 18.0
+offset_top = 68.0
+offset_right = 40.0
+offset_bottom = 90.0
 
 [node name="Frame" type="ColorRect" parent="DaemonSlot2" unique_id=938925813]
 layout_mode = 0
@@ -180,10 +192,10 @@ entry_id = &"laundromat"
 
 [node name="DaemonSlot3" type="Control" parent="." unique_id=912061499]
 anchors_preset = 0
-offset_left = 17.0
-offset_top = 92.0
-offset_right = 39.0
-offset_bottom = 114.0
+offset_left = 18.0
+offset_top = 94.0
+offset_right = 40.0
+offset_bottom = 116.0
 
 [node name="Well" type="Panel" parent="DaemonSlot3" unique_id=1754518642]
 layout_mode = 0
@@ -203,22 +215,22 @@ texture = ExtResource("8_k3fpu")
 
 [node name="Actions" parent="." unique_id=1596932395 instance=ExtResource("9_hfwyi")]
 layout_mode = 0
-offset_top = 128.0
+offset_top = 124.0
 
 [node name="Deck" parent="." unique_id=64450085 instance=ExtResource("10_dsxs3")]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 192.0
-offset_right = 52.0
-offset_bottom = 260.0
+offset_left = 5.0
+offset_top = 194.0
+offset_right = 53.0
+offset_bottom = 262.0
 kind = 2
 
 [node name="DeckCount" type="Panel" parent="." unique_id=400638354]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 185.0
-offset_right = 52.0
-offset_bottom = 196.0
+offset_left = 19.0
+offset_top = 189.0
+offset_right = 39.0
+offset_bottom = 200.0
 mouse_filter = 2
 theme_type_variation = &"BoxPlate"
 

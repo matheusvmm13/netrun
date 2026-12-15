@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://yb1551ie8sm2" path="res://assets/nodes/node_database_t1_40x30.png" id="2_46036"]
 [ext_resource type="SpriteFrames" uid="uid://cotq37ll1dpha" path="res://assets/nodes/node_database_aura_frames.tres" id="2_hcwm8"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_46036"]
+[ext_resource type="Texture2D" uid="uid://q6kicwn5c0do" path="res://assets/nodes/node_database_shadow_46x4.png" id="3_wmae7"]
 [ext_resource type="Texture2D" uid="uid://d2eh7xc1n8bn2" path="res://assets/ui/icons/ui_icon_shield_9x9.png" id="4_wmae7"]
 
 [node name="DatabaseNode" type="Control" unique_id=2111643035]
@@ -20,6 +21,15 @@ position = Vector2(32, 21)
 sprite_frames = ExtResource("2_hcwm8")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Shadow" type="TextureRect" parent="." unique_id=1686410325]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 34.0
+offset_right = 55.0
+offset_bottom = 38.0
+mouse_filter = 2
+texture = ExtResource("3_wmae7")
 
 [node name="Art" type="TextureRect" parent="." unique_id=244898638]
 layout_mode = 0

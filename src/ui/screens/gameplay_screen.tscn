@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bqk2elyxqqba6" path="res://src/ui/screens/gameplay_screen.gd" id="2_8vshs"]
 [ext_resource type="Texture2D" uid="uid://b7i1s22mybb6s" path="res://assets/bg/bg_in_pc_room_480x270.png" id="3_j0mdi"]
 [ext_resource type="SpriteFrames" uid="uid://cu2y1l7nycp5s" path="res://assets/bg/bg_server_face_frames.tres" id="4_awkxm"]
+[ext_resource type="Texture2D" uid="uid://cnvnr7fphjt81" path="res://assets/bg/bg_in_pc_shelf_248x21.png" id="5_6l1bq"]
 [ext_resource type="PackedScene" uid="uid://ed216kp23bdw" path="res://src/ui/components/database_node.tscn" id="7_tkrgs"]
 [ext_resource type="PackedScene" uid="uid://blypcds5uygy3" path="res://src/ui/components/hand_board.tscn" id="11_rj8n6"]
 [ext_resource type="PackedScene" uid="uid://ckxvbjyk4oh4u" path="res://src/ui/components/score_rail.tscn" id="12_wgqwb"]
@@ -27,10 +28,19 @@ mouse_filter = 2
 texture = ExtResource("3_j0mdi")
 
 [node name="Face" type="AnimatedSprite2D" parent="." unique_id=2020052505]
-position = Vector2(258, 70)
+position = Vector2(258, 52)
 sprite_frames = ExtResource("4_awkxm")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Shelf" type="TextureRect" parent="." unique_id=1487259178]
+layout_mode = 0
+offset_left = 134.0
+offset_top = 84.0
+offset_right = 382.0
+offset_bottom = 105.0
+mouse_filter = 2
+texture = ExtResource("5_6l1bq")
 
 [node name="NodeZone" type="Control" parent="." unique_id=2108727189]
 anchors_preset = 0
@@ -41,28 +51,28 @@ mouse_filter = 2
 [node name="Database1" parent="NodeZone" unique_id=1481651109 instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 138.0
-offset_top = 30.0
-offset_right = 202.0
-offset_bottom = 82.0
+offset_left = 164.0
+offset_top = 48.0
+offset_right = 228.0
+offset_bottom = 100.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
 
 [node name="Database2" parent="NodeZone" unique_id=1304331030 instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 314.0
-offset_top = 30.0
-offset_right = 378.0
-offset_bottom = 82.0
+offset_left = 288.0
+offset_top = 48.0
+offset_right = 352.0
+offset_bottom = 100.0
 node_name = "Vault-2"
 
 [node name="TargetRing" type="Panel" parent="NodeZone" unique_id=1440200005]
 layout_mode = 0
-offset_left = 135.0
-offset_top = 25.0
-offset_right = 207.0
-offset_bottom = 87.0
+offset_left = 160.0
+offset_top = 44.0
+offset_right = 232.0
+offset_bottom = 104.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 

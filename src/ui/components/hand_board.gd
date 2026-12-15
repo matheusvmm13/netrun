@@ -144,7 +144,7 @@ func slot_x(slot: int) -> float:
 func layout(animate: bool) -> void:
 	_place(animate)
 	_count.text = "%d/%d" % [_selected.size(), MAX_SELECTED]
-	_count.theme_type_variation = &"LabelCaption"
+	_count.theme_type_variation = _count_variation()
 	_rebuild_focus()
 	layout_changed.emit()
 
@@ -174,6 +174,10 @@ func _on_peek_changed(card: CardView, peeking: bool) -> void:
 	_place(false)
 
 
+func _count_variation() -> StringName:
+	return &"LabelLime" if _selected.size() >= MAX_SELECTED else &"LabelSecondary"
+
+
 func _reject(card: CardView) -> void:
 	selection_rejected.emit(card)
 	_count.theme_type_variation = &"LabelAmber"
@@ -181,7 +185,7 @@ func _reject(card: CardView) -> void:
 	var tween := create_tween()
 	for dx in [3.0, -3.0, 2.0, -2.0, 0.0]:
 		tween.tween_property(card, "position:x", home.x + dx, 0.03)
-	tween.tween_callback(func(): _count.theme_type_variation = &"LabelCaption")
+	tween.tween_callback(func(): _count.theme_type_variation = _count_variation())
 
 
 ## Hand cards left to right, then selected cards left to right (their focus sources). The screen links this chain

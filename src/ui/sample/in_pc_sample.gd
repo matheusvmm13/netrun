@@ -7,6 +7,8 @@ extends RefCounted
 const LEVEL_TARGET := 520
 const ARCHIVE_UID := 1
 const VAULT_UID := 2
+## The model keeps only the discards left; the mockup shows how many were granted so the pips can show the spent ones.
+const DISCARDS_TOTAL := 2
 
 
 static func make() -> Dictionary:
@@ -39,7 +41,7 @@ static func make() -> Dictionary:
 	level.databases.append(vault)
 	level.selected_target = ARCHIVE_UID
 	job.level = level
-	return {"job": job, "level": level, "archive": archive, "vault": vault}
+	return {"job": job, "level": level, "archive": archive, "vault": vault, "discards_total": DISCARDS_TOTAL}
 
 
 static func _database(uid: int, node_name: String, tier: int) -> TargetNode:
