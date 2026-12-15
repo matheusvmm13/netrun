@@ -1,0 +1,59 @@
+// Suit silhouettes at 5x5 and 7x7, drawn in soot. build_cards.py colors them per suit and mode.
+// Clubs get a soot outline with a lime inside (inside = pixels whose four neighbours are all silhouette).
+map . transparent # soot
+glyph suit_spade_5 5 5
+..#..
+.###.
+#####
+#####
+..#..
+glyph suit_heart_5 5 5
+.#.#.
+#####
+#####
+.###.
+..#..
+glyph suit_diamond_5 5 5
+..#..
+.###.
+#####
+.###.
+..#..
+glyph suit_club_5 5 5
+.###.
+.###.
+#####
+#####
+..#..
+glyph suit_spade_7 7 7
+...#...
+..###..
+.#####.
+#######
+#######
+...#...
+..###..
+glyph suit_heart_7 7 7
+.##.##.
+#######
+#######
+#######
+.#####.
+..###..
+...#...
+glyph suit_diamond_7 7 7
+...#...
+..###..
+.#####.
+#######
+.#####.
+..###..
+...#...
+glyph suit_club_7 7 7
+..###..
+..###..
+..###..
+#######
+#######
+...#...
+..###..

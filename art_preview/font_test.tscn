@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://bshitmn34nfcb"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_nka6b"]
+
+[node name="FontTest" type="Control" unique_id=646471906]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_nka6b")
+
+[node name="Ground" type="ColorRect" parent="." unique_id=1117152147]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
+
+[node name="Body" type="Label" parent="." unique_id=1424881387]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 208.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelSecondary"
+text = "m5x7 16: Pair of aces, RUN, DISCARD 0123456789"
+
+[node name="Body2" type="Label" parent="." unique_id=1628748849]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 20.0
+offset_right = 208.0
+offset_bottom = 34.0
+text = "The quick brown fox jumps over the lazy dog"
+
+[node name="Display" type="Label" parent="." unique_id=539927889]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 308.0
+offset_bottom = 62.0
+theme_type_variation = &"LabelDisplay"
+text = "m6x11plus 18: 1234567890 Score 240"
+
+[node name="DisplayGold" type="Label" parent="." unique_id=1049574580]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 64.0
+offset_right = 308.0
+offset_bottom = 86.0
+theme_type_variation = &"LabelDisplayGold"
+text = "Creds 9 Hand Score 260"
+
+[node name="Slam" type="Label" parent="." unique_id=1009475588]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 90.0
+offset_right = 308.0
+offset_bottom = 134.0
+theme_type_variation = &"LabelSlam"
+text = "FLUSH 5"

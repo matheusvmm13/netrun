@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://bjrx0ibesi6o3"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_8vshs"]
+[ext_resource type="PackedScene" uid="uid://c5kfthdsqgs3j" path="res://src/ui/components/top_bar.tscn" id="2_j0mdi"]
+[ext_resource type="PackedScene" uid="uid://bv4j6rqautkoj" path="res://src/ui/components/left_panel.tscn" id="3_awkxm"]
+[ext_resource type="PackedScene" uid="uid://dn74tjmlfsdpm" path="res://src/ui/components/main_server_node.tscn" id="4_woijv"]
+[ext_resource type="PackedScene" uid="uid://bcyw1hrsiwobi" path="res://src/ui/components/ice_tile.tscn" id="5_rj8n6"]
+[ext_resource type="SpriteFrames" uid="uid://iuis5eo57f0p" path="res://assets/ice/ice_cluster_frames.tres" id="6_wgqwb"]
+[ext_resource type="PackedScene" uid="uid://ed216kp23bdw" path="res://src/ui/components/database_node.tscn" id="7_tkrgs"]
+[ext_resource type="SpriteFrames" uid="uid://dgjls4r5nss1i" path="res://assets/ice/ice_crystal_frames.tres" id="8_yun8b"]
+[ext_resource type="SpriteFrames" uid="uid://eadub0ddnyfy" path="res://assets/ice/ice_shard_frames.tres" id="9_cld6n"]
+[ext_resource type="PackedScene" uid="uid://bddup5g5vy20x" path="res://src/ui/components/salvage_panel.tscn" id="10_3l6wc"]
+[ext_resource type="PackedScene" uid="uid://c3nq0w3txfpa0" path="res://src/ui/components/preview_strip.tscn" id="11_nj14w"]
+[ext_resource type="PackedScene" uid="uid://c6f4ixwwpur2g" path="res://src/ui/components/hand_view.tscn" id="12_sp6x0"]
+[ext_resource type="PackedScene" uid="uid://cboclco4iao02" path="res://src/ui/components/button_stack.tscn" id="13_nnr7b"]
+[ext_resource type="PackedScene" uid="uid://bwlv4833hjg7d" path="res://src/ui/components/bottom_left.tscn" id="14_0b1cc"]
+
+[node name="GameplayScreen" type="Control" unique_id=1699663437]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_8vshs")
+
+[node name="Board" type="ColorRect" parent="." unique_id=1048394310]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
+
+[node name="TopBar" parent="." unique_id=863054185 instance=ExtResource("2_j0mdi")]
+layout_mode = 0
+
+[node name="LeftPanel" parent="." unique_id=1782431304 instance=ExtResource("3_awkxm")]
+layout_mode = 0
+offset_top = 38.0
+offset_bottom = 172.0
+
+[node name="NodeZone" type="Control" parent="." unique_id=1600550418]
+anchors_preset = 0
+offset_left = 104.0
+offset_top = 38.0
+offset_right = 380.0
+offset_bottom = 148.0
+
+[node name="MainServer" parent="NodeZone" unique_id=1445680002 instance=ExtResource("4_woijv")]
+layout_mode = 0
+
+[node name="MainIce" parent="NodeZone" unique_id=1563093079 instance=ExtResource("5_rj8n6")]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 51.0
+offset_right = 70.0
+offset_bottom = 84.0
+sprite_frames = ExtResource("6_wgqwb")
+cost = 45
+
+[node name="Database1" parent="NodeZone" unique_id=71055888 instance=ExtResource("7_tkrgs")]
+layout_mode = 0
+offset_left = 84.0
+offset_right = 148.0
+node_name = "Arch-7"
+
+[node name="Database1Ice1" parent="NodeZone" unique_id=1368150870 instance=ExtResource("5_rj8n6")]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 44.0
+offset_right = 146.0
+offset_bottom = 77.0
+sprite_frames = ExtResource("8_yun8b")
+salvage_hint = true
+
+[node name="Database1Ice2" parent="NodeZone" unique_id=195816897 instance=ExtResource("5_rj8n6")]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 76.0
+offset_right = 146.0
+offset_bottom = 109.0
+sprite_frames = ExtResource("9_cld6n")
+
+[node name="Database2" parent="NodeZone" unique_id=421196979 instance=ExtResource("7_tkrgs")]
+layout_mode = 0
+offset_left = 148.0
+offset_right = 212.0
+tier = 2
+node_name = "Vault"
+defense = 105
+
+[node name="Database2Ice1" parent="NodeZone" unique_id=700856821 instance=ExtResource("5_rj8n6")]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 44.0
+offset_right = 210.0
+offset_bottom = 77.0
+sprite_frames = ExtResource("9_cld6n")
+cost = 30
+
+[node name="TargetRing" type="Panel" parent="NodeZone" unique_id=2027244195]
+layout_mode = 0
+offset_left = 82.0
+offset_right = 150.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingGold"
+
+[node name="SalvagePanel" parent="." unique_id=1598453461 instance=ExtResource("10_3l6wc")]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 38.0
+offset_right = 480.0
+offset_bottom = 146.0
+
+[node name="PreviewStrip" parent="." unique_id=1991065742 instance=ExtResource("11_nj14w")]
+layout_mode = 0
+offset_left = 104.0
+offset_top = 148.0
+offset_right = 480.0
+offset_bottom = 172.0
+
+[node name="Hand" parent="." unique_id=402888155 instance=ExtResource("12_sp6x0")]
+layout_mode = 0
+offset_left = 104.0
+offset_top = 174.0
+offset_right = 380.0
+offset_bottom = 250.0
+
+[node name="Buttons" parent="." unique_id=835890557 instance=ExtResource("13_nnr7b")]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 178.0
+offset_right = 476.0
+offset_bottom = 262.0
+
+[node name="BottomLeft" parent="." unique_id=1155668042 instance=ExtResource("14_0b1cc")]
+layout_mode = 0
+offset_top = 172.0
+offset_bottom = 270.0

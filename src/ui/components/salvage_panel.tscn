@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://bddup5g5vy20x"]
+
+[ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="1_fn5aq"]
+[ext_resource type="Texture2D" uid="uid://d0q8vax4bp84f" path="res://assets/ui/icons/ui_icon_crate_slate_12x12.png" id="2_6csqu"]
+
+[node name="SalvagePanel" type="Control" unique_id=1598453461]
+custom_minimum_size = Vector2(100, 108)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 100.0
+offset_bottom = 108.0
+
+[node name="Slot1" type="Panel" parent="." unique_id=1445977367]
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Card" parent="Slot1" unique_id=64450085 instance=ExtResource("1_fn5aq")]
+custom_minimum_size = Vector2(32, 45)
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 45.0
+kind = 1
+special_index = 2
+mini = true
+
+[node name="Slot2" type="Panel" parent="." unique_id=1892557254]
+layout_mode = 0
+offset_left = 34.0
+offset_right = 66.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Crate" type="TextureRect" parent="Slot2" unique_id=1819265930]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 16.0
+offset_right = 22.0
+offset_bottom = 28.0
+mouse_filter = 2
+texture = ExtResource("2_6csqu")
+
+[node name="Slot3" type="Panel" parent="." unique_id=1684046620]
+layout_mode = 0
+offset_left = 68.0
+offset_right = 100.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Crate" type="TextureRect" parent="Slot3" unique_id=1897057819]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 16.0
+offset_right = 22.0
+offset_bottom = 28.0
+mouse_filter = 2
+texture = ExtResource("2_6csqu")
+
+[node name="Info" type="Panel" parent="." unique_id=1297644633]
+layout_mode = 0
+offset_top = 48.0
+offset_right = 100.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Name" type="Label" parent="Info" unique_id=1809129105]
+layout_mode = 0
+offset_left = 4.0
+offset_right = 96.0
+offset_bottom = 13.0
+text = "Archive-7"
+
+[node name="Defense" type="Label" parent="Info" unique_id=473889589]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 12.0
+offset_right = 96.0
+offset_bottom = 25.0
+theme_type_variation = &"LabelGold"
+text = "Defense 180"
+
+[node name="Ice" type="Label" parent="Info" unique_id=1493310486]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 24.0
+offset_right = 96.0
+offset_bottom = 37.0
+theme_type_variation = &"LabelSecondary"
+text = "ICE 2 in front"
+
+[node name="Hint" type="Label" parent="Info" unique_id=1345223992]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 36.0
+offset_right = 96.0
+offset_bottom = 49.0
+theme_type_variation = &"LabelSecondary"
+text = "Salvage: 1 crate"

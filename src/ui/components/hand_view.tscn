@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://c6f4ixwwpur2g"]
+
+[ext_resource type="Script" uid="uid://n8ek7unxwpr4" path="res://src/ui/components/hand_view.gd" id="1_o8bvg"]
+[ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_y4xxr"]
+
+[node name="HandView" type="Control" unique_id=402888155]
+custom_minimum_size = Vector2(276, 76)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 276.0
+offset_bottom = 76.0
+script = ExtResource("1_o8bvg")
+
+[node name="Card1" parent="." unique_id=64450085 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_top = 11.0
+offset_right = 48.0
+offset_bottom = 79.0
+rank_index = 2
+suit_index = 2
+
+[node name="Card2" parent="." unique_id=607958787 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 10.0
+offset_right = 80.0
+offset_bottom = 78.0
+rank_index = 12
+selected = true
+
+[node name="Card3" parent="." unique_id=993693074 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 9.0
+offset_right = 112.0
+offset_bottom = 77.0
+rank_index = 9
+selected = true
+
+[node name="Card4" parent="." unique_id=1780503812 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 8.0
+offset_right = 144.0
+offset_bottom = 76.0
+rank_index = 11
+suit_index = 1
+
+[node name="Card5" parent="." unique_id=1436076753 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 8.0
+offset_right = 176.0
+offset_bottom = 76.0
+rank_index = 6
+selected = true
+
+[node name="Card6" parent="." unique_id=991998998 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 9.0
+offset_right = 208.0
+offset_bottom = 77.0
+kind = 1
+special_index = 7
+selected = true
+
+[node name="Card7" parent="." unique_id=454199203 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 10.0
+offset_right = 240.0
+offset_bottom = 78.0
+rank_index = 4
+selected = true
+
+[node name="Card8" parent="." unique_id=1188442402 instance=ExtResource("2_y4xxr")]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 11.0
+offset_right = 272.0
+offset_bottom = 79.0
+kind = 1
+special_index = 8

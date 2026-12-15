@@ -4,3 +4,7 @@
 # Local export builds (never committed)
 export/
 reports/
+art/concepts/raw/
+art/concepts/snapped/
+__pycache__/
+*.pyc

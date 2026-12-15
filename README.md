@@ -47,6 +47,10 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 `run_sim.sh` options: `BOT`, `JOBS`, `SEED`, `UNLOCK` (`all` or a list), `DECK`, `SHARDS`, `BOT_OPTS`, `SET`, `SUMMARY=1`.
 
+## Art and UI
+
+The UI is built as Godot content (scenes in `src/ui/components` and `src/ui/screens`, the Theme `src/ui/theme/netrun_theme.tres`, SpriteFrames next to the ICE sprites), authored through the Godot MCP toolkit below. `art/` holds the palette, pixmap sources, the credit ledger and the style bible (`art/style-bible/README.md`); `art_preview/` holds the mockup scenes. Run `python3 tools/art/palette_check.py --code` for the palette gate (also part of `tools/ci.sh`) and `tools/art/render_previews.sh` to re-render the previews from the scenes under Xvfb. Sprite Fusion calls go through `tools/art/sf.py` only (key from `SPRITE_FUSION_API_KEY`, 330-credit hard cap, 22-credit floor).
+
 ## Godot MCP toolkit (optional, for AI-assisted editor work)
 
 The editor plugin [godot-mcp-toolkit](https://github.com/NPGameDev/godot-mcp-toolkit) 1.1.2 is vendored in `addons/godot_mcp_toolkit` and enabled in `project.godot`. It lets an MCP client (Cursor, Claude Code) read and drive the open editor: scene tree, project settings, scripts, playtests, screenshots. `tools/ci.sh`, the unit tests and the sim run headless and do not need it.

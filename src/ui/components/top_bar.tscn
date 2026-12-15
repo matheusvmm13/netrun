@@ -1,0 +1,206 @@
+[gd_scene format=3 uid="uid://c5kfthdsqgs3j"]
+
+[ext_resource type="Texture2D" uid="uid://cb2nu435u0u3g" path="res://assets/ui/icons/ui_ram_pip_filled_7x7.png" id="1_rt8du"]
+[ext_resource type="Texture2D" uid="uid://dml8innhim31i" path="res://assets/ui/icons/ui_ram_pip_empty_7x7.png" id="2_a7oj7"]
+[ext_resource type="Texture2D" uid="uid://cs8svji2w3nxf" path="res://assets/daemons/daemon_chip_a_32x32.png" id="3_vanny"]
+[ext_resource type="Texture2D" uid="uid://bg8tq8nl465jy" path="res://assets/daemons/daemon_chip_b_32x32.png" id="4_k0igp"]
+[ext_resource type="Texture2D" uid="uid://be78y0r05gkwx" path="res://assets/ui/icons/ui_icon_plus_7x7.png" id="5_dptrj"]
+[ext_resource type="Texture2D" uid="uid://dr7qalc27c4mh" path="res://assets/ui/icons/ui_icon_coin_9x9.png" id="6_gcncy"]
+[ext_resource type="Texture2D" uid="uid://cyp6nkc274ed2" path="res://assets/ui/icons/ui_icon_gear_12x12.png" id="7_qjnkw"]
+
+[node name="TopBar" type="Control" unique_id=863054185]
+custom_minimum_size = Vector2(480, 38)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 38.0
+
+[node name="Bg" type="ColorRect" parent="." unique_id=1703104489]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.15294118, 0.10980392, 0.08235294, 1)
+
+[node name="Edge" type="ColorRect" parent="." unique_id=1397253570]
+layout_mode = 0
+offset_top = 37.0
+offset_right = 480.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+
+[node name="RamBlock" type="Control" parent="." unique_id=144411731]
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 56.0
+offset_bottom = 34.0
+
+[node name="Title" type="Label" parent="RamBlock" unique_id=1624433075]
+layout_mode = 0
+offset_left = 2.0
+offset_top = -1.0
+offset_right = 42.0
+offset_bottom = 12.0
+theme_type_variation = &"LabelSecondary"
+text = "RAM"
+
+[node name="Pips" type="HBoxContainer" parent="RamBlock" unique_id=156580756]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 15.0
+offset_right = 24.0
+offset_bottom = 22.0
+
+[node name="Pip1" type="TextureRect" parent="RamBlock/Pips" unique_id=8395467]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("1_rt8du")
+
+[node name="Pip2" type="TextureRect" parent="RamBlock/Pips" unique_id=117125011]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("1_rt8du")
+
+[node name="Pip3" type="TextureRect" parent="RamBlock/Pips" unique_id=1005344514]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_a7oj7")
+
+[node name="Count" type="Label" parent="RamBlock" unique_id=402970004]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 11.0
+offset_right = 51.0
+offset_bottom = 24.0
+theme_type_variation = &"LabelSecondary"
+text = "2/3"
+
+[node name="DaemonSlot1" type="Control" parent="." unique_id=1925609821]
+anchors_preset = 0
+offset_left = 60.0
+offset_top = 1.0
+offset_right = 96.0
+offset_bottom = 37.0
+
+[node name="Frame" type="ColorRect" parent="DaemonSlot1" unique_id=1157046657]
+layout_mode = 0
+offset_right = 36.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+
+[node name="Ground" type="ColorRect" parent="DaemonSlot1" unique_id=1212800533]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 35.0
+offset_bottom = 35.0
+mouse_filter = 2
+color = Color(0.4, 0.20392157, 0.56078434, 1)
+
+[node name="Art" type="TextureRect" parent="DaemonSlot1" unique_id=896703686]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("3_vanny")
+
+[node name="DaemonSlot2" type="Control" parent="." unique_id=1132133720]
+anchors_preset = 0
+offset_left = 100.0
+offset_top = 1.0
+offset_right = 136.0
+offset_bottom = 37.0
+
+[node name="Frame" type="ColorRect" parent="DaemonSlot2" unique_id=1228081941]
+layout_mode = 0
+offset_right = 36.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+
+[node name="Ground" type="ColorRect" parent="DaemonSlot2" unique_id=461692350]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 35.0
+offset_bottom = 35.0
+mouse_filter = 2
+color = Color(0.4, 0.20392157, 0.56078434, 1)
+
+[node name="Art" type="TextureRect" parent="DaemonSlot2" unique_id=2052415940]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("4_k0igp")
+
+[node name="DaemonSlot3" type="Control" parent="." unique_id=1043538987]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 1.0
+offset_right = 176.0
+offset_bottom = 37.0
+
+[node name="Well" type="Panel" parent="DaemonSlot3" unique_id=575963853]
+layout_mode = 0
+offset_right = 36.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Plus" type="TextureRect" parent="DaemonSlot3" unique_id=1279535617]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 21.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = ExtResource("5_dptrj")
+
+[node name="Seed" type="Label" parent="." unique_id=19035467]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 11.0
+offset_right = 380.0
+offset_bottom = 24.0
+theme_type_variation = &"LabelSecondary"
+text = "SEED 4F2A-91"
+horizontal_alignment = 2
+
+[node name="Creds" type="HBoxContainer" parent="." unique_id=473682265]
+layout_mode = 0
+offset_left = 392.0
+offset_top = 10.0
+offset_right = 452.0
+offset_bottom = 28.0
+
+[node name="Coin" type="TextureRect" parent="Creds" unique_id=147769281]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_gcncy")
+
+[node name="Amount" type="Label" parent="Creds" unique_id=1512779798]
+layout_mode = 2
+theme_type_variation = &"LabelDisplayGold"
+text = "12"
+
+[node name="Gear" type="Button" parent="." unique_id=1649481431]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 0
+offset_left = 460.0
+offset_top = 11.0
+offset_right = 476.0
+offset_bottom = 27.0
+focus_mode = 0
+theme_type_variation = &"ButtonSage"
+icon = ExtResource("7_qjnkw")
+icon_alignment = 1

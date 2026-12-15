@@ -1,0 +1,237 @@
+[gd_scene format=3 uid="uid://1l0423dyrkpo"]
+
+[ext_resource type="Script" uid="uid://bpr8677qmva46" path="res://src/ui/components/pay_scrape_prompt.gd" id="1_4mx65"]
+[ext_resource type="Texture2D" uid="uid://dlvk88wur321j" path="res://assets/ui/icons/ui_icon_coin_7x7.png" id="2_cy7k8"]
+[ext_resource type="Texture2D" uid="uid://c3jxcewthbasy" path="res://assets/ui/icons/ui_icon_sub_sever_11x11.png" id="3_7cdnm"]
+[ext_resource type="Texture2D" uid="uid://dc4lolc43jxbh" path="res://assets/ui/icons/ui_icon_sub_shred_11x11.png" id="4_p5pr1"]
+[ext_resource type="Texture2D" uid="uid://csytikqee7yeq" path="res://assets/ui/icons/ui_icon_crate_9x9.png" id="5_yhxst"]
+[ext_resource type="AnimationLibrary" uid="uid://dqeeydpnr4cu7" path="res://src/ui/components/pay_scrape_prompt_anims.tres" id="6_oor4x"]
+
+[node name="PayScrapePrompt" type="Control" unique_id=433706866]
+custom_minimum_size = Vector2(200, 92)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 200.0
+offset_bottom = 92.0
+script = ExtResource("1_4mx65")
+
+[node name="Slide" type="Control" parent="." unique_id=1432982107]
+anchors_preset = 0
+offset_right = 200.0
+offset_bottom = 92.0
+
+[node name="Frame" type="Panel" parent="Slide" unique_id=31139066]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 92.0
+mouse_filter = 2
+theme_type_variation = &"BoxGold"
+
+[node name="Header" type="Label" parent="Slide" unique_id=1234126290]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 126.0
+offset_bottom = 14.0
+theme_type_variation = &"LabelDisplay"
+text = "PAY SCRAPE?"
+
+[node name="Row1" type="Control" parent="Slide" unique_id=663315369]
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 19.0
+offset_right = 194.0
+offset_bottom = 33.0
+
+[node name="Check" type="CheckBox" parent="Slide/Row1" unique_id=2086782519]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 0
+offset_top = 2.0
+offset_right = 9.0
+offset_bottom = 11.0
+focus_mode = 0
+button_pressed = true
+
+[node name="IceMini" type="ColorRect" parent="Slide/Row1" unique_id=1585878039]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 1.0
+offset_right = 26.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.5137255, 0.09803922, 0.38039216, 1)
+
+[node name="Name" type="Label" parent="Slide/Row1" unique_id=623131817]
+layout_mode = 0
+offset_left = 32.0
+offset_right = 96.0
+offset_bottom = 13.0
+text = "Tripwire"
+
+[node name="Coin" type="TextureRect" parent="Slide/Row1" unique_id=1537714882]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 4.0
+offset_right = 105.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("2_cy7k8")
+
+[node name="Cost" type="Label" parent="Slide/Row1" unique_id=1843554342]
+layout_mode = 0
+offset_left = 108.0
+offset_right = 124.0
+offset_bottom = 13.0
+theme_type_variation = &"LabelGold"
+text = "40"
+
+[node name="SubA" type="TextureRect" parent="Slide/Row1" unique_id=679188941]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 1.0
+offset_right = 141.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("3_7cdnm")
+
+[node name="SubB" type="TextureRect" parent="Slide/Row1" unique_id=616977053]
+layout_mode = 0
+offset_left = 142.0
+offset_top = 1.0
+offset_right = 153.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("4_p5pr1")
+
+[node name="Row2" type="Control" parent="Slide" unique_id=1862201656]
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 33.0
+offset_right = 194.0
+offset_bottom = 47.0
+
+[node name="Check" type="CheckBox" parent="Slide/Row2" unique_id=1440344052]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 0
+offset_top = 2.0
+offset_right = 9.0
+offset_bottom = 11.0
+focus_mode = 0
+
+[node name="IceMini" type="ColorRect" parent="Slide/Row2" unique_id=1523026328]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 1.0
+offset_right = 26.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.5137255, 0.09803922, 0.38039216, 1)
+
+[node name="Name" type="Label" parent="Slide/Row2" unique_id=1146226246]
+layout_mode = 0
+offset_left = 32.0
+offset_right = 96.0
+offset_bottom = 13.0
+text = "Sentry"
+
+[node name="Coin" type="TextureRect" parent="Slide/Row2" unique_id=1393960485]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 4.0
+offset_right = 105.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("2_cy7k8")
+
+[node name="Cost" type="Label" parent="Slide/Row2" unique_id=1953979290]
+layout_mode = 0
+offset_left = 108.0
+offset_right = 124.0
+offset_bottom = 13.0
+theme_type_variation = &"LabelGold"
+text = "40"
+
+[node name="SubA" type="TextureRect" parent="Slide/Row2" unique_id=456302948]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 1.0
+offset_right = 141.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("3_7cdnm")
+
+[node name="SubB" type="TextureRect" parent="Slide/Row2" unique_id=1546214424]
+layout_mode = 0
+offset_left = 142.0
+offset_top = 1.0
+offset_right = 153.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("4_p5pr1")
+
+[node name="NetLabel" type="Label" parent="Slide" unique_id=1979172905]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 48.0
+offset_right = 66.0
+offset_bottom = 61.0
+theme_type_variation = &"LabelSecondary"
+text = "NET SCORE"
+
+[node name="NetValue" type="Label" parent="Slide" unique_id=324140911]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 45.0
+offset_right = 104.0
+offset_bottom = 58.0
+theme_type_variation = &"LabelDisplay"
+text = "200"
+
+[node name="RunsLeft" type="Label" parent="Slide" unique_id=624798010]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 48.0
+offset_right = 194.0
+offset_bottom = 61.0
+theme_type_variation = &"LabelSecondary"
+text = "RUNS LEFT 2"
+horizontal_alignment = 2
+
+[node name="Breach" type="Label" parent="Slide" unique_id=1683735419]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 59.0
+offset_right = 146.0
+offset_bottom = 72.0
+theme_type_variation = &"LabelLime"
+text = "DATABASE: BREACH +36"
+
+[node name="Crate" type="TextureRect" parent="Slide" unique_id=1553226101]
+layout_mode = 0
+offset_left = 184.0
+offset_top = 62.0
+offset_right = 193.0
+offset_bottom = 71.0
+mouse_filter = 2
+texture = ExtResource("5_yhxst")
+
+[node name="PayAndScore" type="Button" parent="Slide" unique_id=1779925493]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 70.0
+offset_right = 98.0
+offset_bottom = 90.0
+theme_type_variation = &"ButtonGold"
+text = "PAY & SCORE"
+
+[node name="PayNothing" type="Button" parent="Slide" unique_id=285133928]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 70.0
+offset_right = 194.0
+offset_bottom = 90.0
+theme_type_variation = &"ButtonSage"
+text = "PAY NOTHING"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=361711226]
+libraries/ = ExtResource("6_oor4x")

@@ -1,0 +1,10 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://bcn87qigjpn6l"]
+
+[ext_resource type="Texture2D" uid="uid://ded530toxobq2" path="res://assets/ui/buttons/ui_button_crimson_hover_16x16.png" id="1_pxmyk"]
+
+[resource]
+texture = ExtResource("1_pxmyk")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0

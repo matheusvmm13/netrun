@@ -1,0 +1,18 @@
+# Stage 0 generator qualification: 6 single generations, 32 px, 3 credits each (18 credits, stage0 allowance).
+# Settings for every request: palette netrun-evangelion17 (saved via `sf.py palettes --save`), tag netrun, count 1.
+# The prompts follow the Sprite Fusion rules: no sizes, no "pixel art", no "transparent background".
+style_prefix: >-
+  Dark arcade cyberpunk style, bold dark outline, flat colors with dithered shading, lit from the top left.
+requests:
+  - id: qual_ice_a1
+    subject: A hostile crystalline firewall barrier made of jagged shards with glowing red eye lights
+  - id: qual_ice_a2
+    subject: A hostile crystalline firewall barrier made of jagged shards with glowing red eye lights
+  - id: qual_ice_a3
+    subject: A hostile crystalline firewall barrier made of jagged shards with glowing red eye lights
+  - id: qual_daemon_a1
+    subject: A friendly hacking program icon, a rounded square chip emblem with a glowing circuit bolt glyph
+  - id: qual_daemon_a2
+    subject: A friendly hacking program icon, a rounded square chip emblem with a glowing circuit bolt glyph
+  - id: qual_daemon_a3
+    subject: A friendly hacking program icon, a rounded square chip emblem with a glowing circuit bolt glyph

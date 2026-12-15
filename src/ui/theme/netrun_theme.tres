@@ -1,0 +1,262 @@
+[gd_resource type="Theme" format=3 uid="uid://c2m7ud77kwjeq"]
+
+[ext_resource type="FontFile" uid="uid://bcbj7o8ku8jw3" path="res://assets/fonts/m6x11plus.ttf" id="1_6mjdf"]
+[ext_resource type="StyleBox" uid="uid://dunstnk6rv6gp" path="res://src/ui/theme/styles/button_sage_disabled.tres" id="1_46hwc"]
+[ext_resource type="StyleBox" uid="uid://cadu16gpdrggh" path="res://src/ui/theme/styles/panel.tres" id="1_y1r24"]
+[ext_resource type="Texture2D" uid="uid://cov82oto0k72i" path="res://assets/ui/icons/ui_checkbox_on_9x9.png" id="2_2l6tm"]
+[ext_resource type="StyleBox" uid="uid://biqw7wvtp8sg7" path="res://src/ui/theme/styles/ring_focus.tres" id="2_4ka7v"]
+[ext_resource type="FontFile" uid="uid://csqrlf3nwr8xk" path="res://assets/fonts/m5x7.ttf" id="2_85qr8"]
+[ext_resource type="Texture2D" uid="uid://sgiwbxo17dd6" path="res://assets/ui/icons/ui_checkbox_disabled_9x9.png" id="3_ca5ik"]
+[ext_resource type="StyleBox" uid="uid://cc5g2krpcmi5l" path="res://src/ui/theme/styles/button_sage_hover.tres" id="3_w8ral"]
+[ext_resource type="Texture2D" uid="uid://c3sk0xq0cnxor" path="res://assets/ui/icons/ui_checkbox_off_9x9.png" id="4_8shve"]
+[ext_resource type="StyleBox" uid="uid://dsoevoqmj7g3i" path="res://src/ui/theme/styles/button_sage_pressed.tres" id="4_24eok"]
+[ext_resource type="StyleBox" uid="uid://b7klqccm4b38n" path="res://src/ui/theme/styles/ring_gold.tres" id="5_4ka7v"]
+[ext_resource type="StyleBox" uid="uid://dd20qldrxuhds" path="res://src/ui/theme/styles/button_sage_normal.tres" id="5_ed6ct"]
+[ext_resource type="StyleBox" uid="uid://db4vfpyplgqsu" path="res://src/ui/theme/styles/button_amber_disabled.tres" id="6_7e4jv"]
+[ext_resource type="StyleBox" uid="uid://ncov1bsjnb17" path="res://src/ui/theme/styles/button_amber_hover.tres" id="7_nrnwc"]
+[ext_resource type="StyleBox" uid="uid://cdton7c7plqrq" path="res://src/ui/theme/styles/button_amber_pressed.tres" id="8_7hkwv"]
+[ext_resource type="StyleBox" uid="uid://dtr6342o3n2l6" path="res://src/ui/theme/styles/button_amber_normal.tres" id="9_ka4dm"]
+[ext_resource type="StyleBox" uid="uid://g541kiy5fqf8" path="res://src/ui/theme/styles/button_crimson_disabled.tres" id="11_bcol6"]
+[ext_resource type="StyleBox" uid="uid://bcn87qigjpn6l" path="res://src/ui/theme/styles/button_crimson_hover.tres" id="12_puh04"]
+[ext_resource type="StyleBox" uid="uid://dtpi5blm6dc6g" path="res://src/ui/theme/styles/button_crimson_pressed.tres" id="13_jrkhg"]
+[ext_resource type="StyleBox" uid="uid://blhubdm2ur2ea" path="res://src/ui/theme/styles/button_crimson_normal.tres" id="14_bkbvb"]
+[ext_resource type="StyleBox" uid="uid://j1lg16ekx8jb" path="res://src/ui/theme/styles/button_gold_disabled.tres" id="15_wa41k"]
+[ext_resource type="StyleBox" uid="uid://clv3i36kb0rum" path="res://src/ui/theme/styles/button_gold_hover.tres" id="16_ron2y"]
+[ext_resource type="StyleBox" uid="uid://dd8fcq8miwmqx" path="res://src/ui/theme/styles/button_gold_pressed.tres" id="17_8px8x"]
+[ext_resource type="StyleBox" uid="uid://br7vpg4hppaw1" path="res://src/ui/theme/styles/button_gold_normal.tres" id="18_tyswi"]
+[ext_resource type="StyleBox" uid="uid://ct38qojsc8c74" path="res://src/ui/theme/styles/button_lime_disabled.tres" id="19_mg0db"]
+[ext_resource type="StyleBox" uid="uid://df0jrmk71lqti" path="res://src/ui/theme/styles/button_lime_hover.tres" id="20_ha1w3"]
+[ext_resource type="StyleBox" uid="uid://drawpdbrge87d" path="res://src/ui/theme/styles/button_lime_pressed.tres" id="21_h2jy5"]
+[ext_resource type="StyleBox" uid="uid://bfvf2oleyt301" path="res://src/ui/theme/styles/button_lime_normal.tres" id="22_etn0s"]
+[ext_resource type="StyleBox" uid="uid://dp6os7vyjxk6o" path="res://src/ui/theme/styles/button_teal_disabled.tres" id="23_ragbc"]
+[ext_resource type="StyleBox" uid="uid://c7usxlr3030qq" path="res://src/ui/theme/styles/button_teal_hover.tres" id="24_spf6q"]
+[ext_resource type="StyleBox" uid="uid://m6o5jv3oty1l" path="res://src/ui/theme/styles/button_teal_pressed.tres" id="25_vatsy"]
+[ext_resource type="StyleBox" uid="uid://c5mnqfp3alcxt" path="res://src/ui/theme/styles/button_teal_normal.tres" id="26_3mray"]
+[ext_resource type="StyleBox" uid="uid://ka2ydmffqxto" path="res://src/ui/theme/styles/panel_gold.tres" id="31_qfu06"]
+[ext_resource type="StyleBox" uid="uid://b1xoynk3ohb73" path="res://src/ui/theme/styles/nameplate.tres" id="32_tuf04"]
+[ext_resource type="StyleBox" uid="uid://c2tsugj24xpvk" path="res://src/ui/theme/styles/tooltip.tres" id="33_plrj4"]
+[ext_resource type="StyleBox" uid="uid://daswl4vu58wva" path="res://src/ui/theme/styles/well.tres" id="34_01esj"]
+[ext_resource type="StyleBox" uid="uid://d4hu2vfb3gl5e" path="res://src/ui/theme/styles/bar_frame.tres" id="35_p41xy"]
+[ext_resource type="StyleBox" uid="uid://bl2ni0vfwo7ep" path="res://src/ui/theme/styles/bar_fill.tres" id="36_g5dyy"]
+[ext_resource type="StyleBox" uid="uid://b08dgaa8mrbwh" path="res://src/ui/theme/styles/bar_fill_gold.tres" id="37_vob8o"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4ka7v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w8ral"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_24eok"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ed6ct"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7e4jv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nrnwc"]
+
+[resource]
+default_font = ExtResource("2_85qr8")
+default_font_size = 16
+BoxBarFrame/base_type = &"Panel"
+BoxBarFrame/styles/panel = ExtResource("35_p41xy")
+BoxGold/base_type = &"Panel"
+BoxGold/styles/panel = ExtResource("31_qfu06")
+BoxNameplate/base_type = &"Panel"
+BoxNameplate/styles/panel = ExtResource("32_tuf04")
+BoxRingFocus/base_type = &"Panel"
+BoxRingFocus/styles/panel = ExtResource("2_4ka7v")
+BoxRingGold/base_type = &"Panel"
+BoxRingGold/styles/panel = ExtResource("5_4ka7v")
+BoxTooltip/base_type = &"Panel"
+BoxTooltip/styles/panel = ExtResource("33_plrj4")
+BoxWell/base_type = &"Panel"
+BoxWell/styles/panel = ExtResource("34_01esj")
+Button/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+Button/constants/h_separation = 3
+Button/font_sizes/font_size = 16
+Button/styles/disabled = ExtResource("1_46hwc")
+Button/styles/focus = ExtResource("2_4ka7v")
+Button/styles/hover = ExtResource("3_w8ral")
+Button/styles/hover_pressed = ExtResource("4_24eok")
+Button/styles/normal = ExtResource("5_ed6ct")
+Button/styles/pressed = ExtResource("4_24eok")
+ButtonAmber/base_type = &"Button"
+ButtonAmber/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonAmber/font_sizes/font_size = 16
+ButtonAmber/styles/disabled = ExtResource("6_7e4jv")
+ButtonAmber/styles/focus = ExtResource("2_4ka7v")
+ButtonAmber/styles/hover = ExtResource("7_nrnwc")
+ButtonAmber/styles/hover_pressed = ExtResource("8_7hkwv")
+ButtonAmber/styles/normal = ExtResource("9_ka4dm")
+ButtonAmber/styles/pressed = ExtResource("8_7hkwv")
+ButtonCrimson/base_type = &"Button"
+ButtonCrimson/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/colors/font_disabled_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/colors/font_focus_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/colors/font_hover_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/colors/font_hover_pressed_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/colors/font_pressed_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonCrimson/font_sizes/font_size = 18
+ButtonCrimson/fonts/font = ExtResource("1_6mjdf")
+ButtonCrimson/styles/disabled = ExtResource("11_bcol6")
+ButtonCrimson/styles/focus = ExtResource("2_4ka7v")
+ButtonCrimson/styles/hover = ExtResource("12_puh04")
+ButtonCrimson/styles/hover_pressed = ExtResource("13_jrkhg")
+ButtonCrimson/styles/normal = ExtResource("14_bkbvb")
+ButtonCrimson/styles/pressed = ExtResource("13_jrkhg")
+ButtonGold/base_type = &"Button"
+ButtonGold/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonGold/font_sizes/font_size = 16
+ButtonGold/styles/disabled = ExtResource("15_wa41k")
+ButtonGold/styles/focus = ExtResource("2_4ka7v")
+ButtonGold/styles/hover = ExtResource("16_ron2y")
+ButtonGold/styles/hover_pressed = ExtResource("17_8px8x")
+ButtonGold/styles/normal = ExtResource("18_tyswi")
+ButtonGold/styles/pressed = ExtResource("17_8px8x")
+ButtonLime/base_type = &"Button"
+ButtonLime/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonLime/font_sizes/font_size = 16
+ButtonLime/styles/disabled = ExtResource("19_mg0db")
+ButtonLime/styles/focus = ExtResource("2_4ka7v")
+ButtonLime/styles/hover = ExtResource("20_ha1w3")
+ButtonLime/styles/hover_pressed = ExtResource("21_h2jy5")
+ButtonLime/styles/normal = ExtResource("22_etn0s")
+ButtonLime/styles/pressed = ExtResource("21_h2jy5")
+ButtonSage/base_type = &"Button"
+ButtonSage/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonSage/font_sizes/font_size = 16
+ButtonSage/styles/disabled = ExtResource("1_46hwc")
+ButtonSage/styles/focus = ExtResource("2_4ka7v")
+ButtonSage/styles/hover = ExtResource("3_w8ral")
+ButtonSage/styles/hover_pressed = ExtResource("4_24eok")
+ButtonSage/styles/normal = ExtResource("5_ed6ct")
+ButtonSage/styles/pressed = ExtResource("4_24eok")
+ButtonTeal/base_type = &"Button"
+ButtonTeal/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonTeal/font_sizes/font_size = 16
+ButtonTeal/styles/disabled = ExtResource("23_ragbc")
+ButtonTeal/styles/focus = ExtResource("2_4ka7v")
+ButtonTeal/styles/hover = ExtResource("24_spf6q")
+ButtonTeal/styles/hover_pressed = ExtResource("25_vatsy")
+ButtonTeal/styles/normal = ExtResource("26_3mray")
+ButtonTeal/styles/pressed = ExtResource("25_vatsy")
+CheckBox/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+CheckBox/colors/font_disabled_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+CheckBox/constants/h_separation = 4
+CheckBox/font_sizes/font_size = 16
+CheckBox/icons/checked = ExtResource("2_2l6tm")
+CheckBox/icons/checked_disabled = ExtResource("3_ca5ik")
+CheckBox/icons/unchecked = ExtResource("4_8shve")
+CheckBox/icons/unchecked_disabled = ExtResource("3_ca5ik")
+CheckBox/styles/disabled = SubResource("StyleBoxEmpty_4ka7v")
+CheckBox/styles/focus = SubResource("StyleBoxEmpty_w8ral")
+CheckBox/styles/hover = SubResource("StyleBoxEmpty_24eok")
+CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_ed6ct")
+CheckBox/styles/normal = SubResource("StyleBoxEmpty_7e4jv")
+CheckBox/styles/pressed = SubResource("StyleBoxEmpty_nrnwc")
+GridContainer/constants/h_separation = 2
+GridContainer/constants/v_separation = 2
+HBoxContainer/constants/separation = 2
+Label/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+Label/font_sizes/font_size = 16
+LabelAmber/base_type = &"Label"
+LabelAmber/colors/font_color = Color(0.74509805, 0.53333336, 0.2, 1)
+LabelAmber/font_sizes/font_size = 16
+LabelDisabled/base_type = &"Label"
+LabelDisabled/colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+LabelDisabled/font_sizes/font_size = 16
+LabelDisplay/base_type = &"Label"
+LabelDisplay/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+LabelDisplay/font_sizes/font_size = 18
+LabelDisplay/fonts/font = ExtResource("1_6mjdf")
+LabelDisplayAmber/base_type = &"Label"
+LabelDisplayAmber/colors/font_color = Color(0.74509805, 0.53333336, 0.2, 1)
+LabelDisplayAmber/font_sizes/font_size = 18
+LabelDisplayAmber/fonts/font = ExtResource("1_6mjdf")
+LabelDisplayGold/base_type = &"Label"
+LabelDisplayGold/colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+LabelDisplayGold/font_sizes/font_size = 18
+LabelDisplayGold/fonts/font = ExtResource("1_6mjdf")
+LabelDisplayLime/base_type = &"Label"
+LabelDisplayLime/colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+LabelDisplayLime/font_sizes/font_size = 18
+LabelDisplayLime/fonts/font = ExtResource("1_6mjdf")
+LabelDisplaySoot/base_type = &"Label"
+LabelDisplaySoot/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+LabelDisplaySoot/font_sizes/font_size = 18
+LabelDisplaySoot/fonts/font = ExtResource("1_6mjdf")
+LabelDisplayTeal/base_type = &"Label"
+LabelDisplayTeal/colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+LabelDisplayTeal/font_sizes/font_size = 18
+LabelDisplayTeal/fonts/font = ExtResource("1_6mjdf")
+LabelGold/base_type = &"Label"
+LabelGold/colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+LabelGold/font_sizes/font_size = 16
+LabelLime/base_type = &"Label"
+LabelLime/colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+LabelLime/font_sizes/font_size = 16
+LabelSecondary/base_type = &"Label"
+LabelSecondary/colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+LabelSecondary/font_sizes/font_size = 16
+LabelSlam/base_type = &"Label"
+LabelSlam/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+LabelSlam/font_sizes/font_size = 36
+LabelSlam/fonts/font = ExtResource("1_6mjdf")
+LabelSlamLime/base_type = &"Label"
+LabelSlamLime/colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+LabelSlamLime/font_sizes/font_size = 36
+LabelSlamLime/fonts/font = ExtResource("1_6mjdf")
+LabelSoot/base_type = &"Label"
+LabelSoot/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+LabelSoot/font_sizes/font_size = 16
+LabelTeal/base_type = &"Label"
+LabelTeal/colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+LabelTeal/font_sizes/font_size = 16
+Panel/styles/panel = ExtResource("1_y1r24")
+PanelContainer/styles/panel = ExtResource("1_y1r24")
+PanelGold/base_type = &"PanelContainer"
+PanelGold/styles/panel = ExtResource("31_qfu06")
+PanelNameplate/base_type = &"PanelContainer"
+PanelNameplate/styles/panel = ExtResource("32_tuf04")
+PanelTooltip/base_type = &"PanelContainer"
+PanelTooltip/styles/panel = ExtResource("33_plrj4")
+PanelWell/base_type = &"PanelContainer"
+PanelWell/styles/panel = ExtResource("34_01esj")
+ProgressBar/constants/outline_size = 0
+ProgressBar/styles/background = ExtResource("35_p41xy")
+ProgressBar/styles/fill = ExtResource("36_g5dyy")
+ProgressBarGold/base_type = &"ProgressBar"
+ProgressBarGold/styles/background = ExtResource("35_p41xy")
+ProgressBarGold/styles/fill = ExtResource("37_vob8o")
+TooltipLabel/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+TooltipLabel/font_sizes/font_size = 16
+TooltipPanel/styles/panel = ExtResource("33_plrj4")
+VBoxContainer/constants/separation = 2

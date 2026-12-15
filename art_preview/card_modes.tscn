@@ -1,0 +1,328 @@
+[gd_scene format=3 uid="uid://c21k7fhss21dx"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_5255i"]
+[ext_resource type="Texture2D" uid="uid://cc6e88y5mpb8l" path="res://assets/cards/cards_modes_48x68.png" id="2_tsx6e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iuk2p"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(0, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25rbr"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(48, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lcer3"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(96, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pq6o4"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(144, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_be6og"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(192, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3tqqx"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(240, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v11sh"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(288, 0, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31ih6"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(0, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ue7tr"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(48, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p7eki"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(96, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_umeos"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(144, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3haw8"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(192, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m37ob"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(240, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uaue4"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(288, 68, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ku6mw"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(0, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s1acr"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(48, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o0m5j"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(96, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kdqv6"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(144, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wu13h"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(192, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oqomc"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(240, 136, 48, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i1j4o"]
+atlas = ExtResource("2_tsx6e")
+region = Rect2(288, 136, 48, 68)
+
+[node name="CardModes" type="Control" unique_id=876161380]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_5255i")
+
+[node name="Board" type="ColorRect" parent="." unique_id=2054568225]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
+
+[node name="Title" type="Label" parent="." unique_id=198800591]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 308.0
+offset_bottom = 14.0
+theme_type_variation = &"LabelDisplay"
+text = "SUIT MODES"
+
+[node name="Mode1" type="Label" parent="." unique_id=602934355]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 36.0
+offset_right = 88.0
+offset_bottom = 49.0
+theme_type_variation = &"LabelSecondary"
+text = "FOUR COLOR"
+
+[node name="M1_1" type="TextureRect" parent="." unique_id=33841396]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 24.0
+offset_right = 148.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_iuk2p")
+
+[node name="M1_2" type="TextureRect" parent="." unique_id=1258926157]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 24.0
+offset_right = 202.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_25rbr")
+
+[node name="M1_3" type="TextureRect" parent="." unique_id=1535144430]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 24.0
+offset_right = 256.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_lcer3")
+
+[node name="M1_4" type="TextureRect" parent="." unique_id=1277068208]
+layout_mode = 0
+offset_left = 262.0
+offset_top = 24.0
+offset_right = 310.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_pq6o4")
+
+[node name="M1_5" type="TextureRect" parent="." unique_id=429222486]
+layout_mode = 0
+offset_left = 316.0
+offset_top = 24.0
+offset_right = 364.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_be6og")
+
+[node name="M1_6" type="TextureRect" parent="." unique_id=1942360503]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 24.0
+offset_right = 418.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3tqqx")
+
+[node name="M1_7" type="TextureRect" parent="." unique_id=928685025]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 24.0
+offset_right = 472.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_v11sh")
+
+[node name="Mode2" type="Label" parent="." unique_id=173193094]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 112.0
+offset_right = 88.0
+offset_bottom = 125.0
+theme_type_variation = &"LabelSecondary"
+text = "CLASSIC"
+
+[node name="M2_1" type="TextureRect" parent="." unique_id=907914515]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 96.0
+offset_right = 148.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_31ih6")
+
+[node name="M2_2" type="TextureRect" parent="." unique_id=1877107350]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 96.0
+offset_right = 202.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_ue7tr")
+
+[node name="M2_3" type="TextureRect" parent="." unique_id=994733328]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 96.0
+offset_right = 256.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_p7eki")
+
+[node name="M2_4" type="TextureRect" parent="." unique_id=1771852717]
+layout_mode = 0
+offset_left = 262.0
+offset_top = 96.0
+offset_right = 310.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_umeos")
+
+[node name="M2_5" type="TextureRect" parent="." unique_id=605487667]
+layout_mode = 0
+offset_left = 316.0
+offset_top = 96.0
+offset_right = 364.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3haw8")
+
+[node name="M2_6" type="TextureRect" parent="." unique_id=574071052]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 96.0
+offset_right = 418.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_m37ob")
+
+[node name="M2_7" type="TextureRect" parent="." unique_id=1586329089]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 96.0
+offset_right = 472.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_uaue4")
+
+[node name="Mode3" type="Label" parent="." unique_id=1348116352]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 188.0
+offset_right = 88.0
+offset_bottom = 201.0
+theme_type_variation = &"LabelSecondary"
+text = "HIGH CONTRAST"
+
+[node name="M3_1" type="TextureRect" parent="." unique_id=71400133]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 168.0
+offset_right = 148.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_ku6mw")
+
+[node name="M3_2" type="TextureRect" parent="." unique_id=335533920]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 168.0
+offset_right = 202.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_s1acr")
+
+[node name="M3_3" type="TextureRect" parent="." unique_id=851331126]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 168.0
+offset_right = 256.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_o0m5j")
+
+[node name="M3_4" type="TextureRect" parent="." unique_id=524563194]
+layout_mode = 0
+offset_left = 262.0
+offset_top = 168.0
+offset_right = 310.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_kdqv6")
+
+[node name="M3_5" type="TextureRect" parent="." unique_id=844552237]
+layout_mode = 0
+offset_left = 316.0
+offset_top = 168.0
+offset_right = 364.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_wu13h")
+
+[node name="M3_6" type="TextureRect" parent="." unique_id=384346828]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 168.0
+offset_right = 418.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_oqomc")
+
+[node name="M3_7" type="TextureRect" parent="." unique_id=305883068]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 168.0
+offset_right = 472.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_i1j4o")

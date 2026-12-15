@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://eadub0ddnyfy"]
+
+[ext_resource type="Texture2D" uid="uid://ujqbd8rkdaac" path="res://assets/ice/ice_shard_idle_32x32_2f.png" id="1_y3hho"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_umh7j"]
+atlas = ExtResource("1_y3hho")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vftui"]
+atlas = ExtResource("1_y3hho")
+region = Rect2(32, 0, 32, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_umh7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vftui")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 2.0
+}]

@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://bcyw1hrsiwobi"]
+
+[ext_resource type="Script" uid="uid://fyjjb00hq5n3" path="res://src/ui/components/ice_tile.gd" id="1_ohhm2"]
+[ext_resource type="SpriteFrames" uid="uid://dgjls4r5nss1i" path="res://assets/ice/ice_crystal_frames.tres" id="2_8je3k"]
+[ext_resource type="Texture2D" uid="uid://dlvk88wur321j" path="res://assets/ui/icons/ui_icon_coin_7x7.png" id="3_h2up5"]
+[ext_resource type="Texture2D" uid="uid://c3jxcewthbasy" path="res://assets/ui/icons/ui_icon_sub_sever_11x11.png" id="4_grflc"]
+[ext_resource type="Texture2D" uid="uid://dc4lolc43jxbh" path="res://assets/ui/icons/ui_icon_sub_shred_11x11.png" id="5_5qgji"]
+[ext_resource type="Texture2D" uid="uid://csytikqee7yeq" path="res://assets/ui/icons/ui_icon_crate_9x9.png" id="6_8wv7y"]
+
+[node name="IceTile" type="Control" unique_id=1563093079]
+custom_minimum_size = Vector2(60, 33)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 60.0
+offset_bottom = 33.0
+script = ExtResource("1_ohhm2")
+
+[node name="Bg" type="Panel" parent="." unique_id=1058448022]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 33.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1106718295]
+position = Vector2(17, 17)
+sprite_frames = ExtResource("2_8je3k")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CostChip" type="Panel" parent="." unique_id=1933469133]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 1.0
+offset_right = 58.0
+offset_bottom = 12.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Coin" type="TextureRect" parent="CostChip" unique_id=2076685207]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("3_h2up5")
+
+[node name="Cost" type="Label" parent="CostChip" unique_id=170742618]
+layout_mode = 0
+offset_left = 11.0
+offset_top = -2.0
+offset_right = 23.0
+offset_bottom = 11.0
+theme_type_variation = &"LabelGold"
+text = "40"
+
+[node name="SubA" type="TextureRect" parent="." unique_id=275078550]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 14.0
+offset_right = 47.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = ExtResource("4_grflc")
+
+[node name="SubB" type="TextureRect" parent="." unique_id=959888880]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 14.0
+offset_right = 59.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = ExtResource("5_5qgji")
+
+[node name="Crate" type="TextureRect" parent="." unique_id=2031189289]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 24.0
+offset_right = 59.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_8wv7y")

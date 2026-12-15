@@ -1,0 +1,230 @@
+[gd_scene format=3 uid="uid://6tfkr6jkpv17"]
+
+[ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_psvma"]
+[ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_uhiob"]
+
+[node name="CardSamples" type="Control" unique_id=1180299773]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("1_psvma")
+
+[node name="Board" type="ColorRect" parent="." unique_id=1306952800]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
+
+[node name="Title" type="Label" parent="." unique_id=1245313572]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 308.0
+offset_bottom = 14.0
+theme_type_variation = &"LabelDisplay"
+text = "CARD L 48x68"
+
+[node name="Regular1" parent="." unique_id=64450085 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 24.0
+offset_right = 60.0
+offset_bottom = 92.0
+
+[node name="Regular2" parent="." unique_id=419668719 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 24.0
+offset_right = 118.0
+offset_bottom = 92.0
+rank_index = 6
+suit_index = 1
+
+[node name="Regular3" parent="." unique_id=1281695965 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 24.0
+offset_right = 176.0
+offset_bottom = 92.0
+rank_index = 9
+suit_index = 2
+
+[node name="Regular4" parent="." unique_id=274258648 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 186.0
+offset_top = 24.0
+offset_right = 234.0
+offset_bottom = 92.0
+rank_index = 12
+suit_index = 3
+
+[node name="Regular5" parent="." unique_id=1800174735 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 24.0
+offset_right = 292.0
+offset_bottom = 92.0
+rank_index = 10
+suit_index = 1
+
+[node name="Regular6" parent="." unique_id=1990975711 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 24.0
+offset_right = 350.0
+offset_bottom = 92.0
+rank_index = 11
+
+[node name="Back" parent="." unique_id=168844442 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 360.0
+offset_top = 24.0
+offset_right = 408.0
+offset_bottom = 92.0
+kind = 2
+
+[node name="Sub1" type="Label" parent="." unique_id=1579893281]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 92.0
+offset_right = 472.0
+offset_bottom = 105.0
+theme_type_variation = &"LabelSecondary"
+text = "REGULAR: A SPADES, 7 HEARTS, 10 DIAMONDS, K CLUBS, J, Q, BACK"
+
+[node name="Special1" parent="." unique_id=564345527 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 118.0
+offset_right = 60.0
+offset_bottom = 186.0
+kind = 1
+
+[node name="Rarity1" type="Label" parent="." unique_id=1957466357]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 187.0
+offset_right = 68.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "COMMON"
+
+[node name="Special2" parent="." unique_id=1141251255 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 118.0
+offset_right = 118.0
+offset_bottom = 186.0
+kind = 1
+special_index = 2
+
+[node name="Rarity2" type="Label" parent="." unique_id=1708220806]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 187.0
+offset_right = 126.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "COMMON"
+
+[node name="Special3" parent="." unique_id=1578550281 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 118.0
+offset_right = 176.0
+offset_bottom = 186.0
+kind = 1
+special_index = 4
+
+[node name="Rarity3" type="Label" parent="." unique_id=1878961902]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 187.0
+offset_right = 184.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "UNCOMMON"
+
+[node name="Special4" parent="." unique_id=438783819 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 186.0
+offset_top = 118.0
+offset_right = 234.0
+offset_bottom = 186.0
+kind = 1
+special_index = 7
+
+[node name="Rarity4" type="Label" parent="." unique_id=175006818]
+layout_mode = 0
+offset_left = 186.0
+offset_top = 187.0
+offset_right = 242.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "UNCOMMON"
+
+[node name="Special5" parent="." unique_id=1891825611 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 118.0
+offset_right = 292.0
+offset_bottom = 186.0
+kind = 1
+special_index = 8
+
+[node name="Rarity5" type="Label" parent="." unique_id=1531370278]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 187.0
+offset_right = 300.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "RARE"
+
+[node name="Special6" parent="." unique_id=1532933429 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 118.0
+offset_right = 350.0
+offset_bottom = 186.0
+kind = 1
+special_index = 9
+
+[node name="Rarity6" type="Label" parent="." unique_id=185132587]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 187.0
+offset_right = 358.0
+offset_bottom = 200.0
+theme_type_variation = &"LabelSecondary"
+text = "RARE"
+
+[node name="Selected" parent="." unique_id=1141324578 instance=ExtResource("2_uhiob")]
+layout_mode = 0
+offset_left = 360.0
+offset_top = 118.0
+offset_right = 408.0
+offset_bottom = 186.0
+rank_index = 12
+selected = true
+
+[node name="Sub2" type="Label" parent="." unique_id=265214216]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 201.0
+offset_right = 472.0
+offset_bottom = 214.0
+theme_type_variation = &"LabelSecondary"
+text = "SPECIAL: RARE CARDS CAST A SHADOW AND CARRY THE CRIMSON BAND"
+
+[node name="Sub3" type="Label" parent="." unique_id=2000249519]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 213.0
+offset_right = 472.0
+offset_bottom = 226.0
+theme_type_variation = &"LabelSecondary"
+text = "SELECTED CARD LIFTS 8 PX"

@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dn74tjmlfsdpm"]
+
+[ext_resource type="Texture2D" uid="uid://brha6vkfqurdy" path="res://assets/nodes/node_main_server_64x38.png" id="1_53cm2"]
+
+[node name="MainServerNode" type="Control" unique_id=1445680002]
+custom_minimum_size = Vector2(80, 50)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 80.0
+offset_bottom = 50.0
+
+[node name="Art" type="TextureRect" parent="." unique_id=238960502]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 72.0
+offset_bottom = 39.0
+mouse_filter = 2
+texture = ExtResource("1_53cm2")
+
+[node name="TargetRing" type="Panel" parent="." unique_id=776894771]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = -2.0
+offset_right = 74.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingGold"
+
+[node name="Name" type="Label" parent="." unique_id=608443741]
+layout_mode = 0
+offset_top = 38.0
+offset_right = 80.0
+offset_bottom = 51.0
+theme_type_variation = &"LabelSecondary"
+text = "MAIN SERVER"
+horizontal_alignment = 1
