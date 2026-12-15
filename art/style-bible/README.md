@@ -98,8 +98,9 @@ Daemon slots, quiet Run/Discard and the deck. `HandBoard` keeps the selected row
   deck count straddles the deck's top edge; the selection counter is a tab beside the row that turns lime at 5/5 and flashes amber on a rejected pick.
 - **Cards and slots**: every card has a dither drop shadow (`ui_card_cast_50x72.png`); empty selected slots are dashed outlines (`ui_card_slot_48x68.png`).
 - **Feedback**: cards rise on hover and focus; Databases and Daemons show the focus ring on hover as well as keyboard focus.
-- **Pay Scrape**: shield icons replace the placeholder squares, each row sits in a well, Net score and Breach are two aligned stat blocks and the room
-  behind is dimmed with a 1-in-4 dither (`ui_scrim_336x134.png`), all on the 17-color palette without alpha.
+- **Pay Scrape**: shield icons replace the placeholder squares, each row sits in a well, each ICE cost is a score deduction in points (`-40 pts`, no coin), Net score and Breach are two aligned stat blocks and the room
+  behind is dimmed with a 1-in-4 dither (`ui_scrim_336x134.png`), all on the 17-color palette without alpha. While the prompt is open the screen is post-commit:
+  one run is spent (pips and `RUNS LEFT` agree) and Run and Discard are locked.
 
 ## Card faces (second feedback)
 

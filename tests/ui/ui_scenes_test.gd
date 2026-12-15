@@ -54,13 +54,63 @@ func test_pay_scrape_prompt_is_200_by_104() -> void:
 	assert_bool(anim.has_animation(&"open")).is_true()
 
 
-func test_pay_scrape_prompt_shows_each_ice_cost_on_its_own_row_with_shield_icons() -> void:
+func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void:
 	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
-	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("40")
-	assert_str((prompt.get_node("Slide/Row2/Cost") as Label).text).is_equal("50")
+	var archive: TargetNode = InPcSample.make()["archive"]
+	assert_int(archive.ice.size()).is_equal(2)
+	for i in archive.ice.size():
+		var cost := prompt.get_node("Slide/Row%d/Cost" % (i + 1)) as Label
+		assert_str(cost.text).starts_with("-")
+		assert_str(cost.text).ends_with(" pts")
+		assert_str(str(cost.theme_type_variation)).is_not_equal("LabelGold")
+		assert_object(prompt.get_node_or_null("Slide/Row%d/Coin" % (i + 1))).is_null()
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
+	var scrape_costs: Array[int] = (screen.get_node("NodeZone/Database1") as DatabaseNode).scrape_costs
+	for i in scrape_costs.size():
+		assert_str((prompt.get_node("Slide/Row%d/Cost" % (i + 1)) as Label).text).is_equal("-%d pts" % scrape_costs[i])
 	for row in ["Row1", "Row2"]:
 		assert_bool(prompt.get_node("Slide/%s/IceMini" % row) is TextureRect).is_true()
 	assert_str((prompt.get_node("Slide/Breach") as Label).text).is_equal("BREACH +120")
+
+
+func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_the_rails() -> void:
+	var scenes := [
+		"res://src/ui/components/pay_scrape_prompt.tscn",
+		"res://src/ui/components/score_rail.tscn",
+		"res://src/ui/components/side_rail.tscn",
+	]
+	for path in scenes:
+		var root := auto_free(load(path).instantiate()) as Control
+		add_child(root)
+		await get_tree().process_frame
+		var frame := root.get_node_or_null("Slide/Frame") as Control
+		var panel_rect := (frame if frame != null else root).get_global_rect().grow(0.5)
+		for label in root.find_children("*", "Label", true, false):
+			var l := label as Label
+			if l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.text == "":
+				continue
+			assert_float(l.get_minimum_size().x).override_failure_message("%s: '%s' is wider than its box" % [path, l.text]).is_less_equal(l.size.x + 0.01)
+			var box := Rect2(l.global_position, Vector2(l.get_minimum_size().x, l.size.y))
+			assert_bool(panel_rect.encloses(box)).override_failure_message("%s: '%s' leaves its panel" % [path, l.text]).is_true()
+		root.queue_free()
+
+
+func test_pay_scrape_moment_keeps_the_rail_and_the_prompt_consistent() -> void:
+	var preview := auto_free(load("res://art_preview/gameplay_pay_scrape.tscn").instantiate()) as Control
+	add_child(preview)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var pad := preview.get_node("Screen/SideRail/Actions") as ActionPad
+	var lit := 0
+	for pip in pad.get_node("RunPips").get_children():
+		lit += 1 if (pip as TextureRect).texture == ActionPad.PIP_RUN else 0
+	assert_int(lit).is_equal(2)
+	assert_str((preview.get_node("Prompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
+	assert_bool(pad.run_button.disabled).is_true()
+	assert_bool(pad.discard_button.disabled).is_true()
+	(preview.get_node("Screen") as GameplayScreen).end_pay_scrape()
+	assert_bool(pad.run_button.disabled).is_false()
+	assert_int(pad.get_node("RunPips").get_child_count()).is_equal(4)
 
 
 func test_databases_stand_on_the_shelf_with_a_contact_shadow() -> void:

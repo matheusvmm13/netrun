@@ -27,10 +27,11 @@ func _ready() -> void:
 	discard_button.pressed.connect(discard_pressed.emit)
 
 
-## The totals only decide how many spent pips show next to the lit ones; they default to what is left.
-func set_state(selected_count: int, runs_left: int, discards_left: int, runs_total := -1, discards_total := -1) -> void:
-	run_button.disabled = selected_count == 0 or runs_left == 0
-	discard_button.disabled = selected_count == 0 or discards_left == 0
+## The totals only decide how many spent pips show next to the lit ones; they default to what is left. `locked` disables both
+## buttons while a prompt owns the screen.
+func set_state(selected_count: int, runs_left: int, discards_left: int, runs_total := -1, discards_total := -1, locked := false) -> void:
+	run_button.disabled = locked or selected_count == 0 or runs_left == 0
+	discard_button.disabled = locked or selected_count == 0 or discards_left == 0
 	_fill(_run_pips, PIP_RUN, runs_left, maxi(runs_total, runs_left))
 	_fill(_discard_pips, PIP_DISCARD, discards_left, maxi(discards_total, discards_left))
 

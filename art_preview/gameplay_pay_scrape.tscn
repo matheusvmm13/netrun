@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cdj1npkqi6gdb"]
 
 [ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_4th1d"]
+[ext_resource type="Script" uid="uid://ds36aqynde51e" path="res://art_preview/gameplay_pay_scrape.gd" id="2_0ra0x"]
 [ext_resource type="PackedScene" uid="uid://bjrx0ibesi6o3" path="res://src/ui/screens/gameplay_screen.tscn" id="2_erkaw"]
 [ext_resource type="PackedScene" uid="uid://1l0423dyrkpo" path="res://src/ui/components/pay_scrape_prompt.tscn" id="3_0ra0x"]
 [ext_resource type="Texture2D" uid="uid://deh44d0qm123q" path="res://assets/ui/frames/ui_scrim_336x134.png" id="3_erkaw"]
@@ -12,6 +13,7 @@ anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 270.0
 theme = ExtResource("1_4th1d")
+script = ExtResource("2_0ra0x")
 
 [node name="Screen" parent="." unique_id=1699663437 instance=ExtResource("2_erkaw")]
 layout_mode = 0

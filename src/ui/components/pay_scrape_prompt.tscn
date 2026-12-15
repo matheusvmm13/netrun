@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bpr8677qmva46" path="res://src/ui/components/pay_scrape_prompt.gd" id="1_4mx65"]
 [ext_resource type="Texture2D" uid="uid://d2eh7xc1n8bn2" path="res://assets/ui/icons/ui_icon_shield_9x9.png" id="2_4mx65"]
-[ext_resource type="Texture2D" uid="uid://dlvk88wur321j" path="res://assets/ui/icons/ui_icon_coin_7x7.png" id="2_cy7k8"]
 [ext_resource type="Texture2D" uid="uid://dc4lolc43jxbh" path="res://assets/ui/icons/ui_icon_sub_shred_11x11.png" id="4_p5pr1"]
 [ext_resource type="Texture2D" uid="uid://csytikqee7yeq" path="res://assets/ui/icons/ui_icon_crate_9x9.png" id="5_yhxst"]
 [ext_resource type="AnimationLibrary" uid="uid://dqeeydpnr4cu7" path="res://src/ui/components/pay_scrape_prompt_anims.tres" id="6_oor4x"]
@@ -85,23 +84,14 @@ offset_right = 91.0
 offset_bottom = 17.0
 text = "Tripwire"
 
-[node name="Coin" type="TextureRect" parent="Slide/Row1" unique_id=1951987856]
-layout_mode = 0
-offset_left = 98.0
-offset_top = 5.0
-offset_right = 105.0
-offset_bottom = 12.0
-mouse_filter = 2
-texture = ExtResource("2_cy7k8")
-
 [node name="Cost" type="Label" parent="Slide/Row1" unique_id=11416804]
 layout_mode = 0
-offset_left = 108.0
+offset_left = 98.0
 offset_top = 3.0
-offset_right = 132.0
+offset_right = 146.0
 offset_bottom = 17.0
-theme_type_variation = &"LabelGold"
-text = "40"
+theme_type_variation = &"LabelTeal"
+text = "-40 pts"
 
 [node name="SubA" type="TextureRect" parent="Slide/Row1" unique_id=1772271469]
 layout_mode = 0
@@ -152,23 +142,14 @@ offset_right = 91.0
 offset_bottom = 17.0
 text = "Tarpit"
 
-[node name="Coin" type="TextureRect" parent="Slide/Row2" unique_id=569009817]
-layout_mode = 0
-offset_left = 98.0
-offset_top = 5.0
-offset_right = 105.0
-offset_bottom = 12.0
-mouse_filter = 2
-texture = ExtResource("2_cy7k8")
-
 [node name="Cost" type="Label" parent="Slide/Row2" unique_id=1116194482]
 layout_mode = 0
-offset_left = 108.0
+offset_left = 98.0
 offset_top = 3.0
-offset_right = 132.0
+offset_right = 146.0
 offset_bottom = 17.0
-theme_type_variation = &"LabelGold"
-text = "50"
+theme_type_variation = &"LabelTeal"
+text = "-50 pts"
 
 [node name="Crate" type="TextureRect" parent="Slide/Row2" unique_id=843024614]
 layout_mode = 0

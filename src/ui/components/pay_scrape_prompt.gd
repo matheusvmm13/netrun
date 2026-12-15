@@ -9,6 +9,7 @@ signal pay_nothing
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _net: Label = $Slide/NetValue
+@onready var _runs_left: Label = $Slide/RunsLeft
 @onready var _pay: Button = $Slide/PayAndScore
 @onready var _skip: Button = $Slide/PayNothing
 @onready var _rows: Array[CheckBox] = [$Slide/Row1/Check, $Slide/Row2/Check]
@@ -25,6 +26,10 @@ func _ready() -> void:
 func open() -> void:
 	_anim.play(&"open")
 	_skip.grab_focus.call_deferred()
+
+
+func set_runs_left(runs_left: int) -> void:
+	_runs_left.text = "RUNS LEFT %d" % runs_left
 
 
 func paid_rows() -> Array[int]:

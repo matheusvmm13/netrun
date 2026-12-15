@@ -16,6 +16,7 @@ extends Control
 
 var sample: Dictionary
 var _chain: Array[Control] = []
+var _pay_scrape_open := false
 
 
 func _ready() -> void:
@@ -61,7 +62,30 @@ func selected_instances() -> Array:
 func _on_selection_changed(uids: Array[int]) -> void:
 	_rail.show_preview(HandPreview.build(sample["job"], target(), selected_instances()))
 	var level: LevelState = sample["level"]
-	_pad.set_state(uids.size(), level.runs_left, level.discards_left, level.runs_total, sample["discards_total"])
+	_refresh_pad(uids.size())
+	_link_focus()
+
+
+func _refresh_pad(selected_count: int) -> void:
+	var level: LevelState = sample["level"]
+	_pad.set_state(selected_count, level.runs_left, level.discards_left, level.runs_total, sample["discards_total"], _pay_scrape_open)
+
+
+## Mockup of the moment the Pay Scrape prompt opens: the run is already committed, so one run is spent and Run and Discard are
+## locked until the prompt closes. Returns the runs left to show in the prompt, so both read the same number.
+func begin_pay_scrape() -> int:
+	var level: LevelState = sample["level"]
+	if not _pay_scrape_open:
+		_pay_scrape_open = true
+		level.runs_left -= 1
+		_refresh_pad(_board.selected_cards().size())
+		_link_focus()
+	return level.runs_left
+
+
+func end_pay_scrape() -> void:
+	_pay_scrape_open = false
+	_refresh_pad(_board.selected_cards().size())
 	_link_focus()
 
 
