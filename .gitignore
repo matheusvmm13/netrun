@@ -1,0 +1,6 @@
+.godot/
+*.tmp
+
+# Local export builds (never committed)
+export/
+reports/

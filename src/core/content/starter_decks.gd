@@ -1,0 +1,18 @@
+class_name StarterDecks
+extends RefCounted
+## Starter decks (GDD 4.7): lists of catalogue entry ids. target_pct scales the level target table (100 = as written).
+
+static var DECKS: Dictionary = {
+	&"standard_issue": {
+		"name": "Standard Issue", "unlock": 0, "creds": 4, "target_pct": 100,
+		"cards": ["3S", "5S", "7S", "9S", "JS", "2H", "4H", "6H", "8H", "TH", "3D", "6D", "9D", "QD", "5C", "8C", "TC", "KC"],
+	},
+	&"monochrome": {
+		"name": "Monochrome", "unlock": 60, "creds": 4, "target_pct": 175,
+		"cards": ["3S", "4S", "5S", "6S", "7S", "8S", "9S", "TS", "3D", "4D", "5D", "6D", "7D", "8D", "9D", "TD"],
+	},
+	&"courier": {
+		"name": "Courier", "unlock": 100, "creds": 10, "target_pct": 155,
+		"cards": ["7S", "9S", "JS", "6H", "8H", "TH", "6D", "9D", "QD", "5C", "8C", "TC", "KC", "bonus_packet", "surge_chip"],
+	},
+}

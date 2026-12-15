@@ -1,0 +1,498 @@
+class_name JobEngine
+extends RefCounted
+## Applies commands to a job and returns the ordered events (GDD 3.3, 17.3).
+## The UI never mutates state: it builds Commands, calls apply(), and animates the returned events.
+
+var job: JobState
+var config: Dictionary = {}
+
+static func create(p_config: Dictionary) -> JobEngine:
+	var eng := JobEngine.new()
+	eng.config = p_config.duplicate(true)
+	var j := JobState.new()
+	j.seed_value = int(p_config.get("seed", 1))
+	j.rng = SeededRng.new(j.seed_value)
+	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
+	var unlock_all: bool = bool(p_config.get("unlock_all", true))
+	j.unlocked_cards = Unlocks.cards() if unlock_all else Unlocks.start_cards()
+	j.unlocked_daemons = Unlocks.daemons() if unlock_all else Unlocks.start_daemons()
+	var deck_def: Dictionary = StarterDecks.DECKS[j.starter_deck]
+	j.creds = int(deck_def["creds"])
+	j.target_pct = int(deck_def.get("target_pct", 100))
+	for entry_id in deck_def["cards"]:
+		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
+	eng.job = j
+	return eng
+
+## Deals level 1. Returns the opening events.
+func start() -> Array[GameEvent]:
+	var events: Array[GameEvent] = []
+	events.append(GameEvent.new(&"JobStarted", {"seed": job.seed_value, "deck": String(job.starter_deck), "creds": job.creds}))
+	_start_level(1, events)
+	return events
+
+static func replay(p_config: Dictionary, commands: Array) -> JobEngine:
+	var eng: JobEngine = create(p_config)
+	eng.start()
+	for d in commands:
+		eng.apply(Command.from_dict(d))
+	return eng
+
+func reject(reason: String) -> Array[GameEvent]:
+	return [GameEvent.new(&"CommandRejected", {"reason": reason})]
+
+func apply(cmd: Command) -> Array[GameEvent]:
+	var events: Array[GameEvent] = []
+	var err: String = ""
+	match cmd.type:
+		Commands.SELECT_TARGET:
+			err = _select_target(cmd.args, events)
+		Commands.RUN:
+			err = _run(cmd.args, events)
+		Commands.PAY_SCRAPE:
+			err = _pay_scrape(cmd.args, events)
+		Commands.DISCARD:
+			err = _discard(cmd.args, events)
+		Commands.PICK_DATA:
+			err = _pick_data(cmd.args, events)
+		Commands.BUY_DAEMON:
+			err = _buy_daemon(cmd.args, events)
+		Commands.BUY_CARD:
+			err = _buy_card(cmd.args, events)
+		Commands.BUY_PACK:
+			err = _buy_pack(events)
+		Commands.SELL_DAEMON:
+			err = _sell_daemon(cmd.args, events)
+		Commands.PURGE:
+			err = _purge(cmd.args, events)
+		Commands.REROLL:
+			err = _reroll(events)
+		Commands.REORDER_DAEMONS:
+			err = _reorder(cmd.args, events)
+		Commands.NEXT_LEVEL:
+			err = _next_level(events)
+		Commands.ABANDON:
+			err = _abandon(events)
+		_:
+			err = "unknown command %s" % cmd.type
+	if err != "":
+		return reject(err)
+	job.action_log.append(cmd.to_dict())
+	return events
+
+# --- level flow -------------------------------------------------------------------------------
+
+func _start_level(index: int, events: Array[GameEvent]) -> void:
+	job.level_number = index
+	var level: LevelState = LevelGenerator.generate(job, index)
+	job.level = level
+	job.phase = JobState.Phase.LEVEL
+	CardPiles.start_level(job, level)
+	var dbs: Array = []
+	for d in level.databases:
+		dbs.append({"id": d.uid, "name": d.node_name, "tier": d.tier, "defense": d.defense, "ice": d.ice.size()})
+	events.append(GameEvent.new(&"LevelStarted", {
+		"index": index, "name": level.level_name, "target": level.target_score, "boss": level.boss, "rule": String(level.rule),
+		"runs": level.runs_left, "discards": level.discards_left, "databases": dbs, "main_ice": level.main.ice.size()}))
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, level.hand_size)
+	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+
+static func _uids(cards: Array) -> Array:
+	var out: Array = []
+	for c: CardInstance in cards:
+		out.append(c.uid)
+	return out
+
+func _in_level_phase() -> bool:
+	return job.phase == JobState.Phase.LEVEL
+
+func _select_target(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_level_phase():
+		return "not in a level"
+	var t: TargetNode = job.level.target(int(args["target"]))
+	if t == null:
+		return "unknown target"
+	job.level.selected_target = t.uid
+	events.append(GameEvent.new(&"TargetSelected", {"target": t.uid}))
+	return ""
+
+func _discard(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_level_phase():
+		return "not in a level"
+	var level: LevelState = job.level
+	var uids: Array = args["cards"]
+	if level.discards_left <= 0:
+		return "no discards left"
+	if uids.is_empty() or uids.size() > LevelTable.MAX_DISCARD_CARDS:
+		return "discard 1 to 5 cards"
+	var chosen: Array[CardInstance] = []
+	for uid in uids:
+		var found: CardInstance = null
+		for c in level.hand:
+			if c.uid == int(uid):
+				found = c
+		if found == null or chosen.has(found):
+			return "card not in hand"
+		chosen.append(found)
+	level.discards_left -= 1
+	var extra: int = 0
+	for c in chosen:
+		level.hand.erase(c)
+		level.discard_pile.append(c)
+		if c.has_effect():
+			var fx: Dictionary = CardCatalogue.EFFECTS[c.effect_id]
+			if fx["hook"] == &"recycle":
+				extra += int(fx["n"])
+	events.append(GameEvent.new(&"DiscardUsed", {"cards": _uids(chosen), "extra_draw": extra, "left": level.discards_left}))
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, chosen.size() + extra)
+	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+	return ""
+
+# --- the run ------------------------------------------------------------------------------------
+
+func _run(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_level_phase():
+		return "not in a level"
+	var level: LevelState = job.level
+	var target: TargetNode = level.target(int(args["target"]))
+	if target == null:
+		return "unknown target"
+	var uids: Array = args["cards"]
+	if uids.is_empty() or uids.size() > LevelTable.MAX_PLAY_CARDS:
+		return "play 1 to 5 cards"
+	var cards: Array = []
+	for uid in uids:
+		var c: CardInstance = level.find_play_card(int(uid))
+		if c == null or cards.has(c):
+			return "card not playable"
+		cards.append(c)
+	level.selected_target = target.uid
+	var comp: RunComputation = RunResolver.compute(job, level, target, cards)
+	events.append(GameEvent.new(&"RunCommitted", {
+		"target": target.uid, "cards": _uids(comp.cards), "combo": comp.combo, "combo_name": Combos.combo_name(comp.combo),
+		"scoring": comp.scoring.duplicate()}))
+	for f in comp.fired:
+		events.append(GameEvent.new(&"SubroutineFired", f.duplicate()))
+	var lost_creds: int = mini(comp.siphon, job.creds)
+	job.creds -= lost_creds
+	level.discards_left = maxi(0, level.discards_left - comp.lockout)
+	level.drain_pending += comp.drain
+	if lost_creds > 0 or comp.lockout > 0 or comp.drain > 0:
+		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": comp.lockout, "draw_penalty": comp.drain}))
+	level.used_combos[comp.combo] = true
+	events.append(GameEvent.new(&"HandScored", {
+		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
+		"floor_applied": comp.floor_applied}))
+	if comp.severed:
+		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "hand_score": comp.hand_score}))
+		_finish_run(comp, target, null, events)
+		return ""
+	var payable: Array[IceInstance] = ScrapeRules.payable_ice(job, comp, target)
+	if payable.is_empty():
+		var st: Settlement = ScrapeRules.settle(job, comp, target, [])
+		_apply_settlement(comp, target, st, events)
+		_finish_run(comp, target, st, events)
+		return ""
+	var costs: Dictionary = {}
+	var uids_payable: Array = []
+	for ice in payable:
+		uids_payable.append(ice.uid)
+		costs[ice.uid] = ScrapeRules.ice_cost(job, ice)
+	job.pending_run = {"computation": comp, "target_id": target.uid}
+	job.phase = JobState.Phase.AWAITING_PAYMENT
+	events.append(GameEvent.new(&"PaymentOffered", {"ice": uids_payable, "costs": costs, "hand_score": comp.hand_score}))
+	return ""
+
+func _pay_scrape(args: Dictionary, events: Array[GameEvent]) -> String:
+	if job.phase != JobState.Phase.AWAITING_PAYMENT:
+		return "no payment pending"
+	var comp: RunComputation = job.pending_run["computation"]
+	var target: TargetNode = job.level.target(int(job.pending_run["target_id"]))
+	var paid: Array[IceInstance] = []
+	for uid in args["ice"]:
+		var ice: IceInstance = target.find_ice(int(uid))
+		if ice == null or paid.has(ice):
+			return "unknown ICE"
+		paid.append(ice)
+	var st: Settlement = ScrapeRules.settle(job, comp, target, paid)
+	if not st.valid:
+		return "payment exceeds the Hand Score"
+	job.pending_run = {}
+	job.phase = JobState.Phase.LEVEL
+	_apply_settlement(comp, target, st, events)
+	_finish_run(comp, target, st, events)
+	return ""
+
+func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement, events: Array[GameEvent]) -> void:
+	var level: LevelState = job.level
+	for uid in st.paid_uids:
+		var ice: IceInstance = target.find_ice(uid)
+		target.ice.erase(ice)
+		events.append(GameEvent.new(&"IceDestroyed", {"ice": ice.uid, "ice_id": ice.ice_id, "target": target.uid}))
+		if ice.salvage_card != null:
+			if level.salvage.size() >= LevelTable.SALVAGE_SLOTS:
+				level.salvage.remove_at(0)
+			level.salvage.append(ice.salvage_card)
+			events.append(GameEvent.new(&"SalvageDropped", {"ice": ice.uid, "card": ice.salvage_card.uid, "label": ice.salvage_card.label()}))
+	events.append(GameEvent.new(&"ScoreApplied", {"cost": st.cost, "net": st.net, "main_gain": st.main_gain, "target": target.uid}))
+	level.score += st.main_gain
+	if st.is_database:
+		if st.breach:
+			var vanished: Array = []
+			for ice in target.ice:
+				vanished.append(ice.uid)
+			target.ice.clear()
+			target.consumed = true
+			level.breaches += 1
+			job.creds += st.creds_gain
+			events.append(GameEvent.new(&"DatabaseBreached", {
+				"target": target.uid, "defense": st.defense, "overflow": st.overflow, "ice_vanished": vanished, "creds": st.creds_gain}))
+			var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
+			var entries: Array[StringName] = OfferGenerator.generate(job, int(tdef["shown"]) + st.extra_data,
+				int(tdef["special_pct"]), tdef["rarity_weights"], &"data")
+			var offer: Array[CardInstance] = []
+			for id in entries:
+				offer.append(CardCatalogue.make_card(id, job.new_uid()))
+			job.pending_data = {"source": &"database", "cards": offer}
+		else:
+			events.append(GameEvent.new(&"BreachFailed", {"target": target.uid, "defense": st.defense, "net": st.net}))
+
+func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, events: Array[GameEvent]) -> void:
+	var level: LevelState = job.level
+	var destroyed: Array[int] = []
+	if st != null:
+		for uid in comp.glass_uids:
+			if job.rng.chance(&"effects", comp.glass_pct):
+				destroyed.append(uid)
+	for c: CardInstance in comp.cards:
+		if c.salvage:
+			level.salvage.erase(c)
+			continue
+		level.hand.erase(c)
+		if destroyed.has(c.uid):
+			job.deck.erase(c)
+			events.append(GameEvent.new(&"CardDestroyed", {"card": c.uid}))
+		elif c.uid == comp.quarantine_uid:
+			level.exiled.append(c)
+			events.append(GameEvent.new(&"CardExiled", {"card": c.uid}))
+		else:
+			level.discard_pile.append(c)
+	level.runs_left -= 1
+	var cleared: bool = level.score >= level.target_score
+	if cleared:
+		job.pending_run = {}
+		if not job.pending_data.is_empty():
+			job.phase = JobState.Phase.AWAITING_DATA
+			events.append(GameEvent.new(&"DataOffered", {"cards": _uids(job.pending_data["cards"]), "source": "database"}))
+		else:
+			_complete_level(events)
+		return
+	if level.runs_left <= 0:
+		job.pending_data = {}
+		job.phase = JobState.Phase.LOST
+		events.append(GameEvent.new(&"JobLost", {"level": level.index, "score": level.score, "rep": job.rep_earned()}))
+		return
+	var n: int = maxi(0, level.hand_size - level.hand.size() - level.drain_pending)
+	level.drain_pending = 0
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
+	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+	if not job.pending_data.is_empty():
+		job.phase = JobState.Phase.AWAITING_DATA
+		events.append(GameEvent.new(&"DataOffered", {"cards": _uids(job.pending_data["cards"]), "source": "database"}))
+
+func _complete_level(events: Array[GameEvent]) -> void:
+	var level: LevelState = job.level
+	level.cleared = true
+	var reward: int = level.base_reward + LevelTable.REWARD_PER_UNUSED_RUN * level.runs_left
+	for daemon_id in job.daemons:
+		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		if d["hook"] == &"level_creds":
+			reward += int(d["n"])
+	job.creds += reward
+	job.levels_cleared += 1
+	events.append(GameEvent.new(&"LevelCleared", {"level": level.index, "reward": reward, "unused_runs": level.runs_left, "score": level.score}))
+	if level.index >= LevelTable.FINAL_LEVEL:
+		job.phase = JobState.Phase.WON
+		events.append(GameEvent.new(&"JobWon", {"rep": job.rep_earned()}))
+		return
+	job.phase = JobState.Phase.SHOP
+	job.shop = ShopState.new()
+	ShopGenerator.fill(job, job.shop)
+	events.append(GameEvent.new(&"ShopOpened", {"daemons": job.shop.daemon_slots.duplicate(), "cards": job.shop.card_slots.duplicate()}))
+
+func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
+	if job.pending_data.is_empty():
+		return "no data offered"
+	var index: int = int(args["index"])
+	var cards: Array = job.pending_data["cards"]
+	if index < -1 or index >= cards.size():
+		return "bad data index"
+	var source: StringName = job.pending_data["source"]
+	if index >= 0:
+		var card: CardInstance = cards[index]
+		job.deck.append(card)
+		if source == &"database" and job.level != null:
+			job.level.discard_pile.append(card)
+		events.append(GameEvent.new(&"DataPicked", {"card": card.uid, "label": card.label(), "entry": String(card.entry_id)}))
+	else:
+		events.append(GameEvent.new(&"DataPicked", {"card": -1}))
+	job.pending_data = {}
+	if source == &"database":
+		if job.level.score >= job.level.target_score:
+			_complete_level(events)
+		else:
+			job.phase = JobState.Phase.LEVEL
+	return ""
+
+# --- shop -----------------------------------------------------------------------------------------
+
+func _in_shop() -> bool:
+	return job.phase == JobState.Phase.SHOP and job.pending_data.is_empty()
+
+func _buy_daemon(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	var slot: int = int(args["slot"])
+	if slot < 0 or slot >= job.shop.daemon_slots.size() or job.shop.daemon_slots[slot] == &"":
+		return "empty slot"
+	var id: StringName = job.shop.daemon_slots[slot]
+	var price: int = int(DaemonCatalogue.DEFS[id]["price"])
+	if job.creds < price:
+		return "not enough Creds"
+	if job.daemons.size() >= job.ram:
+		return "RAM full"
+	job.creds -= price
+	job.daemons.append(id)
+	job.shop.daemon_slots[slot] = &""
+	events.append(GameEvent.new(&"DaemonBought", {"daemon": String(id), "price": price}))
+	return ""
+
+func _buy_card(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	var slot: int = int(args["slot"])
+	if slot < 0 or slot >= job.shop.card_slots.size() or job.shop.card_slots[slot] == &"":
+		return "empty slot"
+	var id: StringName = job.shop.card_slots[slot]
+	var price: int = Economy.card_price(id)
+	if job.creds < price:
+		return "not enough Creds"
+	job.creds -= price
+	var card: CardInstance = CardCatalogue.make_card(id, job.new_uid())
+	job.deck.append(card)
+	job.shop.card_slots[slot] = &""
+	events.append(GameEvent.new(&"CardBought", {"card": card.uid, "entry": String(id), "price": price}))
+	return ""
+
+func _buy_pack(events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	if not job.shop.pack_available:
+		return "pack sold"
+	if job.creds < Economy.PACK_PRICE:
+		return "not enough Creds"
+	job.creds -= Economy.PACK_PRICE
+	job.shop.pack_available = false
+	var tdef: Dictionary = LevelTable.DB_TIERS[Economy.PACK_TIER]
+	var entries: Array[StringName] = OfferGenerator.generate(job, Economy.PACK_SHOWN, int(tdef["special_pct"]), tdef["rarity_weights"], &"data")
+	var offer: Array[CardInstance] = []
+	for id in entries:
+		offer.append(CardCatalogue.make_card(id, job.new_uid()))
+	job.pending_data = {"source": &"pack", "cards": offer}
+	events.append(GameEvent.new(&"DataOffered", {"cards": _uids(offer), "source": "pack"}))
+	return ""
+
+func _sell_daemon(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	var i: int = int(args["index"])
+	if i < 0 or i >= job.daemons.size():
+		return "no such Daemon"
+	var id: StringName = job.daemons[i]
+	var price: int = DaemonCatalogue.sell_price(id)
+	job.daemons.remove_at(i)
+	job.creds += price
+	events.append(GameEvent.new(&"DaemonSold", {"daemon": String(id), "price": price}))
+	return ""
+
+func _purge(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	if job.deck.size() <= Economy.MIN_DECK_SIZE:
+		return "deck at minimum size"
+	var price: int = ShopGenerator.purge_price(job)
+	if job.creds < price:
+		return "not enough Creds"
+	for c in job.deck:
+		if c.uid == int(args["card"]):
+			job.creds -= price
+			job.purge_count += 1
+			job.deck.erase(c)
+			events.append(GameEvent.new(&"CardPurged", {"card": c.uid, "price": price}))
+			return ""
+	return "card not in deck"
+
+func _reroll(events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	var price: int = job.shop.reroll_price()
+	if job.creds < price:
+		return "not enough Creds"
+	job.creds -= price
+	job.shop.rerolls_this_visit += 1
+	ShopGenerator.reroll(job, job.shop)
+	events.append(GameEvent.new(&"ShopRerolled", {"price": price, "daemons": job.shop.daemon_slots.duplicate(), "cards": job.shop.card_slots.duplicate()}))
+	return ""
+
+func _reorder(args: Dictionary, events: Array[GameEvent]) -> String:
+	if not _in_shop() and not _in_level_phase():
+		return "cannot reorder now"
+	var order: Array = args["order"]
+	var sorted_order: Array = order.duplicate()
+	sorted_order.sort()
+	for i in job.daemons.size():
+		if i >= sorted_order.size() or int(sorted_order[i]) != i:
+			return "order must be a permutation of the installed Daemons"
+	if sorted_order.size() != job.daemons.size():
+		return "order must be a permutation of the installed Daemons"
+	var reordered: Array[StringName] = []
+	for idx in order:
+		reordered.append(job.daemons[int(idx)])
+	job.daemons = reordered
+	events.append(GameEvent.new(&"DaemonsReordered", {"order": order}))
+	return ""
+
+func _next_level(events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	_start_level(job.level_number + 1, events)
+	return ""
+
+func _abandon(events: Array[GameEvent]) -> String:
+	if job.is_over():
+		return "job over"
+	job.phase = JobState.Phase.LOST
+	job.pending_data = {}
+	job.pending_run = {}
+	events.append(GameEvent.new(&"JobLost", {"level": job.level_number, "abandoned": true, "rep": job.rep_earned()}))
+	return ""
+
+## Stable fingerprint of the whole job state, for golden replays.
+func digest() -> int:
+	var parts: PackedStringArray = []
+	parts.append("%d|%d|%d|%d" % [job.phase, job.level_number, job.creds, job.levels_cleared])
+	var deck_ids: PackedStringArray = []
+	for c in job.deck:
+		deck_ids.append("%d:%s" % [c.uid, c.entry_id])
+	parts.append(",".join(deck_ids))
+	parts.append(",".join(PackedStringArray(job.daemons.map(func(d: StringName) -> String: return String(d)))))
+	var lv: LevelState = job.level
+	if lv != null:
+		parts.append("%d|%d|%d|%d|%d" % [lv.score, lv.runs_left, lv.discards_left, lv.selected_target, lv.breaches])
+		parts.append(",".join(PackedStringArray(lv.hand.map(func(c: CardInstance) -> String: return str(c.uid)))))
+		parts.append(",".join(PackedStringArray(lv.draw_pile.map(func(c: CardInstance) -> String: return str(c.uid)))))
+		parts.append(",".join(PackedStringArray(lv.salvage.map(func(c: CardInstance) -> String: return str(c.uid)))))
+		for t in [lv.main] + lv.databases:
+			parts.append("%d:%d:%s" % [t.uid, 1 if t.consumed else 0, ",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid))))])
+	parts.append(JSON.stringify(job.rng.to_dict()))
+	return "\n".join(parts).hash()

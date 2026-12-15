@@ -1,0 +1,199 @@
+class_name SimReport
+extends RefCounted
+## Renders merged SimStats as the Markdown balance report (GDD 19).
+
+var s: Dictionary = {}
+var lines: PackedStringArray = []
+
+static func render(bot_name: String, stats: Dictionary, _options: Dictionary = {}) -> String:
+	var report := SimReport.new()
+	report.s = stats
+	report._render(bot_name)
+	return "\n".join(report.lines)
+
+func _g(d: Dictionary, k: String) -> float:
+	return float(d.get(k, 0.0))
+
+func _sub(k: String) -> Dictionary:
+	return s.get(k, {})
+
+func _pct(a: float, b: float) -> String:
+	return "%.1f%%" % (100.0 * a / b) if b > 0.0 else "n/a"
+
+func _q(arr: Array, p: float) -> float:
+	if arr.is_empty():
+		return 0.0
+	var a: Array = arr.duplicate()
+	a.sort()
+	return float(a[mini(a.size() - 1, int(p * float(a.size())))])
+
+## One compact line for tuning sweeps.
+static func summary(stats: Dictionary) -> String:
+	var r := SimReport.new()
+	r.s = stats
+	return r._summary()
+
+func _summary() -> String:
+	var jobs: float = _g(s, "jobs")
+	var wins: float = _g(s, "wins")
+	var clear: PackedStringArray = []
+	var unused: PackedStringArray = []
+	var breach: PackedStringArray = []
+	var paid: PackedStringArray = []
+	for li in range(1, LevelTable.FINAL_LEVEL + 1):
+		var k: String = str(li)
+		var reached: float = _g(_sub("reached"), k)
+		var cleared: float = _g(_sub("cleared"), k)
+		clear.append("%.0f" % (100.0 * cleared / maxf(1.0, reached)))
+		unused.append("%.1f" % (_g(_sub("unused_runs_cleared_sum"), k) / maxf(1.0, cleared)))
+		breach.append("%.0f" % (100.0 * _g(_sub("level_with_breach"), k) / maxf(1.0, reached)))
+		paid.append("%.0f" % (100.0 * _g(_sub("main_ice_levels_paid"), k) / maxf(1.0, _g(_sub("main_ice_levels"), k))))
+	var dw: Dictionary = _sub("daemon_end_won")
+	var top: PackedStringArray = []
+	var dead: PackedStringArray = []
+	var ranked: Array = []
+	for id in DaemonCatalogue.ids():
+		ranked.append([float(_g(dw, String(id))) / maxf(1.0, wins), String(id)])
+		var loadout: float = _g(_sub("daemon_end"), String(id)) / maxf(1.0, jobs)
+		if loadout < 0.15:
+			dead.append("%s %.0f" % [String(id), 100.0 * loadout])
+	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for i in 3:
+		top.append("%s %.0f" % [ranked[i][1], 100.0 * ranked[i][0]])
+	var cw: Dictionary = _sub("card_end_won")
+	var card_max: float = 0.0
+	var card_max_id: String = ""
+	for id in CardCatalogue.special_ids():
+		var share: float = _g(cw, String(id)) / maxf(1.0, wins)
+		if share > card_max:
+			card_max = share
+			card_max_id = String(id)
+	var ice_loss: PackedStringArray = []
+	for li in range(2, LevelTable.FINAL_LEVEL + 1):
+		var kk: String = str(li)
+		ice_loss.append("%.0f" % (100.0 * _g(_sub("loss_sum"), kk) / maxf(1.0, _g(_sub("ice_runs"), kk))))
+	var pom: Array = s.get("peak_over_median", [])
+	var bd: Dictionary = _sub("boss_daemons")
+	var boss_total: float = 0.0
+	for k in bd:
+		boss_total += float(bd[k])
+	var last_pay: float = _g(s, "pays_last_run") / maxf(1.0, _g(s, "pays"))
+	return "win %.1f | clear %s | unused %s | breach %s | mainpaid L3/L4 %s/%s | daemons(win) %s low[%s] | ram3 %.0f | cardmax %s %.0f rare %.0f | peak/med %.1f | paylast %.0f | ice L2-4 %s" % [
+		100.0 * wins / maxf(1.0, jobs), "/".join(clear), "/".join(unused), "/".join(breach), paid[2], paid[3], ", ".join(top),
+		",".join(dead), 100.0 * _g(bd, "3") / maxf(1.0, boss_total), card_max_id, 100.0 * card_max,
+		100.0 * _g(s, "won_with_rare_card") / maxf(1.0, wins), _q(pom, 0.5), 100.0 * last_pay, "/".join(ice_loss)]
+
+func _render(bot_name: String) -> void:
+	var jobs: float = _g(s, "jobs")
+	var wins: float = _g(s, "wins")
+	var p: float = wins / jobs
+	var ci: float = 1.96 * sqrt(p * (1.0 - p) / jobs)
+	lines.append("### Bot `%s`: %d jobs" % [bot_name, int(jobs)])
+	lines.append("")
+	lines.append("- Job win rate: **%.1f%%** (95%% CI +-%.1f)" % [100.0 * p, 100.0 * ci])
+	lines.append("")
+	lines.append("| Level | Reached | Cleared (of reached) | Avg runs used (cleared) | Avg unused runs (cleared) | Final score / target p10-p50-p90 | Hand Score p10 / p50 / p90 / max |")
+	lines.append("|---|---|---|---|---|---|---|")
+	var reached: Dictionary = _sub("reached")
+	var cleared: Dictionary = _sub("cleared")
+	for li in range(1, LevelTable.FINAL_LEVEL + 1):
+		var k: String = str(li)
+		var r: float = _g(reached, k)
+		var c: float = _g(cleared, k)
+		var ru: Dictionary = _sub("runs_used_cleared").get(k, {})
+		var run_sum: float = 0.0
+		var run_n: float = 0.0
+		for rk in ru:
+			run_sum += float(rk) * float(ru[rk])
+			run_n += float(ru[rk])
+		var unused: float = _g(_sub("unused_runs_cleared_sum"), k)
+		var ratios: Array = _sub("score_ratio").get(k, [])
+		var hs: Array = _sub("hand_scores").get(k, [])
+		lines.append("| L%d | %s | %s (%d/%d) | %.2f | %.2f | %.2f - %.2f - %.2f | %d / %d / %d / %d |" % [
+			li, _pct(r, jobs), _pct(c, r), int(c), int(r), run_sum / maxf(1.0, run_n), unused / maxf(1.0, c),
+			_q(ratios, 0.1), _q(ratios, 0.5), _q(ratios, 0.9), _q(hs, 0.1), _q(hs, 0.5), _q(hs, 0.9), _q(hs, 1.0)])
+	lines.append("")
+	lines.append("Cumulative job win from per-level rates: %s" % _pct(wins, jobs))
+	lines.append("")
+	_render_usage(jobs, wins)
+	_render_ice(jobs)
+	_render_flow(jobs)
+
+func _render_usage(jobs: float, wins: float) -> void:
+	lines.append("**Daemons** (share of all jobs / of winning jobs that ended with it installed; win rate when owned at end)")
+	lines.append("")
+	lines.append("| Daemon | In final loadout (all) | In winning jobs | Win rate when owned |")
+	lines.append("|---|---|---|---|")
+	var de: Dictionary = _sub("daemon_end")
+	var dw: Dictionary = _sub("daemon_end_won")
+	for id in DaemonCatalogue.ids():
+		var k: String = String(id)
+		lines.append("| %s | %s | %s | %s |" % [k, _pct(_g(de, k), jobs), _pct(_g(dw, k), wins), _pct(_g(dw, k), _g(de, k))])
+	var bd: Dictionary = _sub("boss_daemons")
+	var boss_total: float = 0.0
+	for k in bd:
+		boss_total += float(bd[k])
+	lines.append("")
+	var boss_parts: PackedStringArray = []
+	for k in bd:
+		boss_parts.append("%sx: %s" % [k, _pct(float(bd[k]), boss_total)])
+	lines.append("RAM at the boss (installed Daemons when L4 starts): " + ", ".join(boss_parts) + "  -> RAM full (3/3) in **%s** of boss attempts" % _pct(_g(bd, "3"), boss_total))
+	lines.append("")
+	lines.append("**Special cards** (share of winning decks containing at least one / win rate when in final deck)")
+	lines.append("")
+	lines.append("| Card | In winning decks | Win rate when in final deck |")
+	lines.append("|---|---|---|")
+	var ce: Dictionary = _sub("card_end")
+	var cw: Dictionary = _sub("card_end_won")
+	for id in CardCatalogue.special_ids():
+		var k2: String = String(id)
+		lines.append("| %s | %s | %s |" % [k2, _pct(_g(cw, k2), wins), _pct(_g(cw, k2), _g(ce, k2))])
+	lines.append("")
+	lines.append("Winning decks with a Rare special card: %s. Winning jobs: avg final deck size %.1f." % [_pct(_g(s, "won_with_rare_card"), wins), _g(s, "won_deck_size_sum") / maxf(1.0, wins)])
+	var ice_loss: PackedStringArray = []
+	for li in range(2, LevelTable.FINAL_LEVEL + 1):
+		var kk: String = str(li)
+		ice_loss.append("%.0f" % (100.0 * _g(_sub("loss_sum"), kk) / maxf(1.0, _g(_sub("ice_runs"), kk))))
+	var pom: Array = s.get("peak_over_median", [])
+	lines.append("Highest Hand Score / median Hand Score in winning jobs: median %.1fx, p10 %.1fx (target >= 3x)." % [_q(pom, 0.5), _q(pom, 0.1)])
+	lines.append("")
+
+func _render_ice(jobs: float) -> void:
+	lines.append("**ICE** (runs into a target guarded by it; times paid; paid share of encounters; levels containing it on the Main Server / Databases and clear rate)")
+	lines.append("")
+	lines.append("| ICE | Tier | Runs into | Paid | Paid / runs | Main Server: levels (clear) | Database: levels (clear) |")
+	lines.append("|---|---|---|---|---|---|---|")
+	var ice: Dictionary = _sub("ice")
+	var mp: Dictionary = _sub("main_ice_present")
+	var dp: Dictionary = _sub("db_ice_present")
+	for id in IceCatalogue.ids():
+		var k: String = String(id)
+		var e: Dictionary = ice.get(k, {})
+		var m: Dictionary = mp.get(k, {})
+		var d: Dictionary = dp.get(k, {})
+		lines.append("| %s | %d | %d | %d | %s | %d (%s) | %d (%s) |" % [
+			k, IceCatalogue.DEFS[id]["tier"], int(_g(e, "runs")), int(_g(e, "paid")), _pct(_g(e, "paid"), _g(e, "runs")),
+			int(_g(m, "levels")), _pct(_g(m, "cleared"), _g(m, "levels")), int(_g(d, "levels")), _pct(_g(d, "cleared"), _g(d, "levels"))])
+	lines.append("")
+	var subs: Dictionary = _sub("subs")
+	var sb: Dictionary = _sub("subs_broken")
+	var parts: PackedStringArray = []
+	for k in subs:
+		parts.append("%s %d (%d broken)" % [k, int(subs[k]), int(_g(sb, k))])
+	lines.append("Subroutines fired: " + ", ".join(parts) + "; SEVER cancellations: %d" % int(_g(s, "severs")))
+	lines.append("")
+
+func _render_flow(jobs: float) -> void:
+	lines.append("| Level | Runs into Main / Database | Jobs-levels with >=1 breach | Runs with ICE: avg Hand Score lost | 25% floor triggered | Main Server ICE levels where Scrape was paid |")
+	lines.append("|---|---|---|---|---|---|")
+	for li in range(1, LevelTable.FINAL_LEVEL + 1):
+		var k: String = str(li)
+		var r: float = _g(_sub("reached"), k)
+		var ir: float = _g(_sub("ice_runs"), k)
+		lines.append("| L%d | %d / %d | %s | %s | %s | %s |" % [
+			li, int(_g(_sub("main_runs"), k)), int(_g(_sub("db_runs"), k)), _pct(_g(_sub("level_with_breach"), k), r),
+			_pct(_g(_sub("loss_sum"), k), ir), _pct(_g(_sub("floor_runs"), k), ir), _pct(_g(_sub("main_ice_levels_paid"), k), _g(_sub("main_ice_levels"), k))])
+	lines.append("")
+	lines.append("Scrape payments: %d total (%d on the Main Server, %d on Databases); **%s on the last run**. Salvage: %d drops, %d played." % [
+		int(_g(s, "pays")), int(_g(s, "pays_main")), int(_g(s, "pays_db")), _pct(_g(s, "pays_last_run"), _g(s, "pays")), int(_g(s, "salvage_drops")), int(_g(s, "salvage_played"))])
+	lines.append("Rejected commands (must be 0): %d" % int(_g(s, "rejected_commands")))

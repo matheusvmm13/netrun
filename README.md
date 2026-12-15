@@ -1,3 +1,76 @@
-# New repo
+# NETRUN
 
-This repo was created by a Cursor cloud agent.
+Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, kept in the project store, not in this repo). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
+
+This repository currently holds the **pure-logic core, a headless balance simulation and tests**. There is no playable UI yet: `src/scenes/main.tscn` is a placeholder shell.
+
+- Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
+- Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
+- Font: Silkscreen (OFL, `assets/fonts`).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/core/rng` | PCG32 with named streams (`level_gen`, `shuffle`, `data`, `shop`, `salvage`, `effects`); state serializes as decimal strings. |
+| `src/core/content` | Data tables: cards and effects, combos, starter decks, Daemons, ICE, level table, economy, unlocks, content validator. All tunable numbers live here. |
+| `src/core/model` | Plain state objects (job, level, targets, card instances, config). |
+| `src/core/rules` | Pure rules: hand evaluator, run resolver (scoring pipeline), Scrape rules, piles, offer and shop generators, level generator, preview builder. |
+| `src/core/commands`, `src/core/events` | The command and event vocabulary. |
+| `src/core/engine/job_engine.gd` | The job/level state machine. |
+| `src/tools/bots` | Greedy, heuristic and novice bots, plus helpers (play finder, quick score, Daemon valuator). |
+| `src/tools/sim` | Job runner, statistics, report rendering and the CLI entry points. |
+| `tests` | GdUnit4 suites (`core`, `tools`), shared `helpers`, golden `fixtures`. |
+| `tools` | Shell scripts: tests, sim, sweeps, CI checks. |
+
+## Design rules the code follows
+
+- **Command/event engine.** `engine.apply(command)` validates the command and returns an array of events; UI code only sends commands and renders events. Invalid commands are rejected without changing state.
+- **Determinism.** A job is fully determined by its `JobConfig` (seed, deck, unlocks). The action log replays with `JobEngine.replay(config, log)` (JSON round trips safe) and `engine.digest()` hashes the state. `tests/fixtures/golden_jobs.json` pins 36 jobs; regenerate it only on purpose with `godot --headless --path . -s res://tools/regen_golden.gd`.
+- **Preview equals resolution.** The preview shown before committing a run and the real resolution share the same pure functions (`RunResolver`, `ScrapeRules`, `PreviewBuilder`).
+
+## Commands
+
+```bash
+export GODOT=/path/to/godot-4.7.2          # defaults to `godot` on PATH
+tools/test.sh                              # all GdUnit4 suites (or: tools/test.sh res://tests/core)
+tools/ci.sh                                # hygiene guard + tests + sim smoke run (what CI runs)
+
+# Balance simulation, sharded over all CPUs, merged report on stdout
+BOT=heuristic JOBS=5000 SEED=100000 tools/run_sim.sh
+BOT=novice    JOBS=5000 SEED=100000 tools/run_sim.sh
+BOT=greedy    JOBS=3000 SEED=100000 tools/run_sim.sh
+
+# Try tuning variants without editing data ("Class.FIELD.path=json;...")
+tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
+```
+
+`run_sim.sh` options: `BOT`, `JOBS`, `SEED`, `UNLOCK` (`all` or a list), `DECK`, `SHARDS`, `BOT_OPTS`, `SET`, `SUMMARY=1`.
+
+## Godot MCP toolkit (optional, for AI-assisted editor work)
+
+The editor plugin [godot-mcp-toolkit](https://github.com/NPGameDev/godot-mcp-toolkit) 1.1.2 is vendored in `addons/godot_mcp_toolkit` and enabled in `project.godot`. It lets an MCP client (Cursor, Claude Code) read and drive the open editor: scene tree, project settings, scripts, playtests, screenshots. `tools/ci.sh`, the unit tests and the sim run headless and do not need it.
+
+Setup (Node.js 22 or newer, Godot 4.2 or newer; this project uses 4.7.2):
+
+1. `.mcp.json` at the project root already has the server entry (`npx -y @npgamedev/godot-mcp-server`; `npx` fetches the bridge on first connect). On Windows wrap it as `"command": "cmd", "args": ["/c", "npx", "-y", "@npgamedev/godot-mcp-server"]`. Alternatively regenerate it from the editor with Project > Tools > MCP Toolkit > Write .mcp.json (it also adds a config version marker the bridge otherwise warns about).
+2. Open the project in Godot. If the plugin is not active, enable it in Project Settings > Plugins > Godot MCP Toolkit.
+3. Confirm the MCP dock (bottom panel) is listening and the Output log prints `[MCPServer] listening on 127.0.0.1:6550` (the port can be 6550 to 6560).
+4. Start or reconnect the MCP client from the project root so it loads `.mcp.json`; the dock's peer count goes up by one.
+5. Try a read-only request such as "show the scene tree" or "read the project settings". Troubleshooting: the toolkit's `docs/troubleshooting.md`.
+
+Headless VM or CI box: `xvfb-run -a godot --editor --path . --rendering-driver opengl3` starts the editor with the plugin; the bridge then connects the same way.
+
+## Balance snapshot (seed 100000, all unlocks, 5000 jobs per bot and deck)
+
+| Deck | Level targets | Competent job win | Novice job win |
+|---|---|---|---|
+| Standard Issue | 100% of the GDD table | 52.0% | 18.1% |
+| Monochrome | 175% (`target_pct` in `StarterDecks`) | 46.9% | 19.7% |
+| Courier | 155% | 52.5% | 16.0% |
+
+Standard Issue per-level clears (competent): 98.8 / 85.1 / 84.2 / 73.4%. The Monochrome and Courier decks are much stronger than Standard Issue at the same targets (a flush every hand, a 15-card deck), so each deck carries a `target_pct` that scales the level table. The tuning report in the project store (`internal/netrun-sim-report.md`) lists every changed number, the per-deck stats and the targets that are still missed.
+
+## Status
+
+Core rules, content, sim and tests are done. Next: the playable UI on top of the command/event API.

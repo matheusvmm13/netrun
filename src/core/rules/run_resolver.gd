@@ -1,0 +1,207 @@
+class_name RunResolver
+extends RefCounted
+## Turn steps 3 to 6: detect the combination, fire the target's ICE, run the scoring pipeline
+## in the order of operations of GDD 5.3. Pure: it never mutates job or level state.
+
+static func normalize_play(cards: Array) -> Array:
+	var hand_cards: Array = []
+	var salvage_cards: Array = []
+	for c: CardInstance in cards:
+		if c.salvage:
+			salvage_cards.append(c)
+		else:
+			hand_cards.append(c)
+	return hand_cards + salvage_cards
+
+static func effect_def(c: CardInstance) -> Dictionary:
+	return CardCatalogue.EFFECTS[c.effect_id]
+
+## Steps 3, 4, 5, 7, 8 for a given state of the cards; returns [points, mult, hand_score].
+static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, scoring: Array[int],
+		pts: Array[int], active: Array[bool], locked: Array[bool], degrade: int, throttle: int) -> Array:
+	var base_pts: int = Combos.base_points(combo)
+	for i in degrade:
+		base_pts = base_pts / 2
+	var base_mult: int = Combos.base_mult(combo)
+	if level.rule == &"aegis_adaptive" and level.used_combos.has(combo):
+		base_mult = maxi(1, base_mult - 1)
+	var points: int = base_pts
+	var mult: float = float(base_mult)
+	var s: int = scoring.size()
+	for k in s:
+		points += pts[k]
+	for k in s:
+		if active[k]:
+			var fx: Dictionary = effect_def(cards[scoring[k]])
+			match fx["hook"]:
+				&"add_points":
+					points += int(fx["n"])
+				&"add_mult":
+					mult += float(fx["n"])
+	var pair: bool = Combos.contains_pair(combo)
+	for daemon_id in job.daemons:
+		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		match d["hook"]:
+			&"add_points":
+				points += int(d["n"])
+			&"add_mult":
+				mult += float(d["n"])
+			&"add_mult_if_pair":
+				if pair:
+					mult += float(d["n"])
+			&"add_mult_per_suit":
+				var cnt: int = 0
+				for k in s:
+					if locked[k]:
+						continue
+					var c: CardInstance = cards[scoring[k]]
+					if c.suit == int(d["suit"]) or (active[k] and HandEvaluator.is_wild(c)):
+						cnt += 1
+				mult += float(d["n"]) * cnt
+	if throttle > 0:
+		mult = maxf(1.0, mult - float(throttle))
+	for daemon_id in job.daemons:
+		var d2: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		if d2["hook"] == &"x_mult":
+			mult *= float(d2["n"]) / 100.0
+	for k in s:
+		if active[k]:
+			var fx2: Dictionary = effect_def(cards[scoring[k]])
+			if fx2["hook"] == &"x_mult":
+				mult *= float(fx2["n"])
+	return [points, mult, int(floor(float(points) * mult))]
+
+static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array) -> RunComputation:
+	var cards: Array = normalize_play(play_cards)
+	var comp := RunComputation.new()
+	comp.target_id = target.uid
+	comp.cards = cards
+	var cr: ComboResult = HandEvaluator.evaluate(cards)
+	comp.combo = cr.combo
+	comp.scoring = cr.scoring
+	var scoring: Array[int] = cr.scoring
+	var s: int = scoring.size()
+	var pts: Array[int] = []
+	var active: Array[bool] = []
+	var locked: Array[bool] = []
+	var shield: Array[bool] = []
+	for k in s:
+		var c: CardInstance = cards[scoring[k]]
+		pts.append(c.points())
+		active.append(c.has_effect())
+		locked.append(false)
+		shield.append(c.effect_id == &"shielded")
+	var pair: bool = Combos.contains_pair(cr.combo)
+
+	var breaks: int = 0
+	if job.has_daemon(&"ghost_protocol"):
+		breaks += int(DaemonCatalogue.DEFS[&"ghost_protocol"]["n"])
+	if pair:
+		for k in s:
+			if active[k]:
+				var fx: Dictionary = effect_def(cards[scoring[k]])
+				if fx["hook"] == &"break_first":
+					breaks += int(fx["n"])
+
+	var degrade: int = 0
+	var throttle: int = 0
+	var feedback: int = 0
+	var sever_thresholds: Array[int] = []
+	for ice in target.ice:
+		for sub: Dictionary in ice.subs:
+			var sid: StringName = sub["id"]
+			var entry: Dictionary = {"ice_uid": ice.uid, "ice_id": ice.ice_id, "sub": sid, "broken": false}
+			if breaks > 0:
+				breaks -= 1
+				entry["broken"] = true
+				comp.fired.append(entry)
+				continue
+			comp.fired.append(entry)
+			match sid:
+				&"SHRED":
+					if s > 0 and not shield[s - 1]:
+						pts[s - 1] = maxi(0, pts[s - 1] - int(sub["x"]))
+				&"SCRAMBLE":
+					var best: int = -1
+					var best_pts: int = -1
+					for k in s:
+						if pts[k] > best_pts:
+							best_pts = pts[k]
+							best = k
+					if best >= 0 and not shield[best]:
+						pts[best] = 0
+				&"SUIT_LOCK":
+					for k in s:
+						if not shield[k] and (cards[scoring[k]] as CardInstance).suit == int(sub["suit"]):
+							pts[k] = 0
+							active[k] = false
+							locked[k] = true
+				&"PURGE":
+					for k in s:
+						if not shield[k]:
+							active[k] = false
+				&"DEGRADE":
+					degrade += 1
+				&"THROTTLE":
+					throttle += 1
+				&"FEEDBACK":
+					feedback += 1
+				&"SIPHON":
+					comp.siphon += int(sub["n"])
+				&"DRAIN":
+					comp.drain += 1
+				&"LOCKOUT":
+					comp.lockout += 1
+				&"SEVER":
+					sever_thresholds.append(IceCatalogue.round5(level.target_score * int(sub["pct"])))
+				&"QUARANTINE":
+					if s > 0 and not shield[s - 1]:
+						comp.quarantine_uid = (cards[scoring[s - 1]] as CardInstance).uid
+
+	var folded: Array = _fold(job, level, cr.combo, cards, scoring, pts, active, locked, degrade, throttle)
+	comp.points = folded[0]
+	comp.mult = folded[1]
+	var hs: int = folded[2]
+	for i in feedback:
+		hs = hs * 9 / 10
+	var no_ice_pts: Array[int] = []
+	var no_ice_active: Array[bool] = []
+	var no_ice_locked: Array[bool] = []
+	for k in s:
+		var c2: CardInstance = cards[scoring[k]]
+		no_ice_pts.append(c2.points())
+		no_ice_active.append(c2.has_effect())
+		no_ice_locked.append(false)
+	var unguarded: Array = _fold(job, level, cr.combo, cards, scoring, no_ice_pts, no_ice_active, no_ice_locked, 0, 0)
+	comp.unguarded_score = unguarded[2]
+	var floor_value: int = comp.unguarded_score * LevelTable.SCRAPE_FLOOR_PCT / 100
+	if hs < floor_value:
+		hs = floor_value
+		comp.floor_applied = true
+	comp.hand_score = maxi(0, hs)
+	comp.base_points = Combos.base_points(cr.combo)
+	comp.base_mult = Combos.base_mult(cr.combo)
+	for t in sever_thresholds:
+		comp.sever_threshold = maxi(comp.sever_threshold, t)
+		if comp.hand_score < t:
+			comp.severed = true
+
+	var lockpick: int = 0
+	for k in s:
+		if not active[k]:
+			continue
+		var c3: CardInstance = cards[scoring[k]]
+		var fx3: Dictionary = effect_def(c3)
+		match fx3["hook"]:
+			&"scrape_discount":
+				lockpick = maxi(lockpick, int(fx3["n"]))
+			&"breach_creds":
+				comp.payload_creds += int(fx3["n"])
+			&"extra_data":
+				comp.extra_data += int(fx3["n"])
+			&"x_mult":
+				if not c3.salvage and fx3.has("destroy_pct"):
+					comp.glass_uids.append(c3.uid)
+					comp.glass_pct = int(fx3["destroy_pct"])
+	comp.lockpick_discount = lockpick
+	return comp
