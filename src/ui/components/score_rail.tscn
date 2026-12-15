@@ -31,43 +31,44 @@ layout_mode = 0
 offset_left = 5.0
 offset_top = 7.0
 offset_right = 85.0
-offset_bottom = 21.0
+offset_bottom = 39.0
 theme_type_variation = &"LabelDisplay"
-text = "Main Server"
+text = "NightMarket Core"
+autowrap_mode = 3
 
 [node name="ServerRule" type="ColorRect" parent="." unique_id=767050366]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 22.0
+offset_top = 40.0
 offset_right = 84.0
-offset_bottom = 23.0
+offset_bottom = 41.0
 mouse_filter = 2
 color = Color(0.20392157, 0.21176471, 0.14117648, 1)
 
 [node name="TargetCaption" type="Label" parent="." unique_id=1365640614]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 30.0
+offset_top = 46.0
 offset_right = 65.0
-offset_bottom = 44.0
+offset_bottom = 59.0
 theme_type_variation = &"LabelCaption"
 text = "TARGET"
 
 [node name="TargetPlate" type="TextureRect" parent="." unique_id=1831119051]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 40.0
+offset_top = 56.0
 offset_right = 84.0
-offset_bottom = 78.0
+offset_bottom = 94.0
 mouse_filter = 2
 texture = ExtResource("4_efum8")
 
 [node name="TargetValue" type="Label" parent="." unique_id=1755447993]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 47.0
+offset_top = 63.0
 offset_right = 84.0
-offset_bottom = 77.0
+offset_bottom = 93.0
 theme_type_variation = &"LabelSlam"
 text = "520"
 horizontal_alignment = 1
@@ -75,18 +76,18 @@ horizontal_alignment = 1
 [node name="ScoreCaption" type="Label" parent="." unique_id=1856781204]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 91.0
+offset_top = 107.0
 offset_right = 65.0
-offset_bottom = 105.0
+offset_bottom = 121.0
 theme_type_variation = &"LabelCaption"
 text = "SCORE"
 
 [node name="ScoreValue" type="Label" parent="." unique_id=330274489]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 101.0
+offset_top = 117.0
 offset_right = 85.0
-offset_bottom = 115.0
+offset_bottom = 131.0
 theme_type_variation = &"LabelDisplay"
 text = "240"
 

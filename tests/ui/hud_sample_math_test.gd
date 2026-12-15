@@ -68,7 +68,7 @@ func test_the_rail_shows_the_engine_hand_name_points_and_mult_and_nothing_else()
 	assert_str(_screen_text(screen, "ScoreRail/Hand/PointsValue")).is_equal(str(hit.points))
 	assert_str(_screen_text(screen, "ScoreRail/Hand/MultValue")).is_equal(str(int(hit.mult)))
 	assert_int(hit.points * int(hit.mult)).is_equal(hit.hand_score)
-	assert_str(_screen_text(screen, "ScoreRail/ServerName")).is_equal("Main Server")
+	assert_str(_screen_text(screen, "ScoreRail/ServerName")).is_equal("NightMarket Core")
 	assert_str(_screen_text(screen, "ScoreRail/TargetValue")).is_equal(str(LEVEL_TARGET))
 	assert_str(_screen_text(screen, "ScoreRail/ScoreValue")).is_equal("240")
 	var names: Array[String] = []
@@ -77,3 +77,29 @@ func test_the_rail_shows_the_engine_hand_name_points_and_mult_and_nothing_else()
 	for gone in ["Preview", "Server", "Math", "ScoreBar", "RuleChip", "DeckBack", "LevelName"]:
 		assert_bool(names.has(gone)).override_failure_message("%s should be gone from the rail" % gone).is_false()
 	assert_bool(screen.get_node("ScoreRail").find_children("*", "ProgressBar", true, false).is_empty()).is_true()
+
+
+func test_the_rail_shows_the_fixture_main_server_name_without_the_rule_line() -> void:
+	var s: Dictionary = InPcSample.make()
+	var level: LevelState = s["level"]
+	assert_str(level.main.node_name).is_equal(level.level_name)
+	assert_str(level.level_name).is_equal("NightMarket Core")
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
+	add_child(screen)
+	await get_tree().process_frame
+	var rail := screen.get_node("ScoreRail") as Control
+	var label := rail.get_node("ServerName") as Label
+	assert_str(label.text).is_equal(level.main.node_name)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	for word in label.text.split(" "):
+		assert_float(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message("'%s' is wider than the rail" % word).is_less_equal(label.size.x)
+	assert_int(label.get_line_count()).is_equal(2)
+	assert_float(float(label.get_line_count() * label.get_line_height())).is_less_equal(label.size.y)
+	assert_float(rail.get_node("ServerRule").position.y).is_greater_equal(label.position.y + label.size.y)
+	assert_bool(label.get_global_rect().end.x <= rail.get_global_rect().end.x).is_true()
+	for label_node: Node in rail.find_children("*", "Label", true, false):
+		assert_str((label_node as Label).text).not_contains(String(level.rule).replace("_", " ").capitalize())
+		assert_str((label_node as Label).text).not_contains("Rationed")
+	assert_object(rail.find_child("RuleChip", true, false)).is_null()

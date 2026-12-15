@@ -29,7 +29,7 @@ static func make() -> Dictionary:
 	level.discards_left = 1
 	level.main = TargetNode.new()
 	level.main.is_main = true
-	level.main.node_name = "Main Server"
+	level.main.node_name = level.level_name
 	level.main.ice.append(_ice(&"sentry", 102))
 	var archive := _database(ARCHIVE_UID, "Archive-7", 2)
 	archive.ice.append(_ice(&"tripwire", 100))

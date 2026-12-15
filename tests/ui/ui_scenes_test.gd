@@ -121,3 +121,23 @@ func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_o
 	assert_array(open.scrape_costs).is_empty()
 	assert_int(screen.get_node("NodeZone").get_child_count()).is_equal(3)
 	assert_bool((screen.get_node("NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
+
+
+func test_guarded_and_open_databases_share_the_same_base_art_per_tier() -> void:
+	for tier in range(1, 4):
+		var base := (DatabaseNode.TIERS[tier - 1] as Texture2D).get_image()
+		var guarded := (DatabaseNode.GUARDED_TIERS[tier - 1] as Texture2D).get_image()
+		assert_vector(guarded.get_size()).is_equal(base.get_size())
+		var recolored := 0
+		for y in base.get_height():
+			for x in base.get_width():
+				var a := base.get_pixel(x, y)
+				var b := guarded.get_pixel(x, y)
+				assert_float(b.a).override_failure_message("silhouette differs at %d,%d tier %d" % [x, y, tier]).is_equal(a.a)
+				if a != b:
+					recolored += 1
+					assert_bool(b in [Palette.TEAL, Palette.ROSE, Palette.FROST]).is_true()
+				elif a.a > 0.0:
+					assert_bool(a in [Palette.OLIVE, Palette.SOOT]).override_failure_message("unrecolored non-body pixel %s tier %d" % [a, tier]).is_true()
+		assert_int(recolored).is_greater(40)
+	assert_bool(DatabaseNode.TIERS[0].get_image().get_data() != DatabaseNode.TIERS[1].get_image().get_data()).is_true()
