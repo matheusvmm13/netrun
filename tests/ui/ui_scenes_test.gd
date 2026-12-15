@@ -14,6 +14,8 @@ const SCENES := [
 	"res://src/ui/components/button_stack.tscn",
 	"res://src/ui/components/bottom_left.tscn",
 	"res://src/ui/components/pay_scrape_prompt.tscn",
+	"res://src/ui/components/game_tooltip.tscn",
+	"res://src/ui/components/tip_source.tscn",
 	"res://src/ui/screens/gameplay_screen.tscn",
 	"res://art_preview/gameplay_pay_scrape.tscn",
 	"res://art_preview/card_gallery.tscn",
@@ -94,6 +96,6 @@ func test_theme_uses_only_palette_colors_and_pixel_fonts() -> void:
 			var c := theme.get_color(color_name, type_name)
 			assert_bool(palette.has(c)).override_failure_message("%s/%s is off palette" % [type_name, color_name]).is_true()
 	assert_str(String(theme.get_type_variation_base(&"ButtonLime"))).is_equal("Button")
-	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/m5x7.ttf")
-	assert_int(theme.default_font_size).is_equal(16)
+	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/galmuri9.ttf")
+	assert_int(theme.default_font_size).is_equal(10)
 	assert_int(Palette.ALL.size()).is_equal(17)

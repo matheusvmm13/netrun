@@ -6,13 +6,15 @@ integer factor with nearest neighbour. `tools/art/palette_check.py` fails the bu
 
 | Preview | Godot scene |
 |---|---|
-| `gameplay_480x270.png` | `src/ui/screens/gameplay_screen.tscn` (GDD 14.1 layout) |
+| `gameplay_480x270.png` | `src/ui/screens/gameplay_screen.tscn` (GDD 14.1 layout, HUD revision) |
 | `gameplay_pay_scrape_480x270.png` | `art_preview/gameplay_pay_scrape.tscn` (gameplay screen plus the PAY SCRAPE? prompt) |
-| `card_gallery_480x270.png` | `art_preview/card_gallery.tscn` (52 regular and 10 special mini cards) |
-| `card_samples_480x270.png` | `art_preview/card_samples.tscn` (Card L: regular, back, common, uncommon and Rare specials, a selected card) |
+| `gameplay_tooltip_480x270.png` | the gameplay screen with keyboard focus on the Glass Cannon card (`--focus=Hand/Card8/Tip`) |
+| `gameplay_tooltip_ice_480x270.png`, `..._daemon_`, `..._database_` | the same screen with the ICE tile hovered, a Daemon and a Database focused |
+| `card_gallery_480x270.png` | `art_preview/card_gallery.tscn` (52 regular mini cards with corner marks only, 10 special mini cards) |
+| `card_samples_480x270.png` | `art_preview/card_samples.tscn` (Card L: regular corner-mark cards, back, common, uncommon and rare specials with a center emblem) |
 | `card_modes_480x270.png` | `art_preview/card_modes.tscn` (four color, classic, high contrast suit modes) |
-| `ui_kit_480x270.png` | `art_preview/ui_kit.tscn` (buttons, frames, bars, checkboxes, icons, fonts) |
-| `font_test_480x270.png` | `art_preview/font_test.tscn` (m5x7 at 16, m6x11plus at 18 and 36) |
+| `ui_kit_480x270.png` | `art_preview/ui_kit.tscn` (buttons, plates, chips, bars, checkboxes, icons, fonts) |
+| `font_test_480x270.png` | `art_preview/font_test.tscn` (Galmuri9 at 10, Galmuri7 at 8, Galmuri11 Bold at 12 and 24) |
 | `qualification_contact_sheet.png` | the six Sprite Fusion qualification sprites, raw (top) and after `snap_to_palette` (bottom) |
 
 ## Rebuild
@@ -44,9 +46,47 @@ Six single 32 px generations (3 ICE, 3 Daemon icons) with the saved palette `net
 
 The prompts are in `art/prompts/stage0_qualification.yaml`; the credit ledger is `art/ledger/credits.csv` (numbers only, no key).
 
+## HUD revision (user feedback on the first mockup)
+
+References (in the Project store `uploads/`): the Balatro HUD, the Citizen Sleeper UI and the Balatro tooltip.
+
+- **Reading order of the left column** follows the Balatro idea without copying its layout: level name, a TARGET plate with the large
+  number and the REWARD, a SCORE well with a thin progress bar, a plate with the hand name and two emphatic blocks (Points on teal,
+  Mult on crimson) where the score math lives, then discrete RUNS and DISCARDS boxes. The level rule moved to a top-bar chip.
+- **Citizen Sleeper treatment**: calm sans, dark soot plates with 1 px rules (`BoxPlate`, `BoxPlateHi`, `BoxPlateGold`), flat chips,
+  thin bars (`ProgressBarThin`), accents kept to lime, teal, gold and amber. No colors were added; every pixel stays on the 17 colors.
+- **Fonts**: Galmuri (SIL OFL 1.1) replaces m5x7 and m6x11plus for the UI. Body Galmuri9 at 10, captions Galmuri7 at 8 (sage), numerals
+  and headings Galmuri11 Bold at 12, slam text Galmuri11 Bold at 24. Antialiasing, hinting and subpixel positioning are off, and only
+  these design sizes are used, so every glyph pixel is one screen pixel (see `font_test`). Licence evidence: `assets/fonts/CREDITS.md` and `OFL-Galmuri.txt`.
+  Contrast rules still hold: crimson, violet, magenta, rose and slate are never text on dark; frost on crimson (Mult) uses the bold display font only.
+- **Facts in the mockup follow the catalogues**: Level 2 "NightMarket Core" (target 520, reward 5, Rationed Net: 2 discards), Archive-7 as a tier II
+  Database (defense 180) guarded by Tripwire and Tarpit, Vault-2 as a tier I Database with no ICE, Sentry on the Main Server, Scrape Costs from
+  `IceCatalogue`, a spade Flush using Chameleon as a spade (Points 90 with Cache Line, Mult 4, SHRED 5 on the last scoring card).
+
+## Tooltips
+
+`src/ui/components/game_tooltip.tscn` is one reusable tooltip: item name, a caption line, an inner well with the exact effect, and a rarity badge
+only when the item has a rarity (special cards and Daemons). `tip_source.tscn` makes any Control a source: mouse hover or keyboard focus
+shows it, leaving or losing focus hides it, Escape dismisses it until the source is left, and a focus ring marks the focused source.
+The tooltip is placed above, below, right or left of the source (first fit), clamped to the 480x270 canvas, and never covers the source.
+
+`TooltipContent` builds the payloads from the existing facts only: `CardCatalogue` (effects, rank and suit, rarity), `DaemonCatalogue`,
+`IceCatalogue` subroutines, `LevelTable` Database tiers and the level rule text of the GDD. Key terms are accented with palette colors:
+Mult on a crimson chip with the bold font, Points teal, Creds gold, Salvage amber, suit names on bone chips with the suit ink (like a card face).
+ICE tooltips never reveal Salvage (the tile only shows that a card may drop) and Database tooltips do not repeat the defense number that is already on the node.
+Covered sources: every hand card (regular and special), the Salvage slot card, Daemons, ICE tiles, Database nodes and the level rule chip.
+Tests: `tests/ui/tooltip_test.gd`.
+
+## Card faces (second feedback)
+
+Regular cards (A to K, four suits) carry rank and suit corner marks only (top-left, repeated rotated 180 degrees bottom-right), on neutral
+bone stock with a blank center and no portraits. Special cards keep their fixed rank and suit corner marks and add a central emblem plate
+holding the existing 12x12 effect icon at native size (no scaling), with a rarity band color, 4 rays for uncommon, 8 rays and a top tab for rare,
+so rarity never depends on color alone. Effect text stays in the tooltip. `tests/art/test_cards.py` checks the blank centers and the emblems.
+
 ## Placeholders that Stage 1 to 3 replace
 
-- Card portraits (J, Q, K) and the 12x12 ICE mini sprite in the pay prompt are placeholders.
+- The 12x12 ICE mini sprite in the pay prompt and the subroutine code chips (ICE tiles show a numbered chip for subroutines that have no icon yet) are placeholders.
 - Main Server and Database node art are scripted placeholders; ICE tiles use the three qualification sprites.
-- The ICE tile moves the Salvage crate to (50, 24): the spec places the Scrape Cost chip and the crate both near (36 to 59, 2).
-- The Database name strip shows the defense number only (no "def" word): a 60 px strip cannot hold a name plus "def N" in m5x7.
+- The Database defense number sits on a small plate over the lower right corner of the node art because the 60 px name strip cannot hold both.
+- Special card emblems reuse the 12x12 effect icons; larger hand-drawn or generated emblems are a Stage 2 decision.

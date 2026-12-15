@@ -93,7 +93,7 @@ offset_top = 92.0
 offset_right = 472.0
 offset_bottom = 105.0
 theme_type_variation = &"LabelSecondary"
-text = "REGULAR: A SPADES, 7 HEARTS, 10 DIAMONDS, K CLUBS, J, Q, BACK"
+text = "REGULAR: CORNER MARKS ONLY. A S, 7 H, 10 D, K C, J H, Q S, BACK"
 
 [node name="Special1" parent="." unique_id=564345527 instance=ExtResource("2_uhiob")]
 layout_mode = 0
@@ -218,7 +218,7 @@ offset_top = 201.0
 offset_right = 472.0
 offset_bottom = 214.0
 theme_type_variation = &"LabelSecondary"
-text = "SPECIAL: RARE CARDS CAST A SHADOW AND CARRY THE CRIMSON BAND"
+text = "SPECIAL: CENTER EMBLEM. RAYS: 4 UNCOMMON, 8 + TAB RARE (SHADOW)"
 
 [node name="Sub3" type="Label" parent="." unique_id=2000249519]
 layout_mode = 0

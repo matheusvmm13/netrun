@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://c3jxcewthbasy" path="res://assets/ui/icons/ui_icon_sub_sever_11x11.png" id="12_egs3m"]
 [ext_resource type="Texture2D" uid="uid://dc4lolc43jxbh" path="res://assets/ui/icons/ui_icon_sub_shred_11x11.png" id="13_2qwok"]
 
-[node name="UiKit" type="Control" unique_id=1975975902]
+[node name="UiKit" type="Control" unique_id=984414303]
 custom_minimum_size = Vector2(480, 270)
 layout_mode = 3
 anchors_preset = 0
@@ -22,23 +22,23 @@ offset_right = 480.0
 offset_bottom = 270.0
 theme = ExtResource("1_jas38")
 
-[node name="Board" type="ColorRect" parent="." unique_id=176432756]
+[node name="Board" type="ColorRect" parent="." unique_id=453519292]
 layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
 color = Color(0.14509805, 0.13333334, 0.27450982, 1)
 
-[node name="Title" type="Label" parent="." unique_id=2132557382]
+[node name="Title" type="Label" parent="." unique_id=1043830069]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 1.0
+offset_top = 4.0
 offset_right = 308.0
-offset_bottom = 14.0
+offset_bottom = 18.0
 theme_type_variation = &"LabelDisplay"
 text = "UI KIT"
 
-[node name="ButtonLime" type="Button" parent="." unique_id=1854113554]
+[node name="ButtonLime" type="Button" parent="." unique_id=762340198]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 24.0
@@ -48,7 +48,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonLime"
 text = "LIME"
 
-[node name="DisabledLime" type="Button" parent="." unique_id=1572725280]
+[node name="DisabledLime" type="Button" parent="." unique_id=1700873257]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 48.0
@@ -59,7 +59,7 @@ theme_type_variation = &"ButtonLime"
 disabled = true
 text = "OFF"
 
-[node name="ButtonAmber" type="Button" parent="." unique_id=283953705]
+[node name="ButtonAmber" type="Button" parent="." unique_id=1172145982]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 24.0
@@ -69,7 +69,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonAmber"
 text = "AMBER"
 
-[node name="DisabledAmber" type="Button" parent="." unique_id=1965725442]
+[node name="DisabledAmber" type="Button" parent="." unique_id=815403751]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 48.0
@@ -80,7 +80,7 @@ theme_type_variation = &"ButtonAmber"
 disabled = true
 text = "OFF"
 
-[node name="ButtonGold" type="Button" parent="." unique_id=1830886088]
+[node name="ButtonGold" type="Button" parent="." unique_id=68265552]
 layout_mode = 0
 offset_left = 128.0
 offset_top = 24.0
@@ -90,7 +90,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonGold"
 text = "GOLD"
 
-[node name="DisabledGold" type="Button" parent="." unique_id=1025918869]
+[node name="DisabledGold" type="Button" parent="." unique_id=1506750135]
 layout_mode = 0
 offset_left = 128.0
 offset_top = 48.0
@@ -101,7 +101,7 @@ theme_type_variation = &"ButtonGold"
 disabled = true
 text = "OFF"
 
-[node name="ButtonSage" type="Button" parent="." unique_id=1758212360]
+[node name="ButtonSage" type="Button" parent="." unique_id=658161043]
 layout_mode = 0
 offset_left = 188.0
 offset_top = 24.0
@@ -111,7 +111,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonSage"
 text = "SAGE"
 
-[node name="DisabledSage" type="Button" parent="." unique_id=2018386874]
+[node name="DisabledSage" type="Button" parent="." unique_id=931049581]
 layout_mode = 0
 offset_left = 188.0
 offset_top = 48.0
@@ -122,7 +122,7 @@ theme_type_variation = &"ButtonSage"
 disabled = true
 text = "OFF"
 
-[node name="ButtonTeal" type="Button" parent="." unique_id=986621962]
+[node name="ButtonTeal" type="Button" parent="." unique_id=39373627]
 layout_mode = 0
 offset_left = 248.0
 offset_top = 24.0
@@ -132,7 +132,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonTeal"
 text = "TEAL"
 
-[node name="DisabledTeal" type="Button" parent="." unique_id=435711080]
+[node name="DisabledTeal" type="Button" parent="." unique_id=346701257]
 layout_mode = 0
 offset_left = 248.0
 offset_top = 48.0
@@ -143,7 +143,7 @@ theme_type_variation = &"ButtonTeal"
 disabled = true
 text = "OFF"
 
-[node name="ButtonCrimson" type="Button" parent="." unique_id=1121925125]
+[node name="ButtonCrimson" type="Button" parent="." unique_id=1780417156]
 layout_mode = 0
 offset_left = 308.0
 offset_top = 24.0
@@ -153,7 +153,7 @@ focus_mode = 0
 theme_type_variation = &"ButtonCrimson"
 text = "CRIMSON"
 
-[node name="DisabledCrimson" type="Button" parent="." unique_id=1416720285]
+[node name="DisabledCrimson" type="Button" parent="." unique_id=1510369138]
 layout_mode = 0
 offset_left = 308.0
 offset_top = 48.0
@@ -164,289 +164,411 @@ theme_type_variation = &"ButtonCrimson"
 disabled = true
 text = "OFF"
 
-[node name="Panel" type="Panel" parent="." unique_id=989839264]
+[node name="Plate" type="Panel" parent="." unique_id=1504745729]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 76.0
-offset_right = 108.0
-offset_bottom = 132.0
+offset_right = 84.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
 
-[node name="Caption" type="Label" parent="Panel" unique_id=284641988]
+[node name="Caption" type="Label" parent="Plate" unique_id=980445533]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 2.0
-offset_right = 88.0
-offset_bottom = 15.0
-theme_type_variation = &"LabelSecondary"
-text = "PANEL"
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelCaption"
+text = "PLATE"
 
-[node name="Well" type="Panel" parent="." unique_id=1488448556]
+[node name="Value" type="Label" parent="Plate" unique_id=1411557337]
 layout_mode = 0
-offset_left = 116.0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 70.0
+offset_bottom = 29.0
+text = "1234 abc"
+
+[node name="PlateHi" type="Panel" parent="." unique_id=1568695969]
+layout_mode = 0
+offset_left = 92.0
 offset_top = 76.0
-offset_right = 216.0
-offset_bottom = 132.0
+offset_right = 168.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlateHi"
+
+[node name="Caption" type="Label" parent="PlateHi" unique_id=60893903]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelCaption"
+text = "PLATE HI"
+
+[node name="Value" type="Label" parent="PlateHi" unique_id=1976159688]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 70.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelDisplay"
+text = "Flush"
+
+[node name="PlateGold" type="Panel" parent="." unique_id=2058379197]
+layout_mode = 0
+offset_left = 176.0
+offset_top = 76.0
+offset_right = 252.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlateGold"
+
+[node name="Caption" type="Label" parent="PlateGold" unique_id=407483410]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelCaption"
+text = "PLATE GOLD"
+
+[node name="Value" type="Label" parent="PlateGold" unique_id=326937538]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 70.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelDisplayGold"
+text = "200"
+
+[node name="Well" type="Panel" parent="." unique_id=587675857]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 76.0
+offset_right = 336.0
+offset_bottom = 110.0
 mouse_filter = 2
 theme_type_variation = &"BoxWell"
 
-[node name="Caption" type="Label" parent="Well" unique_id=1030051398]
+[node name="Caption" type="Label" parent="Well" unique_id=1536326819]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 2.0
-offset_right = 88.0
-offset_bottom = 15.0
-theme_type_variation = &"LabelSecondary"
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelCaption"
 text = "WELL"
 
-[node name="Nameplate" type="Panel" parent="." unique_id=2045888106]
+[node name="Nameplate" type="Panel" parent="." unique_id=372609605]
 layout_mode = 0
-offset_left = 224.0
+offset_left = 344.0
 offset_top = 76.0
-offset_right = 324.0
-offset_bottom = 92.0
+offset_right = 420.0
+offset_bottom = 90.0
 mouse_filter = 2
 theme_type_variation = &"BoxNameplate"
 
-[node name="Caption" type="Label" parent="Nameplate" unique_id=16066818]
+[node name="Caption" type="Label" parent="Nameplate" unique_id=470510038]
 layout_mode = 0
-offset_left = 6.0
-offset_right = 86.0
-offset_bottom = 13.0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 71.0
+offset_bottom = 16.0
 theme_type_variation = &"LabelSoot"
-text = "NAMEPLATE"
+text = "Nameplate"
 
-[node name="Tooltip" type="Panel" parent="." unique_id=212221005]
+[node name="Tooltip" type="Panel" parent="." unique_id=1344691366]
 layout_mode = 0
-offset_left = 224.0
-offset_top = 96.0
-offset_right = 324.0
-offset_bottom = 132.0
+offset_left = 344.0
+offset_top = 94.0
+offset_right = 420.0
+offset_bottom = 110.0
 mouse_filter = 2
 theme_type_variation = &"BoxTooltip"
 
-[node name="Caption" type="Label" parent="Tooltip" unique_id=3715367]
+[node name="Caption" type="Label" parent="Tooltip" unique_id=1467064592]
 layout_mode = 0
 offset_left = 6.0
-offset_top = 4.0
-offset_right = 86.0
+offset_top = 3.0
+offset_right = 72.0
 offset_bottom = 17.0
-text = "TOOLTIP"
+text = "Tooltip"
 
-[node name="Gold" type="Panel" parent="." unique_id=640888839]
+[node name="ChipTeal" type="Panel" parent="." unique_id=1701566404]
 layout_mode = 0
-offset_left = 332.0
-offset_top = 76.0
-offset_right = 432.0
-offset_bottom = 132.0
+offset_left = 8.0
+offset_top = 118.0
+offset_right = 46.0
+offset_bottom = 133.0
 mouse_filter = 2
-theme_type_variation = &"BoxGold"
+theme_type_variation = &"BoxChipTeal"
 
-[node name="Caption" type="Label" parent="Gold" unique_id=432538990]
+[node name="Value" type="Label" parent="ChipTeal" unique_id=1183988587]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
+offset_top = 1.0
+offset_right = 38.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelDisplaySoot"
+text = "90"
+horizontal_alignment = 1
+
+[node name="ChipCrimson" type="Panel" parent="." unique_id=292164498]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 118.0
 offset_right = 92.0
-offset_bottom = 17.0
-text = "GOLD FRAME"
+offset_bottom = 133.0
+mouse_filter = 2
+theme_type_variation = &"BoxChipCrimson"
 
-[node name="RingGold" type="Panel" parent="." unique_id=1870273853]
+[node name="Value" type="Label" parent="ChipCrimson" unique_id=359528451]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 140.0
-offset_right = 48.0
-offset_bottom = 172.0
+offset_top = 1.0
+offset_right = 38.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelDisplay"
+text = "4"
+horizontal_alignment = 1
+
+[node name="ChipFrost" type="Panel" parent="." unique_id=599465147]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 118.0
+offset_right = 138.0
+offset_bottom = 133.0
+mouse_filter = 2
+theme_type_variation = &"BoxChipFrost"
+
+[node name="Value" type="Label" parent="ChipFrost" unique_id=1952533342]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 38.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelDisplaySoot"
+text = "Frost"
+horizontal_alignment = 1
+
+[node name="RingGold" type="Panel" parent="." unique_id=244854493]
+layout_mode = 0
+offset_left = 148.0
+offset_top = 118.0
+offset_right = 188.0
+offset_bottom = 150.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 
-[node name="RingFocus" type="Panel" parent="." unique_id=1383715254]
+[node name="RingFocus" type="Panel" parent="." unique_id=1250713729]
 layout_mode = 0
-offset_left = 56.0
-offset_top = 140.0
-offset_right = 96.0
-offset_bottom = 172.0
+offset_left = 196.0
+offset_top = 118.0
+offset_right = 236.0
+offset_bottom = 150.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingFocus"
 
-[node name="Bar" type="ProgressBar" parent="." unique_id=1467226872]
+[node name="Bar" type="ProgressBar" parent="." unique_id=1202713174]
 layout_mode = 0
-offset_left = 104.0
-offset_top = 142.0
-offset_right = 224.0
-offset_bottom = 152.0
+offset_left = 248.0
+offset_top = 120.0
+offset_right = 368.0
+offset_bottom = 130.0
 mouse_filter = 2
 value = 60.0
 show_percentage = false
 
-[node name="BarGold" type="ProgressBar" parent="." unique_id=1049690151]
+[node name="BarThin" type="ProgressBar" parent="." unique_id=929902284]
 layout_mode = 0
-offset_left = 104.0
-offset_top = 158.0
-offset_right = 224.0
-offset_bottom = 168.0
+offset_left = 248.0
+offset_top = 136.0
+offset_right = 368.0
+offset_bottom = 142.0
 mouse_filter = 2
-theme_type_variation = &"ProgressBarGold"
-value = 30.0
+theme_type_variation = &"ProgressBarThin"
+value = 40.0
 show_percentage = false
 
-[node name="CheckOff" type="CheckBox" parent="." unique_id=731511528]
+[node name="BarThinGold" type="ProgressBar" parent="." unique_id=551221614]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 146.0
+offset_right = 368.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_type_variation = &"ProgressBarThinGold"
+value = 70.0
+show_percentage = false
+
+[node name="CheckOff" type="CheckBox" parent="." unique_id=1824988142]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 0
-offset_left = 240.0
-offset_top = 142.0
-offset_right = 249.0
-offset_bottom = 151.0
+offset_left = 384.0
+offset_top = 122.0
+offset_right = 393.0
+offset_bottom = 131.0
 focus_mode = 0
 
-[node name="CheckOn" type="CheckBox" parent="." unique_id=1869829670]
+[node name="CheckOn" type="CheckBox" parent="." unique_id=1016023872]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 0
-offset_left = 256.0
-offset_top = 142.0
-offset_right = 265.0
-offset_bottom = 151.0
+offset_left = 400.0
+offset_top = 122.0
+offset_right = 409.0
+offset_bottom = 131.0
 focus_mode = 0
 button_pressed = true
 
-[node name="CheckDisabled" type="CheckBox" parent="." unique_id=1527110037]
+[node name="CheckDisabled" type="CheckBox" parent="." unique_id=52041866]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 0
-offset_left = 272.0
-offset_top = 142.0
-offset_right = 281.0
-offset_bottom = 151.0
+offset_left = 416.0
+offset_top = 122.0
+offset_right = 425.0
+offset_bottom = 131.0
 focus_mode = 0
 disabled = true
 
-[node name="PipEmpty" type="TextureRect" parent="." unique_id=1297611548]
+[node name="PipEmpty" type="TextureRect" parent="." unique_id=1319680715]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 158.0
-offset_right = 247.0
-offset_bottom = 165.0
+offset_left = 384.0
+offset_top = 138.0
+offset_right = 391.0
+offset_bottom = 145.0
 mouse_filter = 2
 texture = ExtResource("2_snksu")
 
-[node name="PipFilled" type="TextureRect" parent="." unique_id=1072247211]
+[node name="PipFilled" type="TextureRect" parent="." unique_id=742984833]
 layout_mode = 0
-offset_left = 256.0
-offset_top = 158.0
-offset_right = 263.0
-offset_bottom = 165.0
+offset_left = 400.0
+offset_top = 138.0
+offset_right = 407.0
+offset_bottom = 145.0
 mouse_filter = 2
 texture = ExtResource("3_l87hx")
 
-[node name="Icon1" type="TextureRect" parent="." unique_id=1401828215]
+[node name="Icon1" type="TextureRect" parent="." unique_id=428194130]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 17.0
-offset_bottom = 193.0
+offset_bottom = 171.0
 mouse_filter = 2
 texture = ExtResource("4_ru8b7")
 
-[node name="Icon2" type="TextureRect" parent="." unique_id=1753993822]
+[node name="Icon2" type="TextureRect" parent="." unique_id=1427716391]
 layout_mode = 0
 offset_left = 25.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 32.0
-offset_bottom = 191.0
+offset_bottom = 169.0
 mouse_filter = 2
 texture = ExtResource("5_oxtr8")
 
-[node name="Icon3" type="TextureRect" parent="." unique_id=1490038979]
+[node name="Icon3" type="TextureRect" parent="." unique_id=1573876657]
 layout_mode = 0
 offset_left = 40.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 52.0
-offset_bottom = 196.0
+offset_bottom = 174.0
 mouse_filter = 2
 texture = ExtResource("6_pc2ob")
 
-[node name="Icon4" type="TextureRect" parent="." unique_id=99843647]
+[node name="Icon4" type="TextureRect" parent="." unique_id=1590732316]
 layout_mode = 0
 offset_left = 60.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 72.0
-offset_bottom = 196.0
+offset_bottom = 174.0
 mouse_filter = 2
 texture = ExtResource("7_5n171")
 
-[node name="Icon5" type="TextureRect" parent="." unique_id=1528499405]
+[node name="Icon5" type="TextureRect" parent="." unique_id=1981077971]
 layout_mode = 0
 offset_left = 80.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 89.0
-offset_bottom = 193.0
+offset_bottom = 171.0
 mouse_filter = 2
 texture = ExtResource("8_b8yha")
 
-[node name="Icon6" type="TextureRect" parent="." unique_id=2123571903]
+[node name="Icon6" type="TextureRect" parent="." unique_id=1043297616]
 layout_mode = 0
 offset_left = 97.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 109.0
-offset_bottom = 196.0
+offset_bottom = 174.0
 mouse_filter = 2
 texture = ExtResource("9_kddho")
 
-[node name="Icon7" type="TextureRect" parent="." unique_id=1480201718]
+[node name="Icon7" type="TextureRect" parent="." unique_id=994378220]
 layout_mode = 0
 offset_left = 117.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 124.0
-offset_bottom = 191.0
+offset_bottom = 169.0
 mouse_filter = 2
 texture = ExtResource("10_l32dx")
 
-[node name="Icon8" type="TextureRect" parent="." unique_id=1491662713]
+[node name="Icon8" type="TextureRect" parent="." unique_id=966535438]
 layout_mode = 0
 offset_left = 132.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 139.0
-offset_bottom = 191.0
+offset_bottom = 169.0
 mouse_filter = 2
 texture = ExtResource("11_ec36u")
 
-[node name="Icon9" type="TextureRect" parent="." unique_id=2193087]
+[node name="Icon9" type="TextureRect" parent="." unique_id=1543563294]
 layout_mode = 0
 offset_left = 147.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 158.0
-offset_bottom = 195.0
+offset_bottom = 173.0
 mouse_filter = 2
 texture = ExtResource("12_egs3m")
 
-[node name="Icon10" type="TextureRect" parent="." unique_id=723041136]
+[node name="Icon10" type="TextureRect" parent="." unique_id=74123535]
 layout_mode = 0
 offset_left = 166.0
-offset_top = 184.0
+offset_top = 162.0
 offset_right = 177.0
-offset_bottom = 195.0
+offset_bottom = 173.0
 mouse_filter = 2
 texture = ExtResource("13_2qwok")
 
-[node name="Fonts1" type="Label" parent="." unique_id=1970061590]
+[node name="Fonts1" type="Label" parent="." unique_id=984443974]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 202.0
-offset_right = 208.0
-offset_bottom = 215.0
-text = "m5x7 16: body text, 0123456789 +-x/%"
+offset_top = 183.0
+offset_right = 338.0
+offset_bottom = 197.0
+text = "Galmuri9 10: body text, Pair of aces 0123456789 +-x/%"
 
-[node name="Fonts2" type="Label" parent="." unique_id=1391829311]
+[node name="Fonts2" type="Label" parent="." unique_id=2046887319]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 216.0
-offset_right = 208.0
-offset_bottom = 229.0
+offset_top = 197.0
+offset_right = 338.0
+offset_bottom = 211.0
+theme_type_variation = &"LabelCaption"
+text = "GALMURI7 8: CAPTION AND SECTION TITLES 0123"
+
+[node name="Fonts3" type="Label" parent="." unique_id=1557779297]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 209.0
+offset_right = 338.0
+offset_bottom = 223.0
 theme_type_variation = &"LabelDisplay"
-text = "m6x11plus 18: 0123456789"
+text = "Galmuri11 Bold 12: 0123456789"
 
-[node name="Fonts3" type="Label" parent="." unique_id=470023078]
+[node name="Fonts4" type="Label" parent="." unique_id=1760089208]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 202.0
-offset_right = 340.0
-offset_bottom = 242.0
+offset_left = 340.0
+offset_top = 196.0
+offset_right = 440.0
+offset_bottom = 236.0
 theme_type_variation = &"LabelSlam"
 text = "SLAM"

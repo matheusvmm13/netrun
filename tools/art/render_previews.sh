@@ -14,10 +14,19 @@ declare -A SCENES=(
   [card_modes]=res://art_preview/card_modes.tscn
   [ui_kit]=res://art_preview/ui_kit.tscn
   [font_test]=res://art_preview/font_test.tscn
+  # a scene followed by --focus=<node> (keyboard focus) or --hover=<node> (mouse over) renders with that tooltip open
+  [gameplay_tooltip]="res://src/ui/screens/gameplay_screen.tscn --focus=Hand/Card8/Tip"
+  [gameplay_tooltip_ice]="res://src/ui/screens/gameplay_screen.tscn --hover=NodeZone/Database1Ice1/Tip"
+  [gameplay_tooltip_daemon]="res://src/ui/screens/gameplay_screen.tscn --focus=TopBar/DaemonSlot2/Tip"
+  [gameplay_tooltip_database]="res://src/ui/screens/gameplay_screen.tscn --focus=NodeZone/Database1/Tip"
 )
 for name in "${!SCENES[@]}"; do
+  spec="${SCENES[$name]}"
+  extra=""
+  [[ "$spec" == *" "* ]] && extra="${spec#* }"
+  # shellcheck disable=SC2086
   xvfb-run -a -s "-screen 0 1280x800x24" "$GODOT" --path . --rendering-driver opengl3 \
-    -s tools/art/render_scene.gd -- "${SCENES[$name]}" "$OUT/${name}_480x270.png" 480x270 "$SCALE" > /dev/null
+    -s tools/art/render_scene.gd -- "${spec%% *}" "$OUT/${name}_480x270.png" 480x270 "$SCALE" $extra > /dev/null
 done
 python3 tools/art/palette_check.py --fix "$OUT" > /dev/null
 python3 tools/art/palette_check.py "$OUT"

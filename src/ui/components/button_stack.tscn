@@ -1,45 +1,45 @@
 [gd_scene format=3 uid="uid://cboclco4iao02"]
 
-[ext_resource type="FontFile" uid="uid://bcbj7o8ku8jw3" path="res://assets/fonts/m6x11plus.ttf" id="1_2vx8n"]
+[ext_resource type="FontFile" uid="uid://7hwrjvurc8hc" path="res://assets/fonts/galmuri11_bold.ttf" id="1_2vx8n"]
 
-[node name="ButtonStack" type="Control" unique_id=835890557]
+[node name="ButtonStack" type="Control" unique_id=1146829031]
 custom_minimum_size = Vector2(92, 84)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 92.0
 offset_bottom = 84.0
 
-[node name="Column" type="VBoxContainer" parent="." unique_id=1859855503]
+[node name="Column" type="VBoxContainer" parent="." unique_id=58164944]
 layout_mode = 0
 offset_right = 92.0
 offset_bottom = 84.0
 theme_override_constants/separation = 4
 
-[node name="Run" type="Button" parent="Column" unique_id=1556961243]
+[node name="Run" type="Button" parent="Column" unique_id=512183896]
 custom_minimum_size = Vector2(92, 32)
 layout_mode = 2
 theme_type_variation = &"ButtonLime"
 theme_override_fonts/font = ExtResource("1_2vx8n")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 12
 text = "RUN"
 
-[node name="Discard" type="Button" parent="Column" unique_id=942464140]
+[node name="Discard" type="Button" parent="Column" unique_id=556105316]
 custom_minimum_size = Vector2(92, 24)
 layout_mode = 2
 theme_type_variation = &"ButtonAmber"
 text = "DISCARD"
 
-[node name="Sort" type="HBoxContainer" parent="Column" unique_id=83852878]
+[node name="Sort" type="HBoxContainer" parent="Column" unique_id=1760006910]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Rank" type="Button" parent="Column/Sort" unique_id=809627034]
+[node name="Rank" type="Button" parent="Column/Sort" unique_id=1018822139]
 custom_minimum_size = Vector2(44, 20)
 layout_mode = 2
 theme_type_variation = &"ButtonSage"
 text = "RANK"
 
-[node name="Suit" type="Button" parent="Column/Sort" unique_id=2054992031]
+[node name="Suit" type="Button" parent="Column/Sort" unique_id=666609545]
 custom_minimum_size = Vector2(44, 20)
 layout_mode = 2
 theme_type_variation = &"ButtonSage"

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://n8ek7unxwpr4" path="res://src/ui/components/hand_view.gd" id="1_o8bvg"]
 [ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_y4xxr"]
+[ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_y4xxr"]
 
 [node name="HandView" type="Control" unique_id=402888155]
 custom_minimum_size = Vector2(276, 76)
@@ -16,8 +17,16 @@ layout_mode = 0
 offset_top = 11.0
 offset_right = 48.0
 offset_bottom = 79.0
+kind = 1
 rank_index = 2
 suit_index = 2
+special_index = 7
+
+[node name="Tip" parent="Card1" unique_id=1670868457 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Card2" parent="." unique_id=607958787 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
@@ -28,6 +37,12 @@ offset_bottom = 78.0
 rank_index = 12
 selected = true
 
+[node name="Tip" parent="Card2" unique_id=47067121 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Card3" parent="." unique_id=993693074 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
 offset_left = 64.0
@@ -36,6 +51,12 @@ offset_right = 112.0
 offset_bottom = 77.0
 rank_index = 9
 selected = true
+
+[node name="Tip" parent="Card3" unique_id=513055158 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Card4" parent="." unique_id=1780503812 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
@@ -46,6 +67,12 @@ offset_bottom = 76.0
 rank_index = 11
 suit_index = 1
 
+[node name="Tip" parent="Card4" unique_id=1672456245 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Card5" parent="." unique_id=1436076753 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
 offset_left = 128.0
@@ -55,6 +82,12 @@ offset_bottom = 76.0
 rank_index = 6
 selected = true
 
+[node name="Tip" parent="Card5" unique_id=679089766 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Card6" parent="." unique_id=991998998 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
 offset_left = 160.0
@@ -62,8 +95,14 @@ offset_top = 9.0
 offset_right = 208.0
 offset_bottom = 77.0
 kind = 1
-special_index = 7
+special_index = 8
 selected = true
+
+[node name="Tip" parent="Card6" unique_id=933338336 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Card7" parent="." unique_id=454199203 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
@@ -74,6 +113,12 @@ offset_bottom = 78.0
 rank_index = 4
 selected = true
 
+[node name="Tip" parent="Card7" unique_id=1909933078 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Card8" parent="." unique_id=1188442402 instance=ExtResource("2_y4xxr")]
 layout_mode = 0
 offset_left = 224.0
@@ -81,4 +126,10 @@ offset_top = 11.0
 offset_right = 272.0
 offset_bottom = 79.0
 kind = 1
-special_index = 8
+special_index = 9
+
+[node name="Tip" parent="Card8" unique_id=288285512 instance=ExtResource("3_y4xxr")]
+layout_mode = 1
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2

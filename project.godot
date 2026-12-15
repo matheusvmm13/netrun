@@ -40,9 +40,9 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/godot
 
 theme/default_font_antialiasing=0
 theme/custom="res://src/ui/theme/netrun_theme.tres"
-theme/custom_font="res://assets/fonts/m5x7.ttf"
+theme/custom_font="res://assets/fonts/galmuri9.ttf"
 common/auto_focus_strategy=1
-theme/custom_font_size=16
+theme/custom_font_size=10
 
 [importer_defaults]
 

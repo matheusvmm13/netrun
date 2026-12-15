@@ -1,20 +1,22 @@
 [gd_scene format=3 uid="uid://bv4j6rqautkoj"]
 
-[node name="LeftPanel" type="Control" unique_id=1782431304]
+[ext_resource type="Texture2D" uid="uid://dlvk88wur321j" path="res://assets/ui/icons/ui_icon_coin_7x7.png" id="1_3toyi"]
+
+[node name="LeftPanel" type="Control" unique_id=371027157]
 custom_minimum_size = Vector2(100, 134)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 100.0
 offset_bottom = 134.0
 
-[node name="Bg" type="ColorRect" parent="." unique_id=744888778]
+[node name="Bg" type="ColorRect" parent="." unique_id=233965000]
 layout_mode = 0
 offset_right = 100.0
 offset_bottom = 134.0
 mouse_filter = 2
 color = Color(0.15294118, 0.10980392, 0.08235294, 1)
 
-[node name="Edge" type="ColorRect" parent="." unique_id=864851408]
+[node name="Edge" type="ColorRect" parent="." unique_id=1487871467]
 layout_mode = 0
 offset_left = 99.0
 offset_right = 100.0
@@ -22,157 +24,236 @@ offset_bottom = 134.0
 mouse_filter = 2
 color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 
-[node name="Nameplate" type="Panel" parent="." unique_id=72179149]
+[node name="Nameplate" type="Panel" parent="." unique_id=1243215317]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 4.0
+offset_top = 3.0
 offset_right = 96.0
-offset_bottom = 16.0
+offset_bottom = 17.0
 mouse_filter = 2
 theme_type_variation = &"BoxNameplate"
 
-[node name="Name" type="Label" parent="Nameplate" unique_id=892923043]
+[node name="Name" type="Label" parent="Nameplate" unique_id=182249721]
 layout_mode = 0
-offset_left = 4.0
-offset_top = -1.0
-offset_right = 88.0
-offset_bottom = 12.0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 89.0
+offset_bottom = 16.0
 theme_type_variation = &"LabelSoot"
-text = "Local Relay"
+text = "NightMarket Core"
 
-[node name="TargetWell" type="Panel" parent="." unique_id=1468700452]
+[node name="Objective" type="Panel" parent="." unique_id=1237305452]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 18.0
+offset_top = 19.0
 offset_right = 96.0
-offset_bottom = 46.0
+offset_bottom = 49.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+theme_type_variation = &"BoxPlateHi"
 
-[node name="Title" type="Label" parent="TargetWell" unique_id=1255650249]
+[node name="Title" type="Label" parent="Objective" unique_id=227141260]
 layout_mode = 0
-offset_left = 3.0
-offset_top = -1.0
-offset_right = 63.0
-offset_bottom = 12.0
-theme_type_variation = &"LabelSecondary"
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 54.0
+offset_bottom = 17.0
+theme_type_variation = &"LabelCaption"
 text = "TARGET"
 
-[node name="Value" type="Label" parent="TargetWell" unique_id=1479389514]
+[node name="RewardTitle" type="Label" parent="Objective" unique_id=396409278]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 9.0
-offset_right = 89.0
-offset_bottom = 22.0
+offset_left = 42.0
+offset_top = 3.0
+offset_right = 88.0
+offset_bottom = 17.0
+theme_type_variation = &"LabelCaption"
+text = "REWARD"
+horizontal_alignment = 2
+
+[node name="Target" type="Label" parent="Objective" unique_id=1750136120]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 14.0
+offset_right = 54.0
+offset_bottom = 28.0
 theme_type_variation = &"LabelDisplay"
 text = "520"
 
-[node name="ScoreWell" type="Panel" parent="." unique_id=1555332574]
+[node name="RewardCoin" type="TextureRect" parent="Objective" unique_id=1021359116]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 17.0
+offset_right = 69.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("1_3toyi")
+
+[node name="RewardValue" type="Label" parent="Objective" unique_id=851362638]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 15.0
+offset_right = 88.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelGold"
+text = "5"
+horizontal_alignment = 2
+
+[node name="ScoreWell" type="Panel" parent="." unique_id=1720259448]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 48.0
+offset_top = 51.0
 offset_right = 96.0
-offset_bottom = 72.0
+offset_bottom = 75.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+theme_type_variation = &"BoxPlate"
 
-[node name="Value" type="Label" parent="ScoreWell" unique_id=2048047821]
+[node name="Title" type="Label" parent="ScoreWell" unique_id=29768504]
 layout_mode = 0
-offset_left = 3.0
-offset_top = -2.0
-offset_right = 89.0
-offset_bottom = 11.0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 44.0
+offset_bottom = 16.0
+theme_type_variation = &"LabelCaption"
+text = "SCORE"
+
+[node name="Score" type="Label" parent="ScoreWell" unique_id=1548950628]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 1.0
+offset_right = 88.0
+offset_bottom = 15.0
 theme_type_variation = &"LabelDisplay"
 text = "240"
+horizontal_alignment = 2
 
-[node name="Bar" type="ProgressBar" parent="ScoreWell" unique_id=485379123]
+[node name="Bar" type="ProgressBar" parent="ScoreWell" unique_id=1399598767]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 13.0
-offset_right = 89.0
-offset_bottom = 23.0
+offset_left = 4.0
+offset_top = 15.0
+offset_right = 88.0
+offset_bottom = 21.0
 mouse_filter = 2
+theme_type_variation = &"ProgressBarThin"
 max_value = 520.0
 value = 240.0
 show_percentage = false
 
-[node name="RunsWell" type="Panel" parent="." unique_id=1010393245]
+[node name="Math" type="Panel" parent="." unique_id=882899775]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 74.0
-offset_right = 48.0
-offset_bottom = 98.0
+offset_top = 77.0
+offset_right = 96.0
+offset_bottom = 107.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+theme_type_variation = &"BoxPlateHi"
 
-[node name="Title" type="Label" parent="RunsWell" unique_id=1488464916]
+[node name="HandName" type="Label" parent="Math" unique_id=506056802]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 88.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelDisplay"
+text = "Flush"
+
+[node name="Points" type="Panel" parent="Math" unique_id=1622161336]
 layout_mode = 0
 offset_left = 3.0
-offset_top = -2.0
+offset_top = 14.0
 offset_right = 41.0
-offset_bottom = 11.0
-theme_type_variation = &"LabelSecondary"
+offset_bottom = 29.0
+mouse_filter = 2
+theme_type_variation = &"BoxChipTeal"
+
+[node name="PointsValue" type="Label" parent="Math" unique_id=661180229]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 15.0
+offset_right = 41.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelDisplaySoot"
+text = "90"
+horizontal_alignment = 1
+
+[node name="Times" type="Label" parent="Math" unique_id=16254920]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 15.0
+offset_right = 51.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelDisplay"
+text = "×"
+horizontal_alignment = 1
+
+[node name="Mult" type="Panel" parent="Math" unique_id=874008477]
+layout_mode = 0
+offset_left = 51.0
+offset_top = 14.0
+offset_right = 89.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_type_variation = &"BoxChipCrimson"
+
+[node name="MultValue" type="Label" parent="Math" unique_id=495068403]
+layout_mode = 0
+offset_left = 51.0
+offset_top = 15.0
+offset_right = 89.0
+offset_bottom = 29.0
+theme_type_variation = &"LabelDisplay"
+text = "4"
+horizontal_alignment = 1
+
+[node name="RunsWell" type="Panel" parent="." unique_id=2033931050]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 109.0
+offset_right = 48.0
+offset_bottom = 132.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
+
+[node name="Title" type="Label" parent="RunsWell" unique_id=1222562360]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 42.0
+offset_bottom = 16.0
+theme_type_variation = &"LabelCaption"
 text = "RUNS"
 
-[node name="Value" type="Label" parent="RunsWell" unique_id=922921061]
+[node name="Value" type="Label" parent="RunsWell" unique_id=352832659]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 7.0
-offset_right = 41.0
-offset_bottom = 20.0
+offset_left = 4.0
+offset_top = 9.0
+offset_right = 42.0
+offset_bottom = 23.0
 theme_type_variation = &"LabelDisplayLime"
 text = "3/4"
 
-[node name="DiscardsWell" type="Panel" parent="." unique_id=724782947]
+[node name="DiscardsWell" type="Panel" parent="." unique_id=1361370525]
 layout_mode = 0
 offset_left = 52.0
-offset_top = 74.0
+offset_top = 109.0
 offset_right = 96.0
-offset_bottom = 98.0
+offset_bottom = 132.0
 mouse_filter = 2
-theme_type_variation = &"BoxWell"
+theme_type_variation = &"BoxPlate"
 
-[node name="Title" type="Label" parent="DiscardsWell" unique_id=1956901458]
+[node name="Title" type="Label" parent="DiscardsWell" unique_id=771470549]
 layout_mode = 0
-offset_left = 3.0
-offset_top = -2.0
-offset_right = 41.0
-offset_bottom = 11.0
-theme_type_variation = &"LabelSecondary"
-text = "DISCARD"
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 42.0
+offset_bottom = 16.0
+theme_type_variation = &"LabelCaption"
+text = "DISCARDS"
 
-[node name="Value" type="Label" parent="DiscardsWell" unique_id=2031221048]
+[node name="Value" type="Label" parent="DiscardsWell" unique_id=726129518]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 7.0
-offset_right = 41.0
-offset_bottom = 20.0
+offset_left = 4.0
+offset_top = 9.0
+offset_right = 42.0
+offset_bottom = 23.0
 theme_type_variation = &"LabelDisplayTeal"
-text = "2/3"
-
-[node name="Rule1" type="Label" parent="." unique_id=1884105981]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 98.0
-offset_right = 96.0
-offset_bottom = 111.0
-theme_type_variation = &"LabelSecondary"
-text = "Hearts: Points x2"
-
-[node name="Rule2" type="Label" parent="." unique_id=1728092827]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 108.0
-offset_right = 96.0
-offset_bottom = 121.0
-theme_type_variation = &"LabelSecondary"
-text = "this level only"
-
-[node name="Deck" type="Label" parent="." unique_id=1072317917]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 121.0
-offset_right = 96.0
-offset_bottom = 134.0
-theme_type_variation = &"LabelSecondary"
-text = "DECK 11/18"
+text = "1/2"

@@ -25,7 +25,7 @@ offset_top = 1.0
 offset_right = 308.0
 offset_bottom = 14.0
 theme_type_variation = &"LabelDisplay"
-text = "ALL CARDS (MINI 32x45)"
+text = "ALL CARDS (MINI 32x45): CORNER MARKS ONLY"
 
 [node name="Card_s0" parent="." unique_id=64450085 instance=ExtResource("2_7v0g6")]
 custom_minimum_size = Vector2(32, 45)
@@ -589,7 +589,7 @@ offset_top = 209.0
 offset_right = 468.0
 offset_bottom = 222.0
 theme_type_variation = &"LabelSecondary"
-text = "SPECIAL CARDS (SAGE COMMON, TEAL UNCOMMON, CRIMSON RARE)"
+text = "SPECIAL CARDS: CENTER EMBLEM (SAGE COMMON, TEAL UNCOMMON, CRIMSON RARE)"
 
 [node name="Special0" parent="." unique_id=114555920 instance=ExtResource("2_7v0g6")]
 custom_minimum_size = Vector2(32, 45)

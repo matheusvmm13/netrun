@@ -3,26 +3,27 @@
 [ext_resource type="Texture2D" uid="uid://cb2nu435u0u3g" path="res://assets/ui/icons/ui_ram_pip_filled_7x7.png" id="1_rt8du"]
 [ext_resource type="Texture2D" uid="uid://dml8innhim31i" path="res://assets/ui/icons/ui_ram_pip_empty_7x7.png" id="2_a7oj7"]
 [ext_resource type="Texture2D" uid="uid://cs8svji2w3nxf" path="res://assets/daemons/daemon_chip_a_32x32.png" id="3_vanny"]
+[ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="4_a7oj7"]
 [ext_resource type="Texture2D" uid="uid://bg8tq8nl465jy" path="res://assets/daemons/daemon_chip_b_32x32.png" id="4_k0igp"]
 [ext_resource type="Texture2D" uid="uid://be78y0r05gkwx" path="res://assets/ui/icons/ui_icon_plus_7x7.png" id="5_dptrj"]
 [ext_resource type="Texture2D" uid="uid://dr7qalc27c4mh" path="res://assets/ui/icons/ui_icon_coin_9x9.png" id="6_gcncy"]
 [ext_resource type="Texture2D" uid="uid://cyp6nkc274ed2" path="res://assets/ui/icons/ui_icon_gear_12x12.png" id="7_qjnkw"]
 
-[node name="TopBar" type="Control" unique_id=863054185]
+[node name="TopBar" type="Control" unique_id=676945366]
 custom_minimum_size = Vector2(480, 38)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 38.0
 
-[node name="Bg" type="ColorRect" parent="." unique_id=1703104489]
+[node name="Bg" type="ColorRect" parent="." unique_id=682228070]
 layout_mode = 0
 offset_right = 480.0
 offset_bottom = 38.0
 mouse_filter = 2
 color = Color(0.15294118, 0.10980392, 0.08235294, 1)
 
-[node name="Edge" type="ColorRect" parent="." unique_id=1397253570]
+[node name="Edge" type="ColorRect" parent="." unique_id=927206438]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 480.0
@@ -30,68 +31,68 @@ offset_bottom = 38.0
 mouse_filter = 2
 color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 
-[node name="RamBlock" type="Control" parent="." unique_id=144411731]
+[node name="RamBlock" type="Control" parent="." unique_id=1886425995]
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 4.0
 offset_right = 56.0
 offset_bottom = 34.0
 
-[node name="Title" type="Label" parent="RamBlock" unique_id=1624433075]
+[node name="Title" type="Label" parent="RamBlock" unique_id=1850545228]
 layout_mode = 0
 offset_left = 2.0
-offset_top = -1.0
+offset_top = 3.0
 offset_right = 42.0
-offset_bottom = 12.0
-theme_type_variation = &"LabelSecondary"
+offset_bottom = 17.0
+theme_type_variation = &"LabelCaption"
 text = "RAM"
 
-[node name="Pips" type="HBoxContainer" parent="RamBlock" unique_id=156580756]
+[node name="Pips" type="HBoxContainer" parent="RamBlock" unique_id=992080447]
 layout_mode = 0
 offset_left = 2.0
-offset_top = 15.0
+offset_top = 16.0
 offset_right = 24.0
-offset_bottom = 22.0
+offset_bottom = 23.0
 
-[node name="Pip1" type="TextureRect" parent="RamBlock/Pips" unique_id=8395467]
+[node name="Pip1" type="TextureRect" parent="RamBlock/Pips" unique_id=1832621735]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("1_rt8du")
 
-[node name="Pip2" type="TextureRect" parent="RamBlock/Pips" unique_id=117125011]
+[node name="Pip2" type="TextureRect" parent="RamBlock/Pips" unique_id=225607986]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("1_rt8du")
 
-[node name="Pip3" type="TextureRect" parent="RamBlock/Pips" unique_id=1005344514]
+[node name="Pip3" type="TextureRect" parent="RamBlock/Pips" unique_id=737621102]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("2_a7oj7")
 
-[node name="Count" type="Label" parent="RamBlock" unique_id=402970004]
+[node name="Count" type="Label" parent="RamBlock" unique_id=201326857]
 layout_mode = 0
 offset_left = 29.0
-offset_top = 11.0
+offset_top = 14.0
 offset_right = 51.0
-offset_bottom = 24.0
+offset_bottom = 28.0
 theme_type_variation = &"LabelSecondary"
 text = "2/3"
 
-[node name="DaemonSlot1" type="Control" parent="." unique_id=1925609821]
+[node name="DaemonSlot1" type="Control" parent="." unique_id=773886801]
 anchors_preset = 0
 offset_left = 60.0
 offset_top = 1.0
 offset_right = 96.0
 offset_bottom = 37.0
 
-[node name="Frame" type="ColorRect" parent="DaemonSlot1" unique_id=1157046657]
+[node name="Frame" type="ColorRect" parent="DaemonSlot1" unique_id=839297275]
 layout_mode = 0
 offset_right = 36.0
 offset_bottom = 36.0
 mouse_filter = 2
 color = Color(0.6392157, 0.7058824, 0.61960787, 1)
 
-[node name="Ground" type="ColorRect" parent="DaemonSlot1" unique_id=1212800533]
+[node name="Ground" type="ColorRect" parent="DaemonSlot1" unique_id=1425688761]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
@@ -100,7 +101,7 @@ offset_bottom = 35.0
 mouse_filter = 2
 color = Color(0.4, 0.20392157, 0.56078434, 1)
 
-[node name="Art" type="TextureRect" parent="DaemonSlot1" unique_id=896703686]
+[node name="Art" type="TextureRect" parent="DaemonSlot1" unique_id=1281605733]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -109,21 +110,28 @@ offset_bottom = 34.0
 mouse_filter = 2
 texture = ExtResource("3_vanny")
 
-[node name="DaemonSlot2" type="Control" parent="." unique_id=1132133720]
+[node name="Tip" parent="DaemonSlot1" unique_id=1670868457 instance=ExtResource("4_a7oj7")]
+layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2
+kind = 1
+entry_id = "cache_line"
+
+[node name="DaemonSlot2" type="Control" parent="." unique_id=517106514]
 anchors_preset = 0
 offset_left = 100.0
 offset_top = 1.0
 offset_right = 136.0
 offset_bottom = 37.0
 
-[node name="Frame" type="ColorRect" parent="DaemonSlot2" unique_id=1228081941]
+[node name="Frame" type="ColorRect" parent="DaemonSlot2" unique_id=1860843225]
 layout_mode = 0
 offset_right = 36.0
 offset_bottom = 36.0
 mouse_filter = 2
 color = Color(0.39215687, 0.6509804, 0.68235296, 1)
 
-[node name="Ground" type="ColorRect" parent="DaemonSlot2" unique_id=461692350]
+[node name="Ground" type="ColorRect" parent="DaemonSlot2" unique_id=1244947445]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
@@ -132,7 +140,7 @@ offset_bottom = 35.0
 mouse_filter = 2
 color = Color(0.4, 0.20392157, 0.56078434, 1)
 
-[node name="Art" type="TextureRect" parent="DaemonSlot2" unique_id=2052415940]
+[node name="Art" type="TextureRect" parent="DaemonSlot2" unique_id=153516556]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -141,21 +149,28 @@ offset_bottom = 34.0
 mouse_filter = 2
 texture = ExtResource("4_k0igp")
 
-[node name="DaemonSlot3" type="Control" parent="." unique_id=1043538987]
+[node name="Tip" parent="DaemonSlot2" unique_id=582958247 instance=ExtResource("4_a7oj7")]
+layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2
+kind = 1
+entry_id = "laundromat"
+
+[node name="DaemonSlot3" type="Control" parent="." unique_id=91947095]
 anchors_preset = 0
 offset_left = 140.0
 offset_top = 1.0
 offset_right = 176.0
 offset_bottom = 37.0
 
-[node name="Well" type="Panel" parent="DaemonSlot3" unique_id=575963853]
+[node name="Well" type="Panel" parent="DaemonSlot3" unique_id=1498860706]
 layout_mode = 0
 offset_right = 36.0
 offset_bottom = 36.0
 mouse_filter = 2
 theme_type_variation = &"BoxWell"
 
-[node name="Plus" type="TextureRect" parent="DaemonSlot3" unique_id=1279535617]
+[node name="Plus" type="TextureRect" parent="DaemonSlot3" unique_id=1908997088]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 14.0
@@ -164,36 +179,70 @@ offset_bottom = 21.0
 mouse_filter = 2
 texture = ExtResource("5_dptrj")
 
-[node name="Seed" type="Label" parent="." unique_id=19035467]
+[node name="RuleChip" type="Panel" parent="." unique_id=774281612]
 layout_mode = 0
-offset_left = 270.0
-offset_top = 11.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 272.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
+
+[node name="Title" type="Label" parent="RuleChip" unique_id=1238721100]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 80.0
+offset_bottom = 17.0
+theme_type_variation = &"LabelCaption"
+text = "LEVEL RULE"
+
+[node name="Text" type="Label" parent="RuleChip" unique_id=1956321464]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 13.0
+offset_right = 80.0
+offset_bottom = 27.0
+theme_type_variation = &"LabelAmber"
+text = "Rationed Net"
+
+[node name="Tip" parent="RuleChip" unique_id=505907776 instance=ExtResource("4_a7oj7")]
+layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2
+kind = 2
+entry_id = "rationed_net"
+
+[node name="Seed" type="Label" parent="." unique_id=1408853473]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 14.0
 offset_right = 380.0
-offset_bottom = 24.0
+offset_bottom = 28.0
 theme_type_variation = &"LabelSecondary"
 text = "SEED 4F2A-91"
 horizontal_alignment = 2
 
-[node name="Creds" type="HBoxContainer" parent="." unique_id=473682265]
+[node name="Creds" type="HBoxContainer" parent="." unique_id=1987318688]
 layout_mode = 0
 offset_left = 392.0
 offset_top = 10.0
 offset_right = 452.0
 offset_bottom = 28.0
 
-[node name="Coin" type="TextureRect" parent="Creds" unique_id=147769281]
+[node name="Coin" type="TextureRect" parent="Creds" unique_id=2097821607]
 custom_minimum_size = Vector2(9, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("6_gcncy")
 
-[node name="Amount" type="Label" parent="Creds" unique_id=1512779798]
+[node name="Amount" type="Label" parent="Creds" unique_id=77867065]
 layout_mode = 2
 theme_type_variation = &"LabelDisplayGold"
 text = "12"
 
-[node name="Gear" type="Button" parent="." unique_id=1649481431]
+[node name="Gear" type="Button" parent="." unique_id=606162812]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 0
 offset_left = 460.0

@@ -2,12 +2,14 @@
 """Build the card art: faces, mini faces, backs, special cards and the mode sample sheet.
 
 Everything is drawn from the pixmap sources in art/sources and the palette, so every pixel is on the
-palette by construction. Layout numbers follow ui-art-direction.md section 3 (the data-card chip sits at
-(37,3) instead of (36,4) so it never touches the first pip row).
+palette by construction. Regular cards (A to K, all four suits) carry rank and suit corner marks only:
+neutral stock, no center pips and no portraits. Special cards keep their fixed rank and suit corner marks
+and add one central emblem medallion (the existing 12x12 effect icon on a notched plate); the rarity is
+carried by the band color, the medallion rays and the top tab, never by color alone.
 
 Outputs (assets/cards/): cards_regular_48x68.png (13 x 4), cards_regular_mini_32x45.png (13 x 4),
 cards_special_48x68.png (10 x 1), cards_special_mini_32x45.png, cards_backs_48x68.png, cards_modes_48x68.png,
-index.json, plus art/sources/cards/pip_layouts.json. Suit rows: spades, hearts, diamonds, clubs.
+index.json. Suit rows: spades, hearts, diamonds, clubs.
 """
 import json
 import sys
@@ -235,124 +237,100 @@ def ranked(rank_key):
     return GLYPHS[f"rank_{rank_key}"]
 
 
-PIPS = {  # (column 0..2, row 0..3 with halves)
-    "2": [(1, 0), (1, 3)],
-    "3": [(1, 0), (1, 1.5), (1, 3)],
-    "4": [(0, 0), (2, 0), (0, 3), (2, 3)],
-    "5": [(0, 0), (2, 0), (1, 1.5), (0, 3), (2, 3)],
-    "6": [(0, 0), (2, 0), (0, 1.5), (2, 1.5), (0, 3), (2, 3)],
-    "7": [(0, 0), (2, 0), (1, 0.75), (0, 1.5), (2, 1.5), (0, 3), (2, 3)],
-    "8": [(0, 0), (2, 0), (1, 0.75), (0, 1.5), (2, 1.5), (1, 2.25), (0, 3), (2, 3)],
-    "9": [(0, 0), (2, 0), (0, 1), (2, 1), (1, 1.5), (0, 2), (2, 2), (0, 3), (2, 3)],
-    "10": [(0, 0), (2, 0), (1, 0.5), (0, 1), (2, 1), (0, 2), (2, 2), (1, 2.5), (0, 3), (2, 3)],
-}
-PIP_X = (18, 26, 34)
+CORNER = (4, 4)
+RANK_H = 9
+SUIT_GAP = 1
 
 
-def pip_xy(col, row):
-    return PIP_X[col], 8 + round(row * 13)
+def corner_block(rank_key, suit, mode):
+    """Rank over suit, the mark printed in the top-left corner (17 px tall)."""
+    ink = MODES[mode]["ink"][suit]
+    rank = tint(ranked(rank_key), ink)
+    block = new(max(rank.width, 7), RANK_H + SUIT_GAP + 7)
+    stamp(block, rank, 0, 0)
+    stamp(block, suit_image(suit, 7, mode), 0, RANK_H + SUIT_GAP)
+    return block
 
 
-def portrait(rank_key, suit):
-    """Placeholder bust for J, Q, K (26x34 with a 1px soot frame). Stage 2 replaces it with generated art."""
-    im = new(26, 34)
-    d = ImageDraw.Draw(im)
-    rgb = pal.RGB
-    suit_col = {"spade": "slate", "heart": "crimson", "diamond": "violet", "club": "olive"}[suit]
-    d.rectangle([0, 0, 25, 33], fill=rgb["soot"] + (255,))
-    d.rectangle([1, 1, 24, 32], fill=rgb["navy"] + (255,))
-    for y in range(1, 33):
-        for x in range(1, 25):
-            if (x + y) % 2 == 0 and y > 20:
-                im.putpixel((x, y), C["soot"])
-    d.polygon([(2, 32), (4, 24), (9, 21), (16, 21), (21, 24), (23, 32)], fill=rgb[suit_col] + (255,), outline=rgb["soot"] + (255,))
-    d.rectangle([11, 18, 14, 22], fill=rgb["rose"] + (255,))
-    d.ellipse([7, 7, 18, 19], fill=rgb["bone"] + (255,), outline=rgb["soot"] + (255,))
-    for ex in (10, 14):
-        im.putpixel((ex, 13), C["soot"])
-    d.line([(11, 16), (14, 16)], fill=rgb["rose"] + (255,))
-    if rank_key == "k":
-        d.polygon([(7, 8), (7, 3), (10, 6), (12, 2), (15, 6), (18, 3), (18, 8)], fill=rgb["gold"] + (255,), outline=rgb["soot"] + (255,))
-    elif rank_key == "q":
-        d.rectangle([5, 6, 20, 10], fill=rgb["violet"] + (255,), outline=rgb["soot"] + (255,))
-        d.rectangle([5, 10, 7, 20], fill=rgb["violet"] + (255,), outline=rgb["soot"] + (255,))
-        d.rectangle([18, 10, 20, 20], fill=rgb["violet"] + (255,), outline=rgb["soot"] + (255,))
-        im.putpixel((12, 6), C["gold"])
-    else:
-        d.rectangle([6, 6, 19, 9], fill=rgb["teal"] + (255,), outline=rgb["soot"] + (255,))
-        d.rectangle([16, 9, 22, 10], fill=rgb["teal"] + (255,), outline=rgb["soot"] + (255,))
-    return im
+def medallion(rarity, icon, size, notch, band_px):
+    """Central emblem plate: soot outline, rarity band ring, frost field, the effect icon at native size."""
+    plate = body(size, size, notch, "frost", BAND[rarity], band_px)
+    lo, hi = (size - 14) // 2, (size + 14) // 2
+    if size >= 24:
+        m = shape_mask(size, size, notch)
+        dist = dist_map(m)
+        for yy in range(size):
+            for xx in range(size):
+                if m[yy][xx] and dist[yy][xx] > 1 + band_px and (xx + yy) % 2 == 0 and not (lo <= xx < hi and lo <= yy < hi):
+                    put(plate, xx, yy, "bone")
+    stamp(plate, GLYPHS[icon], (size - 12) // 2, (size - 12) // 2)
+    return plate
 
 
-def chip(im, x, y):
-    for j in range(5):
-        for i in range(7):
-            put(im, x + i, y + j, "amber" if (j in (0, 4) and i % 2 == 0) or (j == 2 and i in (2, 4)) else "gold")
-
-
-def circuit(im):
-    pts = [(4, 63), (14, 63), (14, 60), (24, 60), (24, 62), (34, 62), (34, 59), (43, 59)]
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            for y in range(min(y0, y1), max(y0, y1) + 1):
-                if (x + y) % 2 == 0:
-                    put(im, x, y, "sage")
-    for x, y in pts[1:-1]:
-        put(im, x, y, "sage")
+def rays(im, rarity, x, y, size, length, notch):
+    """Rarity cue that survives without color: uncommon 4 ticks, rare 8 ticks (plus the tab at the top)."""
+    if rarity == "common":
+        return
+    mid = x + size // 2
+    midy = y + size // 2
+    for k in range(length):
+        for off in (-1, 0):
+            put(im, mid + off, y - 2 - k, "soot")
+            put(im, mid + off, y + size + 1 + k, "soot")
+            put(im, x - 2 - k, midy + off, "soot")
+            put(im, x + size + 1 + k, midy + off, "soot")
+    if rarity == "rare":
+        for k in range(length):
+            put(im, x + notch - 2 - k, y + notch - 2 - k, "soot")
+            put(im, x + size - notch + 1 + k, y + notch - 2 - k, "soot")
+            put(im, x + notch - 2 - k, y + size - notch + 1 + k, "soot")
+            put(im, x + size - notch + 1 + k, y + size - notch + 1 + k, "soot")
 
 
 def card_face(rank_key, suit, mode="four_color", special=None):
     cfg = MODES[mode]
     rarity = special[3] if special else None
     im = body(W, H, 2, cfg["face"], BAND.get(rarity))
-    chip(im, 37, 3)
-    circuit(im)
-    ink = cfg["ink"][suit]
-    stamp(im, tint(ranked(rank_key), ink), 4, 4)
-    stamp(im, suit_image(suit, 7, mode), 4, 14)
+    block = corner_block(rank_key, suit, mode)
+    stamp(im, block, *CORNER)
+    stamp(im, block.rotate(180), W - CORNER[0] - block.width, H - CORNER[1] - block.height)
     if special:
-        stamp(im, GLYPHS[special[4]], 3, 23)
-    if rank_key in ("j", "q", "k"):
-        stamp(im, portrait(rank_key, suit), 18, 17)
-    elif rank_key == "a":
-        stamp(im, suit_image(suit, 17, mode), 21, 23)
-    else:
-        g = suit_image(suit, 7, mode)
-        for col, row in PIPS[rank_key]:
-            x, y = pip_xy(col, row)
-            stamp(im, g, x, y)
-    if special and special[0] == "glass_cannon":
-        d = ImageDraw.Draw(im)
-        d.fontmode = "1"
-        d.text((20, 28), "25%", font=M5X7, fill=pal.RGB["soot"] + (255,))
-    if rarity == "uncommon":
-        for sx, sy in ((3, 3), (44, 3), (3, 64), (44, 64)):
-            put(im, sx, sy, "frost")
-    if rarity == "rare":
-        rect(im, 19, 3, 10, 2, "crimson")
-        put(im, 23, 4, "soot")
-        put(im, 24, 4, "soot")
+        size, notch = 28, 4
+        x, y = (W - size) // 2, (H - size) // 2
+        stamp(im, medallion(rarity, special[4], size, notch, 2), x, y)
+        rays(im, rarity, x, y, size, 2, notch)
+        if rarity == "rare":
+            rect(im, 19, 3, 10, 2, "crimson")
+            put(im, 23, 4, "soot")
+            put(im, 24, 4, "soot")
     return im
+
+
+def mini_corner(rank_key, suit, mode):
+    ink = MODES[mode]["ink"][suit]
+    block = new(12, 16)
+    d = ImageDraw.Draw(block)
+    d.fontmode = "1"
+    label = {"a": "A", "j": "J", "q": "Q", "k": "K"}.get(rank_key, rank_key)
+    d.text((0, 0), label, font=M5X7, fill=pal.RGB[ink] + (255,))
+    stamp(block, suit_image(suit, 5, mode), 0, 10)
+    return block
 
 
 def mini_face(rank_key, suit, mode="four_color", special=None):
     cfg = MODES[mode]
     rarity = special[3] if special else None
     im = body(MW, MH, 2, cfg["face"], BAND.get(rarity), band_px=1)
-    ink = cfg["ink"][suit]
-    d = ImageDraw.Draw(im)
-    d.fontmode = "1"
-    label = {"a": "A", "j": "J", "q": "Q", "k": "K"}.get(rank_key, rank_key)
-    d.text((3, 1), label, font=M5X7, fill=pal.RGB[ink] + (255,))
-    stamp(im, suit_image(suit, 5, mode), 3, 11)
+    block = mini_corner(rank_key, suit, mode)
+    stamp(im, block, 3, 1)
+    stamp(im, block.rotate(180), MW - 3 - block.width, MH - 1 - block.height)
     if special:
-        badge = new(8, 8)
-        bcol = BAND[rarity]
-        rect(badge, 0, 0, 8, 8, "soot")
-        rect(badge, 1, 1, 6, 6, bcol)
-        rect(badge, 3, 3, 2, 2, "soot")
-        stamp(im, badge, 3, 18)
-    stamp(im, suit_image(suit, 11, mode), 16, 17)
+        size, notch = 18, 3
+        x, y = (MW - size) // 2, (MH - size) // 2
+        stamp(im, medallion(rarity, special[4], size, notch, 1), x, y)
+        rays(im, rarity, x, y, size, 2, notch)
+        if rarity == "rare":
+            rect(im, 13, 1, 6, 2, "crimson")
     return im
 
 
@@ -419,9 +397,6 @@ def main():
         "modes": {"file": "cards_modes_48x68.png", "cell": [W, H], "cols": len(samples), "rows": list(MODES)},
     }
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
-    (ROOT / "art/sources/cards").mkdir(parents=True, exist_ok=True)
-    (ROOT / "art/sources/cards/pip_layouts.json").write_text(
-        json.dumps({"columns_x": list(PIP_X), "row_y": [8, 21, 34, 47], "layouts": PIPS}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,19 +1,26 @@
 # Font credits
 
-Both fonts are by Daniel Linssen (managore), downloaded on 2026-12-15 from the official itch.io pages.
-Use only the design sizes so one font pixel is one screen pixel: m5x7 at 16, m6x11plus at 18 (and 36 for slam text).
+The UI uses the Galmuri family by Lee Minseo (quiple), released under the SIL Open Font License 1.1.
+Source: https://github.com/quiple/galmuri, release v2.40.4 (the vector `.ttf` files of the release zip), downloaded on 2026-12-15.
+The licence text is `OFL-Galmuri.txt` (copied from the repository's `LICENSE.txt`). It declares no Reserved Font Name, so subsetting and renaming are allowed.
 
-| File | Use | Source | Licence |
+Every Galmuri file here is a Latin subset (Basic Latin, Latin-1 punctuation, the arrows and symbols the UI uses) made with fontTools
+(`python3 -m fontTools.subset`), which keeps each file near 30 KB. They are rendered with antialiasing off, hinting off and subpixel
+positioning off, and only at the design sizes below, so each glyph pixel lands on one screen pixel.
+
+| File | Design size | Use | Notes |
 |---|---|---|---|
-| `m5x7.ttf` | body text (cap height 7 px, line 10 px) | https://managore.itch.io/m5x7 | Creative Commons Zero v1.0 Universal (CC0), as stated on the itch.io listing. Attribution is appreciated and given here. |
-| `m6x11plus.ttf` | display numerals and headings (cap height 11 px) | https://managore.itch.io/m6x11 | "Free to use with attribution" (itch.io listing and the font's own licence field, name ID 13). Attribution is required: it must also appear on the credits screen. |
+| `galmuri9.ttf` | 10 | body text, tooltips, buttons | clean sans, caps 9 px tall, lower case legible at 480x270 |
+| `galmuri7.ttf` | 8 | captions and section titles (sage, uppercase) | caps 7 px tall |
+| `galmuri11_bold.ttf` | 12 and 24 | numerals, hand name, headings, slam text, Mult chip | caps 11 px at 12, bold numerals |
+| `m5x7.ttf` | 16 | baked into the card art by `tools/art/build_cards.py` only (mini card ranks) | Daniel Linssen (managore), CC0 per https://managore.itch.io/m5x7 |
+| `Silkscreen-Regular.ttf` | n/a | unused, kept with `OFL.txt` until it is removed | SIL OFL 1.1 |
 
-Verification done (Stage 0): the m5x7 download is a bare `.ttf` with no licence file inside; its CC0 terms come from the itch.io
-listing only. The m6x11plus file carries "Free to use with attribution" in its name table. Neither download ships a licence text file,
-so the quoted listing text above is the evidence. Re-check the pages before a release and keep this file with the fonts.
+Licence check (Stage 0 revision): the Galmuri repository ships `LICENSE.txt` with the OFL 1.1 text and the copyright line
+"Copyright (c) 2019-2025 Lee Minseo (quiple@quiple.dev)"; the release zip is the same file set. OFL fonts may be bundled, embedded and
+subset in commercial games as long as the licence text travels with the font and the font is not sold by itself.
+Re-check the repository before a release.
 
 Attribution line for the credits screen:
 
-> Fonts: m5x7 and m6x11plus by Daniel Linssen (managore.itch.io).
-
-`Silkscreen-Regular.ttf` (SIL OFL 1.1, text in `OFL.txt`) stays only until Stage 1 removes it; the OFL needs its licence file kept with the font.
+> Fonts: Galmuri by Lee Minseo (SIL OFL 1.1). Card ranks: m5x7 by Daniel Linssen.

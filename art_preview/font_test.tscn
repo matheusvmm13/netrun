@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_nka6b"]
 
-[node name="FontTest" type="Control" unique_id=646471906]
+[node name="FontTest" type="Control" unique_id=535385381]
 custom_minimum_size = Vector2(480, 270)
 layout_mode = 3
 anchors_preset = 0
@@ -10,53 +10,87 @@ offset_right = 480.0
 offset_bottom = 270.0
 theme = ExtResource("1_nka6b")
 
-[node name="Ground" type="ColorRect" parent="." unique_id=1117152147]
+[node name="Board" type="ColorRect" parent="." unique_id=1896470481]
 layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
 color = Color(0.14509805, 0.13333334, 0.27450982, 1)
 
-[node name="Body" type="Label" parent="." unique_id=1424881387]
+[node name="Title" type="Label" parent="." unique_id=387486782]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 4.0
-offset_right = 208.0
+offset_right = 308.0
 offset_bottom = 18.0
-theme_type_variation = &"LabelSecondary"
-text = "m5x7 16: Pair of aces, RUN, DISCARD 0123456789"
+theme_type_variation = &"LabelDisplay"
+text = "FONT TEST AT LOGICAL SIZES"
 
-[node name="Body2" type="Label" parent="." unique_id=1628748849]
+[node name="Row1" type="Label" parent="." unique_id=1853067589]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 20.0
-offset_right = 208.0
-offset_bottom = 34.0
+offset_top = 25.0
+offset_right = 468.0
+offset_bottom = 39.0
+text = "Galmuri9 10: Pair of aces, RUN, DISCARD 0123456789"
+
+[node name="Row2" type="Label" parent="." unique_id=2093648286]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 41.0
+offset_right = 468.0
+offset_bottom = 55.0
 text = "The quick brown fox jumps over the lazy dog"
 
-[node name="Display" type="Label" parent="." unique_id=539927889]
+[node name="Row3" type="Label" parent="." unique_id=449345690]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 40.0
-offset_right = 308.0
-offset_bottom = 62.0
+offset_top = 57.0
+offset_right = 468.0
+offset_bottom = 71.0
+text = "Creds 9  Hand Score 340  Net 300  +120 +2 Mult x1.75"
+
+[node name="Row4" type="Label" parent="." unique_id=452834699]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 73.0
+offset_right = 468.0
+offset_bottom = 87.0
+theme_type_variation = &"LabelCaption"
+text = "GALMURI7 8: TARGET REWARD SCORE RUNS DISCARDS 0123456789"
+
+[node name="Row5" type="Label" parent="." unique_id=883466755]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 89.0
+offset_right = 468.0
+offset_bottom = 103.0
 theme_type_variation = &"LabelDisplay"
-text = "m6x11plus 18: 1234567890 Score 240"
+text = "Galmuri11 Bold 12: 1234567890 Score 240"
 
-[node name="DisplayGold" type="Label" parent="." unique_id=1049574580]
+[node name="Row6" type="Label" parent="." unique_id=1043456382]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 64.0
-offset_right = 308.0
-offset_bottom = 86.0
+offset_top = 105.0
+offset_right = 468.0
+offset_bottom = 119.0
 theme_type_variation = &"LabelDisplayGold"
-text = "Creds 9 Hand Score 260"
+text = "Creds 9  Hand Score 360"
 
-[node name="Slam" type="Label" parent="." unique_id=1009475588]
+[node name="Row7" type="Label" parent="." unique_id=1910101834]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 90.0
-offset_right = 308.0
-offset_bottom = 134.0
+offset_top = 121.0
+offset_right = 468.0
+offset_bottom = 135.0
+theme_type_variation = &"LabelAmber"
+text = "Level rule: Rationed Net"
+
+[node name="Row8" type="Label" parent="." unique_id=331714602]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 136.0
+offset_right = 468.0
+offset_bottom = 166.0
 theme_type_variation = &"LabelSlam"
 text = "FLUSH 5"
