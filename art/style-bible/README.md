@@ -94,8 +94,8 @@ Daemon slots, Run/Discard and the deck. `HandBoard` keeps the selected row over 
 - **Room and depth**: the back wall has bays, a faint violet glow behind the face and a baseboard; the Databases stand on a lit shelf drawn over the face
   (`bg_in_pc_shelf_248x21.png`) with a dithered contact shadow under each one. The shelf front carries the name strips, so nothing floats.
 - **Rails**: narrow rules group the original information; gold identifies the target, teal the score caption, and frost the score.
-- **Counters**: lime Run and amber Discard have inset remaining-use badges, with separate normal, hover, pressed and disabled
-  styles. The deck count sits in the lower-right badge.
+- **Counters**: lime Run and amber Discard share a 10 px label above a centered icon and remaining-use badge.
+  Each has normal, hover, pressed and disabled styles. The deck count sits in the lower-right badge.
 - **Cards and slots**: every card has a dither drop shadow (`ui_card_cast_50x72.png`); empty selected slots are dashed outlines (`ui_card_slot_48x68.png`).
 - **Feedback**: gold brackets identify the target; Database focus overlays them in frost. Cards and Daemons show gold corners on
   hover or keyboard focus. Selected cards have a teal edge and pointer. Hand cards rise far enough to reveal both lower corners.

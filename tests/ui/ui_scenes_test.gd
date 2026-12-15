@@ -242,3 +242,20 @@ func test_existing_rails_have_no_extra_top_bar_or_score_meter() -> void:
 	assert_array(screen.find_children("*", "ProgressBar", true, false)).is_empty()
 	assert_str((screen.get_node("ScoreRail/ScoreValue") as Label).text).is_equal("240")
 	assert_str((screen.get_node("SideRail/Deck/Count") as Label).text).is_equal("27")
+
+
+func test_sidebar_action_labels_match_and_badges_have_room() -> void:
+	var pad := auto_free(load("res://src/ui/components/action_pad.tscn").instantiate()) as ActionPad
+	add_child(pad)
+	await get_tree().process_frame
+	for button: Button in [pad.run_button, pad.discard_button]:
+		var font_size := button.get_theme_font_size("font_size")
+		assert_int(font_size).is_equal(pad.run_button.get_theme_font_size("font_size"))
+		assert_int(font_size).is_greater_equal(10)
+		assert_vector(button.size).is_equal(Vector2(52, 26))
+		var badge := button.get_node("Count") as Label
+		assert_float(badge.position.x).is_greater_equal(4.0)
+		assert_float(badge.get_rect().end.x).is_less_equal(button.size.x - 4.0)
+		assert_float(badge.get_rect().end.y).is_less_equal(button.size.y - 2.0)
+		var title_width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		assert_float(title_width).is_less_equal(button.size.x - 8.0)

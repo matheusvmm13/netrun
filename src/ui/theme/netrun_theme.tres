@@ -54,58 +54,58 @@
 [ext_resource type="StyleBox" uid="uid://o1al4as61wl4" path="res://src/ui/theme/styles/bar_thin_fill_gold.tres" id="48_ragbc"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mg0db"]
-content_margin_left = 10.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("27_8px8x")
 region_rect = Rect2(0, 78, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ha1w3"]
-content_margin_left = 10.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("27_8px8x")
 region_rect = Rect2(0, 26, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_h2jy5"]
-content_margin_left = 10.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("27_8px8x")
 region_rect = Rect2(0, 52, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_etn0s"]
-content_margin_left = 10.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("27_8px8x")
 region_rect = Rect2(0, 0, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ragbc"]
-content_margin_left = 16.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("36_tyswi")
 region_rect = Rect2(0, 78, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_spf6q"]
-content_margin_left = 16.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("36_tyswi")
 region_rect = Rect2(0, 26, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vatsy"]
-content_margin_left = 16.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("36_tyswi")
 region_rect = Rect2(0, 52, 52, 26)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3mray"]
-content_margin_left = 16.0
-content_margin_right = 13.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 13.0
 texture = ExtResource("36_tyswi")
 region_rect = Rect2(0, 0, 52, 26)
 
@@ -200,7 +200,7 @@ ButtonDiscard/colors/font_focus_color = Color(0.078431375, 0.05490196, 0.0431372
 ButtonDiscard/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonDiscard/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonDiscard/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
-ButtonDiscard/font_sizes/font_size = 7
+ButtonDiscard/font_sizes/font_size = 10
 ButtonDiscard/styles/disabled = SubResource("StyleBoxTexture_mg0db")
 ButtonDiscard/styles/focus = ExtResource("2_4ka7v")
 ButtonDiscard/styles/hover = SubResource("StyleBoxTexture_ha1w3")

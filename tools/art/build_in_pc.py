@@ -310,17 +310,19 @@ def actions():
             cut(sheet, 0, y, 52, 26, shadow if state != 3 else "navy", 4)
             cut(sheet, 0, y, 52, 26 if state == 2 else 24, color, 3)
             rect(sheet, 3, y, 46, 1, [rim, "frost", shadow, "sage"][state])
-            cut(sheet, 39, y + 5, 11, 14, "soot")
+            # Center icon and count together, leaving the full width above for the action.
+            cut(sheet, 12, y + 12, 28, 11, "soot")
+            ink = face if name == "run" else rim
             if name == "run":
-                for x in (4, 9):
-                    poly(sheet, [(x, y+8), (x+2, y+8), (x+6, y+12), (x+2, y+16),
-                                 (x, y+16), (x+4, y+12)], "soot")
+                for x in (16, 20):
+                    poly(sheet, [(x, y+14), (x+1, y+14), (x+4, y+17), (x+1, y+20),
+                                 (x, y+20), (x+3, y+17)], ink)
             else:
-                rect(sheet, 2, y+9, 7, 1, "soot")
-                rect(sheet, 4, y+8, 3, 1, "soot")
-                rect(sheet, 3, y+11, 5, 6, "soot")
-                for x in (4, 6):
-                    rect(sheet, x, y+12, 1, 4, color)
+                rect(sheet, 17, y+15, 7, 1, ink)
+                rect(sheet, 19, y+14, 3, 1, ink)
+                rect(sheet, 18, y+17, 5, 4, ink)
+                for x in (19, 21):
+                    rect(sheet, x, y+17, 1, 3, "soot")
         save(sheet, f"assets/ui/buttons/ui_{name}_52x26_4f.png")
 
 
