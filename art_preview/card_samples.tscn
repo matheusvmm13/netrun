@@ -227,4 +227,4 @@ offset_top = 213.0
 offset_right = 472.0
 offset_bottom = 226.0
 theme_type_variation = &"LabelSecondary"
-text = "SELECTED CARD LIFTS 8 PX"
+text = "SELECTED CARDS MOVE TO THEIR OWN ROW"

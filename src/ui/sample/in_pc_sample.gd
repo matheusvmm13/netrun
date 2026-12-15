@@ -1,0 +1,64 @@
+class_name InPcSample
+extends RefCounted
+## Sample job for the gameplay mockup, built from the real catalogues and the engine's own state classes so that every
+## previewed number is the engine's: Level 2 "NightMarket Core" (target 520, Rationed Net), Daemon Cache Line, Archive-7
+## (tier II) behind Tripwire and Tarpit, Vault-2 (tier I) with no ICE and a Main Server behind a Sentry.
+
+const LEVEL_TARGET := 520
+const ARCHIVE_UID := 1
+const VAULT_UID := 2
+
+
+static func make() -> Dictionary:
+	var job := JobState.new()
+	job.seed_value = 1
+	job.rng = SeededRng.new(1)
+	job.unlocked_cards = Unlocks.cards()
+	job.unlocked_daemons = Unlocks.daemons()
+	job.creds = 12
+	job.daemons.append(&"cache_line")
+	job.daemons.append(&"laundromat")
+	var level := LevelState.new()
+	level.index = 2
+	level.level_name = "NightMarket Core"
+	level.rule = &"rationed_net"
+	level.target_score = LEVEL_TARGET
+	level.score = 240
+	level.runs_total = 4
+	level.runs_left = 3
+	level.discards_left = 1
+	level.main = TargetNode.new()
+	level.main.is_main = true
+	level.main.node_name = "Main Server"
+	level.main.ice.append(_ice(&"sentry", 102))
+	var archive := _database(ARCHIVE_UID, "Archive-7", 2)
+	archive.ice.append(_ice(&"tripwire", 100))
+	archive.ice.append(_ice(&"tarpit", 101))
+	var vault := _database(VAULT_UID, "Vault-2", 1)
+	level.databases.append(archive)
+	level.databases.append(vault)
+	level.selected_target = ARCHIVE_UID
+	job.level = level
+	return {"job": job, "level": level, "archive": archive, "vault": vault}
+
+
+static func _database(uid: int, node_name: String, tier: int) -> TargetNode:
+	var t := TargetNode.new()
+	t.uid = uid
+	t.tier = tier
+	t.node_name = node_name
+	t.defense = LevelTable.defense_of(tier, LEVEL_TARGET)
+	return t
+
+
+static func _ice(ice_id: StringName, uid: int) -> IceInstance:
+	var def: Dictionary = IceCatalogue.DEFS[ice_id]
+	var i := IceInstance.new()
+	i.uid = uid
+	i.ice_id = ice_id
+	i.ice_name = def["name"]
+	i.tier = int(def["tier"])
+	i.scrape_cost = IceCatalogue.scrape_cost(ice_id, LEVEL_TARGET)
+	for sub: Dictionary in def["subs"]:
+		i.subs.append(sub.duplicate())
+	return i

@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dcrolf7im0l0u"]
+
+[ext_resource type="Script" uid="uid://d4apbkqd5gcke" path="res://src/ui/components/action_pad.gd" id="1_33vsb"]
+
+[node name="ActionPad" type="Control" unique_id=1596932395]
+custom_minimum_size = Vector2(56, 46)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 46.0
+script = ExtResource("1_33vsb")
+
+[node name="Run" type="Button" parent="." unique_id=2004999538]
+custom_minimum_size = Vector2(48, 18)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 52.0
+offset_bottom = 22.0
+theme_type_variation = &"ButtonRun"
+text = "RUN"
+
+[node name="RunBadge" type="Panel" parent="." unique_id=819737010]
+layout_mode = 0
+offset_left = 41.0
+offset_right = 53.0
+offset_bottom = 10.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
+
+[node name="Count" type="Label" parent="RunBadge" unique_id=840587933]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 12.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+text = "3"
+horizontal_alignment = 1
+
+[node name="Discard" type="Button" parent="." unique_id=1894043123]
+custom_minimum_size = Vector2(48, 18)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 52.0
+offset_bottom = 46.0
+theme_type_variation = &"ButtonDiscard"
+text = "DISCARD"
+
+[node name="DiscardBadge" type="Panel" parent="." unique_id=422026481]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 24.0
+offset_right = 53.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
+
+[node name="Count" type="Label" parent="DiscardBadge" unique_id=484122930]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 12.0
+offset_bottom = 15.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.74509805, 0.53333336, 0.2, 1)
+text = "1"
+horizontal_alignment = 1

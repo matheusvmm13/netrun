@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cmiw78icuffd7" path="res://src/ui/components/card_view.gd" id="1_wd5bi"]
 [ext_resource type="Texture2D" uid="uid://blyxbg6x5g5n" path="res://assets/cards/cards_regular_48x68.png" id="2_40dwm"]
-[ext_resource type="AnimationLibrary" uid="uid://6qvc02ndft00" path="res://src/ui/components/card_view_anims.tres" id="3_40dwm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3f2qh"]
 resource_local_to_scene = true
@@ -31,6 +30,3 @@ offset_right = 48.0
 offset_bottom = 68.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3f2qh")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=697707776]
-libraries/ = ExtResource("3_40dwm")

@@ -1,7 +1,8 @@
 @tool
 class_name DatabaseNode
 extends Control
-## A Database node (40x30 art) with its name strip: the name in the caption font and the defense number in gold. The defense follows the tier and the level target (LevelTable).
+## A Database node (40x30 art) with its name strip. Its defense follows the tier and the level target (LevelTable) and is
+## shown by the score rail for the selected target and by the tooltip for any other.
 ## The gold target ring is drawn by the screen around the whole column (node plus ICE stack).
 
 const TIERS := [
@@ -26,7 +27,6 @@ const TIERS := [
 
 @onready var _art: TextureRect = $Art
 @onready var _name: Label = $Strip/Name
-@onready var _def: Label = $DefChip/Value
 
 
 func _ready() -> void:
@@ -42,4 +42,3 @@ func _refresh() -> void:
 		return
 	_art.texture = TIERS[tier - 1]
 	_name.text = node_name
-	_def.text = str(defense())

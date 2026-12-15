@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dv6w3w1yo37w6"]
+
+[ext_resource type="Script" uid="uid://cqxyiyikvv6y1" path="res://src/ui/components/ice_node.gd" id="1_ea3yn"]
+[ext_resource type="SpriteFrames" uid="uid://dttda0eifq56t" path="res://assets/ice/ice_aura_frames.tres" id="2_ocjpw"]
+[ext_resource type="SpriteFrames" uid="uid://dgjls4r5nss1i" path="res://assets/ice/ice_crystal_frames.tres" id="3_7c087"]
+[ext_resource type="Texture2D" uid="uid://d2eh7xc1n8bn2" path="res://assets/ui/icons/ui_icon_shield_9x9.png" id="4_nfbbw"]
+[ext_resource type="Texture2D" uid="uid://csytikqee7yeq" path="res://assets/ui/icons/ui_icon_crate_9x9.png" id="5_sjcr4"]
+[ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="6_gcrh3"]
+
+[node name="IceNode" type="Control" unique_id=160260521]
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 44.0
+offset_bottom = 40.0
+script = ExtResource("1_ea3yn")
+
+[node name="Aura" type="AnimatedSprite2D" parent="." unique_id=1753690840]
+position = Vector2(22, 20)
+sprite_frames = ExtResource("2_ocjpw")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1857845001]
+position = Vector2(22, 19)
+sprite_frames = ExtResource("3_7c087")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CostChip" type="Panel" parent="." unique_id=1345326642]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 29.0
+offset_right = 36.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_type_variation = &"BoxPlate"
+
+[node name="Shield" type="TextureRect" parent="CostChip" unique_id=936467849]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 1.0
+offset_right = 11.0
+offset_bottom = 10.0
+mouse_filter = 2
+texture = ExtResource("4_nfbbw")
+
+[node name="Cost" type="Label" parent="CostChip" unique_id=402855322]
+layout_mode = 0
+offset_left = 13.0
+offset_right = 27.0
+offset_bottom = 14.0
+theme_type_variation = &"LabelGold"
+text = "40"
+
+[node name="Crate" type="TextureRect" parent="." unique_id=1594495812]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 2.0
+offset_right = 43.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("5_sjcr4")
+
+[node name="Tip" parent="." unique_id=1670868457 instance=ExtResource("6_gcrh3")]
+layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2

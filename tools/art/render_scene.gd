@@ -2,7 +2,7 @@ extends SceneTree
 ## Renders a scene to a PNG at its native pixel size (no window scaling), for the art previews.
 ## usage: xvfb-run -a godot --path . --rendering-driver opengl3 -s tools/art/render_scene.gd -- \
 ##        res://art_preview/ui_kit.tscn art/style-bible/ui_kit_480x270.png 480x270 [scale] [--focus=NodePath] [--hover=NodePath]
-## --focus gives keyboard focus to a node of the scene and --hover moves the mouse over it, so tooltips can be rendered.
+## --focus gives keyboard focus to a node of the scene and --hover moves the mouse over the visible part of it, so tooltips can be rendered.
 ## The scene renders into a SubViewport of exactly the requested size. The output is RGBA8; an optional integer scale (nearest neighbour) writes a second file `<name>_<scale>x.png`.
 
 
@@ -45,7 +45,7 @@ func _initialize() -> void:
 	if hover_path != "":
 		var target := scene.get_node(hover_path) as Control
 		var motion := InputEventMouseMotion.new()
-		motion.position = target.get_global_rect().get_center()
+		motion.position = target.get_global_rect().intersection(Rect2(Vector2.ZERO, Vector2(size))).get_center()
 		motion.global_position = motion.position
 		port.push_input(motion)
 	await create_timer(0.4).timeout

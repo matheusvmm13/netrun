@@ -2,13 +2,13 @@
 class_name CardView
 extends Control
 ## One card drawn from the baked sheets in assets/cards (ui-art-direction.md 3 and 9.5).
-## Regular and special cards share one Control; mini uses the 32x45 sheets. Selection lift is 8 px.
+## Regular and special cards share one Control; mini uses the 32x45 sheets. Activating a card (click or accept on its
+## TipSource) only emits `activated`; the HandBoard decides which row the card belongs to.
 
 enum Kind { REGULAR, SPECIAL, BACK }
 
 const CELL := Vector2(48, 68)
 const MINI_CELL := Vector2(32, 45)
-const LIFT := 8.0
 const RARE_SPECIALS: Array[int] = [8, 9]
 const SHEET_REGULAR := preload("res://assets/cards/cards_regular_48x68.png")
 const SHEET_REGULAR_MINI := preload("res://assets/cards/cards_regular_mini_32x45.png")
@@ -39,19 +39,19 @@ const SHEET_BACK := preload("res://assets/cards/cards_backs_48x68.png")
 	set(value):
 		mini = value
 		_refresh()
-@export var selected := false:
-	set(value):
-		selected = value
-		_apply_selected()
+
+signal activated(card: CardView)
+## Emitted when hover or keyboard focus starts or ends on the card (the TipSource drives it).
+signal peek_changed(card: CardView, peeking: bool)
+
+var peeking := false
 
 @onready var _face: TextureRect = $Face
 @onready var _shadow: ColorRect = $Shadow
-@onready var _anim: AnimationPlayer = $AnimationPlayer
 
 
 func _ready() -> void:
 	_refresh()
-	_apply_selected(true)
 
 
 func is_rare() -> bool:
@@ -83,10 +83,19 @@ func _refresh() -> void:
 	_shadow.visible = is_rare() and not mini
 
 
-func _apply_selected(instant := false) -> void:
-	if not is_node_ready():
-		return
-	if instant or Engine.is_editor_hint():
-		_face.position.y = -LIFT if selected else 0.0
-		return
-	_anim.play("select" if selected else "deselect")
+func set_peek(on: bool) -> void:
+	if on != peeking:
+		peeking = on
+		peek_changed.emit(self, on)
+
+
+func activate() -> void:
+	activated.emit(self)
+
+
+## The engine card this view stands for (specials carry their fixed rank, suit and effect).
+func to_instance(uid: int) -> CardInstance:
+	if kind == Kind.SPECIAL:
+		var def: Dictionary = CardCatalogue.SPECIALS[special_index]
+		return CardInstance.make(uid, int(def["rank"]), int(def["suit"]), def["effect"], def["id"])
+	return CardInstance.make(uid, 14 if rank_index == 0 else rank_index + 1, suit_index)

@@ -1,0 +1,228 @@
+@tool
+class_name HandBoard
+extends Control
+## The card area of the gameplay screen: a selected row (up to LevelTable.MAX_PLAY_CARDS, centered, fully visible) over a
+## hand row that is cropped by the bottom of the viewport. Hover or keyboard focus raises a hand card so it can be read;
+## activating a card moves it between the rows. Every CardView lives under `Cards` exactly once and only its position
+## changes, so a card can never be duplicated. This is layout and input only: it adds no rules.
+
+signal selection_changed(uids: Array[int])
+signal selection_rejected(card: CardView)
+signal layout_changed
+
+const MAX_SELECTED: int = LevelTable.MAX_PLAY_CARDS
+const CARD_SIZE := Vector2(48, 68)
+const SELECT_STEP := 50.0
+const SELECT_Y := 4.0
+const HAND_REST_Y := 104.0
+const PEEK_RAISE := 34.0
+const MOVE_SECONDS := 0.12
+const Z_HAND := 0
+const Z_SELECTED := 5
+const Z_PEEK := 20
+
+@onready var _cards_root: Control = $Cards
+@onready var _count: Label = $Count
+
+var _selected: Array[CardView] = []
+var _peeked: CardView
+var _focus_chain: Array[Control] = []
+
+
+func _ready() -> void:
+	for card in cards():
+		card.activated.connect(toggle)
+		card.peek_changed.connect(_on_peek_changed)
+	if not Engine.is_editor_hint():
+		layout(false)
+
+
+func cards() -> Array[CardView]:
+	var out: Array[CardView] = []
+	for c in _cards_root.get_children():
+		if c is CardView:
+			out.append(c)
+	return out
+
+
+func is_selected(card: CardView) -> bool:
+	return card in _selected
+
+
+## Selected cards in hand order, which is also their left to right order in the row.
+func selected_cards() -> Array[CardView]:
+	var out: Array[CardView] = []
+	for c in cards():
+		if c in _selected:
+			out.append(c)
+	return out
+
+
+func hand_cards() -> Array[CardView]:
+	var out: Array[CardView] = []
+	for c in cards():
+		if c not in _selected:
+			out.append(c)
+	return out
+
+
+## Stable card uids: the 1-based position of the card among the Cards children.
+func uid_of(card: CardView) -> int:
+	return card.get_index() + 1
+
+
+func selected_uids() -> Array[int]:
+	var out: Array[int] = []
+	for c in selected_cards():
+		out.append(uid_of(c))
+	return out
+
+
+func toggle(card: CardView) -> void:
+	if card in _selected:
+		_selected.erase(card)
+	elif _selected.size() >= MAX_SELECTED:
+		_reject(card)
+		return
+	else:
+		_selected.append(card)
+	layout(true)
+	selection_changed.emit(selected_uids())
+
+
+## Replaces the selection with the cards at these indices (into the Cards children), without animation.
+func set_selection(indices: Array[int]) -> void:
+	_selected.clear()
+	var all := cards()
+	for i in indices:
+		if i >= 0 and i < all.size() and all[i] not in _selected and _selected.size() < MAX_SELECTED:
+			_selected.append(all[i])
+	layout(false)
+	selection_changed.emit(selected_uids())
+
+
+func clear_selection() -> void:
+	_selected.clear()
+	layout(true)
+	selection_changed.emit(selected_uids())
+
+
+## Resting position of a card for the current selection, without the peek raise.
+func rest_position(card: CardView) -> Vector2:
+	var picked := selected_cards()
+	var slot := picked.find(card)
+	if slot >= 0:
+		return Vector2(slot_x(slot), SELECT_Y)
+	var hand := hand_cards()
+	var step := hand_step(hand.size())
+	var width := (hand.size() - 1) * step + CARD_SIZE.x
+	return Vector2(roundf(size.x / 2.0 - width / 2.0 + hand.find(card) * step), HAND_REST_Y + arc(hand.find(card), hand.size()))
+
+
+func target_position(card: CardView) -> Vector2:
+	var pos := rest_position(card)
+	if card == _peeked and card not in _selected:
+		pos.y -= PEEK_RAISE
+	return pos
+
+
+static func hand_step(count: int) -> float:
+	return 34.0 if count >= 6 else 40.0
+
+
+static func arc(index: int, count: int) -> int:
+	if count < 3:
+		return 0
+	var t := absf(index - (count - 1) / 2.0) / ((count - 1) / 2.0)
+	return roundi(t * t * 3.0)
+
+
+func slot_x(slot: int) -> float:
+	return roundf(size.x / 2.0 - MAX_SELECTED * SELECT_STEP / 2.0 + 1.0 + slot * SELECT_STEP)
+
+
+func layout(animate: bool) -> void:
+	_place(animate)
+	_count.text = "%d/%d" % [_selected.size(), MAX_SELECTED]
+	_count.theme_type_variation = &"LabelCaption"
+	_rebuild_focus()
+	layout_changed.emit()
+
+
+func _place(animate: bool) -> void:
+	for card in cards():
+		card.z_index = Z_PEEK if card == _peeked and card not in _selected else (Z_SELECTED if card in _selected else Z_HAND)
+		_move(card, target_position(card), animate and not Engine.is_editor_hint())
+
+
+func _move(card: CardView, pos: Vector2, animate: bool) -> void:
+	if card.has_meta(&"move_tween"):
+		(card.get_meta(&"move_tween") as Tween).kill()
+	if not animate or card.position == pos:
+		card.position = pos
+		return
+	var tween := create_tween()
+	tween.tween_property(card, "position", pos, MOVE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	card.set_meta(&"move_tween", tween)
+
+
+func _on_peek_changed(card: CardView, peeking: bool) -> void:
+	if peeking:
+		_peeked = card
+	elif _peeked == card:
+		_peeked = null
+	_place(false)
+
+
+func _reject(card: CardView) -> void:
+	selection_rejected.emit(card)
+	_count.theme_type_variation = &"LabelAmber"
+	var home := rest_position(card)
+	var tween := create_tween()
+	for dx in [3.0, -3.0, 2.0, -2.0, 0.0]:
+		tween.tween_property(card, "position:x", home.x + dx, 0.03)
+	tween.tween_callback(func(): _count.theme_type_variation = &"LabelCaption")
+
+
+## Hand cards left to right, then selected cards left to right (their focus sources). The screen links this chain
+## to the rest of the screen for Tab; arrow keys move within and between the two rows through the neighbors set here.
+func focus_chain() -> Array[Control]:
+	return _focus_chain
+
+
+func tip_of(card: CardView) -> Control:
+	return card.get_node("Tip") as Control
+
+
+func _rebuild_focus() -> void:
+	var hand := hand_cards()
+	var picked := selected_cards()
+	_focus_chain.clear()
+	for row in [hand, picked]:
+		for i in row.size():
+			var tip := tip_of(row[i])
+			_focus_chain.append(tip)
+			tip.focus_neighbor_left = tip.get_path_to(tip_of(row[maxi(i - 1, 0)]))
+			tip.focus_neighbor_right = tip.get_path_to(tip_of(row[mini(i + 1, row.size() - 1)]))
+	for card in hand:
+		var up := _nearest(card, picked)
+		var tip := tip_of(card)
+		tip.focus_neighbor_top = tip.get_path_to(tip_of(up)) if up != null else tip.get_path_to(tip)
+		tip.focus_neighbor_bottom = tip.get_path_to(tip)
+	for card in picked:
+		var down := _nearest(card, hand)
+		var tip := tip_of(card)
+		tip.focus_neighbor_bottom = tip.get_path_to(tip_of(down)) if down != null else tip.get_path_to(tip)
+		tip.focus_neighbor_top = tip.get_path_to(tip)
+
+
+func _nearest(card: CardView, row: Array[CardView]) -> CardView:
+	var best: CardView
+	var best_dx := INF
+	var x := rest_position(card).x
+	for other in row:
+		var dx := absf(rest_position(other).x - x)
+		if dx < best_dx:
+			best_dx = dx
+			best = other
+	return best

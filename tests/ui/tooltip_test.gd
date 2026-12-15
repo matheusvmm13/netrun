@@ -73,13 +73,16 @@ func test_daemon_ice_and_database_payloads_reuse_existing_facts() -> void:
 	assert_str(_plain(TooltipContent.for_rule(&"rationed_net")["body"])).is_equal("2 discards instead of 3.")
 
 
-func test_ice_tooltips_never_reveal_salvage_and_database_tooltips_do_not_repeat_the_defense() -> void:
+func test_ice_tooltips_never_reveal_salvage_and_database_tooltips_carry_the_defense_in_the_caption() -> void:
 	for id in IceCatalogue.ids():
 		var text := _plain(TooltipContent.for_ice(id)["body"]).to_lower()
 		assert_bool(text.contains("salvage") or text.contains("drop") or text.contains("chance")).override_failure_message("ICE %s leaks Salvage" % id).is_false()
 	for tier in range(1, 4):
 		var text := _plain(TooltipContent.for_database("Archive-7", tier)["body"])
 		assert_bool(text.contains(str(LevelTable.DB_TIERS[tier]["defense_pct"]))).is_false()
+	var with_defense := TooltipContent.for_database("Archive-7", 2, 180)
+	assert_str(_plain(with_defense["caption"])).contains("Defense 180")
+	assert_str(_plain(TooltipContent.for_database("Archive-7", 2)["caption"])).not_contains("Defense")
 
 
 func test_every_payload_color_is_on_the_palette() -> void:
@@ -126,7 +129,7 @@ func test_placement_stays_inside_the_canvas_and_clear_of_the_source() -> void:
 func test_keyboard_focus_shows_the_tooltip_and_losing_focus_hides_it() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("Hand/Card8/Tip") as TipSource
+	var source := screen.get_node("Board/Cards/Card8/Tip") as TipSource
 	assert_bool(tip.is_showing()).is_false()
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
@@ -146,10 +149,10 @@ func test_keyboard_focus_shows_the_tooltip_and_losing_focus_hides_it() -> void:
 func test_focus_moves_between_sources_and_arrow_keys_reach_them() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	(screen.get_node("Hand/Card1/Tip") as TipSource).grab_focus()
+	(screen.get_node("Board/Cards/Card1/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Surge Chip")
-	(screen.get_node("Hand/Card2/Tip") as TipSource).grab_focus()
+	(screen.get_node("Board/Cards/Card2/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("King of Spades")
 	assert_bool((tip.get_node("Frame/Margin/Column/BadgeRow") as Control).visible).is_false()
@@ -174,7 +177,7 @@ func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("TopBar/DaemonSlot2/Tip") as TipSource
+	var source := screen.get_node("SideRail/DaemonSlot2/Tip") as TipSource
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	source.mouse_entered.emit()
@@ -187,7 +190,7 @@ func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:
 func test_escape_dismisses_until_the_source_is_left() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("Hand/Card3/Tip") as TipSource
+	var source := screen.get_node("Board/Cards/Card3/Tip") as TipSource
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	var cancel := InputEventAction.new()
@@ -205,27 +208,10 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 	assert_bool(tip.is_showing()).is_true()
 
 
-func test_accept_and_click_toggle_the_card_selection() -> void:
-	var screen := await _open_screen()
-	var card := screen.get_node("Hand/Card4") as CardView
-	var source := screen.get_node("Hand/Card4/Tip") as TipSource
-	assert_bool(card.selected).is_false()
-	var accept := InputEventAction.new()
-	accept.action = &"ui_accept"
-	accept.pressed = true
-	source._gui_input(accept)
-	assert_bool(card.selected).is_true()
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	source._gui_input(click)
-	assert_bool(card.selected).is_false()
-
-
 func test_every_hand_card_ice_database_and_daemon_is_a_focusable_tooltip_source() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
-	assert_int(sources.size()).is_equal(17)
+	assert_int(sources.size()).is_equal(16)
 	for s in sources:
 		assert_int((s as Control).focus_mode).is_equal(Control.FOCUS_ALL)
 		assert_str((s as TipSource).content()["name"]).is_not_empty()

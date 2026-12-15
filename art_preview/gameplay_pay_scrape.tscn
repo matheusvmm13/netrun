@@ -17,7 +17,7 @@ layout_mode = 0
 
 [node name="Prompt" parent="." unique_id=433706866 instance=ExtResource("3_0ra0x")]
 layout_mode = 0
-offset_left = 152.0
-offset_top = 42.0
-offset_right = 352.0
-offset_bottom = 134.0
+offset_left = 158.0
+offset_top = 16.0
+offset_right = 358.0
+offset_bottom = 108.0

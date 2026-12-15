@@ -3,21 +3,19 @@ extends GdUnitTestSuite
 
 const SCENES := [
 	"res://src/ui/components/card_view.tscn",
-	"res://src/ui/components/hand_view.tscn",
-	"res://src/ui/components/ice_tile.tscn",
+	"res://src/ui/components/hand_board.tscn",
+	"res://src/ui/components/ice_node.tscn",
 	"res://src/ui/components/database_node.tscn",
 	"res://src/ui/components/main_server_node.tscn",
-	"res://src/ui/components/top_bar.tscn",
-	"res://src/ui/components/left_panel.tscn",
-	"res://src/ui/components/salvage_panel.tscn",
-	"res://src/ui/components/preview_strip.tscn",
-	"res://src/ui/components/button_stack.tscn",
-	"res://src/ui/components/bottom_left.tscn",
+	"res://src/ui/components/score_rail.tscn",
+	"res://src/ui/components/side_rail.tscn",
+	"res://src/ui/components/action_pad.tscn",
 	"res://src/ui/components/pay_scrape_prompt.tscn",
 	"res://src/ui/components/game_tooltip.tscn",
 	"res://src/ui/components/tip_source.tscn",
 	"res://src/ui/screens/gameplay_screen.tscn",
 	"res://art_preview/gameplay_pay_scrape.tscn",
+	"res://art_preview/in_pc_hand_preview.tscn",
 	"res://art_preview/card_gallery.tscn",
 	"res://art_preview/card_samples.tscn",
 	"res://art_preview/card_modes.tscn",
@@ -36,17 +34,19 @@ func test_every_ui_scene_loads_and_instantiates() -> void:
 		node.free()
 
 
-func test_gameplay_screen_follows_the_gdd_layout() -> void:
+func test_gameplay_screen_is_a_room_between_two_rails_over_a_cropped_hand() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	var rects := {
-		"TopBar": Vector2(0, 0), "LeftPanel": Vector2(0, 38), "NodeZone": Vector2(104, 38), "SalvagePanel": Vector2(380, 38),
-		"PreviewStrip": Vector2(104, 148), "Hand": Vector2(104, 174), "Buttons": Vector2(384, 178), "BottomLeft": Vector2(0, 172),
-	}
-	for node_name in rects:
-		assert_vector((screen.get_node(node_name) as Control).position).is_equal(rects[node_name])
-	assert_vector(screen.get_node("TopBar").size).is_equal(Vector2(480, 38))
-	assert_vector(screen.get_node("Hand").size).is_equal(Vector2(276, 76))
-	assert_vector(screen.get_node("Buttons/Column/Run").custom_minimum_size).is_equal(Vector2(92, 32))
+	assert_vector(screen.get_node("ScoreRail").position).is_equal(Vector2(0, 0))
+	assert_vector(screen.get_node("ScoreRail").size).is_equal(Vector2(88, 270))
+	assert_vector(screen.get_node("SideRail").position).is_equal(Vector2(424, 0))
+	assert_vector(screen.get_node("SideRail").size).is_equal(Vector2(56, 270))
+	var board := screen.get_node("Board") as Control
+	assert_vector(board.position).is_equal(Vector2(90, 134))
+	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must run past the bottom edge").is_greater(270.0)
+	var visible_strip := 270.0 - (board.position.y + HandBoard.HAND_REST_Y)
+	assert_float(visible_strip).is_between(28.0, 36.0)
+	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(270.0)
+	assert_vector(screen.get_node("Room").size).is_equal(Vector2(480, 270))
 
 
 func test_pay_scrape_prompt_is_200_by_92() -> void:
@@ -54,19 +54,6 @@ func test_pay_scrape_prompt_is_200_by_92() -> void:
 	assert_vector(prompt.size).is_equal(Vector2(200, 92))
 	var anim := prompt.get_node("AnimationPlayer") as AnimationPlayer
 	assert_bool(anim.has_animation(&"open")).is_true()
-
-
-func test_hand_is_overlapped_at_a_32_px_step_with_a_three_px_arc() -> void:
-	var hand := auto_free(load("res://src/ui/components/hand_view.tscn").instantiate()) as HandView
-	add_child(hand)
-	hand.layout()
-	var cards := hand.get_children().filter(func(c): return c is CardView)
-	assert_int(cards.size()).is_equal(8)
-	for i in cards.size():
-		assert_float(cards[i].position.x).is_equal(i * 32.0)
-	assert_float(cards[0].position.y).is_equal(11.0)
-	assert_float(cards[3].position.y).is_equal(8.0)
-	hand.queue_free()
 
 
 func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> void:

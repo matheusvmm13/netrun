@@ -37,6 +37,10 @@
 [ext_resource type="StyleBox" uid="uid://c7usxlr3030qq" path="res://src/ui/theme/styles/button_teal_hover.tres" id="24_spf6q"]
 [ext_resource type="StyleBox" uid="uid://m6o5jv3oty1l" path="res://src/ui/theme/styles/button_teal_pressed.tres" id="25_vatsy"]
 [ext_resource type="StyleBox" uid="uid://c5mnqfp3alcxt" path="res://src/ui/theme/styles/button_teal_normal.tres" id="26_3mray"]
+[ext_resource type="StyleBox" uid="uid://cpvhypvkqomal" path="res://src/ui/theme/styles/button_discard_quiet_disabled.tres" id="27_spf6q"]
+[ext_resource type="StyleBox" uid="uid://dpt8the8fnhsp" path="res://src/ui/theme/styles/button_discard_quiet_hover.tres" id="28_vatsy"]
+[ext_resource type="StyleBox" uid="uid://b64yokfvx615r" path="res://src/ui/theme/styles/button_discard_quiet_pressed.tres" id="29_3mray"]
+[ext_resource type="StyleBox" uid="uid://ch72tnmye7gkh" path="res://src/ui/theme/styles/button_discard_quiet_normal.tres" id="30_qfu06"]
 [ext_resource type="StyleBox" uid="uid://ka2ydmffqxto" path="res://src/ui/theme/styles/panel_gold.tres" id="31_qfu06"]
 [ext_resource type="StyleBox" uid="uid://b1xoynk3ohb73" path="res://src/ui/theme/styles/nameplate.tres" id="32_tuf04"]
 [ext_resource type="StyleBox" uid="uid://c2tsugj24xpvk" path="res://src/ui/theme/styles/tooltip.tres" id="33_plrj4"]
@@ -44,7 +48,11 @@
 [ext_resource type="StyleBox" uid="uid://d4hu2vfb3gl5e" path="res://src/ui/theme/styles/bar_frame.tres" id="35_p41xy"]
 [ext_resource type="StyleBox" uid="uid://bl2ni0vfwo7ep" path="res://src/ui/theme/styles/bar_fill.tres" id="36_g5dyy"]
 [ext_resource type="StyleBox" uid="uid://b08dgaa8mrbwh" path="res://src/ui/theme/styles/bar_fill_gold.tres" id="37_vob8o"]
+[ext_resource type="StyleBox" uid="uid://b5mb441v8g20v" path="res://src/ui/theme/styles/button_run_quiet_disabled.tres" id="39_tuf04"]
+[ext_resource type="StyleBox" uid="uid://bye1ob04oq32u" path="res://src/ui/theme/styles/button_run_quiet_hover.tres" id="40_plrj4"]
+[ext_resource type="StyleBox" uid="uid://ckjeep4eml5x5" path="res://src/ui/theme/styles/button_run_quiet_pressed.tres" id="41_01esj"]
 [ext_resource type="FontFile" uid="uid://6wsvl0w50f46" path="res://assets/fonts/galmuri7.ttf" id="42_ha1w3"]
+[ext_resource type="StyleBox" uid="uid://dfj0s1agjql2k" path="res://src/ui/theme/styles/button_run_quiet_normal.tres" id="42_p41xy"]
 [ext_resource type="StyleBox" uid="uid://dtctoqquhwvpp" path="res://src/ui/theme/styles/badge_crimson.tres" id="44_ron2y"]
 [ext_resource type="StyleBox" uid="uid://gmvyoj04is6x" path="res://src/ui/theme/styles/badge_sage.tres" id="45_8px8x"]
 [ext_resource type="StyleBox" uid="uid://ubqey0vdn5q" path="res://src/ui/theme/styles/bar_thin_bg.tres" id="46_h2jy5"]
@@ -137,6 +145,20 @@ ButtonCrimson/styles/hover = ExtResource("12_puh04")
 ButtonCrimson/styles/hover_pressed = ExtResource("13_jrkhg")
 ButtonCrimson/styles/normal = ExtResource("14_bkbvb")
 ButtonCrimson/styles/pressed = ExtResource("13_jrkhg")
+ButtonDiscard/base_type = &"Button"
+ButtonDiscard/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonDiscard/colors/font_disabled_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+ButtonDiscard/colors/font_focus_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonDiscard/colors/font_hover_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonDiscard/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonDiscard/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonDiscard/font_sizes/font_size = 10
+ButtonDiscard/styles/disabled = ExtResource("27_spf6q")
+ButtonDiscard/styles/focus = ExtResource("2_4ka7v")
+ButtonDiscard/styles/hover = ExtResource("28_vatsy")
+ButtonDiscard/styles/hover_pressed = ExtResource("29_3mray")
+ButtonDiscard/styles/normal = ExtResource("30_qfu06")
+ButtonDiscard/styles/pressed = ExtResource("29_3mray")
 ButtonGold/base_type = &"Button"
 ButtonGold/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonGold/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
@@ -165,6 +187,20 @@ ButtonLime/styles/hover = ExtResource("20_ha1w3")
 ButtonLime/styles/hover_pressed = ExtResource("21_h2jy5")
 ButtonLime/styles/normal = ExtResource("22_etn0s")
 ButtonLime/styles/pressed = ExtResource("21_h2jy5")
+ButtonRun/base_type = &"Button"
+ButtonRun/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonRun/colors/font_disabled_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+ButtonRun/colors/font_focus_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonRun/colors/font_hover_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+ButtonRun/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonRun/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+ButtonRun/font_sizes/font_size = 10
+ButtonRun/styles/disabled = ExtResource("39_tuf04")
+ButtonRun/styles/focus = ExtResource("2_4ka7v")
+ButtonRun/styles/hover = ExtResource("40_plrj4")
+ButtonRun/styles/hover_pressed = ExtResource("41_01esj")
+ButtonRun/styles/normal = ExtResource("42_p41xy")
+ButtonRun/styles/pressed = ExtResource("41_01esj")
 ButtonSage/base_type = &"Button"
 ButtonSage/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonSage/colors/font_disabled_color = Color(0.078431375, 0.05490196, 0.043137256, 1)

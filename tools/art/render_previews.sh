@@ -14,10 +14,11 @@ declare -A SCENES=(
   [card_modes]=res://art_preview/card_modes.tscn
   [ui_kit]=res://art_preview/ui_kit.tscn
   [font_test]=res://art_preview/font_test.tscn
-  # a scene followed by --focus=<node> (keyboard focus) or --hover=<node> (mouse over) renders with that tooltip open
-  [gameplay_tooltip]="res://src/ui/screens/gameplay_screen.tscn --focus=Hand/Card8/Tip"
+  # a scene followed by --focus=<node> (keyboard focus) or --hover=<node> (mouse over its visible part) renders with that tooltip open
+  [gameplay_hand_preview]="res://art_preview/in_pc_hand_preview.tscn --hover=Screen/Board/Cards/Card6/Tip"
+  [gameplay_tooltip]="res://src/ui/screens/gameplay_screen.tscn --focus=Board/Cards/Card8/Tip"
   [gameplay_tooltip_ice]="res://src/ui/screens/gameplay_screen.tscn --hover=NodeZone/Database1Ice1/Tip"
-  [gameplay_tooltip_daemon]="res://src/ui/screens/gameplay_screen.tscn --focus=TopBar/DaemonSlot2/Tip"
+  [gameplay_tooltip_daemon]="res://src/ui/screens/gameplay_screen.tscn --focus=SideRail/DaemonSlot2/Tip"
   [gameplay_tooltip_database]="res://src/ui/screens/gameplay_screen.tscn --focus=NodeZone/Database1/Tip"
 )
 for name in "${!SCENES[@]}"; do

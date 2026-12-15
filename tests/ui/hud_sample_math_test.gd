@@ -28,6 +28,10 @@ func _text(scene_path: String, node_path: String) -> String:
 	return (scene.get_node(node_path) as Label).text
 
 
+func _screen_text(screen: Node, node_path: String) -> String:
+	return (screen.get_node(node_path) as Label).text
+
+
 func test_the_engine_agrees_with_the_sample_run() -> void:
 	var s := _sample()
 	var bare: RunComputation = s["without_ice"]
@@ -50,30 +54,26 @@ func test_scrape_and_overflow_match_the_pay_prompt() -> void:
 	var net: int = hit.hand_score - tripwire.scrape_cost
 	assert_int(net).is_equal(300)
 	assert_int(net - int(s["defense"])).is_equal(120)
+	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/NetValue")).is_equal(str(net))
+	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/Breach")).ends_with("+120")
 
 
-func test_the_preview_strip_reads_base_minus_ice_equals_hand_score() -> void:
+func test_the_rail_shows_base_minus_ice_equals_hand_score_from_the_engine() -> void:
 	var s := _sample()
 	var bare: RunComputation = s["without_ice"]
 	var hit: RunComputation = s["with_ice"]
-	var strip := COMPONENTS + "preview_strip.tscn"
-	assert_str(_text(strip, "Bg/Base")).is_equal(str(bare.hand_score))
-	assert_str(_text(strip, "Bg/IceTag")).is_equal("ICE")
-	assert_str(_text(strip, "Bg/IceNum")).is_equal(str(bare.hand_score - hit.hand_score))
-	assert_str(_text(strip, "Bg/Score")).is_equal(str(hit.hand_score))
-	var packed := load(strip) as PackedScene
-	var node := auto_free(packed.instantiate()) as Node
-	var minus := node.get_node("Bg/Minus") as ColorRect
-	assert_vector(minus.size).is_equal(Vector2(7, 2))
-	assert_bool(node.has_node("Bg/IceArrow1")).is_false()
-	assert_bool(_text(strip, "Bg/Breach").ends_with("+120")).is_true()
-
-
-func test_the_left_panel_and_pay_prompt_show_the_same_run() -> void:
-	var s := _sample()
-	var bare: RunComputation = s["without_ice"]
-	assert_str(_text(COMPONENTS + "left_panel.tscn", "Math/PointsValue")).is_equal(str(bare.points))
-	assert_str(_text(COMPONENTS + "left_panel.tscn", "Math/MultValue")).is_equal(str(int(bare.mult)))
-	assert_str(_text(COMPONENTS + "left_panel.tscn", "Math/HandName")).is_equal(Combos.combo_name(bare.combo))
-	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/NetValue")).is_equal("300")
-	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/Breach")).ends_with("+120")
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
+	add_child(screen)
+	await get_tree().process_frame
+	assert_str(_screen_text(screen, "ScoreRail/Math/PointsValue")).is_equal(str(bare.points))
+	assert_str(_screen_text(screen, "ScoreRail/Math/MultValue")).is_equal(str(int(bare.mult)))
+	assert_str(_screen_text(screen, "ScoreRail/Math/HandName")).is_equal(Combos.combo_name(bare.combo))
+	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/Base")).is_equal(str(bare.hand_score))
+	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/IceTag")).is_equal("ICE")
+	assert_str(_screen_text(screen, "ScoreRail/Preview/Deduction/IceNum")).is_equal(str(bare.hand_score - hit.hand_score))
+	assert_str(_screen_text(screen, "ScoreRail/Preview/ScoreRow/Score")).is_equal(str(hit.hand_score))
+	var minus := screen.get_node("ScoreRail/Preview/Deduction/Minus") as ColorRect
+	assert_vector(minus.custom_minimum_size).is_equal(Vector2(7, 2))
+	var overflow := hit.hand_score - int(s["defense"])
+	assert_str(_screen_text(screen, "ScoreRail/Preview/Result")).is_equal("BREACH +%d" % overflow)
+	assert_str(_screen_text(screen, "ScoreRail/Server/Defense")).is_equal(str(s["defense"]))

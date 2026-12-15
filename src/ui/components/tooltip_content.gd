@@ -127,11 +127,13 @@ static func for_ice(ice_id: StringName) -> Dictionary:
 	return out
 
 
-static func for_database(db_name: String, tier: int) -> Dictionary:
+static func for_database(db_name: String, tier: int, defense := 0) -> Dictionary:
 	var def: Dictionary = LevelTable.DB_TIERS[tier]
 	var out := empty()
 	out["name"] = db_name
 	out["caption"] = color("Tier %s Database" % def["name"], Palette.SAGE)
+	if defense > 0:
+		out["caption"] += "  " + color("Defense %d" % defense, Palette.GOLD)
 	out["body"] = "Net Score of at least the defense breaches it: choose 1 of %d data cards, or skip.\n\nNet Score above the defense overflows to the Main Server score." % def["shown"]
 	return out
 
