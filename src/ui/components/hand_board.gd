@@ -19,6 +19,8 @@ const MOVE_SECONDS := 0.12
 const Z_HAND := 0
 const Z_SELECTED := 5
 const Z_PEEK := 20
+const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
+const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 
 @onready var _cards_root: Control = $Cards
 
@@ -122,6 +124,26 @@ func remove_cards(to_remove: Array[CardView]) -> void:
 	await get_tree().process_frame
 	layout(true)
 	selection_changed.emit(selected_uids())
+
+
+## Appends new hand cards from engine instances (drawn after a run or discard). New cards start unselected.
+func add_cards(instances: Array[CardInstance]) -> Array[CardView]:
+	var added: Array[CardView] = []
+	for inst in instances:
+		var card := CARD_SCENE.instantiate() as CardView
+		var tip := TIP_SCENE.instantiate() as Control
+		tip.name = "Tip"
+		card.add_child(tip)
+		_cards_root.add_child(card)
+		card.apply_instance(inst)
+		card.set_meta(&"uid", inst.uid)
+		card.activated.connect(toggle)
+		card.peek_changed.connect(_on_peek_changed)
+		card.position = Vector2(size.x / 2.0 - CARD_SIZE.x / 2.0, HAND_REST_Y)
+		added.append(card)
+	layout(true)
+	selection_changed.emit(selected_uids())
+	return added
 
 
 ## Resting position of a card for the current selection, without the peek raise.

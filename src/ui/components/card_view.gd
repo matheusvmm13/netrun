@@ -133,3 +133,14 @@ func to_instance(uid: int) -> CardInstance:
 		var def: Dictionary = CardCatalogue.SPECIALS[special_index]
 		return CardInstance.make(uid, int(def["rank"]), int(def["suit"]), def["effect"], def["id"])
 	return CardInstance.make(uid, 14 if rank_index == 0 else rank_index + 1, suit_index)
+
+
+## Applies an engine card to this view (regular face or special sheet column).
+func apply_instance(card: CardInstance) -> void:
+	if card.has_effect():
+		kind = Kind.SPECIAL
+		special_index = maxi(0, CardCatalogue.special_ids().find(card.entry_id))
+	else:
+		kind = Kind.REGULAR
+		rank_index = 0 if card.rank == 14 else card.rank - 1
+		suit_index = card.suit
