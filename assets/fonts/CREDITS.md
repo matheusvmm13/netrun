@@ -1,8 +1,9 @@
 # Font credits
 
-The interface and both ranks on every card use `space_grotesk_bold.ttf`, the Latin 700 face of
+The interface and card ranks use `space_grotesk_bold.ttf` (Latin 700), with `space_grotesk_regular.ttf` (Latin 400)
+for the unplated Weak hand preview. Both are faces of
 [Space Grotesk](https://github.com/floriankarsten/space-grotesk), copyright 2020 The Space Grotesk Project Authors.
-The Midnight Exchange source used `@fontsource/space-grotesk` 5.3.1, unpacked from WOFF2 to TTF using fontTools.
+Both fonts come from `@fontsource/space-grotesk` 5.3.1, unpacked from WOFF2 to TTF using fontTools.
 Keep `OFL-SpaceGrotesk.txt` with the font (SIL Open Font License 1.1).
 
 ## Previous artwork and font studies

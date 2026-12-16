@@ -6,6 +6,7 @@ The scene previews come from Godot 4.7.2 (`tools/art/render_previews.sh`). Each 
 | Preview | Godot scene |
 |---|---|
 | `gameplay_480x270.png` | `src/ui/screens/gameplay_screen.tscn` ("inside the PC": simplified score rail, guarded and open Databases, cropped hand) |
+| `gameplay_hand_strong_480x270.png`, `gameplay_hand_critical_480x270.png` | Same Flush and target, starting at 300 and 360 instead of 240 |
 | `gameplay_pay_scrape_480x270.png` | `art_preview/gameplay_pay_scrape.tscn` (gameplay screen plus the PAY SCRAPE? prompt) |
 | `gameplay_tooltip_480x270.png`, `..._card_` | the gameplay screen with focus on the Glass Cannon special (`--focus=Board/Cards/Card8/Tip`) and a regular Queen of Hearts hovered |
 | `gameplay_tooltip_daemon_480x270.png`, `..._database_`, `..._database_open_` | the same screen with a Daemon, the ICE-guarded Database and the open Database focused |
@@ -58,12 +59,24 @@ The prompts are in `art/prompts/stage0_qualification.yaml`; the credit ledger is
 
 - Keep the room, the two rows and the two rails. Borrow the dark finish, cut edges, rules and accents, not the concept's
   top bar or skyline. The score is numeric only. There is no selection counter.
-- Space Grotesk Bold (SIL OFL 1.1) is the Theme font, including captions, rich text, buttons and ranks. Integer `canvas_items`
+- Space Grotesk Bold (SIL OFL 1.1) is the Theme font, with Regular for a Weak hand. Integer `canvas_items`
   scaling lets the engine rasterize glyphs at display resolution while all sprite textures remain nearest-filtered.
   See `assets/fonts/CREDITS.md` and `OFL-SpaceGrotesk.txt`.
 - **Sample state**: Level 2 "NightMarket Core" (target 520, score 240, three runs and one discard left), Archive-7 as a tier II
   Database (defense 180) guarded by Tripwire and Tarpit, Vault-2 as a tier I Database with no ICE. The Flush uses Chameleon
-  as a spade: 90 points with Cache Line, reduced to 85 by SHRED, with a multiplier of 4.
+  as a spade: 90 points with Cache Line, reduced to 85 by SHRED, with a multiplier of 4. Paying nothing leaves 340 Net
+  Score, of which 160 reaches the Main Server. That covers 160 of the missing 280 (Solid); Run counts from 240 to 400.
+
+### Hand strength
+
+Only the name previews a hand. Compare predicted `main_gain` (Net Score on Main, overflow on a Database) with
+`target_score - score`. Default to paying nothing; when the Scrape prompt is open, use its checked rows.
+The two adjustable percentages live in `src/ui/theme/hand_tiers.tres`. The Theme pairs a label and a plate per tier:
+
+- **Weak** (under 25%): muted Regular text, no plate.
+- **Solid** (25% through 60%): bold frost text on indigo.
+- **Strong** (above 60%, short of clearing): larger bold text on an edged teal plate.
+- **Critical** (clears the server): large text, gold plate and a dithered glow. A 0.24-second shake plays only on entry.
 
 ## Tooltips
 
@@ -85,7 +98,7 @@ ICE, the Main Server and the level rule have no tooltip source. Tests: `tests/ui
 The gameplay screen is a perspective room: Databases on the back wall in front of a faint original server face. A Database guarded by ICE is
 the same cylinder sprite recolored (teal highlights, rose lamps, frost rims) inside an animated protection outline with a shield seal, so it differs
 by silhouette and markings as well as color; an open Database has none of these. The left rail holds only the Main Server name, the target,
-the current score and the hand name and Points × Mult; the right rail holds creds, a small RAM readout, small
+the current score and the hand name; the right rail holds creds, a small RAM readout, small
 Daemon slots, Run/Discard and the deck. `HandBoard` keeps the selected row over a hand cropped by the bottom of the screen
 (`tests/ui/hand_board_test.gd`). The pay prompt (`gameplay_pay_scrape`) still lists each ICE cost on its own row.
 
@@ -101,7 +114,8 @@ Daemon slots, Run/Discard and the deck. `HandBoard` keeps the selected row over 
   hover or keyboard focus. Selected cards have a teal edge and pointer. Hand cards rise far enough to reveal both lower corners.
 - **Pay Scrape**: shield icons replace the placeholder squares, each row sits in a well, each ICE cost is a score deduction in points (`-40 pts`, no coin), Net score and Breach are two aligned stat blocks and the room
   behind is dimmed with a 1-in-4 dither (`ui_scrim_336x134.png`), all on the 17-color palette without alpha. While the prompt is open the screen is post-commit:
-  one run is spent (Run badge and `RUNS LEFT` agree) and Run and Discard are locked.
+  one run is spent (Run badge and `RUNS LEFT` agree) and Run and Discard are locked. Either confirmation counts up the
+  Score by the resolved Main Server gain without spending another run. The sample ends there.
 
 ## Card faces
 

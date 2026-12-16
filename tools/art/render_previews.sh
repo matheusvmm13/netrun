@@ -10,6 +10,8 @@ FRAMES="$(mktemp -d)"
 trap 'rm -rf "$FRAMES"' EXIT
 declare -A SCENES=(
   [gameplay]=res://src/ui/screens/gameplay_screen.tscn
+  [gameplay_hand_strong]="res://src/ui/screens/gameplay_screen.tscn --score=300"
+  [gameplay_hand_critical]="res://src/ui/screens/gameplay_screen.tscn --score=360"
   [gameplay_pay_scrape]=res://art_preview/gameplay_pay_scrape.tscn
   [card_gallery]=res://art_preview/card_gallery.tscn
   [card_samples]=res://art_preview/card_samples.tscn

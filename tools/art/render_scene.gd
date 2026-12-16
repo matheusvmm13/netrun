@@ -1,6 +1,6 @@
 extends SceneTree
 ## Render real canvas_items frames, never nearest-upscale an already rasterized font.
-## Usage: -s tools/art/render_scene.gd -- scene.tscn output.png 480x270 3 [--focus=...] [--hover=...]
+## Usage: -s tools/art/render_scene.gd -- scene.tscn output.png 480x270 3 [--focus=...] [--hover=...] [--score=...]
 
 
 func _initialize() -> void:
@@ -26,6 +26,13 @@ func _initialize() -> void:
 		root.size = logical * k
 		var scene := packed.instantiate()
 		root.add_child(scene)
+		for arg in args.slice(4):
+			if arg.begins_with("--score="):
+				var screen := scene as GameplayScreen
+				var level: LevelState = screen.sample["level"]
+				level.score = arg.trim_prefix("--score=").to_int()
+				(screen.get_node("ScoreRail") as ScoreRail).set_level(level.main.node_name, level.target_score, level.score)
+				screen.preview_scrape()
 		await create_timer(0.4).timeout
 		# The Xvfb cursor must not accidentally hover a card on resize.
 		root.warp_mouse(Vector2(2, 2))

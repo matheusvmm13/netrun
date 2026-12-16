@@ -46,11 +46,15 @@
 [ext_resource type="StyleBox" uid="uid://bl2ni0vfwo7ep" path="res://src/ui/theme/styles/bar_fill.tres" id="36_g5dyy"]
 [ext_resource type="Texture2D" uid="uid://iqpd7pefeurb" path="res://assets/ui/buttons/ui_run_52x26_4f.png" id="36_tyswi"]
 [ext_resource type="StyleBox" uid="uid://b08dgaa8mrbwh" path="res://src/ui/theme/styles/bar_fill_gold.tres" id="37_vob8o"]
+[ext_resource type="Texture2D" uid="uid://b352vwo05m4t7" path="res://assets/ui/frames/ui_hand_critical_80x46.png" id="44_ha1w3"]
 [ext_resource type="StyleBox" uid="uid://dtctoqquhwvpp" path="res://src/ui/theme/styles/badge_crimson.tres" id="44_ron2y"]
 [ext_resource type="StyleBox" uid="uid://gmvyoj04is6x" path="res://src/ui/theme/styles/badge_sage.tres" id="45_8px8x"]
+[ext_resource type="Texture2D" uid="uid://d2bpqyrx8f588" path="res://assets/ui/frames/ui_hand_solid_80x46.png" id="45_h2jy5"]
+[ext_resource type="Texture2D" uid="uid://dvl1todla4rqy" path="res://assets/ui/frames/ui_hand_strong_80x46.png" id="46_etn0s"]
 [ext_resource type="StyleBox" uid="uid://ubqey0vdn5q" path="res://src/ui/theme/styles/bar_thin_bg.tres" id="46_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://dtna5ix7xg0nt" path="res://src/ui/theme/styles/badge_teal.tres" id="46_tyswi"]
 [ext_resource type="StyleBox" uid="uid://d4g83ics3d78" path="res://src/ui/theme/styles/bar_thin_fill.tres" id="47_etn0s"]
+[ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="47_ragbc"]
 [ext_resource type="StyleBox" uid="uid://o1al4as61wl4" path="res://src/ui/theme/styles/bar_thin_fill_gold.tres" id="48_ragbc"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mg0db"]
@@ -120,6 +124,25 @@ region_rect = Rect2(0, 0, 52, 26)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7e4jv"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nrnwc"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qfu06"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+texture = ExtResource("44_ha1w3")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tuf04"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+texture = ExtResource("45_h2jy5")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_plrj4"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+texture = ExtResource("46_etn0s")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_01esj"]
+content_margin_left = 6.0
+content_margin_right = 6.0
 
 [resource]
 default_font = ExtResource("22_ron2y")
@@ -294,6 +317,34 @@ CheckBox/styles/pressed = SubResource("StyleBoxEmpty_nrnwc")
 GridContainer/constants/h_separation = 2
 GridContainer/constants/v_separation = 2
 HBoxContainer/constants/separation = 2
+HandCritical/base_type = &"Label"
+HandCritical/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+HandCritical/constants/line_spacing = -2
+HandCritical/font_sizes/font_size = 18
+HandCritical/fonts/font = ExtResource("22_ron2y")
+HandCriticalPlate/base_type = &"Panel"
+HandCriticalPlate/styles/panel = SubResource("StyleBoxTexture_qfu06")
+HandSolid/base_type = &"Label"
+HandSolid/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+HandSolid/constants/line_spacing = -2
+HandSolid/font_sizes/font_size = 13
+HandSolid/fonts/font = ExtResource("22_ron2y")
+HandSolidPlate/base_type = &"Panel"
+HandSolidPlate/styles/panel = SubResource("StyleBoxTexture_tuf04")
+HandStrong/base_type = &"Label"
+HandStrong/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+HandStrong/constants/line_spacing = -2
+HandStrong/font_sizes/font_size = 14
+HandStrong/fonts/font = ExtResource("22_ron2y")
+HandStrongPlate/base_type = &"Panel"
+HandStrongPlate/styles/panel = SubResource("StyleBoxTexture_plrj4")
+HandWeak/base_type = &"Label"
+HandWeak/colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+HandWeak/constants/line_spacing = -2
+HandWeak/font_sizes/font_size = 11
+HandWeak/fonts/font = ExtResource("47_ragbc")
+HandWeakPlate/base_type = &"Panel"
+HandWeakPlate/styles/panel = SubResource("StyleBoxEmpty_01esj")
 Label/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
 Label/font_sizes/font_size = 10
 LabelAmber/base_type = &"Label"

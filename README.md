@@ -6,7 +6,7 @@ This repository holds the **pure-logic core, a headless balance simulation, test
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
-- UI and card ranks: Space Grotesk Bold (SIL OFL 1.1, `assets/fonts`).
+- UI and card ranks: Space Grotesk Regular and Bold (SIL OFL 1.1, `assets/fonts`).
 
 ## Layout
 
@@ -49,7 +49,9 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 ## Art and UI
 
-Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip. The score preview uses the engine. Run and Discard emit signals only; open `art_preview/gameplay_pay_scrape.tscn` separately for the locked post-run prompt.
+Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip.
+
+The hand name changes style with the share of the remaining target the engine predicts will reach the Main Server. Edit `src/ui/theme/hand_tiers.tres` to tune the thresholds. Run resolves one sample with no Scrape payment and counts up the Score. For the separate post-commit payment example, run `art_preview/gameplay_pay_scrape.tscn`, change the checked rows and confirm either option. Restart the scene to replay. Discard still only emits a signal.
 
 ![In-PC gameplay, rendered at 1440×810](art/style-bible/gameplay_480x270_3x.png)
 

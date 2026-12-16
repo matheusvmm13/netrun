@@ -345,14 +345,45 @@ def rails():
     right = right.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     for x in range(12, 72, 5):
         rect(left, x, 222, 2, 22, "navy")
-    for x, color in ((6, "teal"), (50, "crimson")):
-        cut(left, x, 158, 30, 22, color)
     plate = new(64, 16)
     cut(plate, 0, 0, 64, 16, "slate")
     cut(plate, 1, 1, 62, 14, "soot", 1)
     save(plate, "assets/ui/frames/ui_database_plate_64x16.png")
     save(left, "assets/ui/frames/ui_rail_left_88x270.png")
     save(right, "assets/ui/frames/ui_rail_right_56x270.png")
+
+
+def hand_plates():
+    # These are separate StyleBoxTexture faces, not part of the static score rail.
+    solid = new(80, 46)
+    cut(solid, 2, 7, 76, 32, "navy", 4)
+    save(solid, "assets/ui/frames/ui_hand_solid_80x46.png")
+
+    strong = new(80, 46)
+    cut(strong, 1, 4, 78, 38, "teal", 5)
+    cut(strong, 3, 5, 74, 36, "navy", 4)
+    cut(strong, 4, 6, 72, 34, "teal", 3)
+    for x, y in ((8, 4), (50, 41)):
+        rect(strong, x, y, 22, 1, "frost")
+    save(strong, "assets/ui/frames/ui_hand_strong_80x46.png")
+
+    # A stepped halo and glints give a bright hit without additive light or partial alpha.
+    critical = new(80, 46)
+    for y in range(46):
+        for x in range(80):
+            dx, dy = min(x, 79-x), min(y, 45-y)
+            if (x + y) % 2 == 0 and dx + dy > 5:
+                put(critical, x, y, "rose" if min(dx, dy) > 0 else "magenta")
+    for inset, color in enumerate(("crimson", "amber", "gold", "bone", "gold"), 2):
+        cut(critical, inset, inset, 80 - 2*inset, 46 - 2*inset, color, 8 - inset)
+    for x, y in ((10, 5), (69, 40)):
+        rect(critical, x - 5, y, 11, 1, "frost")
+        rect(critical, x, y - 4, 1, 9, "frost")
+        rect(critical, x - 1, y - 1, 3, 3, "frost")
+    for x in (0, 1, 2):
+        line(critical, (55 + 4*x, 8), (58 + 4*x, 5), "amber")
+        line(critical, (21 - 4*x, 40), (24 - 4*x, 37), "amber")
+    save(critical, "assets/ui/frames/ui_hand_critical_80x46.png")
 
 
 def scrim():
@@ -436,6 +467,7 @@ if __name__ == "__main__":
     shield()
     actions()
     rails()
+    hand_plates()
     card_slot()
     selection()
     scrim()

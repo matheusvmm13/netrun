@@ -261,13 +261,13 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 func test_the_rail_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("Flush")
-	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("85")
-	assert_str(_rail_text(screen, "Hand/MultValue")).is_equal("4")
+	var label := screen.get_node("ScoreRail/Hand/HandName") as Label
+	assert_str(label.theme_type_variation).is_equal("HandSolid")
 	_click(_tip(screen, 7))
+	assert_str(label.theme_type_variation).is_equal("HandWeak")
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("High Card")
 	(screen.get_node("Board") as HandBoard).clear_selection()
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("No hand")
-	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("0")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:

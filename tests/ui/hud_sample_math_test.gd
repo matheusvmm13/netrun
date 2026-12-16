@@ -58,15 +58,17 @@ func test_scrape_and_overflow_match_the_pay_prompt() -> void:
 	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/Breach")).ends_with("+120")
 
 
-func test_the_rail_shows_the_engine_hand_name_points_and_mult_and_nothing_else() -> void:
+func test_the_rail_previews_only_the_engine_hand_name() -> void:
 	var s := _sample()
 	var hit: RunComputation = s["with_ice"]
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
 	add_child(screen)
 	await get_tree().process_frame
 	assert_str(_screen_text(screen, "ScoreRail/Hand/HandName")).is_equal(Combos.combo_name(hit.combo))
-	assert_str(_screen_text(screen, "ScoreRail/Hand/PointsValue")).is_equal(str(hit.points))
-	assert_str(_screen_text(screen, "ScoreRail/Hand/MultValue")).is_equal(str(int(hit.mult)))
+	var hand := screen.get_node("ScoreRail/Hand")
+	assert_int(hand.find_children("*", "Label", true, false).size()).is_equal(1)
+	for removed in ["PointsValue", "MultValue", "Times"]:
+		assert_object(hand.get_node_or_null(removed)).is_null()
 	assert_int(hit.points * int(hit.mult)).is_equal(hit.hand_score)
 	assert_str(_screen_text(screen, "ScoreRail/ServerName")).is_equal("NightMarket Core")
 	assert_str(_screen_text(screen, "ScoreRail/TargetValue")).is_equal(str(LEVEL_TARGET))
