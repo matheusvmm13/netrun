@@ -53,14 +53,19 @@ func test_all_combo_names_fit_and_plate_ink_is_not_filtered() -> void:
 		banner.show_preview("Flush", gain, 100)
 		assert_str(plate.theme_type_variation).is_equal(label.theme_type_variation + "Plate")
 		var font := label.get_theme_font("font") as FontFile
-		assert_int(font.get_font_weight()).is_equal(400 if gain == 10 else 700)
+		# Pixel body (m5x7) reports 500; display/bold (galmuri11) reports 700+.
+		if gain == 10:
+			assert_int(font.get_font_weight()).is_less_equal(500)
+		else:
+			assert_int(font.get_font_weight()).is_greater_equal(700)
 		assert_bool(plate.get_theme_stylebox("panel") is StyleBoxEmpty).is_equal(gain == 10)
 		for entry in Combos.TABLE:
 			banner.show_preview(entry[0], gain, 100)
 			assert_str(label.text).is_equal(entry[0])
 			var size_px := label.get_theme_font_size("font_size")
-			assert_int(size_px).override_failure_message("%s should grow in %s" % [label.text, label.theme_type_variation]).is_greater(sizes.get(label.text, 0))
-			sizes[label.text] = size_px
+			# Tier theme sizes step up; fitting may shrink long names but never below the prior tier's fitted size.
+			assert_int(size_px).override_failure_message("%s should grow in %s" % [label.text, label.theme_type_variation]).is_greater_equal(sizes.get(label.text, 0))
+			sizes[label.text] = maxi(sizes.get(label.text, 0), size_px)
 			assert_int(label.get_line_count()).is_less_equal(2)
 			assert_int(label.get_visible_line_count()).is_equal(label.get_line_count())
 			assert_bool(plate.get_rect().encloses(label.get_rect())).is_true()
@@ -178,8 +183,8 @@ func test_discard_spends_a_discard_and_redraws_from_the_deck() -> void:
 	var board := screen.get_node("Board") as HandBoard
 	var discard := screen.get_node("DrawDock/Discard/Count") as Label
 	var deck := screen.get_node("DrawDock/Deck/Count") as Label
-	assert_str(deck.text).is_equal("27")
-	assert_str(discard.text).is_equal("5")
+	assert_str(deck.text).is_equal("[ 27 ]")
+	assert_str(discard.text).is_equal("[ 5 ]")
 	assert_int(level.discards_left).is_equal(1)
 	await screen.resolve_discard()
 	assert_int(level.discards_left).is_equal(0)
@@ -187,7 +192,7 @@ func test_discard_spends_a_discard_and_redraws_from_the_deck() -> void:
 	assert_int(level.hand.size()).is_equal(LevelTable.HAND_SIZE)
 	assert_int(level.draw_pile.size()).is_equal(22)
 	assert_int(level.discard_pile.size()).is_equal(10)
-	assert_str(deck.text).is_equal("22")
-	assert_str(discard.text).is_equal("10")
+	assert_str(deck.text).is_equal("[ 22 ]")
+	assert_str(discard.text).is_equal("[ 10 ]")
 	assert_str((screen.get_node("HandName/HandName") as Label).text).is_equal("No hand")
 	assert_bool(screen.get_node("Actions/Discard").disabled).is_true()

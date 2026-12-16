@@ -39,9 +39,9 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/godot
 [gui]
 
 theme/custom="res://src/ui/theme/netrun_theme.tres"
-theme/custom_font="res://assets/fonts/space_grotesk_bold.ttf"
+theme/custom_font="res://assets/fonts/m5x7.ttf"
 common/auto_focus_strategy=1
-theme/custom_font_size=10
+theme/custom_font_size=16
 
 [importer_defaults]
 

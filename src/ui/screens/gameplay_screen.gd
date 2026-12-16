@@ -1,8 +1,8 @@
 @tool
 class_name GameplayScreen
 extends Control
-## Blackglass Open Board: perspective room without side rails. Upper-left Main score dock, center hand name, upper-right
-## system dock, lower-left draw dock, lower-right Run/Discard. Preview uses the engine; banking fills the score bar.
+## Japan Ramen pixel HUD: top score bar, Database towers with gold corner brackets, bottom-left terminal well
+## (hand name, target/defense, pile counts), hand fan, Run/Discard. Preview uses the engine; banking fills the bar.
 ## After Run or Discard, spent cards go to the discard pile and the hand redraws through CardPiles (with reshuffle).
 
 ## Indices of the hand cards that start in the selected row.
@@ -21,9 +21,10 @@ signal job_ended(summary: Dictionary)
 @onready var _pad: ActionPad = $Actions
 @onready var _draw: DrawDock = $DrawDock
 @onready var _system: SystemDock = $SystemDock
+@onready var _terminal: TerminalTarget = $TerminalTarget
 @onready var _archive: DatabaseNode = $NodeZone/Database1
 @onready var _vault: DatabaseNode = $NodeZone/Database2
-@onready var _target_ring: Panel = $NodeZone/TargetRing
+@onready var _target_ring: Control = $NodeZone/TargetRing
 
 var sample: Dictionary
 var _chain: Array[Control] = []
@@ -33,6 +34,7 @@ var _busy := false
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
 var _committed: Array[CardView] = []
+var _discards_max := 2
 
 
 func _ready() -> void:
@@ -52,9 +54,10 @@ func _open_sample() -> void:
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
+	_discards_max = int(LevelTable.level(level.index).get("discards", level.discards_left))
 	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_rail.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_system.set_ram(2, 3)
-	_system.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_seed_piles_from_board()
 	_refresh_draw_dock()
 	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
@@ -67,7 +70,6 @@ func _open_sample() -> void:
 		node.set_guards(target.ice)
 		node.selected.connect(_select_target.bind(target.uid))
 	_board.set_selection(initial_selection)
-	# Databases are laid out in the scene; ring placement needs no deferred layout wait.
 	_refresh_target_ring()
 
 
@@ -210,7 +212,14 @@ func _on_selection_changed(uids: Array[int]) -> void:
 
 func _refresh_pad(selected_count: int) -> void:
 	var level: LevelState = sample["level"]
-	_pad.set_state(selected_count, level.runs_left, level.discards_left, _pay_scrape_open or _busy)
+	_pad.set_state(
+		selected_count,
+		level.runs_left,
+		level.discards_left,
+		_pay_scrape_open or _busy,
+		level.runs_total,
+		_discards_max
+	)
 
 
 func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
@@ -250,6 +259,10 @@ func _refresh_target_ring() -> void:
 	if db != null:
 		_target_ring.position = db.position - Vector2(4, 4)
 		_target_ring.size = db.size + Vector2(8, 8)
+		_target_ring.queue_redraw()
+	var t := target()
+	if t != null:
+		_terminal.set_target(t.node_name, t.defense, t.is_main)
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
@@ -360,7 +373,7 @@ func _link_focus() -> void:
 			if host != null and not host.is_visible_in_tree():
 				continue
 		chain.append(tip)
-	var menu := _system.get_node("Menu") as Control
+	var menu := _rail.get_node("Menu") as Control
 	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
@@ -513,7 +526,7 @@ func _refresh_chrome() -> void:
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	_system.set_ram(job.daemons.size(), job.ram)
-	_system.set_run_info(job.seed_value, rule, job.creds, level.level_name)
+	_rail.set_run_info(job.seed_value, rule, job.creds, level.level_name)
 	_refresh_draw_dock()
 	_refresh_pad(_board.selected_cards().size())
 

@@ -211,11 +211,11 @@ func test_action_badges_follow_remaining_uses() -> void:
 	var pad := screen.get_node("Actions") as ActionPad
 	var runs := pad.get_node("Run/Count") as Label
 	var discards := pad.get_node("Discard/Count") as Label
-	assert_str(runs.text).is_equal("3")
-	assert_str(discards.text).is_equal("1")
-	pad.set_state(1, 1, 0)
-	assert_str(runs.text).is_equal("1")
-	assert_str(discards.text).is_equal("0")
+	assert_str(runs.text).is_equal("[3/4]")
+	assert_str(discards.text).is_equal("[1/2]")
+	pad.set_state(1, 1, 0, false, 4, 2)
+	assert_str(runs.text).is_equal("[1/4]")
+	assert_str(discards.text).is_equal("[0/2]")
 	assert_bool(pad.discard_button.disabled).is_true()
 
 
@@ -310,16 +310,16 @@ func test_run_redraws_to_hand_size_and_updates_draw_dock() -> void:
 	var level: LevelState = screen.sample["level"]
 	var deck := screen.get_node("DrawDock/Deck/Count") as Label
 	var discard := screen.get_node("DrawDock/Discard/Count") as Label
-	assert_str(deck.text).is_equal("27")
-	assert_str(discard.text).is_equal("5")
+	assert_str(deck.text).is_equal("[ 27 ]")
+	assert_str(discard.text).is_equal("[ 5 ]")
 	assert_int(board.cards().size()).is_equal(8)
 	await screen.resolve_run()
 	assert_int(board.cards().size()).is_equal(LevelTable.HAND_SIZE)
 	assert_int(level.hand.size()).is_equal(LevelTable.HAND_SIZE)
 	assert_int(level.draw_pile.size()).is_equal(22)
 	assert_int(level.discard_pile.size()).is_equal(10)
-	assert_str(deck.text).is_equal("22")
-	assert_str(discard.text).is_equal("10")
+	assert_str(deck.text).is_equal("[ 22 ]")
+	assert_str(discard.text).is_equal("[ 10 ]")
 	assert_int(board.selected_cards().size()).is_equal(0)
 
 
@@ -331,7 +331,7 @@ func test_refill_reshuffles_discard_when_the_draw_pile_is_empty() -> void:
 	var discard := screen.get_node("DrawDock/Discard/Count") as Label
 	level.draw_pile.clear()
 	screen._refresh_draw_dock()
-	assert_str(deck.text).is_equal("0")
+	assert_str(deck.text).is_equal("[ 0 ]")
 	assert_int(level.discard_pile.size()).is_equal(5)
 	board.set_selection([0, 1] as Array[int])
 	await screen.resolve_run()
@@ -340,5 +340,5 @@ func test_refill_reshuffles_discard_when_the_draw_pile_is_empty() -> void:
 	# Spent 2 into discard (was 5), then reshuffled all 7 and drew 2 → draw 5, discard 0.
 	assert_int(level.draw_pile.size()).is_equal(5)
 	assert_int(level.discard_pile.size()).is_equal(0)
-	assert_str(deck.text).is_equal("5")
-	assert_str(discard.text).is_equal("0")
+	assert_str(deck.text).is_equal("[ 5 ]")
+	assert_str(discard.text).is_equal("[ 0 ]")

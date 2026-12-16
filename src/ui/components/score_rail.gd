@@ -1,15 +1,19 @@
 @tool
 class_name ScoreRail
 extends Control
-## Upper-left Open Board dock: selectable Main Server, captionless banked score, and a bar that fills only when points bank.
+## Japan Ramen top bar: server title left, long score bar with `current // target`, Menu right.
 
 signal main_selected
+signal menu_pressed
 
 @onready var _server: Label = $Main/ServerName
 @onready var _target: Label = $Pair/TargetValue
 @onready var _score: Label = $Pair/ScoreValue
+@onready var _slash: Label = $Pair/Slash
 @onready var _bar: ProgressBar = $Bar
 @onready var _main_ring: Panel = $Main/Ring
+@onready var _menu: Button = $Menu
+@onready var _info: PopupPanel = $RunInfo
 
 var _count: Tween
 var _target_score := 520
@@ -22,6 +26,11 @@ func _ready() -> void:
 	$Main.gui_input.connect(_on_main_gui_input)
 	$Main.focus_entered.connect(func(): $Main/FocusRing.visible = true)
 	$Main.focus_exited.connect(func(): $Main/FocusRing.visible = false)
+	_menu.pressed.connect(func():
+		menu_pressed.emit()
+		_info.popup_centered()
+	)
+	_slash.text = "//"
 
 
 func set_level(server_name: String, target: int, score: int) -> void:
@@ -33,6 +42,10 @@ func set_level(server_name: String, target: int, score: int) -> void:
 	_target.text = str(target)
 	_score.text = str(score)
 	_set_bar(score, false)
+
+
+func set_run_info(seed_value: int, rule: String, creds: int, level_name: String) -> void:
+	($RunInfo/Body as Label).text = "%s\nSeed %d\nRule %s\nCreds %d" % [level_name, seed_value, rule, creds]
 
 
 func set_main_targeted(on: bool) -> void:

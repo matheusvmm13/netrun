@@ -2,55 +2,55 @@
 
 [ext_resource type="Script" uid="uid://d4apbkqd5gcke" path="res://src/ui/components/action_pad.gd" id="1_33vsb"]
 
-[node name="ActionPad" type="Control" unique_id=1596932395]
-custom_minimum_size = Vector2(56, 60)
+[node name="ActionPad" type="Control"]
+custom_minimum_size = Vector2(92, 64)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 56.0
-offset_bottom = 60.0
+offset_right = 92.0
+offset_bottom = 64.0
 script = ExtResource("1_33vsb")
 
-[node name="Run" type="Button" parent="." unique_id=2004999538]
-custom_minimum_size = Vector2(52, 26)
+[node name="Run" type="Button" parent="."]
+custom_minimum_size = Vector2(88, 28)
 layout_mode = 0
-offset_left = 3.0
-offset_right = 55.0
-offset_bottom = 26.0
+offset_left = 2.0
+offset_right = 90.0
+offset_bottom = 28.0
 theme_type_variation = &"ButtonRun"
-text = "Run"
+text = "RUN"
 
-[node name="Count" type="Label" parent="Run" unique_id=848930363]
+[node name="Count" type="Label" parent="Run"]
 texture_filter = 2
 layout_mode = 0
-offset_left = 26.0
-offset_top = 11.0
-offset_right = 38.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+offset_left = 40.0
+offset_top = 8.0
+offset_right = 84.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 theme_override_font_sizes/font_size = 10
-text = "3"
+text = "[3/4]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Discard" type="Button" parent="." unique_id=1894043123]
-custom_minimum_size = Vector2(52, 26)
+[node name="Discard" type="Button" parent="."]
+custom_minimum_size = Vector2(88, 28)
 layout_mode = 0
-offset_left = 3.0
-offset_top = 32.0
-offset_right = 55.0
-offset_bottom = 58.0
+offset_left = 2.0
+offset_top = 34.0
+offset_right = 90.0
+offset_bottom = 62.0
 theme_type_variation = &"ButtonDiscard"
-text = "Discard"
+text = "DISCARD"
 
-[node name="Count" type="Label" parent="Discard" unique_id=1324453846]
+[node name="Count" type="Label" parent="Discard"]
 texture_filter = 2
 layout_mode = 0
-offset_left = 26.0
-offset_top = 11.0
-offset_right = 38.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+offset_left = 40.0
+offset_top = 8.0
+offset_right = 84.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 theme_override_font_sizes/font_size = 10
-text = "1"
+text = "[1/2]"
 horizontal_alignment = 1
 vertical_alignment = 1

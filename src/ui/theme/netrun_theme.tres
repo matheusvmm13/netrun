@@ -32,7 +32,7 @@
 [ext_resource type="StyleBox" uid="uid://df0jrmk71lqti" path="res://src/ui/theme/styles/button_lime_hover.tres" id="20_ha1w3"]
 [ext_resource type="StyleBox" uid="uid://drawpdbrge87d" path="res://src/ui/theme/styles/button_lime_pressed.tres" id="21_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://bfvf2oleyt301" path="res://src/ui/theme/styles/button_lime_normal.tres" id="22_etn0s"]
-[ext_resource type="FontFile" uid="uid://d0t3hol2ajh4c" path="res://assets/fonts/space_grotesk_bold.ttf" id="22_ron2y"]
+[ext_resource type="FontFile" uid="uid://7hwrjvurc8hc" path="res://assets/fonts/galmuri11_bold.ttf" id="22_ron2y"]
 [ext_resource type="StyleBox" uid="uid://dp6os7vyjxk6o" path="res://src/ui/theme/styles/button_teal_disabled.tres" id="23_ragbc"]
 [ext_resource type="StyleBox" uid="uid://c7usxlr3030qq" path="res://src/ui/theme/styles/button_teal_hover.tres" id="24_spf6q"]
 [ext_resource type="StyleBox" uid="uid://m6o5jv3oty1l" path="res://src/ui/theme/styles/button_teal_pressed.tres" id="25_vatsy"]
@@ -54,7 +54,7 @@
 [ext_resource type="StyleBox" uid="uid://ubqey0vdn5q" path="res://src/ui/theme/styles/bar_thin_bg.tres" id="46_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://dtna5ix7xg0nt" path="res://src/ui/theme/styles/badge_teal.tres" id="46_tyswi"]
 [ext_resource type="StyleBox" uid="uid://d4g83ics3d78" path="res://src/ui/theme/styles/bar_thin_fill.tres" id="47_etn0s"]
-[ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="47_ragbc"]
+[ext_resource type="FontFile" uid="uid://csqrlf3nwr8xk" path="res://assets/fonts/m5x7.ttf" id="47_ragbc"]
 [ext_resource type="StyleBox" uid="uid://o1al4as61wl4" path="res://src/ui/theme/styles/bar_thin_fill_gold.tres" id="48_ragbc"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mg0db"]
@@ -145,8 +145,8 @@ content_margin_left = 6.0
 content_margin_right = 6.0
 
 [resource]
-default_font = ExtResource("22_ron2y")
-default_font_size = 10
+default_font = ExtResource("47_ragbc")
+default_font_size = 16
 BoxBarFrame/base_type = &"Panel"
 BoxBarFrame/styles/panel = ExtResource("35_p41xy")
 BoxChipCrimson/base_type = &"Panel"

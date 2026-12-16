@@ -6,7 +6,7 @@ This repository holds the **pure-logic core, a headless balance simulation, test
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
-- UI and card ranks: Space Grotesk Regular and Bold (SIL OFL 1.1, `assets/fonts`).
+- UI: pixel fonts m5x7 (body) and Galmuri11 Bold (display numerals); Japan Ramen gameplay HUD in `src/ui/screens/gameplay_screen.tscn`.
 
 ## Layout
 
@@ -49,7 +49,7 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 ## Art and UI
 
-Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. The Blackglass Open Board has no side rails: score and Main target sit upper left, RAM/Daemons/Menu upper right, Deck/Discard lower left, Run/Discard lower right, and the hand name sits above the selected row. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Click NightMarket Core or a Database to retarget. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip.
+Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. The Japan Ramen HUD has no side rails: top bar (server title, long `current // target` score bar, Menu), Database towers with gold corner brackets, bottom-left terminal well (hand name, target/defense, draw/discard counts) with Daemon icons above, hand fan center-bottom, and `RUN [n/max]` / `DISCARD [n/max]` lower right. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Click NightMarket Core or a Database to retarget. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip. After Run or Discard the hand refills from the draw pile.
 
 The hand name changes style with the share of the remaining target the engine predicts will reach the Main Server. Edit `src/ui/theme/hand_tiers.tres` to tune the thresholds. The score bar fills only when points bank. Run resolves a sample with no Scrape payment, counts up the Score, spends the selected cards into the discard pile, and redraws from the draw pile up to hand size (reshuffling discard into draw when empty). Discard spends a discard the same way and redraws the spent count (plus Recycler extras). The Draw dock shows live deck and discard counts. For the separate post-commit payment example, run `art_preview/gameplay_pay_scrape.tscn`, change the checked rows and confirm either option; the committed hand is frozen while the prompt is open.
 
