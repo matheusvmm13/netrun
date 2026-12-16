@@ -114,6 +114,17 @@ func clear_selection() -> void:
 	selection_changed.emit(selected_uids())
 
 
+## Drops every card immediately. Used when a live job replaces the staged sample hand.
+func clear_cards() -> void:
+	_selected.clear()
+	_peeked = null
+	for card in cards():
+		_cards_root.remove_child(card)
+		card.free()
+	layout(false)
+	selection_changed.emit(selected_uids())
+
+
 ## Removes the given cards from the board (used after a run or discard in the interactive mock).
 func remove_cards(to_remove: Array[CardView]) -> void:
 	for card in to_remove:
