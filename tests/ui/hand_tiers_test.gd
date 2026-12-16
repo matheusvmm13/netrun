@@ -170,7 +170,7 @@ func test_pay_scrape_keeps_frozen_preview_if_selection_could_change() -> void:
 	assert_bool(screen.get_node("Actions/Run").disabled).is_false()
 
 
-func test_discard_spends_a_discard_and_moves_cards_to_the_pile() -> void:
+func test_discard_spends_a_discard_and_redraws_from_the_deck() -> void:
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
 	await get_tree().process_frame
@@ -183,8 +183,11 @@ func test_discard_spends_a_discard_and_moves_cards_to_the_pile() -> void:
 	assert_int(level.discards_left).is_equal(1)
 	await screen.resolve_discard()
 	assert_int(level.discards_left).is_equal(0)
-	assert_int(board.cards().size()).is_equal(3)
-	assert_str(deck.text).is_equal("27")
+	assert_int(board.cards().size()).is_equal(LevelTable.HAND_SIZE)
+	assert_int(level.hand.size()).is_equal(LevelTable.HAND_SIZE)
+	assert_int(level.draw_pile.size()).is_equal(22)
+	assert_int(level.discard_pile.size()).is_equal(10)
+	assert_str(deck.text).is_equal("22")
 	assert_str(discard.text).is_equal("10")
 	assert_str((screen.get_node("HandName/HandName") as Label).text).is_equal("No hand")
 	assert_bool(screen.get_node("Actions/Discard").disabled).is_true()

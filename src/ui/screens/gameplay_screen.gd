@@ -3,6 +3,7 @@ class_name GameplayScreen
 extends Control
 ## Blackglass Open Board: perspective room without side rails. Upper-left Main score dock, center hand name, upper-right
 ## system dock, lower-left draw dock, lower-right Run/Discard. Preview uses the engine; banking fills the score bar.
+## After Run or Discard, spent cards go to the discard pile and the hand redraws through CardPiles (with reshuffle).
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
@@ -21,8 +22,6 @@ var sample: Dictionary
 var _chain: Array[Control] = []
 var _pay_scrape_open := false
 var _busy := false
-var _deck_count := 27
-var _discard_count := 5
 ## Frozen at selection / Pay Scrape commit so the prompt cannot settle a different hand.
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
@@ -39,7 +38,8 @@ func _ready() -> void:
 	_rail.set_level(level.main.node_name, level.target_score, level.score)
 	_system.set_ram(2, 3)
 	_system.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
-	_draw.set_counts(_deck_count, _discard_count)
+	_seed_piles_from_board()
+	_refresh_draw_dock()
 	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
 		var node: DatabaseNode = pair[0]
 		var target: TargetNode = pair[1]
@@ -57,6 +57,67 @@ func _ready() -> void:
 	_board.set_selection(initial_selection)
 	# Databases are laid out in the scene; ring placement needs no deferred layout wait.
 	_refresh_target_ring()
+
+
+## Mid-run mock piles: the staged hand becomes level.hand; draw starts at 27 and discard at 5.
+func _seed_piles_from_board() -> void:
+	var level: LevelState = sample["level"]
+	var job: JobState = sample["job"]
+	level.hand_size = LevelTable.HAND_SIZE
+	level.hand.clear()
+	level.draw_pile.clear()
+	level.discard_pile.clear()
+	var used: Dictionary = {}
+	var next_uid := 1
+	for card in _board.cards():
+		var uid := _board.uid_of(card)
+		next_uid = maxi(next_uid, uid + 1)
+		var inst: CardInstance = card.to_instance(uid)
+		level.hand.append(inst)
+		used[inst.entry_id] = true
+	for spec in ["2S", "3H", "4D", "5C", "6S"]:
+		var discarded := CardInstance.parse(spec, next_uid)
+		next_uid += 1
+		level.discard_pile.append(discarded)
+		used[discarded.entry_id] = true
+	for id in CardCatalogue.regular_ids():
+		if used.has(id):
+			continue
+		level.draw_pile.append(CardCatalogue.make_card(id, next_uid))
+		next_uid += 1
+		if level.draw_pile.size() >= 27:
+			break
+	var pile: Array = []
+	for c in level.draw_pile:
+		pile.append(c)
+	job.rng.shuffle(&"shuffle", pile)
+	level.draw_pile.clear()
+	for c in pile:
+		level.draw_pile.append(c)
+
+
+func _refresh_draw_dock() -> void:
+	var level: LevelState = sample["level"]
+	_draw.set_counts(level.draw_pile.size(), level.discard_pile.size())
+
+
+## Moves spent cards into the discard pile, removes their views, draws `draw_count` cards (or up to hand size when
+## `draw_count` is negative), and refreshes the Draw dock. Reshuffles discard into draw when the draw pile runs dry.
+func _spend_and_refill(spent: Array[CardView], draw_count: int = -1) -> void:
+	var level: LevelState = sample["level"]
+	var job: JobState = sample["job"]
+	for card in spent:
+		var inst: CardInstance = level.find_play_card(_board.uid_of(card))
+		if inst == null:
+			continue
+		level.hand.erase(inst)
+		level.discard_pile.append(inst)
+	await _board.remove_cards(spent)
+	var n := draw_count if draw_count >= 0 else maxi(0, level.hand_size - level.hand.size())
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
+	if not drawn.is_empty():
+		_board.add_cards(drawn)
+	_refresh_draw_dock()
 
 
 func _input(event: InputEvent) -> void:
@@ -158,9 +219,7 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 	_refresh_pad(spent.size())
 	level.score += outcome.main_gain
 	_rail.count_to(level.score)
-	_discard_count += spent.size()
-	_draw.set_counts(_deck_count, _discard_count)
-	await _board.remove_cards(spent)
+	await _spend_and_refill(spent)
 	_busy = false
 	end_pay_scrape()
 
@@ -176,9 +235,14 @@ func resolve_discard() -> void:
 	_busy = true
 	level.discards_left -= 1
 	_refresh_pad(spent.size())
-	_discard_count += spent.size()
-	_draw.set_counts(_deck_count, _discard_count)
-	await _board.remove_cards(spent)
+	var extra := 0
+	for card in spent:
+		var inst: CardInstance = level.find_play_card(_board.uid_of(card))
+		if inst != null and inst.has_effect():
+			var fx: Dictionary = CardCatalogue.EFFECTS[inst.effect_id]
+			if fx["hook"] == &"recycle":
+				extra += int(fx["n"])
+	await _spend_and_refill(spent, spent.size() + extra)
 	_busy = false
 	_refresh_pad(0)
 	_rebuild_preview()
