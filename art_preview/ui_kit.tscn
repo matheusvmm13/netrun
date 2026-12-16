@@ -544,7 +544,7 @@ offset_left = 8.0
 offset_top = 183.0
 offset_right = 338.0
 offset_bottom = 197.0
-text = "Galmuri9 10: body text, Pair of aces 0123456789 +-x/%"
+text = "Space Grotesk 10: body text, Pair of aces 0123456789 +-x/%"
 
 [node name="Fonts2" type="Label" parent="." unique_id=2046887319]
 layout_mode = 0
@@ -553,7 +553,7 @@ offset_top = 197.0
 offset_right = 338.0
 offset_bottom = 211.0
 theme_type_variation = &"LabelCaption"
-text = "GALMURI7 8: CAPTION AND SECTION TITLES 0123"
+text = "SPACE GROTESK 8: CAPTION AND SECTION TITLES 0123"
 
 [node name="Fonts3" type="Label" parent="." unique_id=1557779297]
 layout_mode = 0
@@ -562,7 +562,7 @@ offset_top = 209.0
 offset_right = 338.0
 offset_bottom = 223.0
 theme_type_variation = &"LabelDisplay"
-text = "Galmuri11 Bold 12: 0123456789"
+text = "Space Grotesk Bold 12: 0123456789"
 
 [node name="Fonts4" type="Label" parent="." unique_id=1760089208]
 layout_mode = 0

@@ -58,15 +58,17 @@ func test_scrape_and_overflow_match_the_pay_prompt() -> void:
 	assert_str(_text(COMPONENTS + "pay_scrape_prompt.tscn", "Slide/Breach")).ends_with("+120")
 
 
-func test_the_rail_shows_the_engine_hand_name_points_and_mult_and_nothing_else() -> void:
+func test_the_rail_previews_only_the_engine_hand_name() -> void:
 	var s := _sample()
 	var hit: RunComputation = s["with_ice"]
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
 	add_child(screen)
 	await get_tree().process_frame
 	assert_str(_screen_text(screen, "ScoreRail/Hand/HandName")).is_equal(Combos.combo_name(hit.combo))
-	assert_str(_screen_text(screen, "ScoreRail/Hand/PointsValue")).is_equal(str(hit.points))
-	assert_str(_screen_text(screen, "ScoreRail/Hand/MultValue")).is_equal(str(int(hit.mult)))
+	var hand := screen.get_node("ScoreRail/Hand")
+	assert_int(hand.find_children("*", "Label", true, false).size()).is_equal(1)
+	for removed in ["PointsValue", "MultValue", "Times"]:
+		assert_object(hand.get_node_or_null(removed)).is_null()
 	assert_int(hit.points * int(hit.mult)).is_equal(hit.hand_score)
 	assert_str(_screen_text(screen, "ScoreRail/ServerName")).is_equal("NightMarket Core")
 	assert_str(_screen_text(screen, "ScoreRail/TargetValue")).is_equal(str(LEVEL_TARGET))
@@ -97,7 +99,14 @@ func test_the_rail_shows_the_fixture_main_server_name_without_the_rule_line() ->
 		assert_float(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message("'%s' is wider than the rail" % word).is_less_equal(label.size.x)
 	assert_int(label.get_line_count()).is_equal(2)
 	assert_float(float(label.get_line_count() * label.get_line_height())).is_less_equal(label.size.y)
-	assert_float(rail.get_node("ServerRule").position.y).is_greater_equal(label.position.y + label.size.y)
+	var bg := (rail.get_node("Bg") as TextureRect).texture.get_image()
+	var gap_start := int(label.position.y + label.size.y)
+	var gap_end := int(rail.get_node("TargetCaption").position.y)
+	var rule_visible := false
+	for y in range(gap_start, gap_end):
+		if bg.get_pixel(40, y) == Palette.NAVY:
+			rule_visible = true
+	assert_bool(rule_visible).is_true()
 	assert_bool(label.get_global_rect().end.x <= rail.get_global_rect().end.x).is_true()
 	for label_node: Node in rail.find_children("*", "Label", true, false):
 		assert_str((label_node as Label).text).not_contains(String(level.rule).replace("_", " ").capitalize())

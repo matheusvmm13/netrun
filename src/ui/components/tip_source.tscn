@@ -1,12 +1,14 @@
 [gd_scene format=3 uid="uid://cm5eddxlmkbmc"]
 
-[ext_resource type="Script" path="res://src/ui/components/tip_source.gd" id="1_88gfs"]
+[ext_resource type="Script" uid="uid://hhp22mlrctqq" path="res://src/ui/components/tip_source.gd" id="1_88gfs"]
 
 [node name="TipSource" type="Control" unique_id=1670868457]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 2
 script = ExtResource("1_88gfs")
 
@@ -20,4 +22,4 @@ offset_top = -1.0
 offset_right = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
-theme_type_variation = &"BoxRingFocus"
+theme_type_variation = &"BoxRingGold"

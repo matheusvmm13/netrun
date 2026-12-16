@@ -101,16 +101,13 @@ func test_pay_scrape_moment_keeps_the_rail_and_the_prompt_consistent() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var pad := preview.get_node("Screen/SideRail/Actions") as ActionPad
-	var lit := 0
-	for pip in pad.get_node("RunPips").get_children():
-		lit += 1 if (pip as TextureRect).texture == ActionPad.PIP_RUN else 0
-	assert_int(lit).is_equal(2)
+	assert_str((pad.get_node("Run/Count") as Label).text).is_equal("2")
 	assert_str((preview.get_node("Prompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
 	assert_bool(pad.run_button.disabled).is_true()
 	assert_bool(pad.discard_button.disabled).is_true()
 	(preview.get_node("Screen") as GameplayScreen).end_pay_scrape()
 	assert_bool(pad.run_button.disabled).is_false()
-	assert_int(pad.get_node("RunPips").get_child_count()).is_equal(4)
+	assert_str((pad.get_node("Run/Count") as Label).text).is_equal("2")
 
 
 func test_databases_stand_on_the_shelf_with_a_contact_shadow() -> void:
@@ -134,7 +131,7 @@ func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> voi
 	card.rank_index = 12
 	card.suit_index = 3
 	var region := (card.get_node("Face") as TextureRect).texture as AtlasTexture
-	assert_vector(region.region.position).is_equal(Vector2(12 * 48, 3 * 68))
+	assert_vector(region.region.position).is_equal(Vector2(0, 3 * 68))
 	assert_bool(card.get_node("Shadow").visible).is_false()
 	card.kind = CardView.Kind.SPECIAL
 	card.special_index = 9
@@ -148,7 +145,7 @@ func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> voi
 	card.queue_free()
 
 
-func test_theme_uses_only_palette_colors_and_pixel_fonts() -> void:
+func test_theme_uses_only_palette_colors_and_native_type() -> void:
 	var theme := load(THEME) as Theme
 	assert_object(theme).is_not_null()
 	var palette := Palette.ALL
@@ -157,12 +154,15 @@ func test_theme_uses_only_palette_colors_and_pixel_fonts() -> void:
 			var c := theme.get_color(color_name, type_name)
 			assert_bool(palette.has(c)).override_failure_message("%s/%s is off palette" % [type_name, color_name]).is_true()
 	assert_str(String(theme.get_type_variation_base(&"ButtonLime"))).is_equal("Button")
-	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/galmuri9.ttf")
+	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/space_grotesk_bold.ttf")
+	assert_int((theme.default_font as FontFile).antialiasing).is_equal(TextServer.FONT_ANTIALIASING_GRAY)
+	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
+	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("integer")
 	assert_int(theme.default_font_size).is_equal(10)
 	assert_int(Palette.ALL.size()).is_equal(17)
 
 
-func test_a_guarded_database_is_the_same_rack_with_a_different_sprite_aura_and_seal() -> void:
+func test_a_guarded_database_is_the_same_cylinder_with_a_different_sprite_aura_and_seal() -> void:
 	var scene := load("res://src/ui/components/database_node.tscn") as PackedScene
 	var open := auto_free(scene.instantiate()) as DatabaseNode
 	var guarded := auto_free(scene.instantiate()) as DatabaseNode
@@ -199,21 +199,63 @@ func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_o
 	assert_bool((screen.get_node("NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
 
 
-func test_guarded_and_open_databases_share_the_same_base_art_per_tier() -> void:
-	for tier in range(1, 4):
-		var base := (DatabaseNode.TIERS[tier - 1] as Texture2D).get_image()
-		var guarded := (DatabaseNode.GUARDED_TIERS[tier - 1] as Texture2D).get_image()
-		assert_vector(guarded.get_size()).is_equal(base.get_size())
-		var recolored := 0
-		for y in base.get_height():
-			for x in base.get_width():
-				var a := base.get_pixel(x, y)
-				var b := guarded.get_pixel(x, y)
-				assert_float(b.a).override_failure_message("silhouette differs at %d,%d tier %d" % [x, y, tier]).is_equal(a.a)
-				if a != b:
-					recolored += 1
-					assert_bool(b in [Palette.TEAL, Palette.ROSE, Palette.FROST]).is_true()
-				elif a.a > 0.0:
-					assert_bool(a in [Palette.OLIVE, Palette.SOOT]).override_failure_message("unrecolored non-body pixel %s tier %d" % [a, tier]).is_true()
-		assert_int(recolored).is_greater(40)
-	assert_bool(DatabaseNode.TIERS[0].get_image().get_data() != DatabaseNode.TIERS[1].get_image().get_data()).is_true()
+func test_guarded_and_open_databases_share_the_same_silhouette() -> void:
+	var base := DatabaseNode.OPEN.get_image()
+	var guarded := DatabaseNode.GUARDED.get_image()
+	assert_vector(base.get_size()).is_equal(Vector2i(32, 31))
+	assert_vector(guarded.get_size()).is_equal(base.get_size())
+	var swap := {Palette.LIME: Palette.TEAL, Palette.SAGE: Palette.FROST, Palette.GOLD: Palette.ROSE}
+	for y in base.get_height():
+		for x in base.get_width():
+			var pixel := base.get_pixel(x, y)
+			assert_bool(guarded.get_pixel(x, y) == swap.get(pixel, pixel)).is_true()
+
+
+func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> void:
+	var card := auto_free(load("res://src/ui/components/card_view.tscn").instantiate()) as CardView
+	add_child(card)
+	var top := card.get_node("TopRank") as Label
+	var bottom := card.get_node("BottomRank") as Label
+	for small in [false, true]:
+		card.mini = small
+		card.kind = CardView.Kind.REGULAR
+		for suit in 4:
+			card.suit_index = suit
+			for rank in 13:
+				card.rank_index = rank
+				assert_str(top.text).is_equal("A 2 3 4 5 6 7 8 9 10 J Q K".split(" ")[rank])
+				assert_str(bottom.text).is_equal(top.text)
+				assert_bool(top.get_theme_color("font_color") == TooltipContent.SUIT_INK[suit]).is_true()
+		card.kind = CardView.Kind.SPECIAL
+		for i in CardCatalogue.SPECIALS.size():
+			card.special_index = i
+			assert_str(top.text).is_equal("9 Q 7 8 8 10 3 3 3 2".split(" ")[i])
+			assert_str(bottom.text).is_equal(top.text)
+		assert_float(absf(bottom.rotation - PI)).is_less(0.001)
+		card.kind = CardView.Kind.BACK
+		assert_bool(top.visible or bottom.visible).is_false()
+
+
+func test_existing_rails_have_no_extra_top_bar_or_score_meter() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
+	assert_object(screen.get_node_or_null("TopBar")).is_null()
+	assert_array(screen.find_children("*", "ProgressBar", true, false)).is_empty()
+	assert_str((screen.get_node("ScoreRail/ScoreValue") as Label).text).is_equal("240")
+	assert_str((screen.get_node("SideRail/Deck/Count") as Label).text).is_equal("27")
+
+
+func test_sidebar_action_labels_match_and_badges_have_room() -> void:
+	var pad := auto_free(load("res://src/ui/components/action_pad.tscn").instantiate()) as ActionPad
+	add_child(pad)
+	await get_tree().process_frame
+	for button: Button in [pad.run_button, pad.discard_button]:
+		var font_size := button.get_theme_font_size("font_size")
+		assert_int(font_size).is_equal(pad.run_button.get_theme_font_size("font_size"))
+		assert_int(font_size).is_greater_equal(10)
+		assert_vector(button.size).is_equal(Vector2(52, 26))
+		var badge := button.get_node("Count") as Label
+		assert_float(badge.position.x).is_greater_equal(4.0)
+		assert_float(badge.get_rect().end.x).is_less_equal(button.size.x - 4.0)
+		assert_float(badge.get_rect().end.y).is_less_equal(button.size.y - 2.0)
+		var title_width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		assert_float(title_width).is_less_equal(button.size.x - 8.0)

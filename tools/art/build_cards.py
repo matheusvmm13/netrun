@@ -2,12 +2,12 @@
 """Build the card art: faces, mini faces, backs, special cards and the mode sample sheet.
 
 Everything is drawn from the pixmap sources in art/sources and the palette, so every pixel is on the
-palette by construction. Regular cards (A to K, all four suits) carry rank and suit corner marks only:
+palette by construction. CardView draws ranks as native type, so regular cards share one face per suit:
 neutral stock, no center pips and no portraits. Special cards keep their fixed rank and suit corner marks
 and add one central emblem medallion (the existing 12x12 effect icon on a notched plate); the rarity is
 carried by the band color, the medallion rays and the top tab, never by color alone.
 
-Outputs (assets/cards/): cards_regular_48x68.png (13 x 4), cards_regular_mini_32x45.png (13 x 4),
+Outputs (assets/cards/): cards_regular_48x68.png (1 x 4), cards_regular_mini_32x45.png (1 x 4),
 cards_special_48x68.png (10 x 1), cards_special_mini_32x45.png, cards_backs_48x68.png, cards_modes_48x68.png,
 index.json. Suit rows: spades, hearts, diamonds, clubs.
 """
@@ -16,7 +16,7 @@ import sys
 from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import palette as pal  # noqa: E402
@@ -29,7 +29,6 @@ W, H = 48, 68
 MW, MH = 32, 45
 SUITS = ["spade", "heart", "diamond", "club"]
 RANKS = ["a", "2", "3", "4", "5", "6", "7", "8", "9", "10", "j", "q", "k"]
-RANK_PTS = {"a": 11, "j": 10, "q": 10, "k": 10}
 
 # The 10 catalogue cards (GDD 4.4): id, rank, suit, rarity, icon.
 SPECIALS = [
@@ -48,19 +47,17 @@ BAND = {"common": "sage", "uncommon": "teal", "rare": "crimson"}
 
 # Suit ink per display mode. hollow = outline only. club4 = lime fill with soot outline.
 MODES = {
-    "four_color": {"face": "bone", "ink": {"spade": "soot", "heart": "crimson", "diamond": "violet", "club": "olive"},
+    "four_color": {"face": "bone",
                    "glyph": {"spade": "soot", "heart": "crimson", "diamond": "violet", "club": "club4"}, "hollow": ()},
-    "classic": {"face": "bone", "ink": {"spade": "soot", "heart": "crimson", "diamond": "crimson", "club": "soot"},
+    "classic": {"face": "bone",
                 "glyph": {"spade": "soot", "heart": "crimson", "diamond": "crimson", "club": "soot"}, "hollow": ()},
-    "high_contrast": {"face": "frost", "ink": {s: "soot" for s in SUITS}, "glyph": {s: "soot" for s in SUITS},
+    "high_contrast": {"face": "frost", "glyph": {s: "soot" for s in SUITS},
                       "hollow": ("heart", "diamond")},
 }
 
 GLYPHS = {}
-GLYPHS.update(pixmap.load(ROOT / "art/sources/glyphs/ranks_7x9.pixmap"))
 GLYPHS.update(pixmap.load(ROOT / "art/sources/glyphs/suits_small.pixmap"))
 GLYPHS.update(pixmap.load(ROOT / "art/sources/icons/effects_12x12.pixmap"))
-M5X7 = ImageFont.truetype(str(ROOT / "assets/fonts/m5x7.ttf"), 16)
 
 
 def new(w, h):
@@ -84,16 +81,6 @@ def stamp(dst, src, x, y):
         for xx in range(src.width):
             if px[xx, yy][3]:
                 dst.putpixel((x + xx, y + yy), px[xx, yy])
-
-
-def tint(src, name):
-    out = new(*src.size)
-    sp = src.load()
-    for y in range(src.height):
-        for x in range(src.width):
-            if sp[x, y][3]:
-                out.putpixel((x, y), C[name])
-    return out
 
 
 def mask_of(im):
@@ -178,6 +165,11 @@ def suit_image(suit, n, mode):
 # ---------- card body ----------
 
 def shape_mask(w, h, notch):
+    # Stepped radii on the cards, straight bevels on the smaller emblem plates.
+    if w in (W, MW):
+        curve = (6, 4, 2, 2, 1, 1) if w == W else (4, 2, 1, 1)
+        return [[min(x, w - 1 - x) >= (curve[dy] if dy < len(curve) else 0) for x in range(w)]
+                for dy in (min(y, h - 1 - y) for y in range(h))]
     return [[min(x, w - 1 - x) + min(y, h - 1 - y) >= notch for x in range(w)] for y in range(h)]
 
 
@@ -227,29 +219,10 @@ def body(w, h, notch, face, band=None, band_px=2):
     return im
 
 
-def ranked(rank_key):
-    """Rank glyph image in soot (a mask) for 'a','2'..'10','j','q','k'."""
-    if rank_key == "10":
-        out = new(13, 9)
-        stamp(out, GLYPHS["rank_1"], 0, 0)
-        stamp(out, GLYPHS["rank_0"], 6, 0)
-        return out
-    return GLYPHS[f"rank_{rank_key}"]
-
-
-CORNER = (4, 4)
-RANK_H = 9
-SUIT_GAP = 1
-
-
-def corner_block(rank_key, suit, mode):
-    """Rank over suit, the mark printed in the top-left corner (17 px tall)."""
-    ink = MODES[mode]["ink"][suit]
-    rank = tint(ranked(rank_key), ink)
-    block = new(max(rank.width, 7), RANK_H + SUIT_GAP + 7)
-    stamp(block, rank, 0, 0)
-    stamp(block, suit_image(suit, 7, mode), 0, RANK_H + SUIT_GAP)
-    return block
+def corners(im, suit, mode, size, x, y):
+    mark = suit_image(suit, size, mode)
+    stamp(im, mark, x, y)
+    stamp(im, mark.rotate(180), im.width - x - size, im.height - y - size)
 
 
 def medallion(rarity, icon, size, notch, band_px):
@@ -287,13 +260,11 @@ def rays(im, rarity, x, y, size, length, notch):
             put(im, x + size - notch + 1 + k, y + size - notch + 1 + k, "soot")
 
 
-def card_face(rank_key, suit, mode="four_color", special=None):
+def card_face(suit, mode="four_color", special=None):
     cfg = MODES[mode]
     rarity = special[3] if special else None
     im = body(W, H, 2, cfg["face"], BAND.get(rarity))
-    block = corner_block(rank_key, suit, mode)
-    stamp(im, block, *CORNER)
-    stamp(im, block.rotate(180), W - CORNER[0] - block.width, H - CORNER[1] - block.height)
+    corners(im, suit, mode, 7, 5, 15)
     if special:
         size, notch = 28, 4
         x, y = (W - size) // 2, (H - size) // 2
@@ -306,24 +277,11 @@ def card_face(rank_key, suit, mode="four_color", special=None):
     return im
 
 
-def mini_corner(rank_key, suit, mode):
-    ink = MODES[mode]["ink"][suit]
-    block = new(12, 16)
-    d = ImageDraw.Draw(block)
-    d.fontmode = "1"
-    label = {"a": "A", "j": "J", "q": "Q", "k": "K"}.get(rank_key, rank_key)
-    d.text((0, 0), label, font=M5X7, fill=pal.RGB[ink] + (255,))
-    stamp(block, suit_image(suit, 5, mode), 0, 10)
-    return block
-
-
-def mini_face(rank_key, suit, mode="four_color", special=None):
+def mini_face(suit, mode="four_color", special=None):
     cfg = MODES[mode]
     rarity = special[3] if special else None
     im = body(MW, MH, 2, cfg["face"], BAND.get(rarity), band_px=1)
-    block = mini_corner(rank_key, suit, mode)
-    stamp(im, block, 3, 1)
-    stamp(im, block.rotate(180), MW - 3 - block.width, MH - 1 - block.height)
+    corners(im, suit, mode, 5, 4, 11)
     if special:
         size, notch = 18, 3
         x, y = (MW - size) // 2, (MH - size) // 2
@@ -375,22 +333,20 @@ def save(im, name):
 
 
 def main():
-    regular = [card_face(r, s) for s in SUITS for r in RANKS]
-    mini = [mini_face(r, s) for s in SUITS for r in RANKS]
-    save(sheet(regular, 13, W, H), "cards_regular_48x68.png")
-    save(sheet(mini, 13, MW, MH), "cards_regular_mini_32x45.png")
-    special = [card_face(r, s, special=sp) for (_, r, s, *_), sp in zip(SPECIALS, SPECIALS)]
-    special_mini = [mini_face(r, s, special=sp) for (_, r, s, *_), sp in zip(SPECIALS, SPECIALS)]
+    save(sheet([card_face(s) for s in SUITS], 1, W, H), "cards_regular_48x68.png")
+    save(sheet([mini_face(s) for s in SUITS], 1, MW, MH), "cards_regular_mini_32x45.png")
+    special = [card_face(sp[2], special=sp) for sp in SPECIALS]
+    special_mini = [mini_face(sp[2], special=sp) for sp in SPECIALS]
     save(sheet(special, 10, W, H), "cards_special_48x68.png")
     save(sheet(special_mini, 10, MW, MH), "cards_special_mini_32x45.png")
     save(sheet([card_back()], 1, W, H), "cards_backs_48x68.png")
     samples = [("a", "spade", None), ("7", "heart", None), ("10", "diamond", None), ("k", "club", None),
                ("3", "club", SPECIALS[7]), ("3", "diamond", SPECIALS[8]), ("2", "club", SPECIALS[9])]
-    modes = [card_face(r, s, m, sp) for m in MODES for r, s, sp in samples]
+    modes = [card_face(s, m, sp) for m in MODES for _, s, sp in samples]
     save(sheet(modes, len(samples), W, H), "cards_modes_48x68.png")
     index = {
-        "regular": {"file": "cards_regular_48x68.png", "cell": [W, H], "cols": 13, "ranks": RANKS, "suits": SUITS},
-        "regular_mini": {"file": "cards_regular_mini_32x45.png", "cell": [MW, MH], "cols": 13},
+        "regular": {"file": "cards_regular_48x68.png", "cell": [W, H], "cols": 1, "ranks": RANKS, "suits": SUITS},
+        "regular_mini": {"file": "cards_regular_mini_32x45.png", "cell": [MW, MH], "cols": 1},
         "special": {"file": "cards_special_48x68.png", "cell": [W, H], "cols": 10, "ids": [s[0] for s in SPECIALS]},
         "special_mini": {"file": "cards_special_mini_32x45.png", "cell": [MW, MH], "cols": 10},
         "back": {"file": "cards_backs_48x68.png", "cell": [W, H]},

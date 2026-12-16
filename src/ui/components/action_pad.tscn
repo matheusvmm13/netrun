@@ -11,40 +11,46 @@ offset_bottom = 60.0
 script = ExtResource("1_33vsb")
 
 [node name="Run" type="Button" parent="." unique_id=2004999538]
-custom_minimum_size = Vector2(48, 18)
+custom_minimum_size = Vector2(52, 26)
 layout_mode = 0
-offset_left = 5.0
-offset_right = 53.0
-offset_bottom = 18.0
+offset_left = 3.0
+offset_right = 55.0
+offset_bottom = 26.0
 theme_type_variation = &"ButtonRun"
-text = "RUN"
+text = "Run"
+
+[node name="Count" type="Label" parent="Run" unique_id=848930363]
+texture_filter = 2
+layout_mode = 0
+offset_left = 26.0
+offset_top = 11.0
+offset_right = 38.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.54901963, 0.77254903, 0.30980393, 1)
+theme_override_font_sizes/font_size = 10
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Discard" type="Button" parent="." unique_id=1894043123]
-custom_minimum_size = Vector2(48, 18)
+custom_minimum_size = Vector2(52, 26)
 layout_mode = 0
-offset_left = 5.0
+offset_left = 3.0
 offset_top = 32.0
-offset_right = 53.0
-offset_bottom = 50.0
+offset_right = 55.0
+offset_bottom = 58.0
 theme_type_variation = &"ButtonDiscard"
-text = "DISCARD"
+text = "Discard"
 
-[node name="RunPips" type="HBoxContainer" parent="." unique_id=284598769]
+[node name="Count" type="Label" parent="Discard" unique_id=1324453846]
+texture_filter = 2
 layout_mode = 0
-offset_left = 5.0
-offset_top = 22.0
-offset_right = 53.0
-offset_bottom = 27.0
-mouse_filter = 2
-theme_override_constants/separation = 1
-alignment = 1
-
-[node name="DiscardPips" type="HBoxContainer" parent="." unique_id=606266885]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 54.0
-offset_right = 53.0
-offset_bottom = 59.0
-mouse_filter = 2
-theme_override_constants/separation = 1
-alignment = 1
+offset_left = 26.0
+offset_top = 11.0
+offset_right = 38.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 10
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1

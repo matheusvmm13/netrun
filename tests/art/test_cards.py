@@ -29,20 +29,32 @@ class RegularCards(unittest.TestCase):
         large = Image.open(CARDS / "cards_regular_48x68.png").convert("RGBA")
         mini = Image.open(CARDS / "cards_regular_mini_32x45.png").convert("RGBA")
         for row in range(4):
-            for col in range(13):
-                face = cell(large, col, row, W, H)
-                self.assertEqual(count_not(face, (4, 22, 44, 46), BONE), 0, f"center not blank at {col},{row}")
-                self.assertEqual(count_not(face, (18, 4, 36, 22), BONE), 0, f"top band not blank at {col},{row}")
-                self.assertGreater(count_not(face, (4, 4, 18, 22), BONE), 25, f"top-left mark missing at {col},{row}")
-                self.assertGreater(count_not(face, (30, 46, 44, 64), BONE), 25, f"bottom-right mark missing at {col},{row}")
-                small = cell(mini, col, row, MW, MH)
-                self.assertEqual(count_not(small, (3, 17, 29, 29), BONE), 0, f"mini center not blank at {col},{row}")
-                self.assertGreater(count_not(small, (3, 1, 13, 16), BONE), 10, f"mini corner mark missing at {col},{row}")
+            face = cell(large, 0, row, W, H)
+            self.assertEqual(count_not(face, (4, 22, 44, 46), BONE), 0)
+            self.assertEqual(count_not(face, (5, 4, 36, 15), BONE), 0, "rank must not be baked in")
+            self.assertGreaterEqual(count_not(face, (5, 15, 12, 22), BONE), 25)
+            self.assertGreaterEqual(count_not(face, (36, 46, 43, 53), BONE), 25)
+            small = cell(mini, 0, row, MW, MH)
+            self.assertEqual(count_not(small, (3, 17, 29, 29), BONE), 0)
+            self.assertGreater(count_not(small, (4, 11, 9, 16), BONE), 10)
 
-    def test_regular_faces_differ_by_rank_and_suit(self):
+    def test_regular_faces_are_shared_by_suit(self):
         large = Image.open(CARDS / "cards_regular_48x68.png").convert("RGBA")
-        faces = {cell(large, c, r, W, H).tobytes() for r in range(4) for c in range(13)}
-        self.assertEqual(len(faces), 52)
+        self.assertEqual(large.size, (W, 4 * H))
+        self.assertEqual(len({cell(large, 0, r, W, H).tobytes() for r in range(4)}), 4)
+
+    def test_rounded_silhouette_is_transparent_at_all_four_corners(self):
+        for kind in ("regular", "special"):
+            for w, h, prefix, curve in ((W, H, "", [6, 4, 2, 2, 1, 1]), (MW, MH, "mini_", [4, 2, 1, 1])):
+                sheet = Image.open(CARDS / f"cards_{kind}_{prefix}{w}x{h}.png")
+                for row in range(sheet.height // h):
+                    for col in range(sheet.width // w):
+                        face = cell(sheet, col, row, w, h)
+                        for y, inset in enumerate(curve):
+                            for yy in (y, h-1-y):
+                                for x in range(inset + 1):
+                                    for xx in (x, w-1-x):
+                                        self.assertEqual(face.getpixel((xx, yy))[3], 0 if x < inset else 255)
 
 
 class SpecialCards(unittest.TestCase):
@@ -52,8 +64,8 @@ class SpecialCards(unittest.TestCase):
         for col in range(10):
             face = cell(large, col, 0, W, H)
             self.assertGreater(count_not(face, (10, 20, 38, 48), BONE), 400, f"emblem missing on special {col}")
-            self.assertGreater(count_not(face, (4, 4, 18, 22), BONE), 25)
-            self.assertGreater(count_not(face, (30, 46, 44, 64), BONE), 25)
+            self.assertGreaterEqual(count_not(face, (5, 15, 12, 22), BONE), 25)
+            self.assertGreaterEqual(count_not(face, (36, 46, 43, 53), BONE), 25)
             small = cell(mini, col, 0, MW, MH)
             self.assertGreater(count_not(small, (7, 14, 25, 32), BONE), 150, f"mini emblem missing on special {col}")
 

@@ -1,22 +1,29 @@
 class_name HandPreview
 extends RefCounted
-## What the score rail shows for the selected cards: the engine's own preview against one target (hand name, Points and
-## Mult after the target's ICE, and the Hand Score they make). It is a read-only view of the engine; the rail itself
-## shows only the name, Points and Mult.
+## Freeze the engine's options when committing the sample. Row numbers in the prompt
+## refer to the original ICE order, whereas PreviewBuilder takes ICE identifiers.
+
+var combo := "No hand"
+var _options: Dictionary
+var _ice_uids: Array[int] = []
 
 
-static func build(job: JobState, target: TargetNode, cards: Array) -> Dictionary:
+func _init(job: JobState, target: TargetNode, cards: Array) -> void:
 	if cards.is_empty() or cards.size() > LevelTable.MAX_PLAY_CARDS:
-		return {"valid": false}
-	var comp: RunComputation = PreviewBuilder.build_for_cards(job, target, cards)["computation"]
-	return {
-		"valid": true,
-		"combo": Combos.combo_name(comp.combo),
-		"points": comp.points,
-		"mult": comp.mult,
-		"hand_score": comp.hand_score,
-	}
+		return
+	_options = PreviewBuilder.build_for_cards(job, target, cards)
+	var computation: RunComputation = _options["computation"]
+	combo = Combos.combo_name(computation.combo)
+	for ice in target.ice:
+		_ice_uids.append(ice.uid)
 
 
-static func mult_text(mult: float) -> String:
-	return str(int(mult)) if is_equal_approx(mult, floorf(mult)) else "%.1f" % mult
+func settlement(paid_rows: Array[int] = []) -> Settlement:
+	if _options.is_empty():
+		return null
+	var paid_uids: Array[int] = []
+	for row in paid_rows:
+		if row < 0 or row >= _ice_uids.size():
+			return null
+		paid_uids.append(_ice_uids[row])
+	return PreviewBuilder.option_for(_options, paid_uids).get("settlement")

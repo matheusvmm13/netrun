@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Art for the "inside the PC" gameplay layout: the perspective room, the server face behind it, the Database protection aura and protected Database sprites, the small RAM pips and Daemon chips,
-the target plate and the shield icon. Everything is drawn from palette names, so every pixel is on the palette.
-
-Outputs: assets/bg/bg_in_pc_room_480x270.png, assets/bg/bg_server_face_168x100_2f.png (2 frames side by side),
-assets/nodes/node_database_aura_54x44_2f.png (2 frames), assets/nodes/node_database_t*_ice_40x30.png, assets/ui/icons/ui_ram_pip_*_5x5.png, assets/daemons/daemon_chip_*_16x16.png, assets/ui/frames/ui_target_plate_80x38.png,
-assets/ui/icons/ui_icon_shield_9x9.png, plus the polish pass: assets/bg/bg_in_pc_shelf_248x21.png, assets/nodes/node_database_shadow_46x4.png,
-assets/ui/icons/ui_pip_{lime,amber}_5x5.png, assets/ui/frames/ui_rail_{left_88x270,right_56x270}.png, ui_card_slot_48x68.png, ui_card_cast_50x72.png and ui_scrim_336x134.png.
-"""
+"""In-PC room, protection, rails and card shadows. The deck and Database base are original Midnight Exchange sprites."""
 import sys
 from pathlib import Path
 
@@ -14,7 +7,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import palette as pal  # noqa: E402
-from build_cards import new, put, rect  # noqa: E402
+from build_cards import new, put, rect, shape_mask  # noqa: E402
 
 ROOT = pal.ROOT
 C = pal.RGBA
@@ -241,18 +234,14 @@ def aura():
     save(sheet, "assets/nodes/node_database_aura_54x44_2f.png")
 
 
-def protected_databases():
-    """The same Database sprites, recolored (teal screens, rose lamps, frost rims) for a Database guarded by ICE."""
-    swap = {pal.RGB["lime"]: pal.RGB["teal"], pal.RGB["gold"]: pal.RGB["rose"], pal.RGB["sage"]: pal.RGB["frost"]}
-    for tier in (1, 2, 3):
-        im = Image.open(ROOT / f"assets/nodes/node_database_t{tier}_40x30.png").convert("RGBA")
-        px = im.load()
-        for y in range(im.height):
-            for x in range(im.width):
-                r, g, b, a = px[x, y]
-                if a and (r, g, b) in swap:
-                    px[x, y] = swap[(r, g, b)] + (255,)
-        save(im, f"assets/nodes/node_database_t{tier}_ice_40x30.png")
+def protected_database():
+    im = Image.open(ROOT / "assets/nodes/node_database_32x31.png").convert("RGBA")
+    swap = {C["lime"]: C["teal"], C["gold"]: C["rose"], C["sage"]: C["frost"]}
+    for y in range(im.height):
+        for x in range(im.width):
+            pixel = im.getpixel((x, y))
+            im.putpixel((x, y), swap.get(pixel, pixel))
+    save(im, "assets/nodes/node_database_ice_32x31.png")
 
 
 def ram_pips():
@@ -266,6 +255,11 @@ def ram_pips():
                 else:
                     put(im, x, y, "umber" if fill is None else fill)
         save(im, f"assets/ui/icons/ui_ram_pip_{name}_5x5.png")
+    for name, rim in (("common", "sage"), ("uncommon", "teal"), ("empty", "navy")):
+        im = new(22, 22)
+        cut(im, 0, 0, 22, 22, rim, 3)
+        cut(im, 1, 1, 20, 20, "soot" if name == "empty" else "violet", 2)
+        save(im, f"assets/ui/frames/ui_slot_{name}_22x22.png")
 
 
 def small_daemons():
@@ -279,24 +273,10 @@ def small_daemons():
         save(out, f"assets/daemons/daemon_chip_{letter}_16x16.png")
 
 
-def target_plate():
-    im = new(80, 38)
-    pts = [(9, 0), (70, 0), (79, 9), (79, 28), (70, 37), (9, 37), (0, 28), (0, 9)]
-    poly(im, pts, "soot")
-    inner = [(10, 1), (69, 1), (78, 10), (78, 27), (69, 36), (10, 36), (1, 27), (1, 10)]
-    poly(im, inner, "crimson")
-    # lit upper-left rim, shaded lower-right rim
-    line(im, (10, 1), (69, 1), "rose")
-    line(im, (10, 1), (1, 10), "rose")
-    line(im, (1, 10), (1, 27), "rose")
-    line(im, (78, 10), (78, 27), "magenta")
-    line(im, (78, 27), (69, 36), "magenta")
-    line(im, (10, 36), (69, 36), "magenta")
-    line(im, (1, 27), (10, 36), "magenta")
-    # facet seams from the corners
-    for a, b, name in (((10, 1), (16, 7), "rose"), ((69, 1), (63, 7), "rose"), ((10, 36), (16, 30), "magenta"), ((69, 36), (63, 30), "magenta")):
-        line(im, a, b, name)
-    save(im, "assets/ui/frames/ui_target_plate_80x38.png")
+def cut(im, x, y, w, h, color, notch=2):
+    for row in range(h):
+        inset = max(0, notch - min(row, h - row - 1))
+        rect(im, x + inset, y + row, w - 2 * inset, 1, color)
 
 
 def shield():
@@ -320,47 +300,90 @@ def shield():
     save(im, "assets/ui/icons/ui_icon_shield_9x9.png")
 
 
-def pips():
-    for name, fill in (("lime", "lime"), ("amber", "amber")):
-        im = new(5, 5)
-        for x in range(5):
-            for y in range(5):
-                edge = x in (0, 4) or y in (0, 4)
-                put(im, x, y, "soot" if edge else fill)
-        save(im, f"assets/ui/icons/ui_pip_{name}_5x5.png")
+def actions():
+    # Compact version of the wide buttons: same cut, lip, shadow, icon and inset count.
+    for name, face, rim, shadow in (("run", "lime", "bone", "olive"), ("discard", "amber", "gold", "umber")):
+        sheet = new(52, 4 * 26)
+        for state in range(4):  # normal, hover, pressed, disabled
+            color = [face, rim, face, "slate"][state]
+            y = state * 26
+            cut(sheet, 0, y, 52, 26, shadow if state != 3 else "navy", 4)
+            cut(sheet, 0, y, 52, 26 if state == 2 else 24, color, 3)
+            rect(sheet, 3, y, 46, 1, [rim, "frost", shadow, "sage"][state])
+            # Center icon and count together, leaving the full width above for the action.
+            cut(sheet, 12, y + 12, 28, 11, "soot")
+            ink = face if name == "run" else rim
+            if name == "run":
+                for x in (16, 20):
+                    poly(sheet, [(x, y+14), (x+1, y+14), (x+4, y+17), (x+1, y+20),
+                                 (x, y+20), (x+3, y+17)], ink)
+            else:
+                rect(sheet, 17, y+15, 7, 1, ink)
+                rect(sheet, 19, y+14, 3, 1, ink)
+                rect(sheet, 18, y+17, 5, 4, ink)
+                for x in (19, 21):
+                    rect(sheet, x, y+17, 1, 3, "soot")
+        save(sheet, f"assets/ui/buttons/ui_{name}_52x26_4f.png")
 
 
 def rails():
     left = new(88, 270)
-    rect(left, 0, 0, 88, 270, "umber")
     right = new(56, 270)
-    rect(right, 0, 0, 56, 270, "umber")
-    for im, edge in ((left, 86), (right, 0)):
-        w = im.width
-        if edge == 0:
-            rect(im, 0, 0, 1, 270, "black")
-            rect(im, 1, 0, 1, 270, "olive")
-        else:
-            rect(im, edge - 1, 0, 1, 270, "olive")
-            rect(im, edge, 0, 2, 270, "black")
-        rect(im, 0, 0, w, 1, "black")
-        rect(im, 0, 269, w, 1, "black")
-        for x in range(w):
-            put(im, x, 1, "soot" if x % 2 else "umber")
-            put(im, x, 268, "soot" if x % 2 else "umber")
-        far = 0 if edge != 0 else w - 1
-        rect(im, far, 0, 1, 270, "soot")
-        for rx in (far + (3 if far == 0 else -3), edge + (-5 if edge else 5)):
-            for ry in (5, 264):
-                put(im, rx, ry, "slate")
-    rect(left, 0, 0, 1, 270, "soot")
-    rect(left, 12, 224, 64, 30, "soot")
-    rect(left, 12, 224, 64, 1, "black")
-    rect(left, 12, 253, 64, 1, "olive")
-    for x in range(16, 74, 5):
-        rect(left, x, 228, 2, 22, "navy")
+    for im, rules in ((left, (41, 96, 129, 188)), (right, (23, 118, 187))):
+        width = im.width
+        rect(im, 0, 0, width, 270, "black")
+        cut(im, 0, 0, width - 1, 270, "soot", 7)
+        for y in range(270):
+            inset = max(0, 7 - min(y, 269-y), min(4, 35 - abs(225-y)))
+            x = width - 2 - inset
+            rect(im, x, y, width-x, 1, "black")
+            put(im, x, y, "slate")
+        for y in rules:
+            rect(im, 7, y, width-16, 1, "navy")
+            for x in (6, width-10):
+                rect(im, x, y-1, 2, 3, "slate")
+    right = right.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    for x in range(12, 72, 5):
+        rect(left, x, 222, 2, 22, "navy")
+    plate = new(64, 16)
+    cut(plate, 0, 0, 64, 16, "slate")
+    cut(plate, 1, 1, 62, 14, "soot", 1)
+    save(plate, "assets/ui/frames/ui_database_plate_64x16.png")
     save(left, "assets/ui/frames/ui_rail_left_88x270.png")
     save(right, "assets/ui/frames/ui_rail_right_56x270.png")
+
+
+def hand_plates():
+    # These are separate StyleBoxTexture faces, not part of the static score rail.
+    solid = new(80, 46)
+    cut(solid, 2, 7, 76, 32, "navy", 4)
+    save(solid, "assets/ui/frames/ui_hand_solid_80x46.png")
+
+    strong = new(80, 46)
+    cut(strong, 1, 4, 78, 38, "teal", 5)
+    cut(strong, 3, 5, 74, 36, "navy", 4)
+    cut(strong, 4, 6, 72, 34, "teal", 3)
+    for x, y in ((8, 4), (50, 41)):
+        rect(strong, x, y, 22, 1, "frost")
+    save(strong, "assets/ui/frames/ui_hand_strong_80x46.png")
+
+    # A stepped halo and glints give a bright hit without additive light or partial alpha.
+    critical = new(80, 46)
+    for y in range(46):
+        for x in range(80):
+            dx, dy = min(x, 79-x), min(y, 45-y)
+            if (x + y) % 2 == 0 and dx + dy > 5:
+                put(critical, x, y, "rose" if min(dx, dy) > 0 else "magenta")
+    for inset, color in enumerate(("crimson", "amber", "gold", "bone", "gold"), 2):
+        cut(critical, inset, inset, 80 - 2*inset, 46 - 2*inset, color, 8 - inset)
+    for x, y in ((10, 5), (69, 40)):
+        rect(critical, x - 5, y, 11, 1, "frost")
+        rect(critical, x, y - 4, 1, 9, "frost")
+        rect(critical, x - 1, y - 1, 3, 3, "frost")
+    for x in (0, 1, 2):
+        line(critical, (55 + 4*x, 8), (58 + 4*x, 5), "amber")
+        line(critical, (21 - 4*x, 40), (24 - 4*x, 37), "amber")
+    save(critical, "assets/ui/frames/ui_hand_critical_80x46.png")
 
 
 def scrim():
@@ -395,11 +418,23 @@ def card_slot():
     save(im, "assets/ui/frames/ui_card_slot_48x68.png")
 
 
+def selection():
+    # The teal lip follows the card contour and extends into a pointer below each pick.
+    im = new(50, 76)
+    for y, row in enumerate(shape_mask(48, 68, 2)):
+        for x, inside in enumerate(row):
+            if inside:
+                rect(im, x, y, 3, 4, "teal")
+    poly(im, [(17, 70), (22, 75), (27, 75), (32, 70)], "teal")
+    rect(im, 7, 70, 36, 1, "frost")
+    save(im, "assets/ui/frames/ui_selected_50x76.png")
+
+
 def card_cast():
     im = new(50, 72)
     for y in range(3, 72):
         for x in range(2, 50):
-            if y < 68 and x < 49:
+            if y < 68 and x < 49 or min(49 - x, x - 2) + min(y - 3, 71 - y) < 6:
                 continue
             if y == 68 or x == 49:
                 put(im, x, y, "black")
@@ -426,14 +461,15 @@ if __name__ == "__main__":
     shelf()
     face()
     aura()
-    protected_databases()
+    protected_database()
     ram_pips()
     small_daemons()
-    target_plate()
     shield()
-    pips()
+    actions()
     rails()
+    hand_plates()
     card_slot()
+    selection()
     scrim()
     card_cast()
     database_shadow()

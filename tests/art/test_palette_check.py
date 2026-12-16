@@ -1,10 +1,12 @@
 """Tests for tools/art/palette_check.py: the palette gate must fail on any off-palette pixel."""
+import json
 import struct
 import sys
 import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -12,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import palette as pal  # noqa: E402
 import palette_check as pc  # noqa: E402
+from validate_previews import verify  # noqa: E402
 
 LIME = pal.RGB["lime"]
 SOOT = pal.RGB["soot"]
@@ -82,6 +85,29 @@ class PaletteCheckTest(unittest.TestCase):
 
     def test_repository_art_is_on_palette(self):
         self.assertEqual(pc.main([]), 0)
+
+    def test_only_exact_measured_edges_can_blend_in_a_preview(self):
+        path = self.tmp / "sample_480x270.png"
+        art = Image.new("RGBA", (2, 1), SOOT + (255,))
+        color, black, white = art.copy(), art.copy(), art.copy()
+        blended = tuple((a + b) // 2 for a, b in zip(SOOT, LIME)) + (255,)
+        color.putpixel((0, 0), blended)
+        black.putpixel((0, 0), tuple(c // 2 for c in SOOT) + (255,))
+        white.putpixel((0, 0), tuple(c // 2 + 128 for c in SOOT) + (255,))
+        manifest = self.tmp / "glyph_edges.json"
+        manifest.write_text(json.dumps({path.name: verify(color, art, black, white)}))
+        color.save(path)
+        self.assertTrue(pc.check_png(path), "no exception for a matching name outside style-bible")
+        with patch.object(pc, "PREVIEWS", self.tmp), patch.object(pc, "EDGE_MANIFEST", manifest):
+            self.assertEqual(pc.check_png(path), [])
+            color.putpixel((1, 0), blended)
+            color.save(path)
+            self.assertTrue(pc.check_png(path, fix=True))
+            with self.assertRaisesRegex(ValueError, "outside a glyph edge"):
+                verify(color, art, black, white)
+            art.putpixel((0, 0), blended)
+            with self.assertRaisesRegex(ValueError, "off-palette art"):
+                verify(color, art, black, white)
 
     def test_palette_files_match_generated_palette_gd(self):
         self.assertEqual(pc.check_palette_files(), [])

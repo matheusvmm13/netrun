@@ -206,22 +206,30 @@ func test_run_and_discard_follow_the_selection() -> void:
 	assert_bool(pad.run_button.disabled).is_false()
 
 
-func test_run_and_discard_show_what_is_left_as_pips() -> void:
+func test_action_badges_follow_remaining_uses() -> void:
 	var screen := await _open()
 	var pad := screen.get_node("SideRail/Actions") as ActionPad
-	assert_array(_pip_textures(pad, "RunPips")).is_equal([ActionPad.PIP_RUN, ActionPad.PIP_RUN, ActionPad.PIP_RUN, ActionPad.PIP_SPENT])
-	assert_array(_pip_textures(pad, "DiscardPips")).is_equal([ActionPad.PIP_DISCARD, ActionPad.PIP_SPENT])
-	pad.set_state(1, 20, 0, 20, 0)
-	assert_int(pad.get_node("RunPips").get_child_count()).is_equal(ActionPad.MAX_PIPS)
-	assert_int(pad.get_node("DiscardPips").get_child_count()).is_equal(0)
+	var runs := pad.get_node("Run/Count") as Label
+	var discards := pad.get_node("Discard/Count") as Label
+	assert_str(runs.text).is_equal("3")
+	assert_str(discards.text).is_equal("1")
+	pad.set_state(1, 1, 0)
+	assert_str(runs.text).is_equal("1")
+	assert_str(discards.text).is_equal("0")
 	assert_bool(pad.discard_button.disabled).is_true()
 
 
-func _pip_textures(pad: ActionPad, row: String) -> Array:
-	var out: Array = []
-	for pip in pad.get_node(row).get_children():
-		out.append((pip as TextureRect).texture)
-	return out
+func test_selected_frames_and_empty_slots_track_the_two_rows() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	board.set_selection([1, 3] as Array[int])
+	for card in board.cards():
+		assert_bool((card.get_node("Selection") as Control).visible).is_equal(board.is_selected(card))
+	for i in HandBoard.MAX_SELECTED:
+		var slot := board.get_node("Slots").get_child(i) as Control
+		assert_bool(slot.visible).is_equal(i >= 2)
+		if i < 2:
+			assert_float(board.rest_position(board.selected_cards()[i]).x).is_equal(slot.position.x)
 
 
 func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
@@ -253,13 +261,13 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 func test_the_rail_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("Flush")
-	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("85")
-	assert_str(_rail_text(screen, "Hand/MultValue")).is_equal("4")
+	var label := screen.get_node("ScoreRail/Hand/HandName") as Label
+	assert_str(label.theme_type_variation).is_equal("HandSolid")
 	_click(_tip(screen, 7))
+	assert_str(label.theme_type_variation).is_equal("HandWeak")
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("High Card")
 	(screen.get_node("Board") as HandBoard).clear_selection()
 	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("No hand")
-	assert_str(_rail_text(screen, "Hand/PointsValue")).is_equal("0")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:

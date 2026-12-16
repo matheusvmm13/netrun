@@ -1,11 +1,12 @@
 @tool
 class_name PayScrapePrompt
 extends Control
-## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x92 over the selected target.
+## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x104 over the selected target.
 ## It slides down 12 px with a 2 px overshoot (AnimationPlayer "open"); PAY NOTHING owns the default focus.
 
 signal pay_confirmed(paid_rows: Array[int])
 signal pay_nothing
+signal choice_changed
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _net: Label = $Slide/NetValue
@@ -18,6 +19,8 @@ signal pay_nothing
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	for row in _rows:
+		row.toggled.connect(func(_pressed: bool): choice_changed.emit())
 	_pay.pressed.connect(func(): pay_confirmed.emit(paid_rows()))
 	_skip.pressed.connect(pay_nothing.emit)
 	open()
@@ -40,8 +43,7 @@ func paid_rows() -> Array[int]:
 	return rows
 
 
-func roll_net_score(to_value: int, seconds := 0.25) -> Tween:
-	var from := int(_net.text)
-	var tween := create_tween()
-	tween.tween_method(func(v: float): _net.text = str(int(v)), float(from), float(to_value), seconds)
-	return tween
+func show_option(outcome: Settlement) -> void:
+	_pay.disabled = outcome == null
+	_net.text = str(outcome.net) if outcome != null else "—"
+	$Slide/Breach.text = "BREACH +%d" % outcome.main_gain if outcome != null and outcome.breach else "NO BREACH"

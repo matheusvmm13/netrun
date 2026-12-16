@@ -1,64 +1,78 @@
 extends SceneTree
-## Renders a scene to a PNG at its native pixel size (no window scaling), for the art previews.
-## usage: xvfb-run -a godot --path . --rendering-driver opengl3 -s tools/art/render_scene.gd -- \
-##        res://art_preview/ui_kit.tscn art/style-bible/ui_kit_480x270.png 480x270 [scale] [--focus=NodePath] [--hover=NodePath]
-## --focus gives keyboard focus to a node of the scene and --hover moves the mouse over the visible part of it, so tooltips can be rendered.
-## The scene renders into a SubViewport of exactly the requested size. The output is RGBA8; an optional integer scale (nearest neighbour) writes a second file `<name>_<scale>x.png`.
+## Render real canvas_items frames, never nearest-upscale an already rasterized font.
+## Usage: -s tools/art/render_scene.gd -- scene.tscn output.png 480x270 3 [--focus=...] [--hover=...] [--score=...]
 
 
 func _initialize() -> void:
-	var args: Array[String] = []
-	var focus_path := ""
-	var hover_path := ""
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--focus="):
-			focus_path = arg.substr(8)
-		elif arg.begins_with("--hover="):
-			hover_path = arg.substr(8)
-		else:
-			args.append(arg)
-	if args.size() < 3:
-		push_error("usage: render_scene.gd -- <scene> <out.png> <WxH> [scale]")
+	var args := OS.get_cmdline_user_args()
+	if args.size() < 4:
+		push_error("Expected scene, output, logical size and integer scale")
 		quit(2)
 		return
 	var dims := args[2].split("x")
-	var size := Vector2i(int(dims[0]), int(dims[1]))
-	RenderingServer.set_default_clear_color(Palette.BLACK)
-	var port := SubViewport.new()
-	port.size = size
-	port.disable_3d = true
-	port.snap_2d_transforms_to_pixel = true
-	port.snap_2d_vertices_to_pixel = true
-	port.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(port)
+	var logical := Vector2i(int(dims[0]), int(dims[1]))
 	var packed := load(args[0]) as PackedScene
 	if packed == null:
-		push_error("cannot load " + args[0])
 		quit(3)
 		return
-	var scene := packed.instantiate()
-	port.add_child(scene)
-	await create_timer(0.4).timeout
-	if focus_path != "":
-		(scene.get_node(focus_path) as Control).grab_focus()
-	if hover_path != "":
-		var target := scene.get_node(hover_path) as Control
-		var motion := InputEventMouseMotion.new()
-		motion.position = target.get_global_rect().intersection(Rect2(Vector2.ZERO, Vector2(size))).get_center()
-		motion.global_position = motion.position
-		port.push_input(motion)
-	await create_timer(0.4).timeout
-	for i in 3:
+	RenderingServer.set_default_clear_color(Palette.BLACK)
+	root.content_scale_size = logical
+	root.position = Vector2i.ZERO
+	var scale := int(args[3])
+	var sizes := [1, scale] if scale > 1 else [1]
+	await process_frame
+	await process_frame
+	for k: int in sizes:
+		root.size = logical * k
+		var scene := packed.instantiate()
+		root.add_child(scene)
+		for arg in args.slice(4):
+			if arg.begins_with("--score="):
+				var screen := scene as GameplayScreen
+				var level: LevelState = screen.sample["level"]
+				level.score = arg.trim_prefix("--score=").to_int()
+				(screen.get_node("ScoreRail") as ScoreRail).set_level(level.main.node_name, level.target_score, level.score)
+				screen.preview_scrape()
+		await create_timer(0.4).timeout
+		# The Xvfb cursor must not accidentally hover a card on resize.
+		root.warp_mouse(Vector2(2, 2))
 		await process_frame
-	var img := port.get_texture().get_image()
-	img.convert(Image.FORMAT_RGBA8)
-	DirAccess.make_dir_recursive_absolute(args[1].get_base_dir())
-	img.save_png(args[1])
-	if args.size() > 3:
-		var k := int(args[3])
-		var big := img.duplicate() as Image
-		big.resize(size.x * k, size.y * k, Image.INTERPOLATE_NEAREST)
-		big.save_png(args[1].get_basename() + "_%dx.png" % k)
-	print("rendered %s -> %s (%dx%d)" % [args[0], args[1], size.x, size.y])
+		await process_frame
+		for arg in args.slice(4):
+			if arg.begins_with("--focus="):
+				(scene.get_node(arg.substr(8)) as Control).grab_focus()
+			elif arg.begins_with("--hover="):
+				var target := scene.get_node(arg.substr(8)) as Control
+				root.warp_mouse(target.get_global_rect().intersection(Rect2(Vector2.ZERO, Vector2(logical))).get_center())
+		await create_timer(0.2).timeout
+		for sprite in scene.find_children("*", "AnimatedSprite2D", true, false):
+			sprite.stop()
+		# Black/white ink measures actual glyph coverage. Transparent ink leaves all
+		# art, button plates and rich-text backgrounds in place.
+		for pass_name: String in ["color", "art", "black", "white"]:
+			if pass_name != "color":
+				_set_ink(scene, {"art": Color.TRANSPARENT, "black": Color.BLACK, "white": Color.WHITE}[pass_name])
+			for i in 3:
+				await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			img.convert(Image.FORMAT_RGBA8)
+			var suffix := "" if k == 1 else "_%dx" % k
+			var file := args[1].get_basename() + suffix + "." + pass_name + ".png"
+			if img.get_size() != logical * k or img.save_png(file) != OK:
+				push_error("Failed to render %s at %dx" % [file, k])
+				quit(4)
+				return
+		scene.free()
 	quit()
+
+
+func _set_ink(scene: Node, ink: Color) -> void:
+	for label in scene.find_children("*", "Label", true, false):
+		label.add_theme_color_override("font_color", ink)
+	for button in scene.find_children("*", "Button", true, false):
+		for state in ["", "_disabled", "_focus", "_hover", "_hover_pressed", "_pressed"]:
+			button.add_theme_color_override("font%s_color" % state, ink)
+	var tags := RegEx.create_from_string("\\[color=#[0-9a-fA-F]+\\]")
+	for rich in scene.find_children("*", "RichTextLabel", true, false):
+		rich.add_theme_color_override("default_color", ink)
+		rich.text = tags.sub(rich.text, "[color=#%s]" % ink.to_html(), true)

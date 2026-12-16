@@ -1,3 +1,4 @@
+@tool  # CardView needs the static rank and suit data when editing scenes.
 class_name CardCatalogue
 extends RefCounted
 ## The fixed card catalogue (GDD 4.3 to 4.6): 52 regular cards plus the designed special cards.

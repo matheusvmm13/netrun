@@ -12,10 +12,9 @@ signal layout_changed
 
 const MAX_SELECTED: int = LevelTable.MAX_PLAY_CARDS
 const CARD_SIZE := Vector2(48, 68)
-const SELECT_STEP := 50.0
 const SELECT_Y := 4.0
 const HAND_REST_Y := 104.0
-const PEEK_RAISE := 34.0
+const PEEK_RAISE := 42.0
 const MOVE_SECONDS := 0.12
 const Z_HAND := 0
 const Z_SELECTED := 5
@@ -137,17 +136,23 @@ static func arc(index: int, count: int) -> int:
 
 
 func slot_x(slot: int) -> float:
-	return roundf(size.x / 2.0 - MAX_SELECTED * SELECT_STEP / 2.0 + 1.0 + slot * SELECT_STEP)
+	return ($Slots.get_child(slot) as Control).position.x
 
 
 func layout(animate: bool) -> void:
 	_place(animate)
+	for i in MAX_SELECTED:
+		$Slots.get_child(i).visible = i >= _selected.size()
 	_rebuild_focus()
 	layout_changed.emit()
 
 
 func _place(animate: bool) -> void:
 	for card in cards():
+		card.selected = card in _selected
+		# A fully raised card must still catch the pointer at the bottom of its old slot.
+		var tip := tip_of(card) as TipSource
+		tip.set_overhang(PEEK_RAISE if card == _peeked and not card.selected else 0.0)
 		card.z_index = Z_PEEK if card == _peeked and card not in _selected else (Z_SELECTED if card in _selected else Z_HAND)
 		_move(card, target_position(card), animate and not Engine.is_editor_hint())
 

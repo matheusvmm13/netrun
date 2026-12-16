@@ -175,12 +175,16 @@ func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 	assert_bool((source.get_node("FocusRing") as Control).visible).is_false()
 
 
-func test_hovering_a_card_raises_it_without_a_ring() -> void:
+func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var screen := await _open_screen()
 	var board := screen.get_node("Board") as HandBoard
 	var source := board.tip_of(board.hand_cards()[0]) as TipSource
 	source.mouse_entered.emit()
-	assert_bool((source.get_node("FocusRing") as Control).visible).is_false()
+	var ring := source.get_node("FocusRing") as Control
+	assert_bool(ring.visible).is_true()
+	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
+	assert_float(ring.get_global_rect().end.y).is_less_equal(270.0)
+	assert_float(source.get_global_rect().end.y).is_greater_equal(270.0)
 	assert_bool((source.get_parent() as CardView).peeking).is_true()
 	source.mouse_exited.emit()
 

@@ -22,18 +22,18 @@ mouse_filter = 2
 
 [node name="Slot1" type="TextureRect" parent="Slots" unique_id=815435943]
 layout_mode = 0
-offset_left = 44.0
+offset_left = 38.0
 offset_top = 4.0
-offset_right = 92.0
+offset_right = 86.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot2" type="TextureRect" parent="Slots" unique_id=1834243095]
 layout_mode = 0
-offset_left = 94.0
+offset_left = 91.0
 offset_top = 4.0
-offset_right = 142.0
+offset_right = 139.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
@@ -49,18 +49,18 @@ texture = ExtResource("2_iblx8")
 
 [node name="Slot4" type="TextureRect" parent="Slots" unique_id=1210322482]
 layout_mode = 0
-offset_left = 194.0
+offset_left = 197.0
 offset_top = 4.0
-offset_right = 242.0
+offset_right = 245.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot5" type="TextureRect" parent="Slots" unique_id=1985101528]
 layout_mode = 0
-offset_left = 244.0
+offset_left = 250.0
 offset_top = 4.0
-offset_right = 292.0
+offset_right = 298.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
@@ -80,8 +80,6 @@ special_index = 7
 
 [node name="Tip" parent="Cards/Card1" unique_id=1670868457 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card2" parent="Cards" unique_id=1335069731 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -91,8 +89,6 @@ rank_index = 12
 
 [node name="Tip" parent="Cards/Card2" unique_id=683716240 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card3" parent="Cards" unique_id=1204097863 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -102,8 +98,6 @@ rank_index = 9
 
 [node name="Tip" parent="Cards/Card3" unique_id=815945046 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card4" parent="Cards" unique_id=332782356 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -114,8 +108,6 @@ suit_index = 1
 
 [node name="Tip" parent="Cards/Card4" unique_id=169279637 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card5" parent="Cards" unique_id=1416059229 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -125,8 +117,6 @@ rank_index = 6
 
 [node name="Tip" parent="Cards/Card5" unique_id=1777823798 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card6" parent="Cards" unique_id=1401583113 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -137,8 +127,6 @@ special_index = 8
 
 [node name="Tip" parent="Cards/Card6" unique_id=1222766270 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card7" parent="Cards" unique_id=1493431375 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -148,8 +136,6 @@ rank_index = 4
 
 [node name="Tip" parent="Cards/Card7" unique_id=644560364 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Card8" parent="Cards" unique_id=580979880 instance=ExtResource("2_y3scr")]
 layout_mode = 0
@@ -160,5 +146,3 @@ special_index = 9
 
 [node name="Tip" parent="Cards/Card8" unique_id=676071455 instance=ExtResource("3_iblx8")]
 layout_mode = 1
-grow_horizontal = 2
-grow_vertical = 2

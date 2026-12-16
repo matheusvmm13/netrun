@@ -1,21 +1,13 @@
 @tool
 class_name DatabaseNode
 extends Control
-## A Database on the back wall (40x30 art) with its name strip. A Database guarded by ICE is the same rack in teal and
+## A Database on the back wall (32x31 art) with its name strip. A Database guarded by ICE is the same cylinder in teal and
 ## rose, inside an animated protection outline and with a shield seal; one without ICE has none of these. Its defense
 ## follows the tier and the level target (LevelTable); the tooltip shows the defense and, when guarded, each ICE's
 ## Scrape Cost on its own line.
 
-const TIERS := [
-	preload("res://assets/nodes/node_database_t1_40x30.png"),
-	preload("res://assets/nodes/node_database_t2_40x30.png"),
-	preload("res://assets/nodes/node_database_t3_40x30.png"),
-]
-const GUARDED_TIERS := [
-	preload("res://assets/nodes/node_database_t1_ice_40x30.png"),
-	preload("res://assets/nodes/node_database_t2_ice_40x30.png"),
-	preload("res://assets/nodes/node_database_t3_ice_40x30.png"),
-]
+const OPEN := preload("res://assets/nodes/node_database_32x31.png")
+const GUARDED := preload("res://assets/nodes/node_database_ice_32x31.png")
 
 @export_range(1, 3) var tier := 1:
 	set(value):
@@ -65,7 +57,7 @@ func set_guards(ice: Array) -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	_art.texture = (GUARDED_TIERS if is_guarded() else TIERS)[tier - 1]
+	_art.texture = GUARDED if is_guarded() else OPEN
 	_name.text = node_name
 	_aura.visible = is_guarded()
 	_seal.visible = is_guarded()

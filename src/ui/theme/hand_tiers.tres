@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HandTiers" format=3 uid="uid://bnscxhbntqk3v"]
+
+[ext_resource type="Script" uid="uid://x4iuy7hsn3vm" path="res://src/ui/hand_tiers.gd" id="1_j2aha"]
+
+[resource]
+script = ExtResource("1_j2aha")
+solid_at_percent = 25
+strong_above_percent = 60
