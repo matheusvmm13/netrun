@@ -4,10 +4,15 @@ extends Control
 ## A Database on the back wall (32x31 art) with its name strip. A Database guarded by ICE is the same cylinder in teal and
 ## rose, inside an animated protection outline and with a shield seal; one without ICE has none of these. Its defense
 ## follows the tier and the level target (LevelTable); the tooltip shows the defense and, when guarded, each ICE's
-## Scrape Cost on its own line.
+## Scrape Cost on its own line. Activating the tip selects this Database as the run target.
+
+signal selected
 
 const OPEN := preload("res://assets/nodes/node_database_32x31.png")
 const GUARDED := preload("res://assets/nodes/node_database_ice_32x31.png")
+
+## Engine target uid once the sample wires the node (0 until then).
+var target_uid := 0
 
 @export_range(1, 3) var tier := 1:
 	set(value):
@@ -52,6 +57,10 @@ func set_guards(ice: Array) -> void:
 	for i: IceInstance in ice:
 		costs.append(i.scrape_cost)
 	scrape_costs = costs
+
+
+func request_select() -> void:
+	selected.emit()
 
 
 func _refresh() -> void:

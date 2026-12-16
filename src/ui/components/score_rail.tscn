@@ -1,140 +1,113 @@
 [gd_scene format=3 uid="uid://ckxvbjyk4oh4u"]
 
 [ext_resource type="Script" uid="uid://6rev1e1y8qqn" path="res://src/ui/components/score_rail.gd" id="1_kognl"]
-[ext_resource type="Texture2D" uid="uid://dw38gm1kdt0q1" path="res://assets/ui/frames/ui_rail_left_88x270.png" id="2_v8na0"]
+[ext_resource type="Texture2D" uid="uid://7xseld5a8jri" path="res://assets/ui/frames/ui_target_plate_80x38.png" id="2_plate"]
 
-[sub_resource type="Animation" id="Animation_l7ug1"]
-length = 0.24
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Hand:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.04, 0.08, 0.12, 0.16, 0.2),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [Vector2(2, 136), Vector2(6, 135), Vector2(3, 137), Vector2(5, 136), Vector2(4, 135), Vector2(4, 136)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_v8na0"]
-_data = {
-&"critical": SubResource("Animation_l7ug1")
-}
-
-[node name="ScoreRail" type="Control" unique_id=1592631504]
-custom_minimum_size = Vector2(88, 270)
+[node name="ScoreRail" type="Control"]
+custom_minimum_size = Vector2(128, 62)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 88.0
-offset_bottom = 270.0
+offset_right = 128.0
+offset_bottom = 62.0
 script = ExtResource("1_kognl")
 
-[node name="Bg" type="TextureRect" parent="." unique_id=1053795411]
+[node name="Main" type="Control" parent="."]
 layout_mode = 0
-offset_right = 88.0
-offset_bottom = 270.0
-mouse_filter = 2
-texture = ExtResource("2_v8na0")
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 84.0
+offset_bottom = 28.0
+focus_mode = 2
+mouse_filter = 0
 
-[node name="ServerName" type="Label" parent="." unique_id=1057463055]
+[node name="Plate" type="TextureRect" parent="Main"]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 26.0
+mouse_filter = 2
+texture = ExtResource("2_plate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ServerName" type="Label" parent="Main"]
 texture_filter = 2
 layout_mode = 0
 offset_left = 6.0
-offset_top = 3.0
-offset_right = 82.0
-offset_bottom = 39.0
+offset_top = 1.0
+offset_right = 74.0
+offset_bottom = 25.0
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 12
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 10
 text = "NightMarket Core"
+horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="TargetCaption" type="Label" parent="." unique_id=1365640614]
-texture_filter = 2
+[node name="Ring" type="Panel" parent="Main"]
+visible = false
+layout_mode = 0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 83.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingGold"
+
+[node name="FocusRing" type="Panel" parent="Main"]
+visible = false
+layout_mode = 0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 83.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingFocus"
+
+[node name="Pair" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 6.0
-offset_top = 45.0
-offset_right = 80.0
-offset_bottom = 58.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
-theme_override_font_sizes/font_size = 9
-text = "TARGET"
-vertical_alignment = 1
+offset_top = 32.0
+offset_right = 122.0
+offset_bottom = 48.0
+theme_override_constants/separation = 4
 
-[node name="TargetValue" type="Label" parent="." unique_id=1755447993]
+[node name="ScoreValue" type="Label" parent="Pair"]
 texture_filter = 2
-layout_mode = 0
-offset_left = 6.0
-offset_top = 55.0
-offset_right = 80.0
-offset_bottom = 91.0
-theme_type_variation = &"LabelSlam"
-theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
-theme_override_font_sizes/font_size = 27
-text = "520"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ScoreCaption" type="Label" parent="." unique_id=1856781204]
-texture_filter = 2
-layout_mode = 0
-offset_left = 6.0
-offset_top = 99.0
-offset_right = 40.0
-offset_bottom = 125.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
-theme_override_font_sizes/font_size = 9
-text = "SCORE"
-vertical_alignment = 1
-
-[node name="ScoreValue" type="Label" parent="." unique_id=330274489]
-texture_filter = 2
-layout_mode = 0
-offset_left = 38.0
-offset_top = 99.0
-offset_right = 80.0
-offset_bottom = 125.0
+layout_mode = 2
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 14
 text = "240"
-horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Hand" type="Control" parent="." unique_id=2025921966]
-anchors_preset = 0
-offset_left = 4.0
-offset_top = 136.0
-offset_right = 84.0
-offset_bottom = 182.0
-mouse_filter = 2
-
-[node name="Plate" type="Panel" parent="Hand" unique_id=1153212734]
-texture_filter = 1
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_type_variation = &"HandSolidPlate"
-
-[node name="HandName" type="Label" parent="Hand" unique_id=1684605012]
+[node name="Slash" type="Label" parent="Pair"]
 texture_filter = 2
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_right = -6.0
-theme_type_variation = &"HandSolid"
-text = "Flush"
-horizontal_alignment = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+theme_override_font_sizes/font_size = 12
+text = "/"
 vertical_alignment = 1
-autowrap_mode = 2
 
-[node name="Hit" type="AnimationPlayer" parent="." unique_id=296708747]
-libraries/ = SubResource("AnimationLibrary_v8na0")
+[node name="TargetValue" type="Label" parent="Pair"]
+texture_filter = 2
+layout_mode = 2
+theme_type_variation = &"LabelDisplayGold"
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 14
+text = "520"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(116, 6)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 50.0
+offset_right = 122.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_type_variation = &"ProgressBarThin"
+max_value = 520.0
+value = 240.0
+show_percentage = false

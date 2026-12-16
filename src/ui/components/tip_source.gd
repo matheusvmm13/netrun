@@ -88,3 +88,7 @@ func _activate() -> void:
 	var card := get_parent() as CardView
 	if card != null:
 		card.activate()
+		return
+	var db := get_parent() as DatabaseNode
+	if db != null:
+		db.request_select()

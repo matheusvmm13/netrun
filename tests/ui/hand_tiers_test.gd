@@ -20,7 +20,7 @@ func test_the_same_flush_uses_overflow_on_archive_and_net_on_the_main_server() -
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
 	var level: LevelState = screen.sample["level"]
-	var label := screen.get_node("ScoreRail/Hand/HandName") as Label
+	var label := screen.get_node("HandName/HandName") as Label
 	var outcome := screen.preview_scrape()
 	assert_int(outcome.net).is_equal(340)
 	assert_int(outcome.main_gain).is_equal(160)
@@ -44,19 +44,19 @@ func test_the_same_flush_uses_overflow_on_archive_and_net_on_the_main_server() -
 func test_all_combo_names_fit_and_plate_ink_is_not_filtered() -> void:
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
-	var rail := screen.get_node("ScoreRail") as ScoreRail
-	var label := rail.get_node("Hand/HandName") as Label
-	var plate := rail.get_node("Hand/Plate") as Panel
+	var banner := screen.get_node("HandName") as HandNameBanner
+	var label := banner.get_node("HandName") as Label
+	var plate := banner.get_node("Plate") as Panel
 	assert_int(plate.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
 	var sizes := {}
 	for gain in [10, 50, 90, 100]:
-		rail.show_preview("Flush", gain, 100)
+		banner.show_preview("Flush", gain, 100)
 		assert_str(plate.theme_type_variation).is_equal(label.theme_type_variation + "Plate")
 		var font := label.get_theme_font("font") as FontFile
 		assert_int(font.get_font_weight()).is_equal(400 if gain == 10 else 700)
 		assert_bool(plate.get_theme_stylebox("panel") is StyleBoxEmpty).is_equal(gain == 10)
 		for entry in Combos.TABLE:
-			rail.show_preview(entry[0], gain, 100)
+			banner.show_preview(entry[0], gain, 100)
 			assert_str(label.text).is_equal(entry[0])
 			var size_px := label.get_theme_font_size("font_size")
 			assert_int(size_px).override_failure_message("%s should grow in %s" % [label.text, label.theme_type_variation]).is_greater(sizes.get(label.text, 0))
@@ -69,41 +69,40 @@ func test_all_combo_names_fit_and_plate_ink_is_not_filtered() -> void:
 func test_critical_entry_shakes_once_then_resets_even_when_interrupted() -> void:
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
-	var rail := screen.get_node("ScoreRail") as ScoreRail
-	var hit := rail.get_node("Hit") as AnimationPlayer
-	var hand := rail.get_node("Hand") as Control
-	var rest := hand.position
-	rail.show_preview("Full House", 100, 100)
-	assert_bool(hit.is_playing()).is_true()
-	hit.advance(0.05)
-	assert_bool(hand.position != rest).is_true()
-	rail.show_preview("Pair", 100, 101)
-	assert_bool(hit.is_playing()).is_false()
-	assert_vector(hand.position).is_equal(rest)
-	rail.show_preview("Flush", 102, 101)
-	hit.advance(0.4)
-	assert_vector(hand.position).is_equal(rest)
-	rail.show_preview("Flush", 102, 101)
-	assert_bool(hit.is_playing()).is_false()
+	var banner := screen.get_node("HandName") as HandNameBanner
+	var rest := banner.position
+	banner.show_preview("Full House", 100, 100)
+	await get_tree().process_frame
+	assert_bool(banner.position != rest).is_true()
+	banner.show_preview("Pair", 100, 101)
+	assert_vector(banner.position).is_equal(rest)
+	banner.show_preview("Flush", 102, 101)
+	await get_tree().create_timer(0.3).timeout
+	assert_vector(banner.position).is_equal(rest)
+	banner.show_preview("Flush", 102, 101)
+	assert_vector(banner.position).is_equal(rest)
 
 
 func test_run_counts_only_resolved_gain_once() -> void:
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
-	var score := screen.get_node("ScoreRail/ScoreValue") as Label
+	var score := screen.get_node("ScoreRail/Pair/ScoreValue") as Label
+	var bar := screen.get_node("ScoreRail/Bar") as ProgressBar
 	var level: LevelState = screen.sample["level"]
-	var run := screen.get_node("SideRail/Actions/Run") as Button
+	var run := screen.get_node("Actions/Run") as Button
 	assert_str(score.text).is_equal("240")
+	assert_float(bar.value).is_equal(240.0)
 	run.pressed.emit()
 	assert_str(score.text).is_equal("240")
 	assert_int(level.score).is_equal(400)
 	assert_int(level.runs_left).is_equal(2)
 	assert_bool(run.disabled).is_true()
 	run.pressed.emit()
-	await get_tree().create_timer(0.15).timeout
+	await get_tree().create_timer(0.12).timeout
 	assert_int(score.text.to_int()).is_between(241, 399)
-	await get_tree().create_timer(0.55).timeout
+	await get_tree().create_timer(0.35).timeout
 	assert_str(score.text).is_equal("400")
+	assert_float(bar.value).is_equal(400.0)
 	assert_int(level.runs_left).is_equal(2)
 
 
@@ -115,8 +114,8 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		await get_tree().process_frame
 		var screen := preview.get_node("Screen") as GameplayScreen
 		var level: LevelState = screen.sample["level"]
-		var label := screen.get_node("ScoreRail/Hand/HandName") as Label
-		var score := screen.get_node("ScoreRail/ScoreValue") as Label
+		var label := screen.get_node("HandName/HandName") as Label
+		var score := screen.get_node("ScoreRail/Pair/ScoreValue") as Label
 		var prompt := preview.get_node("Prompt") as PayScrapePrompt
 		level.score = 400
 		(screen.get_node("ScoreRail") as ScoreRail).set_level(level.main.node_name, level.target_score, level.score)
@@ -133,6 +132,6 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		assert_bool(prompt.visible).is_false()
 		assert_int(level.runs_left).is_equal(2)
 		assert_int(level.score).is_equal(560 if skip else 510)
-		await get_tree().create_timer(0.65).timeout
+		await get_tree().create_timer(0.45).timeout
 		assert_str(score.text).is_equal(str(level.score))
 		preview.queue_free()

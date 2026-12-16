@@ -105,6 +105,18 @@ func clear_selection() -> void:
 	selection_changed.emit(selected_uids())
 
 
+## Removes the given cards from the board (used after a run or discard in the interactive mock).
+func remove_cards(to_remove: Array[CardView]) -> void:
+	for card in to_remove:
+		_selected.erase(card)
+		if card == _peeked:
+			_peeked = null
+		card.queue_free()
+	await get_tree().process_frame
+	layout(true)
+	selection_changed.emit(selected_uids())
+
+
 ## Resting position of a card for the current selection, without the peek raise.
 func rest_position(card: CardView) -> Vector2:
 	var picked := selected_cards()

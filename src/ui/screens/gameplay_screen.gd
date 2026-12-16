@@ -1,24 +1,28 @@
 @tool
 class_name GameplayScreen
 extends Control
-## Gameplay screen mockup, "inside the PC": a perspective room with the Databases on the back wall (one guarded by ICE,
-## one not), a score rail on the left, Daemons, actions and the deck on the right, and a selected row over a cropped hand
-## at the bottom. It previews the selection with the engine and links Tab order; one sample run can resolve, without the game loop.
+## Blackglass Open Board: perspective room without side rails. Upper-left Main score dock, center hand name, upper-right
+## system dock, lower-left draw dock, lower-right Run/Discard. Preview uses the engine; banking fills the score bar.
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
 
 @onready var _board: HandBoard = $Board
 @onready var _rail: ScoreRail = $ScoreRail
-@onready var _pad: ActionPad = $SideRail/Actions
+@onready var _hand_name: HandNameBanner = $HandName
+@onready var _pad: ActionPad = $Actions
+@onready var _draw: DrawDock = $DrawDock
+@onready var _system: SystemDock = $SystemDock
 @onready var _archive: DatabaseNode = $NodeZone/Database1
 @onready var _vault: DatabaseNode = $NodeZone/Database2
+@onready var _target_ring: Panel = $NodeZone/TargetRing
 
 var sample: Dictionary
 var _chain: Array[Control] = []
 var _pay_scrape_open := false
-var _resolved := false
-var _preview: HandPreview
+var _busy := false
+var _deck_count := 27
+var _discard_count := 5
 
 
 func _ready() -> void:
@@ -27,18 +31,27 @@ func _ready() -> void:
 		return
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
+	var job: JobState = sample["job"]
 	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_system.set_ram(2, 3)
+	_system.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
+	_draw.set_counts(_deck_count, _discard_count)
 	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
 		var node: DatabaseNode = pair[0]
 		var target: TargetNode = pair[1]
 		node.node_name = target.node_name
 		node.tier = target.tier
 		node.target = level.target_score
+		node.target_uid = target.uid
 		node.set_guards(target.ice)
+		node.selected.connect(_select_target.bind(target.uid))
+	_rail.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_pad.run_pressed.connect(resolve_run)
+	_pad.discard_pressed.connect(resolve_discard)
 	_board.selection_changed.connect(_on_selection_changed)
 	_board.layout_changed.connect(_link_focus)
 	_board.set_selection(initial_selection)
+	_refresh_target_ring()
 
 
 func _input(event: InputEvent) -> void:
@@ -66,7 +79,6 @@ func selected_instances() -> Array:
 
 func _on_selection_changed(uids: Array[int]) -> void:
 	if not _pay_scrape_open:
-		_preview = HandPreview.new(sample["job"], target(), selected_instances())
 		preview_scrape()
 	_refresh_pad(uids.size())
 	_link_focus()
@@ -74,39 +86,88 @@ func _on_selection_changed(uids: Array[int]) -> void:
 
 func _refresh_pad(selected_count: int) -> void:
 	var level: LevelState = sample["level"]
-	_pad.set_state(selected_count, level.runs_left, level.discards_left, _pay_scrape_open or _resolved)
+	_pad.set_state(selected_count, level.runs_left, level.discards_left, _pay_scrape_open or _busy)
 
 
 func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var level: LevelState = sample["level"]
-	var outcome := _preview.settlement(paid_rows)
+	var preview := HandPreview.new(sample["job"], target(), selected_instances())
+	var outcome := preview.settlement(paid_rows)
 	var gain := outcome.main_gain if outcome != null else 0
-	_rail.show_preview(_preview.combo, gain, level.target_score - level.score)
+	_hand_name.show_preview(preview.combo, gain, level.target_score - level.score)
 	return outcome
 
 
-## The base mockup resolves pay-nothing. The post-commit prompt supplies the paid rows
-## instead. Never charge a second run or add the same settlement twice.
+func _select_target(uid: int) -> void:
+	if _pay_scrape_open:
+		return
+	var level: LevelState = sample["level"]
+	level.selected_target = uid
+	_refresh_target_ring()
+	preview_scrape()
+	_link_focus()
+
+
+func _refresh_target_ring() -> void:
+	var level: LevelState = sample["level"]
+	_rail.set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
+	var db: DatabaseNode = null
+	if level.selected_target == _archive.target_uid:
+		db = _archive
+	elif level.selected_target == _vault.target_uid:
+		db = _vault
+	_target_ring.visible = db != null
+	if db != null:
+		_target_ring.position = db.position - Vector2(4, 4)
+		_target_ring.size = db.size + Vector2(8, 8)
+
+
+## The base mockup resolves pay-nothing. The post-commit prompt supplies the paid rows instead.
 func resolve_run(paid_rows: Array[int] = []) -> void:
 	var level: LevelState = sample["level"]
-	if _resolved or (not _pay_scrape_open and level.runs_left == 0):
+	if _busy or (level.runs_left == 0 and not _pay_scrape_open):
 		return
 	var outcome := preview_scrape(paid_rows)
 	if outcome == null:
 		return
+	_busy = true
 	if not _pay_scrape_open:
 		level.runs_left -= 1
-	_resolved = true
+	_refresh_pad(_board.selected_cards().size())
 	level.score += outcome.main_gain
 	_rail.count_to(level.score)
+	var spent: Array[CardView] = []
+	spent.assign(_board.selected_cards())
+	_discard_count += spent.size()
+	_draw.set_counts(_deck_count, _discard_count)
+	await _board.remove_cards(spent)
+	_busy = false
 	end_pay_scrape()
+
+
+func resolve_discard() -> void:
+	var level: LevelState = sample["level"]
+	if _busy or _pay_scrape_open or level.discards_left == 0:
+		return
+	var spent: Array[CardView] = []
+	spent.assign(_board.selected_cards())
+	if spent.is_empty():
+		return
+	_busy = true
+	level.discards_left -= 1
+	_refresh_pad(spent.size())
+	_discard_count += spent.size()
+	_draw.set_counts(_deck_count, _discard_count)
+	await _board.remove_cards(spent)
+	_busy = false
+	_refresh_pad(0)
 
 
 ## Mockup of the moment the Pay Scrape prompt opens: the run is already committed, so one run is spent and Run and Discard are
 ## locked until the prompt closes. Returns the runs left to show in the prompt, so both read the same number.
 func begin_pay_scrape() -> int:
 	var level: LevelState = sample["level"]
-	if not _pay_scrape_open and not _resolved:
+	if not _pay_scrape_open:
 		_pay_scrape_open = true
 		level.runs_left -= 1
 		_refresh_pad(_board.selected_cards().size())
@@ -120,7 +181,7 @@ func end_pay_scrape() -> void:
 	_link_focus()
 
 
-## Tab order: hand, selected row, Run, Discard, then the servers, their ICE and the Daemons.
+## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
 func _link_focus() -> void:
 	if not is_node_ready():
 		return
@@ -129,9 +190,12 @@ func _link_focus() -> void:
 	for button in [_pad.run_button, _pad.discard_button]:
 		if not button.disabled:
 			chain.append(button)
+	chain.append(_rail.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
 		if not _board.is_ancestor_of(tip):
 			chain.append(tip)
+	var menu := _system.get_node("Menu") as Control
+	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
 		chain[i].focus_next = chain[i].get_path_to(chain[(i + 1) % chain.size()])
