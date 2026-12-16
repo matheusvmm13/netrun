@@ -8,10 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://ed216kp23bdw" path="res://src/ui/components/database_node.tscn" id="7_tkrgs"]
 [ext_resource type="PackedScene" uid="uid://blypcds5uygy3" path="res://src/ui/components/hand_board.tscn" id="11_rj8n6"]
 [ext_resource type="PackedScene" uid="uid://ckxvbjyk4oh4u" path="res://src/ui/components/score_rail.tscn" id="12_wgqwb"]
-[ext_resource type="PackedScene" uid="uid://bgcqqsefvsasb" path="res://src/ui/components/side_rail.tscn" id="13_tkrgs"]
-[ext_resource type="PackedScene" uid="uid://criom7q464mok" path="res://src/ui/components/game_tooltip.tscn" id="15_j0mdi"]
+[ext_resource type="PackedScene" uid="uid://c8handnamebanner" path="res://src/ui/components/hand_name_banner.tscn" id="13_hand"]
+[ext_resource type="PackedScene" uid="uid://csystemdock01" path="res://src/ui/components/system_dock.tscn" id="14_sys"]
+[ext_resource type="PackedScene" uid="uid://cdrawdock0001" path="res://src/ui/components/draw_dock.tscn" id="15_draw"]
+[ext_resource type="PackedScene" uid="uid://dcrolf7im0l0u" path="res://src/ui/components/action_pad.tscn" id="16_pad"]
+[ext_resource type="PackedScene" uid="uid://criom7q464mok" path="res://src/ui/components/game_tooltip.tscn" id="17_tip"]
 
-[node name="GameplayScreen" type="Control" unique_id=274635170]
+[node name="GameplayScreen" type="Control"]
 custom_minimum_size = Vector2(480, 270)
 layout_mode = 3
 anchors_preset = 0
@@ -20,74 +23,102 @@ offset_bottom = 270.0
 theme = ExtResource("1_8vshs")
 script = ExtResource("2_8vshs")
 
-[node name="Room" type="TextureRect" parent="." unique_id=2050387830]
+[node name="Room" type="TextureRect" parent="."]
 layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
 texture = ExtResource("3_j0mdi")
 
-[node name="Face" type="AnimatedSprite2D" parent="." unique_id=2020052505]
+[node name="Face" type="AnimatedSprite2D" parent="."]
 position = Vector2(258, 52)
 sprite_frames = ExtResource("4_awkxm")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="Shelf" type="TextureRect" parent="." unique_id=1487259178]
+[node name="Shelf" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 134.0
+offset_left = 152.0
 offset_top = 84.0
-offset_right = 382.0
+offset_right = 400.0
 offset_bottom = 105.0
 mouse_filter = 2
 texture = ExtResource("5_6l1bq")
 
-[node name="NodeZone" type="Control" parent="." unique_id=2108727189]
+[node name="NodeZone" type="Control" parent="."]
 anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
 
-[node name="Database1" parent="NodeZone" unique_id=1481651109 instance=ExtResource("7_tkrgs")]
+[node name="Database1" parent="NodeZone" instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 164.0
+offset_left = 182.0
 offset_top = 48.0
-offset_right = 228.0
+offset_right = 246.0
 offset_bottom = 100.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
 
-[node name="Database2" parent="NodeZone" unique_id=1304331030 instance=ExtResource("7_tkrgs")]
+[node name="Database2" parent="NodeZone" instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 288.0
+offset_left = 306.0
 offset_top = 48.0
-offset_right = 352.0
+offset_right = 370.0
 offset_bottom = 100.0
 node_name = "Vault-2"
 
-[node name="TargetRing" type="Panel" parent="NodeZone" unique_id=1440200005]
+[node name="TargetRing" type="Panel" parent="NodeZone"]
 layout_mode = 0
-offset_left = 160.0
+offset_left = 178.0
 offset_top = 44.0
-offset_right = 232.0
+offset_right = 250.0
 offset_bottom = 104.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 
-[node name="Board" parent="." unique_id=1869634969 instance=ExtResource("11_rj8n6")]
+[node name="ScoreRail" parent="." instance=ExtResource("12_wgqwb")]
 layout_mode = 0
-offset_left = 90.0
-offset_top = 134.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 136.0
+offset_bottom = 68.0
 
-[node name="ScoreRail" parent="." unique_id=310486914 instance=ExtResource("12_wgqwb")]
+[node name="SystemDock" parent="." instance=ExtResource("14_sys")]
 layout_mode = 0
+offset_left = 300.0
+offset_top = 10.0
+offset_right = 468.0
+offset_bottom = 48.0
 
-[node name="SideRail" parent="." unique_id=1457506786 instance=ExtResource("13_tkrgs")]
+[node name="HandName" parent="." instance=ExtResource("13_hand")]
 layout_mode = 0
-offset_left = 424.0
+offset_left = 200.0
+offset_top = 92.0
+offset_right = 280.0
+offset_bottom = 138.0
 
-[node name="Tooltip" parent="." unique_id=1021039030 instance=ExtResource("15_j0mdi")]
+[node name="Board" parent="." instance=ExtResource("11_rj8n6")]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 136.0
+
+[node name="Actions" parent="." instance=ExtResource("16_pad")]
+layout_mode = 0
+offset_left = 412.0
+offset_top = 200.0
+offset_right = 468.0
+offset_bottom = 260.0
+
+[node name="DrawDock" parent="." instance=ExtResource("15_draw")]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 208.0
+offset_right = 96.0
+offset_bottom = 260.0
+
+[node name="Tooltip" parent="." instance=ExtResource("17_tip")]
 z_index = 100
 layout_mode = 0

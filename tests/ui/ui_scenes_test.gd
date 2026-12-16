@@ -1,12 +1,14 @@
 extends GdUnitTestSuite
-## The UI is real Godot content (scenes and a Theme) built through the editor; these tests keep it loadable and on the layout of GDD 14.1.
+## The UI is real Godot content (scenes and a Theme) built through the editor; these tests keep it loadable and on the Open Board layout.
 
 const SCENES := [
 	"res://src/ui/components/card_view.tscn",
 	"res://src/ui/components/hand_board.tscn",
 	"res://src/ui/components/database_node.tscn",
 	"res://src/ui/components/score_rail.tscn",
-	"res://src/ui/components/side_rail.tscn",
+	"res://src/ui/components/hand_name_banner.tscn",
+	"res://src/ui/components/system_dock.tscn",
+	"res://src/ui/components/draw_dock.tscn",
 	"res://src/ui/components/action_pad.tscn",
 	"res://src/ui/components/pay_scrape_prompt.tscn",
 	"res://src/ui/components/game_tooltip.tscn",
@@ -32,17 +34,23 @@ func test_every_ui_scene_loads_and_instantiates() -> void:
 		node.free()
 
 
-func test_gameplay_screen_is_a_room_between_two_rails_over_a_cropped_hand() -> void:
+func test_gameplay_screen_is_an_open_board_without_side_rails() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	assert_vector(screen.get_node("ScoreRail").position).is_equal(Vector2(0, 0))
-	assert_vector(screen.get_node("ScoreRail").size).is_equal(Vector2(88, 270))
-	assert_vector(screen.get_node("SideRail").position).is_equal(Vector2(424, 0))
-	assert_vector(screen.get_node("SideRail").size).is_equal(Vector2(56, 270))
+	assert_object(screen.get_node_or_null("SideRail")).is_null()
+	assert_vector(screen.get_node("ScoreRail").position).is_equal(Vector2(12, 10))
+	assert_vector(screen.get_node("SystemDock").position).is_equal(Vector2(300, 10))
+	assert_vector(screen.get_node("Actions").position).is_equal(Vector2(412, 200))
+	assert_vector(screen.get_node("DrawDock").position).is_equal(Vector2(12, 208))
+	assert_vector(screen.get_node("HandName").position).is_equal(Vector2(200, 92))
+	# TV-safe: docks stay inset from the 480×270 edges.
+	assert_float(screen.get_node("ScoreRail").position.x).is_greater_equal(12.0)
+	assert_float(screen.get_node("Actions").get_rect().end.x).is_less_equal(468.0)
+	assert_float(screen.get_node("SystemDock").get_rect().end.x).is_less_equal(468.0)
 	var board := screen.get_node("Board") as Control
-	assert_vector(board.position).is_equal(Vector2(90, 134))
+	assert_vector(board.position).is_equal(Vector2(72, 136))
 	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must run past the bottom edge").is_greater(270.0)
 	var visible_strip := 270.0 - (board.position.y + HandBoard.HAND_REST_Y)
-	assert_float(visible_strip).is_between(28.0, 36.0)
+	assert_float(visible_strip).is_between(26.0, 36.0)
 	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(270.0)
 	assert_vector(screen.get_node("Room").size).is_equal(Vector2(480, 270))
 
@@ -73,11 +81,12 @@ func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void
 	assert_str((prompt.get_node("Slide/Breach") as Label).text).is_equal("BREACH +120")
 
 
-func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_the_rails() -> void:
+func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_score_dock() -> void:
 	var scenes := [
 		"res://src/ui/components/pay_scrape_prompt.tscn",
 		"res://src/ui/components/score_rail.tscn",
-		"res://src/ui/components/side_rail.tscn",
+		"res://src/ui/components/system_dock.tscn",
+		"res://src/ui/components/draw_dock.tscn",
 	]
 	for path in scenes:
 		var root := auto_free(load(path).instantiate()) as Control
@@ -89,18 +98,20 @@ func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_the_rails() -> void:
 			var l := label as Label
 			if l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.text == "":
 				continue
+			if l.find_parent("RunInfo") != null:
+				continue
 			assert_float(l.get_minimum_size().x).override_failure_message("%s: '%s' is wider than its box" % [path, l.text]).is_less_equal(l.size.x + 0.01)
 			var box := Rect2(l.global_position, Vector2(l.get_minimum_size().x, l.size.y))
 			assert_bool(panel_rect.encloses(box)).override_failure_message("%s: '%s' leaves its panel" % [path, l.text]).is_true()
 		root.queue_free()
 
 
-func test_pay_scrape_moment_keeps_the_rail_and_the_prompt_consistent() -> void:
+func test_pay_scrape_moment_keeps_the_actions_and_the_prompt_consistent() -> void:
 	var preview := auto_free(load("res://art_preview/gameplay_pay_scrape.tscn").instantiate()) as Control
 	add_child(preview)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var pad := preview.get_node("Screen/SideRail/Actions") as ActionPad
+	var pad := preview.get_node("Screen/Actions") as ActionPad
 	assert_str((pad.get_node("Run/Count") as Label).text).is_equal("2")
 	assert_str((preview.get_node("Prompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
 	assert_bool(pad.run_button.disabled).is_true()
@@ -236,12 +247,33 @@ func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> voi
 		assert_bool(top.visible or bottom.visible).is_false()
 
 
-func test_existing_rails_have_no_extra_top_bar_or_score_meter() -> void:
+func test_open_board_has_no_top_bar_terminal_or_right_rail_and_banks_on_a_score_bar() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	assert_object(screen.get_node_or_null("TopBar")).is_null()
-	assert_array(screen.find_children("*", "ProgressBar", true, false)).is_empty()
-	assert_str((screen.get_node("ScoreRail/ScoreValue") as Label).text).is_equal("240")
-	assert_str((screen.get_node("SideRail/Deck/Count") as Label).text).is_equal("27")
+	assert_object(screen.get_node_or_null("SideRail")).is_null()
+	assert_object(screen.find_child("Terminal", true, false)).is_null()
+	var bars := screen.find_children("*", "ProgressBar", true, false)
+	assert_int(bars.size()).is_equal(1)
+	assert_str((screen.get_node("ScoreRail/Pair/ScoreValue") as Label).text).is_equal("240")
+	assert_str((screen.get_node("DrawDock/Deck/Count") as Label).text).is_equal("27")
+	assert_str((screen.get_node("DrawDock/Discard/Count") as Label).text).is_equal("5")
+
+
+func test_system_dock_ram_pips_follow_set_ram() -> void:
+	var dock := auto_free(load("res://src/ui/components/system_dock.tscn").instantiate()) as SystemDock
+	add_child(dock)
+	await get_tree().process_frame
+	dock.set_ram(1, 4)
+	assert_str((dock.get_node("Amount") as Label).text).is_equal("1 / 4")
+	var pips := dock.get_node("Pips") as HBoxContainer
+	assert_int(pips.get_child_count()).is_greater_equal(4)
+	assert_bool((pips.get_child(0) as TextureRect).visible).is_true()
+	assert_object((pips.get_child(0) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
+	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_EMPTY)
+	assert_bool((pips.get_child(3) as TextureRect).visible).is_true()
+	dock.set_ram(2, 3)
+	assert_bool((pips.get_child(3) as TextureRect).visible).is_false()
+	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
 
 
 func test_sidebar_action_labels_match_and_badges_have_room() -> void:

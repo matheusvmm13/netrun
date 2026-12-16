@@ -34,8 +34,8 @@ func _accept(tip: TipSource) -> void:
 	tip._gui_input(accept)
 
 
-func _rail_text(screen: Control, path: String) -> String:
-	return (screen.get_node("ScoreRail/" + path) as Label).text
+func _hand_text(screen: Control) -> String:
+	return (screen.get_node("HandName/HandName") as Label).text
 
 
 func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> void:
@@ -196,7 +196,7 @@ func test_tab_visits_every_source_once_in_a_closed_chain() -> void:
 
 func test_run_and_discard_follow_the_selection() -> void:
 	var screen := await _open()
-	var pad := screen.get_node("SideRail/Actions") as ActionPad
+	var pad := screen.get_node("Actions") as ActionPad
 	assert_bool(pad.run_button.disabled).is_false()
 	assert_bool(pad.discard_button.disabled).is_false()
 	(screen.get_node("Board") as HandBoard).clear_selection()
@@ -208,7 +208,7 @@ func test_run_and_discard_follow_the_selection() -> void:
 
 func test_action_badges_follow_remaining_uses() -> void:
 	var screen := await _open()
-	var pad := screen.get_node("SideRail/Actions") as ActionPad
+	var pad := screen.get_node("Actions") as ActionPad
 	var runs := pad.get_node("Run/Count") as Label
 	var discards := pad.get_node("Discard/Count") as Label
 	assert_str(runs.text).is_equal("3")
@@ -246,7 +246,7 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 		await get_tree().process_frame
 		assert_int(board.selected_cards().size()).is_equal(n)
 		var labels := board.find_children("*", "Label", true, false)
-		labels.append_array(screen.get_node("ScoreRail").find_children("*", "Label", true, false))
+		labels.append_array(screen.get_node("HandName").find_children("*", "Label", true, false))
 		for label in labels:
 			var text := (label as Label).text
 			assert_object(counter.search(text)).override_failure_message("counter-like label '%s' at %d selected" % [text, n]).is_null()
@@ -258,16 +258,16 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 	assert_int(board.selected_cards().size()).is_equal(HandBoard.MAX_SELECTED)
 
 
-func test_the_rail_previews_the_selection_with_the_engine() -> void:
+func test_the_hand_name_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
-	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("Flush")
-	var label := screen.get_node("ScoreRail/Hand/HandName") as Label
+	assert_str(_hand_text(screen)).is_equal("Flush")
+	var label := screen.get_node("HandName/HandName") as Label
 	assert_str(label.theme_type_variation).is_equal("HandSolid")
 	_click(_tip(screen, 7))
 	assert_str(label.theme_type_variation).is_equal("HandWeak")
-	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("High Card")
+	assert_str(_hand_text(screen)).is_equal("High Card")
 	(screen.get_node("Board") as HandBoard).clear_selection()
-	assert_str(_rail_text(screen, "Hand/HandName")).is_equal("No hand")
+	assert_str(_hand_text(screen)).is_equal("No hand")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:
@@ -285,3 +285,19 @@ func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_
 	screen._input(back)
 	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_null()
 	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_same(board.tip_of(board.hand_cards()[0]))
+
+
+func test_card_uids_stay_stable_after_a_run_removes_selected_cards() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var kept := board.hand_cards().duplicate()
+	var before: Array[int] = []
+	for card in kept:
+		before.append(board.uid_of(card))
+	await screen.resolve_run()
+	assert_int(board.cards().size()).is_equal(3)
+	var after: Array[int] = []
+	for card in board.cards():
+		after.append(board.uid_of(card))
+	assert_array(after).is_equal(before)
+	assert_array(after).is_equal([1, 4, 8] as Array[int])

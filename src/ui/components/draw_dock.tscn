@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://cdrawdock0001"]
+
+[ext_resource type="Script" path="res://src/ui/components/draw_dock.gd" id="1_dock"]
+[ext_resource type="Texture2D" uid="uid://xu4yl0ntreqn" path="res://assets/cards/deck_44x46.png" id="2_deck"]
+[ext_resource type="Texture2D" uid="uid://hft81g6uopeh" path="res://assets/ui/icons/ui_icon_arrow_down_7x7.png" id="4_arrow"]
+
+[node name="DrawDock" type="Control"]
+custom_minimum_size = Vector2(84, 52)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 84.0
+offset_bottom = 52.0
+script = ExtResource("1_dock")
+
+[node name="Well" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Deck" type="Control" parent="."]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 42.0
+offset_bottom = 50.0
+
+[node name="Art" type="TextureRect" parent="Deck"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 38.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("2_deck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Deck"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = 32.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 11
+text = "27"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Discard" type="Control" parent="."]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 2.0
+offset_right = 82.0
+offset_bottom = 50.0
+
+[node name="Art" type="TextureRect" parent="Discard"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 8.0
+offset_right = 34.0
+offset_bottom = 38.0
+mouse_filter = 2
+texture = ExtResource("2_deck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Mark" type="TextureRect" parent="Discard"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 2.0
+offset_right = 23.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("4_arrow")
+
+[node name="Count" type="Label" parent="Discard"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = 32.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 11
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1

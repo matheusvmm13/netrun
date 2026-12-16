@@ -22,7 +22,7 @@ declare -A SCENES=(
   [gameplay_hand_preview]="res://art_preview/in_pc_hand_preview.tscn --hover=Screen/Board/Cards/Card6/Tip"
   [gameplay_tooltip]="res://src/ui/screens/gameplay_screen.tscn --focus=Board/Cards/Card8/Tip"
   [gameplay_tooltip_card]="res://src/ui/screens/gameplay_screen.tscn --hover=Board/Cards/Card4/Tip"
-  [gameplay_tooltip_daemon]="res://src/ui/screens/gameplay_screen.tscn --focus=SideRail/DaemonSlot2/Tip"
+  [gameplay_tooltip_daemon]="res://src/ui/screens/gameplay_screen.tscn --focus=SystemDock/DaemonSlot2/Tip"
   [gameplay_tooltip_database]="res://src/ui/screens/gameplay_screen.tscn --focus=NodeZone/Database1/Tip"
   [gameplay_tooltip_database_open]="res://src/ui/screens/gameplay_screen.tscn --focus=NodeZone/Database2/Tip"
 )

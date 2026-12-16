@@ -192,7 +192,7 @@ func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:
 	var screen := await _open_screen()
 	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("SideRail/DaemonSlot2/Tip") as TipSource
+	var source := screen.get_node("SystemDock/DaemonSlot2/Tip") as TipSource
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	source.mouse_entered.emit()

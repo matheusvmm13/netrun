@@ -20,8 +20,8 @@ layout_mode = 0
 
 [node name="Scrim" type="TextureRect" parent="." unique_id=1525468174]
 layout_mode = 0
-offset_left = 88.0
-offset_right = 424.0
+offset_left = 72.0
+offset_right = 408.0
 offset_bottom = 134.0
 mouse_filter = 2
 texture = ExtResource("3_erkaw")
