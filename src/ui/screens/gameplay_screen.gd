@@ -23,6 +23,10 @@ var _pay_scrape_open := false
 var _busy := false
 var _deck_count := 27
 var _discard_count := 5
+## Frozen at selection / Pay Scrape commit so the prompt cannot settle a different hand.
+var _preview: HandPreview
+## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
+var _committed: Array[CardView] = []
 
 
 func _ready() -> void:
@@ -51,6 +55,7 @@ func _ready() -> void:
 	_board.selection_changed.connect(_on_selection_changed)
 	_board.layout_changed.connect(_link_focus)
 	_board.set_selection(initial_selection)
+	# Databases are laid out in the scene; ring placement needs no deferred layout wait.
 	_refresh_target_ring()
 
 
@@ -77,8 +82,13 @@ func selected_instances() -> Array:
 	return out
 
 
+func _rebuild_preview() -> void:
+	_preview = HandPreview.new(sample["job"], target(), selected_instances())
+
+
 func _on_selection_changed(uids: Array[int]) -> void:
 	if not _pay_scrape_open:
+		_rebuild_preview()
 		preview_scrape()
 	_refresh_pad(uids.size())
 	_link_focus()
@@ -91,10 +101,11 @@ func _refresh_pad(selected_count: int) -> void:
 
 func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var level: LevelState = sample["level"]
-	var preview := HandPreview.new(sample["job"], target(), selected_instances())
-	var outcome := preview.settlement(paid_rows)
+	if _preview == null:
+		_rebuild_preview()
+	var outcome := _preview.settlement(paid_rows)
 	var gain := outcome.main_gain if outcome != null else 0
-	_hand_name.show_preview(preview.combo, gain, level.target_score - level.score)
+	_hand_name.show_preview(_preview.combo, gain, level.target_score - level.score)
 	return outcome
 
 
@@ -104,6 +115,7 @@ func _select_target(uid: int) -> void:
 	var level: LevelState = sample["level"]
 	level.selected_target = uid
 	_refresh_target_ring()
+	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
 
@@ -127,17 +139,25 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 	var level: LevelState = sample["level"]
 	if _busy or (level.runs_left == 0 and not _pay_scrape_open):
 		return
+	var spent: Array[CardView] = []
+	if _pay_scrape_open and not _committed.is_empty():
+		spent.assign(_committed)
+	else:
+		spent.assign(_board.selected_cards())
+	if spent.is_empty():
+		# Clearing the hand under a prompt must not leave a spent run locked.
+		end_pay_scrape()
+		return
 	var outcome := preview_scrape(paid_rows)
 	if outcome == null:
+		end_pay_scrape()
 		return
 	_busy = true
 	if not _pay_scrape_open:
 		level.runs_left -= 1
-	_refresh_pad(_board.selected_cards().size())
+	_refresh_pad(spent.size())
 	level.score += outcome.main_gain
 	_rail.count_to(level.score)
-	var spent: Array[CardView] = []
-	spent.assign(_board.selected_cards())
 	_discard_count += spent.size()
 	_draw.set_counts(_deck_count, _discard_count)
 	await _board.remove_cards(spent)
@@ -161,6 +181,8 @@ func resolve_discard() -> void:
 	await _board.remove_cards(spent)
 	_busy = false
 	_refresh_pad(0)
+	_rebuild_preview()
+	preview_scrape()
 
 
 ## Mockup of the moment the Pay Scrape prompt opens: the run is already committed, so one run is spent and Run and Discard are
@@ -169,6 +191,10 @@ func begin_pay_scrape() -> int:
 	var level: LevelState = sample["level"]
 	if not _pay_scrape_open:
 		_pay_scrape_open = true
+		_committed.assign(_board.selected_cards())
+		if _preview == null:
+			_rebuild_preview()
+		_board.interaction_locked = true
 		level.runs_left -= 1
 		_refresh_pad(_board.selected_cards().size())
 		_link_focus()
@@ -177,6 +203,10 @@ func begin_pay_scrape() -> int:
 
 func end_pay_scrape() -> void:
 	_pay_scrape_open = false
+	_committed.clear()
+	_board.interaction_locked = false
+	_rebuild_preview()
+	preview_scrape()
 	_refresh_pad(_board.selected_cards().size())
 	_link_focus()
 

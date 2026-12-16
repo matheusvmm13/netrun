@@ -25,10 +25,15 @@ const Z_PEEK := 20
 var _selected: Array[CardView] = []
 var _peeked: CardView
 var _focus_chain: Array[Control] = []
+## When true, activate / toggle is ignored (Pay Scrape freeze).
+var interaction_locked := false
 
 
 func _ready() -> void:
 	for card in cards():
+		# Stable uids survive removals so multi-run mock previews stay consistent.
+		if not card.has_meta(&"uid"):
+			card.set_meta(&"uid", card.get_index() + 1)
 		card.activated.connect(toggle)
 		card.peek_changed.connect(_on_peek_changed)
 	if not Engine.is_editor_hint():
@@ -64,9 +69,9 @@ func hand_cards() -> Array[CardView]:
 	return out
 
 
-## Stable card uids: the 1-based position of the card among the Cards children.
+## Stable card uids assigned when the board opens (survive later removals).
 func uid_of(card: CardView) -> int:
-	return card.get_index() + 1
+	return int(card.get_meta(&"uid", card.get_index() + 1))
 
 
 func selected_uids() -> Array[int]:
@@ -77,6 +82,8 @@ func selected_uids() -> Array[int]:
 
 
 func toggle(card: CardView) -> void:
+	if interaction_locked:
+		return
 	if card in _selected:
 		_selected.erase(card)
 	elif _selected.size() >= MAX_SELECTED:

@@ -285,3 +285,19 @@ func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_
 	screen._input(back)
 	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_null()
 	assert_object(screen.get_viewport().gui_get_focus_owner()).is_not_same(board.tip_of(board.hand_cards()[0]))
+
+
+func test_card_uids_stay_stable_after_a_run_removes_selected_cards() -> void:
+	var screen := await _open()
+	var board := screen.get_node("Board") as HandBoard
+	var kept := board.hand_cards().duplicate()
+	var before: Array[int] = []
+	for card in kept:
+		before.append(board.uid_of(card))
+	await screen.resolve_run()
+	assert_int(board.cards().size()).is_equal(3)
+	var after: Array[int] = []
+	for card in board.cards():
+		after.append(board.uid_of(card))
+	assert_array(after).is_equal(before)
+	assert_array(after).is_equal([1, 4, 8] as Array[int])

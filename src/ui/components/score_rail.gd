@@ -48,7 +48,7 @@ func count_to(total: int) -> void:
 		_set_bar(total, false)
 		return
 	_count = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_count.tween_method(_tick_score, start, total, 0.32)
+	_count.tween_method(_tick_score, start, total, 0.34)
 
 
 func _tick_score(value: int) -> void:
@@ -56,19 +56,20 @@ func _tick_score(value: int) -> void:
 	_set_bar(value, true)
 
 
-func _set_bar(score: int, clear_gold: bool) -> void:
+func _set_bar(score: int, animating: bool) -> void:
 	_bar.max_value = maxi(_target_score, 1)
-	_bar.value = mini(score, _target_score) if score < _target_score else _target_score
+	_bar.value = mini(score, _target_score)
 	if score >= _target_score:
-		_bar.theme_type_variation = &"ProgressBarThinGold"
-		if clear_gold:
+		_bar.theme_type_variation = &"ProgressBarGold"
+		if animating:
 			_bar.value = _bar.max_value
 	else:
-		_bar.theme_type_variation = &"ProgressBarThin"
+		_bar.theme_type_variation = &""
 
 
 func _on_main_gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed(&"ui_accept"):
+		$Main.grab_focus()
 		main_selected.emit()
 		accept_event()

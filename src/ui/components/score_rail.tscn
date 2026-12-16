@@ -4,19 +4,19 @@
 [ext_resource type="Texture2D" uid="uid://7xseld5a8jri" path="res://assets/ui/frames/ui_target_plate_80x38.png" id="2_plate"]
 
 [node name="ScoreRail" type="Control"]
-custom_minimum_size = Vector2(128, 62)
+custom_minimum_size = Vector2(124, 58)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 128.0
-offset_bottom = 62.0
+offset_right = 124.0
+offset_bottom = 58.0
 script = ExtResource("1_kognl")
 
 [node name="Main" type="Control" parent="."]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 84.0
-offset_bottom = 28.0
+offset_left = 2.0
+offset_top = 0.0
+offset_right = 82.0
+offset_bottom = 26.0
 focus_mode = 2
 mouse_filter = 0
 
@@ -36,6 +36,7 @@ offset_left = 6.0
 offset_top = 1.0
 offset_right = 74.0
 offset_bottom = 25.0
+mouse_filter = 2
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
 theme_override_constants/line_spacing = -2
@@ -47,6 +48,7 @@ autowrap_mode = 3
 
 [node name="Ring" type="Panel" parent="Main"]
 visible = false
+z_index = 2
 layout_mode = 0
 offset_left = -3.0
 offset_top = -3.0
@@ -57,6 +59,7 @@ theme_type_variation = &"BoxRingGold"
 
 [node name="FocusRing" type="Panel" parent="Main"]
 visible = false
+z_index = 2
 layout_mode = 0
 offset_left = -3.0
 offset_top = -3.0
@@ -67,18 +70,18 @@ theme_type_variation = &"BoxRingFocus"
 
 [node name="Pair" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 32.0
-offset_right = 122.0
-offset_bottom = 48.0
-theme_override_constants/separation = 4
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 120.0
+offset_bottom = 46.0
+theme_override_constants/separation = 3
 
 [node name="ScoreValue" type="Label" parent="Pair"]
 texture_filter = 2
 layout_mode = 2
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "240"
 vertical_alignment = 1
 
@@ -86,7 +89,7 @@ vertical_alignment = 1
 texture_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 text = "/"
 vertical_alignment = 1
 
@@ -95,19 +98,18 @@ texture_filter = 2
 layout_mode = 2
 theme_type_variation = &"LabelDisplayGold"
 theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "520"
 vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="."]
-custom_minimum_size = Vector2(116, 6)
+custom_minimum_size = Vector2(116, 10)
 layout_mode = 0
-offset_left = 6.0
-offset_top = 50.0
-offset_right = 122.0
+offset_left = 4.0
+offset_top = 46.0
+offset_right = 120.0
 offset_bottom = 56.0
 mouse_filter = 2
-theme_type_variation = &"ProgressBarThin"
 max_value = 520.0
 value = 240.0
 show_percentage = false

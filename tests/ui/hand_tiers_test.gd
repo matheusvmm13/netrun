@@ -74,13 +74,22 @@ func test_critical_entry_shakes_once_then_resets_even_when_interrupted() -> void
 	banner.show_preview("Full House", 100, 100)
 	await get_tree().process_frame
 	assert_bool(banner.position != rest).is_true()
+	# Pair at 100/101 is Strong: kills the shake and clamp-scales in.
 	banner.show_preview("Pair", 100, 101)
 	assert_vector(banner.position).is_equal(rest)
+	assert_float(banner.scale.x).is_greater(1.0)
+	await get_tree().create_timer(0.15).timeout
+	assert_vector(banner.scale).is_equal(Vector2.ONE)
+	# Clearing again is Critical: shake once, then settle; same tier does not replay.
 	banner.show_preview("Flush", 102, 101)
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().process_frame
+	assert_bool(banner.position != rest).is_true()
+	await get_tree().create_timer(0.25).timeout
 	assert_vector(banner.position).is_equal(rest)
+	assert_vector(banner.scale).is_equal(Vector2.ONE)
 	banner.show_preview("Flush", 102, 101)
 	assert_vector(banner.position).is_equal(rest)
+	assert_vector(banner.scale).is_equal(Vector2.ONE)
 
 
 func test_run_counts_only_resolved_gain_once() -> void:
@@ -117,6 +126,8 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		var label := screen.get_node("HandName/HandName") as Label
 		var score := screen.get_node("ScoreRail/Pair/ScoreValue") as Label
 		var prompt := preview.get_node("Prompt") as PayScrapePrompt
+		var board := screen.get_node("Board") as HandBoard
+		assert_bool(board.interaction_locked).is_true()
 		level.score = 400
 		(screen.get_node("ScoreRail") as ScoreRail).set_level(level.main.node_name, level.target_score, level.score)
 		(prompt.get_node("Slide/Row2/Check") as CheckBox).button_pressed = true
@@ -134,4 +145,46 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		assert_int(level.score).is_equal(560 if skip else 510)
 		await get_tree().create_timer(0.45).timeout
 		assert_str(score.text).is_equal(str(level.score))
+		assert_bool(board.interaction_locked).is_false()
+		assert_str(label.text).is_equal("No hand")
+		assert_bool(screen.get_node("Actions/Run").disabled).is_true()
 		preview.queue_free()
+
+
+func test_pay_scrape_keeps_frozen_preview_if_selection_could_change() -> void:
+	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
+	add_child(screen)
+	await get_tree().process_frame
+	var board := screen.get_node("Board") as HandBoard
+	var before := screen.preview_scrape()
+	assert_object(before).is_not_null()
+	var net := before.net
+	screen.begin_pay_scrape()
+	assert_bool(board.interaction_locked).is_true()
+	board.toggle(board.selected_cards()[0])
+	assert_int(board.selected_cards().size()).is_equal(5)
+	var frozen := screen.preview_scrape()
+	assert_int(frozen.net).is_equal(net)
+	screen.end_pay_scrape()
+	assert_bool(board.interaction_locked).is_false()
+	assert_bool(screen.get_node("Actions/Run").disabled).is_false()
+
+
+func test_discard_spends_a_discard_and_moves_cards_to_the_pile() -> void:
+	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
+	add_child(screen)
+	await get_tree().process_frame
+	var level: LevelState = screen.sample["level"]
+	var board := screen.get_node("Board") as HandBoard
+	var discard := screen.get_node("DrawDock/Discard/Count") as Label
+	var deck := screen.get_node("DrawDock/Deck/Count") as Label
+	assert_str(deck.text).is_equal("27")
+	assert_str(discard.text).is_equal("5")
+	assert_int(level.discards_left).is_equal(1)
+	await screen.resolve_discard()
+	assert_int(level.discards_left).is_equal(0)
+	assert_int(board.cards().size()).is_equal(3)
+	assert_str(deck.text).is_equal("27")
+	assert_str(discard.text).is_equal("10")
+	assert_str((screen.get_node("HandName/HandName") as Label).text).is_equal("No hand")
+	assert_bool(screen.get_node("Actions/Discard").disabled).is_true()

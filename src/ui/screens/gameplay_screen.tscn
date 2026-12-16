@@ -38,9 +38,9 @@ autoplay = "idle"
 
 [node name="Shelf" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 148.0
+offset_left = 152.0
 offset_top = 84.0
-offset_right = 396.0
+offset_right = 400.0
 offset_bottom = 105.0
 mouse_filter = 2
 texture = ExtResource("5_6l1bq")
@@ -54,9 +54,9 @@ mouse_filter = 2
 [node name="Database1" parent="NodeZone" instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 178.0
+offset_left = 182.0
 offset_top = 48.0
-offset_right = 242.0
+offset_right = 246.0
 offset_bottom = 100.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
@@ -64,60 +64,60 @@ scrape_costs = Array[int]([40, 50])
 [node name="Database2" parent="NodeZone" instance=ExtResource("7_tkrgs")]
 custom_minimum_size = Vector2(64, 43)
 layout_mode = 0
-offset_left = 302.0
+offset_left = 306.0
 offset_top = 48.0
-offset_right = 366.0
+offset_right = 370.0
 offset_bottom = 100.0
 node_name = "Vault-2"
 
 [node name="TargetRing" type="Panel" parent="NodeZone"]
 layout_mode = 0
-offset_left = 174.0
+offset_left = 178.0
 offset_top = 44.0
-offset_right = 246.0
+offset_right = 250.0
 offset_bottom = 104.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 
 [node name="ScoreRail" parent="." instance=ExtResource("12_wgqwb")]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = 140.0
-offset_bottom = 64.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 136.0
+offset_bottom = 68.0
 
 [node name="SystemDock" parent="." instance=ExtResource("14_sys")]
 layout_mode = 0
-offset_left = 296.0
-offset_top = 4.0
-offset_right = 472.0
-offset_bottom = 44.0
+offset_left = 300.0
+offset_top = 10.0
+offset_right = 468.0
+offset_bottom = 48.0
 
 [node name="HandName" parent="." instance=ExtResource("13_hand")]
 layout_mode = 0
 offset_left = 200.0
-offset_top = 90.0
+offset_top = 92.0
 offset_right = 280.0
-offset_bottom = 136.0
+offset_bottom = 138.0
 
 [node name="Board" parent="." instance=ExtResource("11_rj8n6")]
 layout_mode = 0
 offset_left = 72.0
-offset_top = 134.0
+offset_top = 136.0
 
 [node name="Actions" parent="." instance=ExtResource("16_pad")]
 layout_mode = 0
-offset_left = 420.0
-offset_top = 198.0
-offset_right = 476.0
-offset_bottom = 258.0
+offset_left = 412.0
+offset_top = 200.0
+offset_right = 468.0
+offset_bottom = 260.0
 
 [node name="DrawDock" parent="." instance=ExtResource("15_draw")]
 layout_mode = 0
-offset_left = 8.0
+offset_left = 12.0
 offset_top = 208.0
 offset_right = 96.0
-offset_bottom = 262.0
+offset_bottom = 260.0
 
 [node name="Tooltip" parent="." instance=ExtResource("17_tip")]
 z_index = 100
