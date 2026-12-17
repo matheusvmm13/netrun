@@ -11,9 +11,6 @@ extends Control
 @export var use_sample := true
 
 var _live: JobEngine
-## Name of the Database the last live run breached (for the data reward title).
-var last_breach_name := ""
-
 @export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
 signal data_offered
@@ -34,13 +31,15 @@ signal job_ended(summary: Dictionary)
 @onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
 @onready var _overlay: Control = $OverlayLayer
 
-const POPUP_SCENE := preload("res://src/ui/components/score_popup.tscn")
 ## Pause after a breach so the hit reads before the reward opens; skipped with reduced motion.
 const BREACH_BEAT := 0.32
 ## Very low screen shake when ICE fires.
 const ICE_SHAKE_PX := 3.0
 
 var sample: Dictionary
+var _net_log := GameplayNetLog.new()
+var _run_fx := GameplayRunFx.new()
+var _db_views := GameplayDatabaseViews.new()
 var _chain: Array[Control] = []
 var _pay_scrape_open := false
 var _busy := false
@@ -49,12 +48,27 @@ var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
 var _committed: Array[CardView] = []
 var _home := Vector2.ZERO
+
+
+var last_breach_name: String:
+	get:
+		return _net_log.last_breach_name
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_home = position
+	_net_log.copy = copy
+	_net_log.terminal = _terminal
+	_run_fx.overlay = _overlay
+	_run_fx.pad = _pad
+	_run_fx.terminal = _terminal
+	_run_fx.screen = self
+	_run_fx.home = _home
+	_run_fx.ice_shake_px = ICE_SHAKE_PX
 	_pad.run_pressed.connect(resolve_run)
 	_pad.discard_pressed.connect(resolve_discard)
 	_board.selection_changed.connect(_on_selection_changed)
@@ -73,21 +87,18 @@ func _open_sample() -> void:
 	_main_hud.bind_level(level)
 	_main_hud.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_system.set_ram(2, 3)
-	_seed_piles_from_board()
+	InPcSample.seed_mid_run_piles(_board, job, level)
 	_refresh_draw_dock()
 	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]], [_cache, sample["cache"]]]:
 		var node: DatabaseNode = pair[0]
 		var target: TargetNode = pair[1]
-		node.node_name = target.node_name
-		node.tier = target.tier
-		node.target = level.target_score
 		node.target_uid = target.uid
-		node.set_guards(target.ice)
+		GameplayDatabaseViews.apply(node, target, level.target_score)
 		node.selected.connect(_select_target.bind(target.uid))
 	_board.set_selection(initial_selection)
 	_refresh_target_ring()
 	_refresh_main_links()
-	_log_jack_in()
+	_net_log.jack_in()
 
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
@@ -96,8 +107,8 @@ func bind_live(engine: JobEngine) -> void:
 	var job := engine.job
 	var level := job.level
 	sample = {"job": job, "level": level}
-	last_breach_name = ""
-	_log_jack_in()
+	_net_log.last_breach_name = ""
+	_net_log.jack_in()
 	_board.clear_cards()
 	_board.add_cards(level.hand)
 	_wire_databases()
@@ -123,43 +134,6 @@ func resume_after_data() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
-
-
-## Mid-run mock piles: the staged hand becomes level.hand; draw starts at 27 and discard at 5.
-func _seed_piles_from_board() -> void:
-	var level: LevelState = sample["level"]
-	var job: JobState = sample["job"]
-	level.hand_size = LevelTable.HAND_SIZE
-	level.hand.clear()
-	level.draw_pile.clear()
-	level.discard_pile.clear()
-	var used: Dictionary = {}
-	var next_uid := 1
-	for card in _board.cards():
-		var uid := _board.uid_of(card)
-		next_uid = maxi(next_uid, uid + 1)
-		var inst: CardInstance = card.to_instance(uid)
-		level.hand.append(inst)
-		used[inst.entry_id] = true
-	for spec in ["2S", "3H", "4D", "5C", "6S"]:
-		var discarded := CardInstance.parse(spec, next_uid)
-		next_uid += 1
-		level.discard_pile.append(discarded)
-		used[discarded.entry_id] = true
-	for id in CardCatalogue.regular_ids():
-		if used.has(id):
-			continue
-		level.draw_pile.append(CardCatalogue.make_card(id, next_uid))
-		next_uid += 1
-		if level.draw_pile.size() >= 27:
-			break
-	var pile: Array = []
-	for c in level.draw_pile:
-		pile.append(c)
-	job.rng.shuffle(&"shuffle", pile)
-	level.draw_pile.clear()
-	for c in pile:
-		level.draw_pile.append(c)
 
 
 func _refresh_draw_dock() -> void:
@@ -362,7 +336,7 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 	level.score += outcome.main_gain
 	_main_hud.count_to(level.score)
 	if outcome.main_gain > 0:
-		_popup(level.selected_target, "+%d" % outcome.main_gain, DemoPalette.GREEN)
+		_run_fx.popup(_target_anchor(level.selected_target), "+%d" % outcome.main_gain, DemoPalette.GREEN)
 	await _spend_and_refill(spent, -1, HandBoard.Exit.PLAY)
 	_busy = false
 	end_pay_scrape()
@@ -513,7 +487,7 @@ func _resolve_live_run() -> void:
 		return
 	# Live Pay Scrape InteractionWindow is deferred: auto-pay nothing (same as main).
 	# Art-preview / begin_pay_scrape still exercises the modal for layout shots.
-	if _has_event(events, &"PaymentOffered"):
+	if GameEvents.has(events, &"PaymentOffered"):
 		var paid := _live.apply(Commands.pay_scrape([]))
 		if _command_rejected(paid):
 			_busy = false
@@ -521,10 +495,10 @@ func _resolve_live_run() -> void:
 			return
 		events.append_array(paid)
 	_main_hud.count_to(level.score)
-	_log_run(events)
+	_net_log.log_run(events, level)
 	AudioManager.sfx(&"run")
 	AudioManager.sfx(&"card_play")
-	var breached := _play_run_feedback(events, target_uid)
+	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
 	await _sync_hand_views(HandBoard.Exit.PLAY, _target_anchor(target_uid))
 	if breached and Juice.on() and is_inside_tree():
 		await get_tree().create_timer(BREACH_BEAT).timeout
@@ -540,11 +514,11 @@ func _resolve_live_run() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
-	if _has_event(events, &"DataOffered"):
+	if GameEvents.has(events, &"DataOffered"):
 		data_offered.emit()
 		return
-	if _has_event(events, &"LevelCleared") or _has_event(events, &"JobLost"):
-		job_ended.emit(_job_summary(events))
+	if GameEvents.level_ended(events):
+		job_ended.emit(GameEvents.level_summary(events, level))
 
 
 func _resolve_live_discard() -> void:
@@ -568,45 +542,6 @@ func _resolve_live_discard() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
-
-
-func _log_jack_in() -> void:
-	_terminal.clear_log()
-	_terminal.push_log(copy.runner_says(copy.log_jack_in), TerminalTarget.Voice.RUNNER)
-	_terminal.push_log(FictionCopy.corp_says(copy.log_session), TerminalTarget.Voice.CORP)
-
-
-## One net log line per beat the player should notice: ICE firing (Corp), breach / hold, Main gain, Probe (Runner).
-func _log_run(events: Array) -> void:
-	var level: LevelState = sample["level"]
-	for event in events:
-		var ev := event as GameEvent
-		match ev.type:
-			&"SubroutineFired":
-				if bool(ev.data.get("broken", false)):
-					continue
-				var ice_name := String(IceCatalogue.def(ev.data["ice_id"])["name"])
-				_terminal.push_log(FictionCopy.ice_says(copy.log_ice_fired % [ice_name, String(ev.data["sub"])]), TerminalTarget.Voice.CORP)
-			&"RunCancelled":
-				_terminal.push_log(FictionCopy.ice_says(copy.log_run_cut), TerminalTarget.Voice.CORP)
-			&"DatabaseBreached":
-				last_breach_name = _target_name(level, int(ev.data["target"]))
-				_terminal.push_log(copy.runner_says(copy.log_breach % last_breach_name), TerminalTarget.Voice.RUNNER)
-			&"BreachFailed":
-				_terminal.push_log(FictionCopy.corp_says(copy.log_breach_held % _target_name(level, int(ev.data["target"]))), TerminalTarget.Voice.CORP)
-			&"ScoreApplied":
-				var gain := int(ev.data.get("main_gain", 0))
-				if gain > 0 and int(ev.data.get("target", -1)) == TargetNode.MAIN_ID:
-					_terminal.push_log(copy.runner_says(copy.log_main_gain % gain), TerminalTarget.Voice.RUNNER)
-			&"DatabaseDiscovered":
-				_terminal.push_log(FictionCopy.probe_says(copy.log_probe % String(ev.data["name"])), TerminalTarget.Voice.RUNNER)
-
-
-func _target_name(level: LevelState, uid: int) -> String:
-	for d in level.databases:
-		if d.uid == uid:
-			return d.node_name
-	return "Database"
 
 
 func _selected_uids() -> Array:
@@ -639,55 +574,13 @@ func _sync_hand_views(exit := HandBoard.Exit.NONE, toward := Vector2.ZERO) -> vo
 
 
 func _wire_databases() -> void:
-	var level: LevelState = sample["level"]
-	var nodes := _database_nodes()
-	for node in nodes:
-		for conn in node.selected.get_connections():
-			node.selected.disconnect(conn["callable"])
-		node.visible = false
-		node.target_uid = 0
-		node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
-	for i in mini(level.databases.size(), nodes.size()):
-		var node := nodes[i]
-		var target: TargetNode = level.databases[i]
-		node.target_uid = target.uid
-		node.selected.connect(_select_target.bind(target.uid))
-		_apply_database_view(node, target)
+	_db_views.wire(_database_nodes(), sample["level"], _select_target)
 	_refresh_target_ring()
 
 
 func _refresh_databases(discovered_uids: Array = []) -> void:
-	var level: LevelState = sample["level"]
-	for node in _database_nodes():
-		if node.target_uid == 0:
-			node.visible = false
-			continue
-		var target: TargetNode = null
-		for d in level.databases:
-			if d.uid == node.target_uid:
-				target = d
-				break
-		if target == null or target.consumed:
-			node.visible = false
-			continue
-		var was_offline := node.is_offline()
-		_apply_database_view(node, target)
-		if was_offline and target.discovered and discovered_uids.has(target.uid):
-			node.play_discovered()
+	_db_views.refresh(_database_nodes(), sample["level"], discovered_uids)
 	_refresh_target_ring()
-
-
-func _apply_database_view(node: DatabaseNode, target: TargetNode) -> void:
-	node.visible = true
-	node.node_name = target.node_name
-	node.tier = target.tier
-	node.target = sample["level"].target_score
-	if not target.discovered:
-		node.set_guards([])
-		node.set_probe_state(DatabaseNode.ProbeState.OFFLINE)
-		return
-	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
-	node.set_guards(target.ice)
 
 
 func _ensure_live_target() -> void:
@@ -717,37 +610,11 @@ func _refresh_chrome(reset_score := true) -> void:
 	_refresh_main_links()
 
 
-func _job_summary(events: Array) -> Dictionary:
-	var level: LevelState = sample["level"]
-	var cleared := false
-	var reward := 0
-	for event in events:
-		var ev := event as GameEvent
-		if ev.type == &"LevelCleared":
-			cleared = true
-			reward = int(ev.data.get("reward", 0))
-	return {
-		"cleared": cleared,
-		"reward": reward,
-		"score": level.score,
-		"target": level.target_score,
-		"name": level.level_name,
-	}
-
-
 func _command_rejected(events: Array) -> bool:
-	if events.is_empty() or (events[0] as GameEvent).type != &"CommandRejected":
+	if not GameEvents.is_rejected(events):
 		return false
-	var reason := str((events[0] as GameEvent).data.get("reason", "REJECTED"))
-	_terminal.set_feedback(reason.to_upper())
+	_terminal.set_feedback(GameEvents.rejection_reason(events).to_upper())
 	return true
-
-
-func _has_event(events: Array, kind: StringName) -> bool:
-	for event in events:
-		if (event as GameEvent).type == kind:
-			return true
-	return false
 
 
 ## Global point where a run on `uid` lands: the Database's icon, or under the Main Server score.
@@ -766,56 +633,3 @@ func _database_view(uid: int) -> DatabaseNode:
 	return null
 
 
-func _popup(uid: int, message: String, ink: Color) -> void:
-	if not Juice.on():
-		return
-	var popup := POPUP_SCENE.instantiate() as ScorePopup
-	popup.process_mode = Node.PROCESS_MODE_ALWAYS
-	_overlay.add_child(popup)
-	popup.pop(_target_anchor(uid) + Vector2(0.0, -24.0), message, ink)
-
-
-## Presentation for one resolved run: score popup, hit on the target, ICE flashes. Returns true on a breach.
-func _play_run_feedback(events: Array, target_uid: int) -> bool:
-	var view := _database_view(target_uid)
-	var breached := false
-	var ice_fired := false
-	var flicker := &"output"
-	for event in events:
-		var ev := event as GameEvent
-		match ev.type:
-			&"SubroutineFired":
-				if not bool(ev.data.get("broken", false)):
-					ice_fired = true
-			&"PenaltiesApplied":
-				if int(ev.data.get("draw_penalty", 0)) > 0:
-					flicker = &"draw"
-				if int(ev.data.get("discards_lost", 0)) > 0:
-					Juice.flicker(_pad.discard_button)
-			&"RunCancelled":
-				flicker = &"output"
-				_popup(target_uid, "CUT", DemoPalette.PINK)
-			&"ScoreApplied":
-				var gain := int(ev.data.get("main_gain", 0))
-				if gain > 0:
-					_popup(TargetNode.MAIN_ID, "+%d" % gain, DemoPalette.GREEN)
-					AudioManager.sfx(&"score_pop")
-			&"DatabaseBreached":
-				breached = true
-				_popup(target_uid, "BREACH", DemoPalette.GREEN)
-				_terminal.tick_defense(0)
-				if view != null:
-					view.play_hit(true)
-				AudioManager.sfx(&"breach_hit")
-			&"BreachFailed":
-				_popup(target_uid, "HELD", DemoPalette.AMBER)
-				if view != null:
-					view.play_hit(false)
-				AudioManager.sfx(&"breach_hit", 0.1)
-	if ice_fired:
-		AudioManager.sfx(&"ice_fire")
-		if view != null:
-			view.play_ice()
-		_terminal.flicker(flicker)
-		Juice.shake(self, _home, ICE_SHAKE_PX, 0.2)
-	return breached

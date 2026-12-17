@@ -5,7 +5,6 @@ const SCENES := [
 	"res://src/ui/components/card_view.tscn",
 	"res://src/ui/components/hand_board.tscn",
 	"res://src/ui/components/database_node.tscn",
-	"res://src/ui/components/score_rail.tscn",
 	"res://src/ui/components/main_server_hud.tscn",
 	"res://src/ui/components/hand_name_banner.tscn",
 	"res://src/ui/components/system_dock.tscn",
