@@ -27,7 +27,6 @@ focus_mode = 2
 mouse_filter = 0
 
 [node name="ServerName" type="Label" parent="Main"]
-texture_filter = 2
 layout_mode = 0
 offset_left = 2.0
 offset_top = 1.0
@@ -88,7 +87,6 @@ alignment = 1
 theme_override_constants/separation = 4
 
 [node name="ScoreValue" type="Label" parent="Pair"]
-texture_filter = 2
 layout_mode = 2
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
@@ -98,7 +96,6 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Slash" type="Label" parent="Pair"]
-texture_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
 theme_override_font_sizes/font_size = 12
@@ -107,7 +104,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TargetValue" type="Label" parent="Pair"]
-texture_filter = 2
 layout_mode = 2
 theme_type_variation = &"LabelDisplayGold"
 theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)

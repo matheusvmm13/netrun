@@ -26,7 +26,6 @@ offset_bottom = 104.0
 theme_type_variation = &"BoxPlateGold"
 
 [node name="Header" type="Label" parent="Slide" unique_id=1093205837]
-texture_filter = 2
 layout_mode = 0
 offset_left = 19.0
 offset_top = 2.0
@@ -79,7 +78,6 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row1" unique_id=1981362066]
-texture_filter = 2
 layout_mode = 0
 offset_left = 31.0
 offset_top = 1.0
@@ -89,7 +87,6 @@ text = "Tripwire"
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Slide/Row1" unique_id=11416804]
-texture_filter = 2
 layout_mode = 0
 offset_left = 98.0
 offset_top = 1.0
@@ -141,7 +138,6 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="Name" type="Label" parent="Slide/Row2" unique_id=1175542271]
-texture_filter = 2
 layout_mode = 0
 offset_left = 31.0
 offset_top = 1.0
@@ -151,7 +147,6 @@ text = "Tarpit"
 vertical_alignment = 1
 
 [node name="Cost" type="Label" parent="Slide/Row2" unique_id=1116194482]
-texture_filter = 2
 layout_mode = 0
 offset_left = 98.0
 offset_top = 1.0
@@ -180,7 +175,6 @@ mouse_filter = 2
 theme_type_variation = &"BoxChipCrimson"
 
 [node name="Code" type="Label" parent="Slide/Row2/SubA" unique_id=461602725]
-texture_filter = 2
 layout_mode = 0
 offset_right = 17.0
 offset_bottom = 14.0
@@ -190,7 +184,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="NetLabel" type="Label" parent="Slide" unique_id=62631426]
-texture_filter = 2
 layout_mode = 0
 offset_left = 8.0
 offset_top = 57.0
@@ -201,7 +194,6 @@ text = "NET SCORE"
 vertical_alignment = 1
 
 [node name="NetValue" type="Label" parent="Slide" unique_id=1281426777]
-texture_filter = 2
 layout_mode = 0
 offset_left = 8.0
 offset_top = 65.0
@@ -212,7 +204,6 @@ text = "300"
 vertical_alignment = 1
 
 [node name="RunsLeft" type="Label" parent="Slide" unique_id=630283871]
-texture_filter = 2
 layout_mode = 0
 offset_left = 100.0
 offset_top = 3.0
@@ -224,7 +215,6 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Breach" type="Label" parent="Slide" unique_id=1642074744]
-texture_filter = 2
 layout_mode = 0
 offset_left = 108.0
 offset_top = 65.0
@@ -262,7 +252,6 @@ mouse_filter = 2
 texture = ExtResource("2_4mx65")
 
 [node name="BreachCaption" type="Label" parent="Slide" unique_id=1375046147]
-texture_filter = 2
 layout_mode = 0
 offset_left = 108.0
 offset_top = 57.0

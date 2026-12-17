@@ -36,7 +36,7 @@ layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
-color = Color(0.078431375, 0.05490196, 0.043137256, 1)
+color = Color(0.14509805, 0.13333334, 0.27450982, 1)
 
 [node name="NodeZone" type="Control" parent="Environment"]
 unique_name_in_owner = true
@@ -46,30 +46,30 @@ offset_bottom = 270.0
 mouse_filter = 2
 
 [node name="Database1" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(64, 43)
+custom_minimum_size = Vector2(64, 62)
 layout_mode = 0
 offset_left = 220.0
-offset_top = 44.0
+offset_top = 40.0
 offset_right = 284.0
-offset_bottom = 87.0
+offset_bottom = 102.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
 
 [node name="Database2" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(64, 43)
+custom_minimum_size = Vector2(64, 62)
 layout_mode = 0
 offset_left = 320.0
-offset_top = 44.0
+offset_top = 40.0
 offset_right = 384.0
-offset_bottom = 87.0
+offset_bottom = 102.0
 node_name = "Vault-2"
 
 [node name="TargetRing" type="Control" parent="Environment/NodeZone"]
 layout_mode = 0
 offset_left = 216.0
-offset_top = 40.0
+offset_top = 36.0
 offset_right = 288.0
-offset_bottom = 91.0
+offset_bottom = 106.0
 mouse_filter = 2
 script = ExtResource("19_corners")
 
@@ -149,7 +149,6 @@ offset_right = 180.0
 offset_bottom = -2.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
-theme_override_font_sizes/font_size = 8
 text = "EXECUTION BUFFER"
 vertical_alignment = 1
 

@@ -210,6 +210,13 @@ func test_a_guarded_database_is_the_same_cylinder_with_a_different_sprite_aura_a
 	assert_bool((open.get_node("Seal") as Control).visible).is_false()
 	assert_bool((guarded.get_node("Aura") as Node2D).visible).is_true()
 	assert_bool((guarded.get_node("Seal") as Control).visible).is_true()
+	# Defense and ICE stay visible on every Database (constraint-audit fix).
+	for db: DatabaseNode in [open, guarded]:
+		assert_bool((db.get_node("Defense") as Label).visible).is_true()
+		assert_bool((db.get_node("Ice") as Label).visible).is_true()
+		assert_str((db.get_node("Defense") as Label).text).starts_with("DEF ")
+	assert_str((open.get_node("Ice") as Label).text).is_equal("ICE×0")
+	assert_str((guarded.get_node("Ice") as Label).text).is_equal("ICE×2")
 	var open_art := (open.get_node("Art") as TextureRect).texture
 	var guarded_art := (guarded.get_node("Art") as TextureRect).texture
 	assert_vector(guarded_art.get_size()).is_equal(open_art.get_size())

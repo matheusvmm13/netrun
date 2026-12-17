@@ -27,7 +27,6 @@ offset_right = 120.0
 offset_bottom = 20.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
-theme_override_font_sizes/font_size = 8
 text = "2/3"
 vertical_alignment = 1
 

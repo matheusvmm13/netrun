@@ -51,28 +51,26 @@ offset_bottom = 68.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3f2qh")
 
-[node name="TopRank" type="Label" parent="." unique_id=1874773895]
-texture_filter = 2
+[node name="TopRank" type="Label" parent="."]
 layout_mode = 0
 offset_left = 3.0
 offset_top = 1.0
-offset_right = 18.0
+offset_right = 21.0
 offset_bottom = 17.0
 theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "A"
 vertical_alignment = 1
 
-[node name="BottomRank" type="Label" parent="." unique_id=589740137]
-texture_filter = 2
+[node name="BottomRank" type="Label" parent="."]
 layout_mode = 0
-offset_left = 30.0
-offset_top = 52.0
+offset_left = 27.0
+offset_top = 51.0
 offset_right = 45.0
-offset_bottom = 68.0
+offset_bottom = 67.0
 rotation = 3.1415927
-pivot_offset = Vector2(7.5, 7.5)
+pivot_offset = Vector2(9, 8)
 theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "A"
 vertical_alignment = 1

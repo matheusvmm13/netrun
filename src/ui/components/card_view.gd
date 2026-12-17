@@ -110,8 +110,10 @@ func _refresh_ranks(cell: Vector2) -> void:
 	for mark: Label in [_top, _bottom]:
 		mark.text = RANKS[rank]
 		mark.add_theme_color_override(&"font_color", TooltipContent.SUIT_INK[suit])
-		mark.add_theme_font_size_override(&"font_size", 9 if mini else 13)
-		mark.size = Vector2(12, 11) if mini else Vector2(17, 16)
+		# m5x7 design size is 16; mini keeps a compact corner that still fits the 32x45 face.
+		mark.add_theme_font_size_override(&"font_size", 10 if mini else 16)
+		mark.size = Vector2(12, 11) if mini else Vector2(18, 16)
+
 	_top.position = Vector2(3, 1) if mini else Vector2(4, 1)
 	_bottom.position = cell - _top.position - _bottom.size
 	_bottom.pivot_offset = _bottom.size / 2.0

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cinteraction01"]
 
 [ext_resource type="Script" path="res://src/ui/components/interaction_window.gd" id="1_win"]
-[ext_resource type="Texture2D" uid="uid://deh44d0qm123q" path="res://assets/ui/frames/ui_scrim_336x134.png" id="2_scrim"]
 
 [node name="InteractionWindow" type="Control"]
 layout_mode = 3
@@ -11,14 +10,12 @@ offset_bottom = 270.0
 mouse_filter = 2
 script = ExtResource("1_win")
 
-[node name="ModalBackdrop" type="TextureRect" parent="."]
+[node name="ModalBackdrop" type="ColorRect" parent="."]
 layout_mode = 0
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
-texture = ExtResource("2_scrim")
-expand_mode = 1
-stretch_mode = 1
+color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 
 [node name="Shell" type="Panel" parent="."]
 visible = false
