@@ -1,82 +1,84 @@
 [gd_scene format=3 uid="uid://cmainserverhud"]
 
 [ext_resource type="Script" path="res://src/ui/components/main_server_hud.gd" id="1_hud"]
-[ext_resource type="Texture2D" uid="uid://cyp6nkc274ed2" path="res://assets/ui/icons/ui_icon_gear_12x12.png" id="2_gear"]
+[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_normal.tres" id="2_menu_n"]
+[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_hover.tres" id="3_menu_h"]
+[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_nameplate.tres" id="4_emblem"]
 
 [node name="MainServerHUD" type="Control"]
-custom_minimum_size = Vector2(640, 360)
+custom_minimum_size = Vector2(1280, 720)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 640.0
-offset_bottom = 360.0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 script = ExtResource("1_hud")
 
 [node name="NetworkLinks" type="Control" parent="."]
 layout_mode = 0
-offset_right = 640.0
-offset_bottom = 360.0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
 [node name="Chrome" type="Panel" parent="."]
 layout_mode = 0
-offset_right = 640.0
-offset_bottom = 44.0
+offset_right = 1280.0
+offset_bottom = 72.0
 mouse_filter = 2
 theme_type_variation = &"BoxPanel"
 
 [node name="Main" type="Control" parent="."]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 200.0
-offset_bottom = 40.0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 300.0
+offset_bottom = 64.0
 focus_mode = 2
 mouse_filter = 0
 
-[node name="Emblem" type="TextureRect" parent="Main"]
+[node name="Emblem" type="Panel" parent="Main"]
 layout_mode = 0
-offset_top = 12.0
-offset_right = 12.0
-offset_bottom = 24.0
+offset_top = 4.0
+offset_right = 40.0
+offset_bottom = 44.0
 mouse_filter = 2
-texture = ExtResource("2_gear")
-stretch_mode = 2
+theme_override_styles/panel = ExtResource("4_emblem")
 
 [node name="EmblemMark" type="Label" parent="Main"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 2.0
+offset_top = 4.0
 offset_right = 40.0
-offset_bottom = 14.0
+offset_bottom = 44.0
 mouse_filter = 2
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+theme_override_font_sizes/font_size = 16
 text = "NM"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Role" type="Label" parent="Main"]
 layout_mode = 0
-offset_left = 44.0
+offset_left = 52.0
 offset_top = 2.0
-offset_right = 192.0
-offset_bottom = 14.0
+offset_right = 280.0
+offset_bottom = 16.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "MAIN SERVER"
 vertical_alignment = 1
 
 [node name="ServerName" type="Label" parent="Main"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 14.0
-offset_right = 192.0
-offset_bottom = 36.0
+offset_left = 52.0
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 40.0
 mouse_filter = 2
-theme_type_variation = &"LabelDisplay"
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 18
 theme_override_constants/line_spacing = -2
 text = "NightMarket Core"
 vertical_alignment = 1
@@ -86,10 +88,10 @@ autowrap_mode = 3
 visible = false
 z_index = 2
 layout_mode = 0
-offset_left = -2.0
+offset_left = -4.0
 offset_top = -2.0
-offset_right = 194.0
-offset_bottom = 38.0
+offset_right = 288.0
+offset_bottom = 58.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 
@@ -97,111 +99,147 @@ theme_type_variation = &"BoxRingGold"
 visible = false
 z_index = 2
 layout_mode = 0
-offset_left = -2.0
+offset_left = -4.0
 offset_top = -2.0
-offset_right = 194.0
-offset_bottom = 38.0
+offset_right = 288.0
+offset_bottom = 58.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingFocus"
+
+[node name="StatusLine" type="Label" parent="."]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.53333336, 0.627451, 0.4392157, 1)
+text = "STATUS // ONLINE"
+vertical_alignment = 1
 
 [node name="Pair" type="Control" parent="."]
 z_index = 2
 layout_mode = 0
-offset_left = 208.0
-offset_top = 4.0
-offset_right = 520.0
-offset_bottom = 40.0
+offset_left = 360.0
+offset_top = 6.0
+offset_right = 820.0
+offset_bottom = 66.0
 mouse_filter = 2
+
+[node name="BreachHead" type="Label" parent="Pair"]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "BREACH PROGRESS"
+vertical_alignment = 1
 
 [node name="ScoreValue" type="Label" parent="Pair"]
 layout_mode = 0
-offset_right = 72.0
-offset_bottom = 24.0
-theme_type_variation = &"LabelSlam"
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+offset_top = 14.0
+offset_right = 88.0
+offset_bottom = 46.0
+theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+theme_override_font_sizes/font_size = 28
 text = "240"
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Slash" type="Label" parent="Pair"]
 layout_mode = 0
-offset_left = 72.0
-offset_right = 92.0
-offset_bottom = 24.0
-theme_type_variation = &"LabelDisplay"
-theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+offset_left = 88.0
+offset_top = 14.0
+offset_right = 112.0
+offset_bottom = 46.0
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_font_sizes/font_size = 22
 text = "/"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TargetValue" type="Label" parent="Pair"]
 layout_mode = 0
-offset_left = 92.0
-offset_right = 176.0
-offset_bottom = 24.0
-theme_type_variation = &"LabelSlam"
-theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+offset_left = 112.0
+offset_top = 10.0
+offset_right = 240.0
+offset_bottom = 50.0
+theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
+theme_override_font_sizes/font_size = 36
 text = "520"
 vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="Pair"]
 layout_mode = 0
-offset_left = 184.0
-offset_top = 8.0
-offset_right = 304.0
-offset_bottom = 18.0
+offset_top = 50.0
+offset_right = 280.0
+offset_bottom = 58.0
 mouse_filter = 2
 theme_type_variation = &"ProgressBarThin"
 max_value = 520.0
 value = 240.0
 show_percentage = false
 
-[node name="StatusLine" type="Label" parent="."]
+[node name="RuleHead" type="Label" parent="."]
 layout_mode = 0
-offset_left = 208.0
-offset_top = 28.0
-offset_right = 360.0
-offset_bottom = 40.0
+offset_left = 860.0
+offset_top = 12.0
+offset_right = 1100.0
+offset_bottom = 26.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
-text = "STATUS // ONLINE"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "ACTIVE RULE"
 vertical_alignment = 1
 
 [node name="RuleLine" type="Label" parent="."]
 layout_mode = 0
-offset_left = 364.0
+offset_left = 860.0
 offset_top = 28.0
-offset_right = 520.0
-offset_bottom = 40.0
+offset_right = 1100.0
+offset_bottom = 52.0
 mouse_filter = 2
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
+theme_override_font_sizes/font_size = 16
 text = "RULE // RATIONED NET"
 vertical_alignment = 1
 
 [node name="Menu" type="Button" parent="."]
-custom_minimum_size = Vector2(76, 20)
+custom_minimum_size = Vector2(96, 36)
 layout_mode = 0
-offset_left = 556.0
-offset_top = 12.0
-offset_right = 632.0
-offset_bottom = 32.0
-theme_type_variation = &"ButtonSage"
+offset_left = 1160.0
+offset_top = 18.0
+offset_right = 1256.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_disabled_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_colors/font_focus_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_hover_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_pressed_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_styles/normal = ExtResource("2_menu_n")
+theme_override_styles/hover = ExtResource("3_menu_h")
+theme_override_styles/pressed = ExtResource("3_menu_h")
+theme_override_styles/focus = ExtResource("3_menu_h")
 text = "MENU"
 
 [node name="RunInfo" type="PopupPanel" parent="."]
 title = "Run Info"
 initial_position = 2
-size = Vector2i(180, 96)
+size = Vector2i(280, 140)
 
 [node name="Body" type="Label" parent="RunInfo"]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 172.0
-offset_bottom = 88.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 268.0
+offset_bottom = 128.0
 theme_type_variation = &"LabelBody"
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
 text = "NightMarket Core
 Seed 1
 Rule rationed_net

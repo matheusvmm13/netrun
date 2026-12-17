@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The tooltip is reusable Godot content: payloads come from the catalogues, key terms use palette colors only,
-## and the tooltip follows hover and keyboard focus, stays inside the 640x360 canvas and never covers its source.
+## and the tooltip follows hover and keyboard focus, stays inside the combat canvas and never covers its source.
 
 const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
 
@@ -85,6 +85,8 @@ func test_database_tooltip_is_the_defense_and_one_line_per_ice_scrape_cost() -> 
 func test_every_payload_color_is_on_the_palette() -> void:
 	var palette := {}
 	for c in Palette.ALL:
+		palette[c.to_html(false).to_lower()] = true
+	for c in DemoPalette.ALL:
 		palette[c.to_html(false).to_lower()] = true
 	var seen := 0
 	for payload in _all_payloads():
@@ -183,7 +185,7 @@ func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var ring := source.get_node("FocusRing") as Control
 	assert_bool(ring.visible).is_true()
 	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
-	# Peek keeps both card corners and the gold ring inside the 640×360 frame.
+	# Peek keeps both card corners and the gold ring inside the combat canvas.
 	assert_float(ring.get_global_rect().position.y).is_greater_equal(0.0)
 	assert_float(ring.get_global_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	assert_float(source.get_global_rect().position.y).is_greater_equal(0.0)

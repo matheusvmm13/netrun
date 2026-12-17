@@ -2,7 +2,7 @@
 class_name TerminalTarget
 extends Control
 ## Compact diegetic terminal: hand evaluation, target analysis, system status.
-## Prototype (640×360): Galmuri type roles; values come from HandPreview / LevelState.
+## Flat 1280×720 demo: Space Grotesk / JetBrains Mono type roles; values from HandPreview / LevelState.
 
 @onready var _title: Label = $Title
 @onready var _status: Label = $Status

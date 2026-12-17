@@ -191,7 +191,7 @@ func _draw_links() -> void:
 		var local := _links.get_global_transform_with_canvas().affine_inverse() * point
 		# Stop short of the card band so stubs do not cross buffer/hand text.
 		var end := Vector2(local.x, mini(local.y, float(CombatLayout.BOARD.position.y) - 4.0))
-		_links.draw_line(origin, end, Palette.SLATE, 1.0, false)
+		_links.draw_line(origin, end, Color(DemoPalette.BORDER, 0.45), 1.0, false)
 
 
 func _on_main_gui_input(event: InputEvent) -> void:

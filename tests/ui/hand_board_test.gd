@@ -224,7 +224,7 @@ func test_selected_frames_and_empty_slots_track_the_two_rows() -> void:
 	var board := screen.get_node("%Board") as HandBoard
 	board.set_selection([1, 3] as Array[int])
 	for card in board.cards():
-		assert_bool((card.get_node("Selection") as Control).visible).is_equal(board.is_selected(card))
+		assert_bool(card.selected).is_equal(board.is_selected(card))
 	for i in HandBoard.MAX_SELECTED:
 		var slot := board.get_node("Slots").get_child(i) as Control
 		assert_bool(slot.visible).is_equal(i >= 2)

@@ -11,7 +11,7 @@ const PIP_EMPTY := preload("res://assets/ui/icons/ui_ram_pip_empty_5x5.png")
 
 
 func set_ram(used: int, total: int) -> void:
-	_ram.text = "%d/%d" % [used, total]
+	_ram.text = "RAM %d/%d" % [used, total]
 	var count := maxi(total, 0)
 	while _pips.get_child_count() < count:
 		var pip := TextureRect.new()

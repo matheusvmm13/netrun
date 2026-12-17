@@ -76,7 +76,7 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 
 func test_pay_scrape_prompt_is_200_by_104() -> void:
 	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
-	assert_vector(prompt.size).is_equal(Vector2(200, 104))
+	assert_vector(prompt.size).is_equal(Vector2(400, 208))
 	var anim := prompt.get_node("AnimationPlayer") as AnimationPlayer
 	assert_bool(anim.has_animation(&"open")).is_true()
 
@@ -186,18 +186,24 @@ func test_card_view_uses_flat_face_and_special_emblem() -> void:
 func test_theme_uses_only_palette_colors_and_native_type() -> void:
 	var theme := load(THEME) as Theme
 	assert_object(theme).is_not_null()
-	var palette := Palette.ALL
+	# Flat demo theme may still carry parked pixel Palette button colors alongside DemoPalette labels.
+	var allowed := {}
+	for c in Palette.ALL:
+		allowed[c.to_html(false).to_lower()] = true
+	for c in DemoPalette.ALL:
+		allowed[c.to_html(false).to_lower()] = true
 	for type_name in theme.get_color_type_list():
 		for color_name in theme.get_color_list(type_name):
 			var c := theme.get_color(color_name, type_name)
-			assert_bool(palette.has(c)).override_failure_message("%s/%s is off palette" % [type_name, color_name]).is_true()
+			var key := c.to_html(false).to_lower()
+			assert_bool(allowed.has(key)).override_failure_message("%s/%s is off palette (%s)" % [type_name, color_name, key]).is_true()
 	assert_str(String(theme.get_type_variation_base(&"ButtonLime"))).is_equal("Button")
-	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/m5x7.ttf")
-	assert_int((theme.default_font as FontFile).antialiasing).is_equal(TextServer.FONT_ANTIALIASING_NONE)
+	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/space_grotesk_regular.ttf")
 	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
-	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("integer")
-	assert_int(theme.default_font_size).is_equal(16)
+	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("fractional")
+	assert_int(theme.default_font_size).is_equal(14)
 	assert_int(Palette.ALL.size()).is_equal(17)
+	assert_int(DemoPalette.ALL.size()).is_equal(13)
 
 
 func test_a_guarded_database_swaps_to_the_ice_icon_without_aura_or_seal() -> void:
@@ -293,7 +299,7 @@ func test_system_dock_ram_pips_follow_set_ram() -> void:
 	add_child(dock)
 	await get_tree().process_frame
 	dock.set_ram(1, 4)
-	assert_str((dock.get_node("Amount") as Label).text).is_equal("1/4")
+	assert_str((dock.get_node("Amount") as Label).text).is_equal("RAM 1/4")
 	var pips := dock.get_node("Pips") as HBoxContainer
 	assert_int(pips.get_child_count()).is_greater_equal(4)
 	assert_bool((pips.get_child(0) as TextureRect).visible).is_true()

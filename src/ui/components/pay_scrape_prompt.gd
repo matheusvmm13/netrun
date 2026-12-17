@@ -1,7 +1,7 @@
 @tool
 class_name PayScrapePrompt
 extends Control
-## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x104 over the selected target.
+## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). ~400x208 over the selected target (flat 1280×720).
 ## It slides down 12 px with a 2 px overshoot (AnimationPlayer "open"); PAY NOTHING owns the default focus.
 ## When parented under InteractionWindow, leave auto_open false and call open() from begin_pay_scrape.
 
