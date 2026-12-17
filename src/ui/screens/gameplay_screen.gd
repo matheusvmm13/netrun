@@ -1,9 +1,9 @@
 @tool
 class_name GameplayScreen
 extends Control
-## Japan Ramen pixel HUD: top score bar, Database towers with gold corner brackets, bottom-left terminal well
-## (hand name, target/defense, pile counts), hand fan, Run/Discard. Preview uses the engine; banking fills the bar.
-## After Run or Discard, spent cards go to the discard pile and the hand redraws through CardPiles (with reshuffle).
+## Combat HUD wireframe (Phase 2): Environment / HUD / OverlayLayer nesting around the Japan Ramen layout.
+## EncounterBar, TerminalWindow stack, targets, Daemon slots, ExecutionBuffer + hand, compact Run/Discard,
+## and InteractionWindow for Pay Scrape. Preview uses the engine; banking fills the bar.
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
@@ -15,16 +15,18 @@ var _live: JobEngine
 signal data_offered
 signal job_ended(summary: Dictionary)
 
-@onready var _board: HandBoard = $Board
-@onready var _rail: ScoreRail = $ScoreRail
-@onready var _hand_name: HandNameBanner = $HandName
-@onready var _pad: ActionPad = $Actions
-@onready var _draw: DrawDock = $DrawDock
-@onready var _system: SystemDock = $SystemDock
-@onready var _terminal: TerminalTarget = $TerminalTarget
-@onready var _archive: DatabaseNode = $NodeZone/Database1
-@onready var _vault: DatabaseNode = $NodeZone/Database2
-@onready var _target_ring: Control = $NodeZone/TargetRing
+@onready var _board: HandBoard = %Board
+@onready var _main_hud: MainServerHUD = %MainServerHUD
+@onready var _hand_name: HandNameBanner = %HandName
+@onready var _pad: ActionPad = %Actions
+@onready var _draw: DrawDock = %DrawDock
+@onready var _system: SystemDock = %SystemDock
+@onready var _terminal: TerminalTarget = %TerminalTarget
+@onready var _archive: DatabaseNode = %NodeZone.get_node("Database1")
+@onready var _vault: DatabaseNode = %NodeZone.get_node("Database2")
+@onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
+@onready var _window: InteractionWindow = %InteractionWindow
+@onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
 
 var sample: Dictionary
 var _chain: Array[Control] = []
@@ -41,11 +43,14 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
-	_rail.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
+	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_pad.run_pressed.connect(resolve_run)
 	_pad.discard_pressed.connect(resolve_discard)
 	_board.selection_changed.connect(_on_selection_changed)
 	_board.layout_changed.connect(_link_focus)
+	_pay_prompt.choice_changed.connect(_on_pay_choice_changed)
+	_pay_prompt.pay_confirmed.connect(_on_pay_confirmed)
+	_pay_prompt.pay_nothing.connect(_on_pay_confirmed)
 	if use_sample:
 		_open_sample()
 
@@ -55,8 +60,8 @@ func _open_sample() -> void:
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
 	_discards_max = int(LevelTable.level(level.index).get("discards", level.discards_left))
-	_rail.set_level(level.main.node_name, level.target_score, level.score)
-	_rail.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
+	_main_hud.bind_level(level)
+	_main_hud.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_system.set_ram(2, 3)
 	_seed_piles_from_board()
 	_refresh_draw_dock()
@@ -71,6 +76,7 @@ func _open_sample() -> void:
 		node.selected.connect(_select_target.bind(target.uid))
 	_board.set_selection(initial_selection)
 	_refresh_target_ring()
+	_refresh_main_links()
 
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
@@ -82,10 +88,11 @@ func bind_live(engine: JobEngine) -> void:
 	_board.clear_cards()
 	_board.add_cards(level.hand)
 	_wire_databases()
-	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_main_hud.bind_level(level)
 	_refresh_chrome()
 	_rebuild_preview()
 	preview_scrape()
+	_refresh_main_links()
 	_link_focus()
 
 
@@ -249,7 +256,7 @@ func _select_target(uid: int) -> void:
 
 func _refresh_target_ring() -> void:
 	var level: LevelState = sample["level"]
-	_rail.set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
+	_main_hud.refresh_presence(level)
 	var db: DatabaseNode = null
 	if _ring_on(_archive, level.selected_target):
 		db = _archive
@@ -263,6 +270,15 @@ func _refresh_target_ring() -> void:
 	var t := target()
 	if t != null:
 		_terminal.set_target(t.node_name, t.defense, t.is_main)
+	_refresh_main_links()
+
+
+func _refresh_main_links() -> void:
+	var points: Array[Vector2] = []
+	for node in [_archive, _vault]:
+		if node.visible:
+			points.append(node.get_global_rect().get_center())
+	_main_hud.set_database_anchors(points)
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
@@ -295,7 +311,7 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 		level.runs_left -= 1
 	_refresh_pad(spent.size())
 	level.score += outcome.main_gain
-	_rail.count_to(level.score)
+	_main_hud.count_to(level.score)
 	await _spend_and_refill(spent)
 	_busy = false
 	end_pay_scrape()
@@ -341,6 +357,10 @@ func begin_pay_scrape() -> int:
 		_board.interaction_locked = true
 		level.runs_left -= 1
 		_refresh_pad(_board.selected_cards().size())
+		_pay_prompt.set_runs_left(level.runs_left)
+		_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
+		_window.present_hosted(_pay_prompt, true)
+		_pay_prompt.open()
 		_link_focus()
 	return level.runs_left
 
@@ -349,10 +369,27 @@ func end_pay_scrape() -> void:
 	_pay_scrape_open = false
 	_committed.clear()
 	_board.interaction_locked = false
+	if _window.is_open():
+		_window.dismiss()
 	_rebuild_preview()
 	preview_scrape()
 	_refresh_pad(_board.selected_cards().size())
 	_link_focus()
+
+
+func _on_pay_choice_changed() -> void:
+	if not _pay_scrape_open:
+		return
+	_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
+
+
+func _on_pay_confirmed(rows: Array[int] = []) -> void:
+	if not _pay_scrape_open:
+		return
+	# Hide the modal immediately; resolve_run awaits refill before end_pay_scrape clears state.
+	if _window.is_open():
+		_window.dismiss()
+	resolve_run(rows)
 
 
 ## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
@@ -364,7 +401,7 @@ func _link_focus() -> void:
 	for button in [_pad.run_button, _pad.discard_button]:
 		if not button.disabled:
 			chain.append(button)
-	chain.append(_rail.get_node("Main") as Control)
+	chain.append(_main_hud.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
 		if _board.is_ancestor_of(tip):
 			continue
@@ -373,7 +410,7 @@ func _link_focus() -> void:
 			if host != null and not host.is_visible_in_tree():
 				continue
 		chain.append(tip)
-	var menu := _rail.get_node("Menu") as Control
+	var menu := _main_hud.get_node("Menu") as Control
 	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
@@ -409,7 +446,7 @@ func _resolve_live_run() -> void:
 			_refresh_pad(_board.selected_cards().size())
 			return
 		events.append_array(paid)
-	_rail.count_to(level.score)
+	_main_hud.count_to(level.score)
 	await _sync_hand_views()
 	_refresh_databases()
 	_ensure_live_target()
@@ -526,9 +563,11 @@ func _refresh_chrome() -> void:
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	_system.set_ram(job.daemons.size(), job.ram)
-	_rail.set_run_info(job.seed_value, rule, job.creds, level.level_name)
+	_main_hud.bind_level(level)
+	_main_hud.set_run_info(job.seed_value, rule, job.creds, level.level_name)
 	_refresh_draw_dock()
 	_refresh_pad(_board.selected_cards().size())
+	_refresh_main_links()
 
 
 func _job_summary(events: Array) -> Dictionary:

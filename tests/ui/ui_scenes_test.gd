@@ -6,11 +6,13 @@ const SCENES := [
 	"res://src/ui/components/hand_board.tscn",
 	"res://src/ui/components/database_node.tscn",
 	"res://src/ui/components/score_rail.tscn",
+	"res://src/ui/components/main_server_hud.tscn",
 	"res://src/ui/components/hand_name_banner.tscn",
 	"res://src/ui/components/system_dock.tscn",
 	"res://src/ui/components/draw_dock.tscn",
 	"res://src/ui/components/action_pad.tscn",
 	"res://src/ui/components/pay_scrape_prompt.tscn",
+	"res://src/ui/components/interaction_window.tscn",
 	"res://src/ui/components/game_tooltip.tscn",
 	"res://src/ui/components/tip_source.tscn",
 	"res://src/ui/components/terminal_target.tscn",
@@ -41,23 +43,29 @@ func test_every_ui_scene_loads_and_instantiates() -> void:
 func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	assert_object(screen.get_node_or_null("SideRail")).is_null()
-	assert_vector(screen.get_node("ScoreRail").position).is_equal(Vector2(0, 0))
-	assert_vector(screen.get_node("SystemDock").position).is_equal(Vector2(8, 140))
-	assert_vector(screen.get_node("Actions").position).is_equal(Vector2(380, 198))
-	assert_vector(screen.get_node("DrawDock").position).is_equal(Vector2(12, 234))
-	assert_vector(screen.get_node("HandName").position).is_equal(Vector2(16, 196))
-	assert_object(screen.get_node_or_null("TerminalWell")).is_not_null()
-	assert_object(screen.get_node_or_null("TerminalTarget")).is_not_null()
+	assert_object(screen.get_node_or_null("Environment")).is_not_null()
+	assert_object(screen.get_node_or_null("HUD")).is_not_null()
+	assert_object(screen.get_node_or_null("OverlayLayer")).is_not_null()
+	assert_object(screen.get_node_or_null("%InteractionWindow")).is_not_null()
+	assert_object(screen.get_node_or_null("%PayScrapePrompt")).is_not_null()
+	assert_object(screen.get_node_or_null("%ExecutionBuffer")).is_not_null()
+	assert_vector(screen.get_node("%MainServerHUD").position).is_equal(Vector2(0, 0))
+	assert_vector(screen.get_node("%SystemDock").position).is_equal(Vector2(8, 140))
+	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(380, 198))
+	assert_vector(screen.get_node("%DrawDock").position).is_equal(Vector2(12, 234))
+	assert_vector(screen.get_node("%HandName").position).is_equal(Vector2(16, 196))
+	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
+	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
 	# TV-safe: critical docks stay inset from the 480×270 edges.
-	assert_float(screen.get_node("Actions").get_rect().end.x).is_less_equal(476.0)
-	assert_float(screen.get_node("SystemDock").position.x).is_greater_equal(8.0)
-	var board := screen.get_node("Board") as Control
+	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(476.0)
+	assert_float(screen.get_node("%SystemDock").position.x).is_greater_equal(8.0)
+	var board := screen.get_node("%Board") as Control
 	assert_vector(board.position).is_equal(Vector2(156, 136))
 	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must run past the bottom edge").is_greater(270.0)
 	var visible_strip := 270.0 - (board.position.y + HandBoard.HAND_REST_Y)
 	assert_float(visible_strip).is_between(26.0, 36.0)
 	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(270.0)
-	assert_vector(screen.get_node("Room").size).is_equal(Vector2(480, 270))
+	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(480, 270))
 
 
 func test_pay_scrape_prompt_is_200_by_104() -> void:
@@ -78,7 +86,7 @@ func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void
 		assert_str(str(cost.theme_type_variation)).is_not_equal("LabelGold")
 		assert_object(prompt.get_node_or_null("Slide/Row%d/Coin" % (i + 1))).is_null()
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	var scrape_costs: Array[int] = (screen.get_node("NodeZone/Database1") as DatabaseNode).scrape_costs
+	var scrape_costs: Array[int] = (screen.get_node("%NodeZone/Database1") as DatabaseNode).scrape_costs
 	for i in scrape_costs.size():
 		assert_str((prompt.get_node("Slide/Row%d/Cost" % (i + 1)) as Label).text).is_equal("-%d pts" % scrape_costs[i])
 	for row in ["Row1", "Row2"]:
@@ -89,7 +97,7 @@ func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void
 func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_score_dock() -> void:
 	var scenes := [
 		"res://src/ui/components/pay_scrape_prompt.tscn",
-		"res://src/ui/components/score_rail.tscn",
+		"res://src/ui/components/main_server_hud.tscn",
 		"res://src/ui/components/system_dock.tscn",
 		"res://src/ui/components/draw_dock.tscn",
 	]
@@ -118,12 +126,13 @@ func test_pay_scrape_moment_keeps_the_actions_and_the_prompt_consistent() -> voi
 	add_child(preview)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var pad := preview.get_node("Screen/Actions") as ActionPad
+	var screen := preview.get_node("Screen") as GameplayScreen
+	var pad := screen.get_node("%Actions") as ActionPad
 	assert_str((pad.get_node("Run/Count") as Label).text).contains("2")
-	assert_str((preview.get_node("Prompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
+	assert_str((screen.get_node("%PayScrapePrompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
 	assert_bool(pad.run_button.disabled).is_true()
 	assert_bool(pad.discard_button.disabled).is_true()
-	(preview.get_node("Screen") as GameplayScreen).end_pay_scrape()
+	screen.end_pay_scrape()
 	assert_bool(pad.run_button.disabled).is_false()
 	assert_str((pad.get_node("Run/Count") as Label).text).contains("2")
 
@@ -134,7 +143,7 @@ func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
 	await get_tree().process_frame
 	assert_object(screen.get_node_or_null("Shelf")).is_null()
 	assert_object(screen.get_node_or_null("Face")).is_null()
-	var zone := screen.get_node("NodeZone") as Control
+	var zone := screen.get_node("%NodeZone") as Control
 	for name in ["Database1", "Database2"]:
 		var db := zone.get_node(name) as DatabaseNode
 		assert_float(db.position.y).is_greater_equal(40.0)
@@ -211,12 +220,12 @@ func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_o
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	add_child(screen)
 	await get_tree().process_frame
-	var guarded := screen.get_node("NodeZone/Database1") as DatabaseNode
-	var open := screen.get_node("NodeZone/Database2") as DatabaseNode
+	var guarded := screen.get_node("%NodeZone/Database1") as DatabaseNode
+	var open := screen.get_node("%NodeZone/Database2") as DatabaseNode
 	assert_array(guarded.scrape_costs).is_equal([40, 50])
 	assert_array(open.scrape_costs).is_empty()
-	assert_int(screen.get_node("NodeZone").get_child_count()).is_equal(3)
-	assert_bool((screen.get_node("NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
+	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(3)
+	assert_bool((screen.get_node("%NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
 
 
 func test_guarded_and_open_databases_share_the_same_silhouette() -> void:
@@ -259,14 +268,16 @@ func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> voi
 func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	assert_object(screen.get_node_or_null("SideRail")).is_null()
-	assert_object(screen.get_node_or_null("TerminalWell")).is_not_null()
-	assert_object(screen.get_node_or_null("TerminalTarget")).is_not_null()
+	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
+	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
+	assert_object(screen.get_node_or_null("%MainServerHUD")).is_not_null()
 	var bars := screen.find_children("*", "ProgressBar", true, false)
 	assert_int(bars.size()).is_equal(1)
-	assert_str((screen.get_node("ScoreRail/Pair/ScoreValue") as Label).text).is_equal("240")
-	assert_str((screen.get_node("ScoreRail/Pair/Slash") as Label).text).is_equal("//")
-	assert_str((screen.get_node("DrawDock/Deck/Count") as Label).text).is_equal("[ 27 ]")
-	assert_str((screen.get_node("DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")
+	assert_str((screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label).text).is_equal("240")
+	assert_str((screen.get_node("%MainServerHUD/Pair/Slash") as Label).text).is_equal("//")
+	assert_str((screen.get_node("%MainServerHUD/RuleLine") as Label).text).is_equal("RULE // RATIONED NET")
+	assert_str((screen.get_node("%DrawDock/Deck/Count") as Label).text).is_equal("[ 27 ]")
+	assert_str((screen.get_node("%DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")
 
 
 func test_system_dock_ram_pips_follow_set_ram() -> void:

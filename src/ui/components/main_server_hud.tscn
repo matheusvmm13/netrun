@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://cmainserverhud"]
+
+[ext_resource type="Script" path="res://src/ui/components/main_server_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" uid="uid://cyp6nkc274ed2" path="res://assets/ui/icons/ui_icon_gear_12x12.png" id="2_gear"]
+
+[node name="MainServerHUD" type="Control"]
+custom_minimum_size = Vector2(480, 270)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="NetworkLinks" type="Control" parent="."]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+
+[node name="Chrome" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_type_variation = &"BoxPanel"
+
+[node name="Main" type="Control" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 120.0
+offset_bottom = 34.0
+focus_mode = 2
+mouse_filter = 0
+
+[node name="Emblem" type="TextureRect" parent="Main"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 10.0
+offset_right = 14.0
+offset_bottom = 22.0
+mouse_filter = 2
+texture = ExtResource("2_gear")
+stretch_mode = 2
+
+[node name="EmblemMark" type="Label" parent="Main"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 1.0
+offset_right = 22.0
+offset_bottom = 12.0
+mouse_filter = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+theme_override_font_sizes/font_size = 8
+text = "NM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ServerName" type="Label" parent="Main"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 24.0
+offset_top = 1.0
+offset_right = 116.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 10
+text = "NightMarket Core"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Ring" type="Panel" parent="Main"]
+visible = false
+z_index = 2
+layout_mode = 0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 118.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingGold"
+
+[node name="FocusRing" type="Panel" parent="Main"]
+visible = false
+z_index = 2
+layout_mode = 0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 118.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"BoxRingFocus"
+
+[node name="Bar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(252, 16)
+layout_mode = 0
+offset_left = 124.0
+offset_top = 4.0
+offset_right = 376.0
+offset_bottom = 20.0
+mouse_filter = 2
+max_value = 520.0
+value = 240.0
+show_percentage = false
+
+[node name="Pair" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 2.0
+offset_right = 376.0
+offset_bottom = 22.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="ScoreValue" type="Label" parent="Pair"]
+texture_filter = 2
+layout_mode = 2
+theme_type_variation = &"LabelDisplay"
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 14
+text = "240"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Slash" type="Label" parent="Pair"]
+texture_filter = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
+theme_override_font_sizes/font_size = 12
+text = "//"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TargetValue" type="Label" parent="Pair"]
+texture_filter = 2
+layout_mode = 2
+theme_type_variation = &"LabelDisplayGold"
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 14
+text = "520"
+vertical_alignment = 1
+
+[node name="StatusLine" type="Label" parent="."]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
+theme_override_font_sizes/font_size = 8
+text = "STATUS // ONLINE"
+vertical_alignment = 1
+
+[node name="RuleLine" type="Label" parent="."]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 20.0
+offset_right = 416.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
+theme_override_font_sizes/font_size = 8
+text = "RULE // RATIONED NET"
+vertical_alignment = 1
+
+[node name="Menu" type="Button" parent="."]
+custom_minimum_size = Vector2(52, 20)
+layout_mode = 0
+offset_left = 420.0
+offset_top = 8.0
+offset_right = 472.0
+offset_bottom = 28.0
+theme_type_variation = &"ButtonSage"
+text = "MENU"
+
+[node name="RunInfo" type="PopupPanel" parent="."]
+title = "Run Info"
+initial_position = 2
+size = Vector2i(160, 90)
+
+[node name="Body" type="Label" parent="RunInfo"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 152.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
+theme_override_font_sizes/font_size = 10
+text = "NightMarket Core
+Seed 1
+Rule rationed_net
+Creds 12"

@@ -31,7 +31,7 @@ func _initialize() -> void:
 				var screen := scene as GameplayScreen
 				var level: LevelState = screen.sample["level"]
 				level.score = arg.trim_prefix("--score=").to_int()
-				(screen.get_node("ScoreRail") as ScoreRail).set_level(level.main.node_name, level.target_score, level.score)
+				(screen.get_node("%MainServerHUD") as MainServerHUD).set_level(level.main.node_name, level.target_score, level.score)
 				screen.preview_scrape()
 		await create_timer(0.4).timeout
 		# The Xvfb cursor must not accidentally hover a card on resize.
