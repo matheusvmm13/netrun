@@ -40,8 +40,9 @@ func start_job(seed_value: int = -1) -> void:
 
 func _on_data_offered() -> void:
 	var cards: Array = engine.job.pending_data.get("cards", [])
+	_game.settle_score()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
-	_reward.show_offer(cards)
+	_reward.show_offer(cards, _game.last_breach_name)
 	_reward.visible = true
 
 
@@ -51,7 +52,7 @@ func _on_picked(index: int) -> void:
 		var cards: Array = []
 		if not engine.job.pending_data.is_empty():
 			cards = engine.job.pending_data["cards"]
-		_reward.show_offer(cards)
+		_reward.show_offer(cards, _game.last_breach_name)
 		_reward.visible = true
 		return
 	_reward.visible = false
@@ -63,13 +64,10 @@ func _on_picked(index: int) -> void:
 
 
 func _finish(summary: Dictionary) -> void:
-	var text := "CONNECTION LOST\n%d / %d" % [int(summary["score"]), int(summary["target"])]
-	if bool(summary["cleared"]):
-		text = "ACCESS GRANTED\n%s\n+%d Creds" % [String(summary["name"]), int(summary["reward"])]
 	_reward.visible = false
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
-	_hub.show_status(text)
+	_hub.show_result(summary)
 	_hub.visible = true
 
 

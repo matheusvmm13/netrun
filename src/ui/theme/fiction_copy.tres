@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FictionCopy" format=3]
+
+[ext_resource type="Script" path="res://src/ui/fiction_copy.gd" id="1_oy7ct"]
+
+[resource]
+script = ExtResource("1_oy7ct")
+runner_handle = "KESTREL"
+hub_tagline = "Break into Corp servers. Steal the data. Jack out."
+hub_cta = "JACK IN"
+hub_next_target = "NEXT CORP // %s · TARGET %d"
+access_granted_head = "ACCESS GRANTED"
+access_granted_line = "\"%s is open. Jacking out.\""
+connection_lost_head = "CONNECTION LOST"
+connection_lost_line = "\"Intruder ejected. Session closed.\""
+log_jack_in = "Jacked in."
+log_session = "Intruder on the net."
+log_main_gain = "Run landed. +%d."
+log_breach = "%s breached."
+log_breach_held = "%s held."
+log_probe = "%s mapped."
+log_ice_fired = "%s fires %s."
+log_run_cut = "Run cut off."
+reward_head = "DATABASE BREACHED"
+reward_sub = "%s // Pick 1 card for your deck"

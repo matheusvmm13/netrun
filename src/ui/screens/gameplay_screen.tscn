@@ -184,7 +184,7 @@ offset_right = 780.0
 offset_bottom = 468.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "PLAYER HAND"
+text = "HAND"
 horizontal_alignment = 1
 vertical_alignment = 1
 

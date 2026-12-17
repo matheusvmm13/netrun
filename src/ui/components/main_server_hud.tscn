@@ -51,7 +51,7 @@ offset_right = 40.0
 offset_bottom = 44.0
 mouse_filter = 2
 theme_type_variation = &"LabelDisplay"
-theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
 theme_override_font_sizes/font_size = 16
 text = "NM"
 horizontal_alignment = 1
@@ -66,7 +66,7 @@ offset_bottom = 16.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "MAIN SERVER"
+text = "CORP // MAIN SERVER"
 vertical_alignment = 1
 
 [node name="ServerName" type="Label" parent="Main"]
@@ -194,7 +194,7 @@ offset_bottom = 26.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "ACTIVE RULE"
+text = "CORP RULE"
 vertical_alignment = 1
 
 [node name="RuleLine" type="Label" parent="."]
@@ -229,18 +229,20 @@ theme_override_styles/focus = ExtResource("3_menu_h")
 text = "MENU"
 
 [node name="RunInfo" type="PopupPanel" parent="."]
-title = "Run Info"
+title = "Job Info"
 initial_position = 2
-size = Vector2i(280, 140)
+size = Vector2i(280, 184)
 
 [node name="Body" type="Label" parent="RunInfo"]
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 268.0
-offset_bottom = 128.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 270.0
+offset_bottom = 176.0
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
-text = "NightMarket Core
-Seed 1
-Rule rationed_net
-Creds 12"
+text = "JOB INFO
+Runner  KESTREL
+Corp  NightMarket Core
+Seed  1
+Rule  rationed_net
+Creds  12"

@@ -112,6 +112,6 @@ static func for_database(defense: int, scrape_costs: Array = []) -> Dictionary:
 ## Probe slot that has not been discovered yet.
 static func for_offline_database() -> Dictionary:
 	var out := empty()
-	out["name"] = "Unknown node"
-	out["body"] = "Offline. Score the Main Server or breach a Database to Probe it."
+	out["name"] = "Unmapped Corp node"
+	out["body"] = "Land a run on the Main Server or breach a Database to Probe it."
 	return out

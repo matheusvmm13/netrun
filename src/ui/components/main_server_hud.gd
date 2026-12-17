@@ -1,13 +1,15 @@
 @tool
 class_name MainServerHUD
 extends Control
-## Encounter objective chrome for the Main Server (GDD §6): identity, emblem placeholder, score / target,
+## The Corp the Runner is breaking into (GDD §6): Corp identity (amber emblem + server name), score / target,
 ## accurate breach bar, derived status, and level rule when one is active. No invented challenges.
 
 signal main_selected
 signal menu_pressed
 
 enum Status { ONLINE, TARGETED, GUARDED, CLEARED, LOCKED }
+
+@export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
 const RULE_LABELS := {
 	&"rationed_net": "RATIONED NET",
@@ -19,6 +21,7 @@ const RULE_LABELS := {
 @onready var _emblem_mark: Label = $Main/EmblemMark
 @onready var _status: Label = $StatusLine
 @onready var _rule: Label = $RuleLine
+@onready var _rule_head: Label = $RuleHead
 @onready var _target: Label = $Pair/TargetValue
 @onready var _score: Label = $Pair/ScoreValue
 @onready var _slash: Label = $Pair/Slash
@@ -97,9 +100,11 @@ func refresh_presence(level: LevelState) -> void:
 func set_rule(rule: StringName) -> void:
 	if rule == &"" or rule == null:
 		_rule.visible = false
+		_rule_head.visible = false
 		_rule.text = ""
 		return
 	_rule.visible = true
+	_rule_head.visible = true
 	var label: String = RULE_LABELS.get(rule, String(rule).to_upper().replace("_", " "))
 	_rule.text = "RULE // %s" % label
 
@@ -120,7 +125,8 @@ func set_status(kind: Status, ice_count: int = 0) -> void:
 
 
 func set_run_info(seed_value: int, rule: String, creds: int, level_name: String) -> void:
-	($RunInfo/Body as Label).text = "%s\nSeed %d\nRule %s\nCreds %d" % [level_name, seed_value, rule, creds]
+	($RunInfo/Body as Label).text = "JOB INFO\nRunner  %s\nCorp  %s\nSeed  %d\nRule  %s\nCreds  %d" % [
+		copy.runner_handle, level_name, seed_value, rule, creds]
 
 
 func set_main_targeted(on: bool) -> void:
@@ -131,6 +137,13 @@ func set_main_targeted(on: bool) -> void:
 func set_database_anchors(points: Array[Vector2]) -> void:
 	_db_anchors = points.duplicate()
 	_links.queue_redraw()
+
+
+func finish_count() -> void:
+	if _count:
+		_count.kill()
+	_score.text = str(_score_value)
+	_set_bar(_score_value, false)
 
 
 func count_to(total: int) -> void:

@@ -7,6 +7,8 @@ signal picked(index: int)
 const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 
+@export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
+
 var _open := false
 
 @onready var _row: HBoxContainer = %Row
@@ -14,13 +16,18 @@ var _open := false
 
 
 func _ready() -> void:
-	%Dim.color = Palette.BLACK
-	%Dim.modulate.a = 0.85
+	# Opaque enough that the HUD behind does not read through the title and Skip. Root z_index 60 sits above
+	# the combat HUD (max 30) and below its tooltip layer (150), which also serves these cards.
+	%Dim.color = DemoPalette.NAVY_0
+	%Dim.modulate.a = 0.95
+	%Title.text = copy.reward_head
 	_skip.pressed.connect(func() -> void: _choose(-1))
 
 
-func show_offer(cards: Array) -> void:
+## source: the breached Database's name (empty for non-Database offers).
+func show_offer(cards: Array, source := "") -> void:
 	_open = true
+	%Sub.text = copy.reward_sub % (source if not source.is_empty() else "DATA")
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.free()

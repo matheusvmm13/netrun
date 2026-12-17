@@ -11,6 +11,10 @@ extends Control
 @export var use_sample := true
 
 var _live: JobEngine
+## Name of the Database the last live run breached (for the data reward title).
+var last_breach_name := ""
+
+@export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
 signal data_offered
 signal job_ended(summary: Dictionary)
@@ -74,6 +78,7 @@ func _open_sample() -> void:
 	_board.set_selection(initial_selection)
 	_refresh_target_ring()
 	_refresh_main_links()
+	_log_jack_in()
 
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
@@ -82,6 +87,8 @@ func bind_live(engine: JobEngine) -> void:
 	var job := engine.job
 	var level := job.level
 	sample = {"job": job, "level": level}
+	last_breach_name = ""
+	_log_jack_in()
 	_board.clear_cards()
 	_board.add_cards(level.hand)
 	_wire_databases()
@@ -91,6 +98,11 @@ func bind_live(engine: JobEngine) -> void:
 	preview_scrape()
 	_refresh_main_links()
 	_link_focus()
+
+
+## Snaps the Main Server count-up to the banked score, so a paused screen never shows a half-counted value.
+func settle_score() -> void:
+	_main_hud.finish_count()
 
 
 ## After a data pick, the hand is unchanged; piles, Creds and the target ring may have moved.
@@ -494,6 +506,7 @@ func _resolve_live_run() -> void:
 			return
 		events.append_array(paid)
 	_main_hud.count_to(level.score)
+	_log_run(events)
 	await _sync_hand_views()
 	var discovered_uids: Array = []
 	for event in events:
@@ -534,6 +547,45 @@ func _resolve_live_discard() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+
+
+func _log_jack_in() -> void:
+	_terminal.clear_log()
+	_terminal.push_log(copy.runner_says(copy.log_jack_in), TerminalTarget.Voice.RUNNER)
+	_terminal.push_log(FictionCopy.corp_says(copy.log_session), TerminalTarget.Voice.CORP)
+
+
+## One net log line per beat the player should notice: ICE firing (Corp), breach / hold, Main gain, Probe (Runner).
+func _log_run(events: Array) -> void:
+	var level: LevelState = sample["level"]
+	for event in events:
+		var ev := event as GameEvent
+		match ev.type:
+			&"SubroutineFired":
+				if bool(ev.data.get("broken", false)):
+					continue
+				var ice_name := String(IceCatalogue.def(ev.data["ice_id"])["name"])
+				_terminal.push_log(FictionCopy.ice_says(copy.log_ice_fired % [ice_name, String(ev.data["sub"])]), TerminalTarget.Voice.CORP)
+			&"RunCancelled":
+				_terminal.push_log(FictionCopy.ice_says(copy.log_run_cut), TerminalTarget.Voice.CORP)
+			&"DatabaseBreached":
+				last_breach_name = _target_name(level, int(ev.data["target"]))
+				_terminal.push_log(copy.runner_says(copy.log_breach % last_breach_name), TerminalTarget.Voice.RUNNER)
+			&"BreachFailed":
+				_terminal.push_log(FictionCopy.corp_says(copy.log_breach_held % _target_name(level, int(ev.data["target"]))), TerminalTarget.Voice.CORP)
+			&"ScoreApplied":
+				var gain := int(ev.data.get("main_gain", 0))
+				if gain > 0 and int(ev.data.get("target", -1)) == TargetNode.MAIN_ID:
+					_terminal.push_log(copy.runner_says(copy.log_main_gain % gain), TerminalTarget.Voice.RUNNER)
+			&"DatabaseDiscovered":
+				_terminal.push_log(FictionCopy.probe_says(copy.log_probe % String(ev.data["name"])), TerminalTarget.Voice.RUNNER)
+
+
+func _target_name(level: LevelState, uid: int) -> String:
+	for d in level.databases:
+		if d.uid == uid:
+			return d.node_name
+	return "Database"
 
 
 func _selected_uids() -> Array:
