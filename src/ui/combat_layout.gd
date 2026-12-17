@@ -1,48 +1,48 @@
 class_name CombatLayout
 extends RefCounted
-## Named 4px-grid tokens and combat region bounds for the 640×360 prototype canvas (audit Variant B).
-## Prototype-only: PR #6 remains on 480×270 until Matheus adopts the resolution.
+## Named spacing tokens and combat region bounds for the 1280×720 flat demo canvas.
+## Pixel 480/640 directions are parked; see docs/ui-demo-flat-direction.md.
 
-const CANVAS := Vector2i(640, 360)
+const CANVAS := Vector2i(1280, 720)
 
-# Spacing tokens (4px grid)
+# Spacing tokens
 const XS := 4
 const S := 8
 const M := 12
 const L := 16
 const XL := 24
 
-const MARGIN := S
-const PANEL_PAD := S
+const MARGIN := L
+const PANEL_PAD := M
 const RELATED := XS
-const REGION_GAP := S
+const REGION_GAP := L
 const BORDER := 1
+const CORNER := 3
 
-const CARD := Vector2i(48, 68)
-const CARD_SLOT_STEP := 52
+const CARD := Vector2i(96, 136)
+const CARD_SLOT_STEP := 104
 const BUFFER_SLOTS := 5
 const MAX_HAND := 8
-const HAND_STEP_PREFERRED := 46
+const HAND_STEP_PREFERRED := 92
 
-# Region bounds (x, y, w, h) — Variant B Japan Ramen
-const HUD := Rect2i(0, 0, 640, 44)
-const PROGRAMS := Rect2i(8, 56, 104, 46)
-const TERMINAL := Rect2i(8, 184, 116, 148)
-const TARGET_AREA := Rect2i(144, 54, 352, 112)
-const BOARD := Rect2i(135, 184, 370, 148)
-const BUFFER := Rect2i(192, 184, 256, 68)
-const HAND := Rect2i(135, 264, 370, 68)
-const ACTIONS := Rect2i(516, 264, 116, 68)
-const OVERLAY := Rect2i(0, 0, 640, 360)
+# Region bounds (x, y, w, h) — flat demo composition (Japan Ramen hierarchy)
+const HUD := Rect2i(0, 0, 1280, 72)
+const PROGRAMS := Rect2i(16, 88, 240, 72)
+const TERMINAL := Rect2i(16, 176, 248, 400)
+const TARGET_AREA := Rect2i(300, 88, 680, 180)
+const BOARD := Rect2i(300, 300, 720, 340)
+const BUFFER := Rect2i(360, 308, 560, 148)
+const HAND := Rect2i(300, 480, 720, 160)
+const ACTIONS := Rect2i(1060, 512, 200, 144)
+const OVERLAY := Rect2i(0, 0, 1280, 720)
 
 # HandBoard local Y (relative to BOARD).
-# Buffer row at SELECT_Y; hand row at HAND_REST_Y; peek stays above ACTIONS.
-const SELECT_Y := 4.0
-const HAND_REST_Y := 80.0
-const PEEK_RAISE := 24.0
+const SELECT_Y := 8.0
+const HAND_REST_Y := 176.0
+const PEEK_RAISE := 40.0
 const HAND_BOTTOM_MARGIN := S
 
-# Derived helpers
+
 static func play_left() -> int:
 	return TERMINAL.position.x + TERMINAL.size.x + REGION_GAP
 

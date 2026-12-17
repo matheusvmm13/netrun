@@ -6,7 +6,8 @@ extends RefCounted
 ## rarity is -1 when no rarity badge applies. Only cards, Databases and Daemons have tooltips.
 
 const SUIT_NAMES: Array[String] = ["Spade", "Heart", "Diamond", "Club"]
-const SUIT_INK: Array[Color] = [Palette.SOOT, Palette.CRIMSON, Palette.VIOLET, Palette.OLIVE]
+## Spades/clubs ink, hearts/diamonds pink (flat demo). Pixel Palette ink kept for parked art.
+const SUIT_INK: Array[Color] = [DemoPalette.INK, DemoPalette.PINK, DemoPalette.PINK, DemoPalette.INK]
 const RANK_NAMES := {14: "Ace", 13: "King", 12: "Queen", 11: "Jack"}
 
 static var _accent_regex: RegEx
