@@ -211,11 +211,11 @@ func test_run_and_discard_follow_the_selection() -> void:
 func test_action_badges_follow_remaining_uses() -> void:
 	var screen := await _open()
 	var pad := screen.get_node("%Actions") as ActionPad
-	assert_str(pad.run_button.text).is_equal(">> RUN  3/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
 	pad.set_state(1, 1, 0, false, 4, 2)
-	assert_str(pad.run_button.text).is_equal(">> RUN  1/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD 0/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN            1/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           0/2")
 	assert_bool(pad.discard_button.disabled).is_true()
 
 

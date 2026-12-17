@@ -22,45 +22,45 @@ mouse_filter = 2
 
 [node name="Slot1" type="Panel" parent="Slots"]
 layout_mode = 0
-offset_left = 60.0
+offset_left = 104.0
 offset_top = 8.0
-offset_right = 156.0
+offset_right = 200.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Slot2" type="Panel" parent="Slots"]
 layout_mode = 0
-offset_left = 164.0
+offset_left = 208.0
 offset_top = 8.0
-offset_right = 260.0
+offset_right = 304.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Slot3" type="Panel" parent="Slots"]
 layout_mode = 0
-offset_left = 268.0
+offset_left = 312.0
 offset_top = 8.0
-offset_right = 364.0
+offset_right = 408.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Slot4" type="Panel" parent="Slots"]
 layout_mode = 0
-offset_left = 372.0
+offset_left = 416.0
 offset_top = 8.0
-offset_right = 468.0
+offset_right = 512.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Slot5" type="Panel" parent="Slots"]
 layout_mode = 0
-offset_left = 476.0
+offset_left = 520.0
 offset_top = 8.0
-offset_right = 572.0
+offset_right = 616.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_slot")

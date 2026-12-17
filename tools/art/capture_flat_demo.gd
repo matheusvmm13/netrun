@@ -50,6 +50,13 @@ func _shot(out_dir: String, name: String, opts: Dictionary) -> void:
 	await process_frame
 	_apply(screen, opts)
 	await create_timer(0.35).timeout
+	# Default still: intentional peek lift on the middle hand card (Q), not an overlap bug.
+	if name == "flat-combat-default":
+		var board := screen.get_node("%Board") as HandBoard
+		var hand := board.hand_cards()
+		if hand.size() >= 2:
+			hand[hand.size() / 2].set_peek(true)
+			board.layout(false)
 	root.warp_mouse(Vector2(2, 2))
 	await process_frame
 	await RenderingServer.frame_post_draw

@@ -174,8 +174,9 @@ func test_card_view_uses_flat_face_and_special_emblem() -> void:
 	assert_bool(card.is_rare()).is_true()
 	assert_bool((card.get_node("SuitGlyph") as TextureRect).visible).is_false()
 	assert_bool((card.get_node("Emblem") as TextureRect).visible).is_true()
-	var emblem := (card.get_node("Emblem") as TextureRect).texture as AtlasTexture
-	assert_vector(emblem.region.position).is_equal(Vector2(9 * 48, 0))
+	var emblem := (card.get_node("Emblem") as TextureRect).texture
+	assert_object(emblem).is_not_null()
+	assert_str(emblem.resource_path).contains("emblem_mod_")
 	card.special_index = 2
 	assert_bool(card.is_rare()).is_false()
 	card.mini = true
@@ -316,8 +317,8 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	add_child(pad)
 	await get_tree().process_frame
 	pad.set_state(1, 3, 1, false, 4, 2)
-	assert_str(pad.run_button.text).is_equal(">> RUN  3/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
 	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
 	for button: Button in [pad.run_button, pad.discard_button]:
 		var font_size := button.get_theme_font_size("font_size")

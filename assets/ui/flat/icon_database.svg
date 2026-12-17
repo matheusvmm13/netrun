@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <ellipse cx="32" cy="14" rx="22" ry="8" fill="#70B0B0" stroke="#3A4254" stroke-width="1.5"/>
-  <path d="M10 14 v28 c0 4.4 9.85 8 22 8 s22-3.6 22-8 V14" fill="#252B3A" stroke="#3A4254" stroke-width="1.5"/>
-  <ellipse cx="32" cy="14" rx="22" ry="8" fill="#70B0B0" stroke="#3A4254" stroke-width="1.5"/>
-  <path d="M10 28 c0 4.4 9.85 8 22 8 s22-3.6 22-8" stroke="#70B0B0" stroke-width="1.5" fill="none" opacity="0.7"/>
-  <path d="M10 38 c0 4.4 9.85 8 22 8 s22-3.6 22-8" stroke="#70B0B0" stroke-width="1.5" fill="none" opacity="0.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <ellipse cx="64" cy="28" rx="44" ry="16" fill="#70B0B0" stroke="#3A4254" stroke-width="3"/>
+  <path d="M20 28 v56 c0 8.8 19.7 16 44 16 s44-7.2 44-16 V28" fill="#252B3A" stroke="#3A4254" stroke-width="3"/>
+  <ellipse cx="64" cy="28" rx="44" ry="16" fill="#70B0B0" stroke="#3A4254" stroke-width="3"/>
+  <path d="M20 56 c0 8.8 19.7 16 44 16 s44-7.2 44-16" stroke="#70B0B0" stroke-width="3" fill="none" opacity="0.75"/>
+  <path d="M20 76 c0 8.8 19.7 16 44 16 s44-7.2 44-16" stroke="#70B0B0" stroke-width="3" fill="none" opacity="0.5"/>
 </svg>

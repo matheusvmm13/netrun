@@ -43,7 +43,7 @@ layout_mode = 0
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
-color = Color(0.10980392, 0.13333334, 0.1882353, 0.08)
+color = Color(0.14509805, 0.16862746, 0.22745098, 0.04)
 
 [node name="NodeZone" type="Control" parent="Environment"]
 unique_name_in_owner = true
@@ -53,41 +53,41 @@ offset_bottom = 720.0
 mouse_filter = 2
 
 [node name="Database1" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(128, 140)
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 356.0
-offset_top = 96.0
-offset_right = 484.0
-offset_bottom = 236.0
+offset_left = 390.0
+offset_top = 88.0
+offset_right = 530.0
+offset_bottom = 256.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
 
 [node name="Database2" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(128, 140)
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 576.0
-offset_top = 96.0
-offset_right = 704.0
-offset_bottom = 236.0
+offset_left = 570.0
+offset_top = 88.0
+offset_right = 710.0
+offset_bottom = 256.0
 node_name = "Vault-2"
 
 [node name="Database3" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(128, 140)
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 796.0
-offset_top = 96.0
-offset_right = 924.0
-offset_bottom = 236.0
+offset_left = 750.0
+offset_top = 88.0
+offset_right = 890.0
+offset_bottom = 256.0
 node_name = "Cache-9"
 tier = 3
 scrape_costs = Array[int]([40])
 
 [node name="TargetRing" type="Control" parent="Environment/NodeZone"]
 layout_mode = 0
-offset_left = 352.0
-offset_top = 92.0
-offset_right = 488.0
-offset_bottom = 240.0
+offset_left = 384.0
+offset_top = 82.0
+offset_right = 536.0
+offset_bottom = 262.0
 mouse_filter = 2
 script = ExtResource("19_corners")
 
@@ -158,10 +158,10 @@ mouse_filter = 2
 
 [node name="BufferLabel" type="Label" parent="HUD/ExecutionBuffer"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = -20.0
-offset_right = 280.0
-offset_bottom = 0.0
+offset_left = 104.0
+offset_top = -28.0
+offset_right = 456.0
+offset_bottom = -8.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "EXECUTION BUFFER"
@@ -177,22 +177,23 @@ offset_bottom = 640.0
 
 [node name="HandLabel" type="Label" parent="HUD"]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 464.0
-offset_right = 460.0
-offset_bottom = 484.0
+offset_left = 540.0
+offset_top = 468.0
+offset_right = 780.0
+offset_bottom = 488.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "PLAYER HAND"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Actions" parent="HUD" instance=ExtResource("16_pad")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1060.0
-offset_top = 512.0
+offset_top = 560.0
 offset_right = 1260.0
-offset_bottom = 656.0
+offset_bottom = 648.0
 
 [node name="OverlayLayer" type="Control" parent="."]
 z_index = 50

@@ -16,7 +16,6 @@ offset_right = 120.0
 offset_bottom = 12.0
 
 [node name="Caption" type="Label" parent="Deck"]
-texture_filter = 1
 layout_mode = 0
 offset_right = 72.0
 offset_bottom = 12.0
@@ -27,7 +26,6 @@ text = "DRAW PILE"
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Deck"]
-texture_filter = 1
 layout_mode = 0
 offset_left = 72.0
 offset_right = 120.0
@@ -45,7 +43,6 @@ offset_right = 120.0
 offset_bottom = 26.0
 
 [node name="Caption" type="Label" parent="Discard"]
-texture_filter = 1
 layout_mode = 0
 offset_right = 80.0
 offset_bottom = 12.0
@@ -56,7 +53,6 @@ text = "DISCARD PILE"
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="Discard"]
-texture_filter = 1
 layout_mode = 0
 offset_left = 80.0
 offset_right = 120.0

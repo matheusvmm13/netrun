@@ -1,9 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://c2m7ud77kwjeq"]
 
 [ext_resource type="StyleBox" uid="uid://dunstnk6rv6gp" path="res://src/ui/theme/styles/button_sage_disabled.tres" id="1_46hwc"]
-[ext_resource type="StyleBox" uid="uid://cadu16gpdrggh" path="res://src/ui/theme/styles/flat_panel.tres" id="1_y1r24"]
+[ext_resource type="StyleBox" uid="uid://flatpanel0001" path="res://src/ui/theme/styles/flat_panel.tres" id="1_y1r24"]
 [ext_resource type="Texture2D" uid="uid://cov82oto0k72i" path="res://assets/ui/icons/ui_checkbox_on_9x9.png" id="2_2l6tm"]
-[ext_resource type="StyleBox" uid="uid://biqw7wvtp8sg7" path="res://src/ui/theme/styles/flat_ring_focus.tres" id="2_4ka7v"]
+[ext_resource type="StyleBox" uid="uid://flatringfocus" path="res://src/ui/theme/styles/flat_ring_focus.tres" id="2_4ka7v"]
 [ext_resource type="StyleBox" uid="uid://dburheopuyc2q" path="res://src/ui/theme/styles/chip_crimson.tres" id="2_jrkhg"]
 [ext_resource type="StyleBox" uid="uid://s15aba2luwgd" path="res://src/ui/theme/styles/chip_frost.tres" id="3_bkbvb"]
 [ext_resource type="Texture2D" uid="uid://sgiwbxo17dd6" path="res://assets/ui/icons/ui_checkbox_disabled_9x9.png" id="3_ca5ik"]
@@ -11,13 +11,13 @@
 [ext_resource type="Texture2D" uid="uid://c3sk0xq0cnxor" path="res://assets/ui/icons/ui_checkbox_off_9x9.png" id="4_8shve"]
 [ext_resource type="StyleBox" uid="uid://dsoevoqmj7g3i" path="res://src/ui/theme/styles/button_sage_pressed.tres" id="4_24eok"]
 [ext_resource type="StyleBox" uid="uid://d1rwtc2t85wjq" path="res://src/ui/theme/styles/chip_teal.tres" id="4_wa41k"]
-[ext_resource type="StyleBox" uid="uid://b7klqccm4b38n" path="res://src/ui/theme/styles/flat_ring_gold.tres" id="5_4ka7v"]
+[ext_resource type="StyleBox" uid="uid://flatringgold1" path="res://src/ui/theme/styles/flat_ring_gold.tres" id="5_4ka7v"]
 [ext_resource type="StyleBox" uid="uid://dd20qldrxuhds" path="res://src/ui/theme/styles/button_sage_normal.tres" id="5_ed6ct"]
 [ext_resource type="StyleBox" uid="uid://db4vfpyplgqsu" path="res://src/ui/theme/styles/button_amber_disabled.tres" id="6_7e4jv"]
 [ext_resource type="StyleBox" uid="uid://ncov1bsjnb17" path="res://src/ui/theme/styles/button_amber_hover.tres" id="7_nrnwc"]
-[ext_resource type="StyleBox" uid="uid://dwcjnrp8yfl3g" path="res://src/ui/theme/styles/flat_plate.tres" id="7_ron2y"]
+[ext_resource type="StyleBox" uid="uid://flatplate0001" path="res://src/ui/theme/styles/flat_plate.tres" id="7_ron2y"]
 [ext_resource type="StyleBox" uid="uid://cdton7c7plqrq" path="res://src/ui/theme/styles/button_amber_pressed.tres" id="8_7hkwv"]
-[ext_resource type="StyleBox" uid="uid://cv5o8snhlkves" path="res://src/ui/theme/styles/flat_plate_gold.tres" id="8_8px8x"]
+[ext_resource type="StyleBox" uid="uid://flatplategold" path="res://src/ui/theme/styles/flat_plate_gold.tres" id="8_8px8x"]
 [ext_resource type="StyleBox" uid="uid://dtr6342o3n2l6" path="res://src/ui/theme/styles/button_amber_normal.tres" id="9_ka4dm"]
 [ext_resource type="StyleBox" uid="uid://bvktekpjeix5c" path="res://src/ui/theme/styles/plate_hi.tres" id="9_tyswi"]
 [ext_resource type="StyleBox" uid="uid://g541kiy5fqf8" path="res://src/ui/theme/styles/button_crimson_disabled.tres" id="11_bcol6"]
@@ -32,20 +32,20 @@
 [ext_resource type="StyleBox" uid="uid://df0jrmk71lqti" path="res://src/ui/theme/styles/button_lime_hover.tres" id="20_ha1w3"]
 [ext_resource type="StyleBox" uid="uid://drawpdbrge87d" path="res://src/ui/theme/styles/button_lime_pressed.tres" id="21_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://bfvf2oleyt301" path="res://src/ui/theme/styles/button_lime_normal.tres" id="22_etn0s"]
-[ext_resource type="FontFile" uid="uid://7hwrjvurc8hc" path="res://assets/fonts/space_grotesk_bold.ttf" id="22_ron2y"]
-[ext_resource type="FontFile" uid="uid://6wsvl0w50f46" path="res://assets/fonts/space_grotesk_regular.ttf" id="49_gal7"]
-[ext_resource type="FontFile" uid="uid://ccy5tjcirkwh" path="res://assets/fonts/space_grotesk_regular.ttf" id="50_gal9"]
+[ext_resource type="FontFile" uid="uid://d0t3hol2ajh4c" path="res://assets/fonts/space_grotesk_bold.ttf" id="22_ron2y"]
+[ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="49_gal7"]
+[ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="50_gal9"]
 [ext_resource type="StyleBox" uid="uid://dp6os7vyjxk6o" path="res://src/ui/theme/styles/button_teal_disabled.tres" id="23_ragbc"]
 [ext_resource type="StyleBox" uid="uid://c7usxlr3030qq" path="res://src/ui/theme/styles/button_teal_hover.tres" id="24_spf6q"]
 [ext_resource type="StyleBox" uid="uid://m6o5jv3oty1l" path="res://src/ui/theme/styles/button_teal_pressed.tres" id="25_vatsy"]
 [ext_resource type="StyleBox" uid="uid://c5mnqfp3alcxt" path="res://src/ui/theme/styles/button_teal_normal.tres" id="26_3mray"]
 [ext_resource type="Texture2D" uid="uid://bgon4b5lsqlek" path="res://assets/ui/buttons/ui_discard_52x26_4f.png" id="27_8px8x"]
 [ext_resource type="StyleBox" uid="uid://ka2ydmffqxto" path="res://src/ui/theme/styles/panel_gold.tres" id="31_qfu06"]
-[ext_resource type="StyleBox" uid="uid://b1xoynk3ohb73" path="res://src/ui/theme/styles/flat_nameplate.tres" id="32_tuf04"]
-[ext_resource type="StyleBox" uid="uid://c2tsugj24xpvk" path="res://src/ui/theme/styles/flat_tooltip.tres" id="33_plrj4"]
-[ext_resource type="StyleBox" uid="uid://daswl4vu58wva" path="res://src/ui/theme/styles/flat_well.tres" id="34_01esj"]
-[ext_resource type="StyleBox" uid="uid://d4hu2vfb3gl5e" path="res://src/ui/theme/styles/flat_bar_frame.tres" id="35_p41xy"]
-[ext_resource type="StyleBox" uid="uid://bl2ni0vfwo7ep" path="res://src/ui/theme/styles/flat_bar_fill.tres" id="36_g5dyy"]
+[ext_resource type="StyleBox" uid="uid://flatnameplat" path="res://src/ui/theme/styles/flat_nameplate.tres" id="32_tuf04"]
+[ext_resource type="StyleBox" uid="uid://flattooltip01" path="res://src/ui/theme/styles/flat_tooltip.tres" id="33_plrj4"]
+[ext_resource type="StyleBox" uid="uid://flatwell00001" path="res://src/ui/theme/styles/flat_well.tres" id="34_01esj"]
+[ext_resource type="StyleBox" uid="uid://flatbarframe1" path="res://src/ui/theme/styles/flat_bar_frame.tres" id="35_p41xy"]
+[ext_resource type="StyleBox" uid="uid://flatbarfill01" path="res://src/ui/theme/styles/flat_bar_fill.tres" id="36_g5dyy"]
 [ext_resource type="Texture2D" uid="uid://iqpd7pefeurb" path="res://assets/ui/buttons/ui_run_52x26_4f.png" id="36_tyswi"]
 [ext_resource type="StyleBox" uid="uid://b08dgaa8mrbwh" path="res://src/ui/theme/styles/bar_fill_gold.tres" id="37_vob8o"]
 [ext_resource type="Texture2D" uid="uid://b352vwo05m4t7" path="res://assets/ui/frames/ui_hand_critical_80x46.png" id="44_ha1w3"]
@@ -53,9 +53,9 @@
 [ext_resource type="StyleBox" uid="uid://gmvyoj04is6x" path="res://src/ui/theme/styles/badge_sage.tres" id="45_8px8x"]
 [ext_resource type="Texture2D" uid="uid://d2bpqyrx8f588" path="res://assets/ui/frames/ui_hand_solid_80x46.png" id="45_h2jy5"]
 [ext_resource type="Texture2D" uid="uid://dvl1todla4rqy" path="res://assets/ui/frames/ui_hand_strong_80x46.png" id="46_etn0s"]
-[ext_resource type="StyleBox" uid="uid://ubqey0vdn5q" path="res://src/ui/theme/styles/bar_thin_bg.tres" id="46_h2jy5"]
+[ext_resource type="StyleBox" uid="uid://flatbarframe1" path="res://src/ui/theme/styles/flat_bar_frame.tres" id="46_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://dtna5ix7xg0nt" path="res://src/ui/theme/styles/badge_teal.tres" id="46_tyswi"]
-[ext_resource type="StyleBox" uid="uid://d4g83ics3d78" path="res://src/ui/theme/styles/bar_thin_fill.tres" id="47_etn0s"]
+[ext_resource type="StyleBox" uid="uid://flatbarfill01" path="res://src/ui/theme/styles/flat_bar_fill.tres" id="47_etn0s"]
 [ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="47_ragbc"]
 [ext_resource type="FontFile" uid="uid://cv45nyxn20brj" path="res://assets/fonts/jetbrains_mono_bold.ttf" id="51_jbmono"]
 [ext_resource type="StyleBox" uid="uid://o1al4as61wl4" path="res://src/ui/theme/styles/bar_thin_fill_gold.tres" id="48_ragbc"]
@@ -336,21 +336,21 @@ HandCritical/constants/line_spacing = -2
 HandCritical/font_sizes/font_size = 28
 HandCritical/fonts/font = ExtResource("22_ron2y")
 HandCriticalPlate/base_type = &"Panel"
-HandCriticalPlate/styles/panel = SubResource("StyleBoxTexture_qfu06")
+HandCriticalPlate/styles/panel = ExtResource("1_y1r24")
 HandSolid/base_type = &"Label"
 HandSolid/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
 HandSolid/constants/line_spacing = -2
 HandSolid/font_sizes/font_size = 20
 HandSolid/fonts/font = ExtResource("22_ron2y")
 HandSolidPlate/base_type = &"Panel"
-HandSolidPlate/styles/panel = SubResource("StyleBoxTexture_tuf04")
+HandSolidPlate/styles/panel = ExtResource("1_y1r24")
 HandStrong/base_type = &"Label"
 HandStrong/colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 HandStrong/constants/line_spacing = -2
 HandStrong/font_sizes/font_size = 22
 HandStrong/fonts/font = ExtResource("22_ron2y")
 HandStrongPlate/base_type = &"Panel"
-HandStrongPlate/styles/panel = SubResource("StyleBoxTexture_plrj4")
+HandStrongPlate/styles/panel = ExtResource("1_y1r24")
 HandWeak/base_type = &"Label"
 HandWeak/colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
 HandWeak/constants/line_spacing = -2

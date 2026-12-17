@@ -2,22 +2,23 @@
 
 [ext_resource type="Script" uid="uid://cikvu262do20s" path="res://src/ui/components/database_node.gd" id="1_m62on"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_46036"]
-[ext_resource type="Texture2D" uid="uid://badafxx2hf2f4" path="res://assets/ui/flat/icon_database.svg" id="4_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_database.svg" id="4_art"]
 
 [node name="DatabaseNode" type="Control"]
-custom_minimum_size = Vector2(128, 140)
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 128.0
-offset_bottom = 140.0
+offset_right = 140.0
+offset_bottom = 168.0
 script = ExtResource("1_m62on")
 
 [node name="Art" type="TextureRect" parent="."]
+texture_filter = 2
 layout_mode = 0
-offset_left = 32.0
-offset_top = 8.0
-offset_right = 96.0
-offset_bottom = 72.0
+offset_left = 38.0
+offset_top = 4.0
+offset_right = 102.0
+offset_bottom = 68.0
 mouse_filter = 2
 texture = ExtResource("4_art")
 expand_mode = 1
@@ -25,43 +26,45 @@ stretch_mode = 5
 
 [node name="Name" type="Label" parent="."]
 layout_mode = 0
-offset_top = 80.0
-offset_right = 128.0
-offset_bottom = 98.0
+offset_top = 76.0
+offset_right = 140.0
+offset_bottom = 96.0
 theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
 text = "Archive-7"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
 
 [node name="Defense" type="Label" parent="."]
 layout_mode = 0
 offset_top = 100.0
-offset_right = 64.0
-offset_bottom = 116.0
+offset_right = 140.0
+offset_bottom = 118.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
 text = "DEF 0"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Ice" type="Label" parent="."]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 100.0
-offset_right = 128.0
-offset_bottom = 116.0
+offset_top = 120.0
+offset_right = 140.0
+offset_bottom = 138.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
 text = "ICE×0"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="IceCosts" type="Label" parent="."]
 layout_mode = 0
-offset_top = 118.0
-offset_right = 128.0
-offset_bottom = 134.0
+offset_top = 142.0
+offset_right = 140.0
+offset_bottom = 160.0
 theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1

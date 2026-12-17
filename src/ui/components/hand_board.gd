@@ -187,10 +187,10 @@ func hand_step(count: int) -> float:
 
 
 static func arc(index: int, count: int) -> int:
+	# Flat resting row — intentional lift comes from peek/selection only.
 	if count < 3:
 		return 0
-	var t := absf(index - (count - 1) / 2.0) / ((count - 1) / 2.0)
-	return roundi(t * t * 3.0)
+	return 0
 
 
 func slot_x(slot: int) -> float:

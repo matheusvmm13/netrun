@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://src/ui/components/terminal_target.gd" id="1_term"]
 [ext_resource type="Texture2D" path="res://assets/ui/flat/icon_terminal.svg" id="2_icon"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_chip.tres" id="3_chip"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_chip_pink.tres" id="4_chip_pink"]
+[ext_resource type="StyleBox" uid="uid://flatchipteal1" path="res://src/ui/theme/styles/flat_chip_teal.tres" id="3_chip"]
+[ext_resource type="StyleBox" uid="uid://flatchippink1" path="res://src/ui/theme/styles/flat_chip_pink.tres" id="4_chip_pink"]
 
 [node name="TerminalTarget" type="Control"]
 custom_minimum_size = Vector2(232, 384)
@@ -22,6 +22,7 @@ mouse_filter = 2
 theme_type_variation = &"BoxWell"
 
 [node name="Icon" type="TextureRect" parent="TitleBar"]
+texture_filter = 2
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -117,7 +118,7 @@ layout_mode = 0
 offset_right = 60.0
 offset_bottom = 28.0
 theme_type_variation = &"LabelMono"
-theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_color = Color(0.8156863, 0.5019608, 0.5647059, 1)
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1

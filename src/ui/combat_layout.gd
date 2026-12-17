@@ -33,13 +33,13 @@ const TARGET_AREA := Rect2i(300, 88, 680, 180)
 const BOARD := Rect2i(300, 300, 720, 340)
 const BUFFER := Rect2i(360, 308, 560, 148)
 const HAND := Rect2i(300, 480, 720, 160)
-const ACTIONS := Rect2i(1060, 512, 200, 144)
+const ACTIONS := Rect2i(1060, 560, 200, 88)
 const OVERLAY := Rect2i(0, 0, 1280, 720)
 
 # HandBoard local Y (relative to BOARD).
 const SELECT_Y := 8.0
-const HAND_REST_Y := 176.0
-const PEEK_RAISE := 40.0
+const HAND_REST_Y := 196.0
+const PEEK_RAISE := 20.0
 const HAND_BOTTOM_MARGIN := S
 
 

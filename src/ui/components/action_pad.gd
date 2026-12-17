@@ -29,5 +29,5 @@ func set_state(selected_count: int, runs_left: int, discards_left: int, locked :
 		_discards_max = discards_max
 	run_button.disabled = locked or selected_count == 0 or runs_left == 0
 	discard_button.disabled = locked or selected_count == 0 or discards_left == 0
-	run_button.text = ">> RUN  %d/%d" % [runs_left, _runs_max]
-	discard_button.text = "DISCARD %d/%d" % [discards_left, _discards_max]
+	run_button.text = ">> RUN            %d/%d" % [runs_left, _runs_max]
+	discard_button.text = "DISCARD           %d/%d" % [discards_left, _discards_max]

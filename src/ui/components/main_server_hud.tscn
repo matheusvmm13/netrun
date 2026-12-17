@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/components/main_server_hud.gd" id="1_hud"]
 [ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_normal.tres" id="2_menu_n"]
 [ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_hover.tres" id="3_menu_h"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_nameplate.tres" id="4_emblem"]
+[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_emblem.tres" id="4_emblem"]
 
 [node name="MainServerHUD" type="Control"]
 custom_minimum_size = Vector2(1280, 720)
@@ -23,7 +23,7 @@ mouse_filter = 2
 [node name="Chrome" type="Panel" parent="."]
 layout_mode = 0
 offset_right = 1280.0
-offset_bottom = 72.0
+offset_bottom = 76.0
 mouse_filter = 2
 theme_type_variation = &"BoxPanel"
 
@@ -122,9 +122,9 @@ vertical_alignment = 1
 z_index = 2
 layout_mode = 0
 offset_left = 360.0
-offset_top = 6.0
+offset_top = 8.0
 offset_right = 820.0
-offset_bottom = 66.0
+offset_bottom = 70.0
 mouse_filter = 2
 
 [node name="BreachHead" type="Label" parent="Pair"]
@@ -176,9 +176,9 @@ vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="Pair"]
 layout_mode = 0
-offset_top = 50.0
+offset_top = 52.0
 offset_right = 280.0
-offset_bottom = 58.0
+offset_bottom = 60.0
 mouse_filter = 2
 theme_type_variation = &"ProgressBarThin"
 max_value = 520.0

@@ -1,9 +1,7 @@
 @tool
 class_name CardView
 extends Control
-## Flat cream card face with Space Grotesk rank marks and SVG suit glyphs (flat demo).
-## Regular and special cards share one Control; mini uses the half-size cell. Activating a card (click or accept on its
-## TipSource) only emits `activated`; the HandBoard decides which row the card belongs to.
+## Flat cream card face with Space Grotesk rank marks and SVG suit / modifier glyphs.
 
 enum Kind { REGULAR, SPECIAL, BACK }
 
@@ -11,14 +9,10 @@ const RANKS := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"
 const CELL := Vector2(96, 136)
 const MINI_CELL := Vector2(64, 90)
 const RARE_SPECIALS: Array[int] = [8, 9]
-const SPECIAL_SHEET_CELL := Vector2(48, 68)
-const SPECIAL_SHEET_MINI_CELL := Vector2(32, 45)
-const EMBLEM_SIZE := Vector2(36, 36)
-const EMBLEM_MINI_SIZE := Vector2(24, 24)
-const SUIT_SIZE := Vector2(40, 40)
-const SUIT_MINI_SIZE := Vector2(28, 28)
-const SHEET_SPECIAL := preload("res://assets/cards/cards_special_48x68.png")
-const SHEET_SPECIAL_MINI := preload("res://assets/cards/cards_special_mini_32x45.png")
+const EMBLEM_SIZE := Vector2(28, 28)
+const EMBLEM_MINI_SIZE := Vector2(20, 20)
+const SUIT_SIZE := Vector2(36, 36)
+const SUIT_MINI_SIZE := Vector2(24, 24)
 const STYLE_FACE := preload("res://src/ui/theme/styles/flat_card_face.tres")
 const STYLE_SELECTED := preload("res://src/ui/theme/styles/flat_card_selected.tres")
 const STYLE_BACK := preload("res://src/ui/theme/styles/flat_card_back.tres")
@@ -29,22 +23,31 @@ const SUIT_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/ui/flat/suit_diamond.svg"),
 	preload("res://assets/ui/flat/suit_club.svg"),
 ]
+const EMBLEM_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/ui/flat/emblem_mod_0.svg"),
+	preload("res://assets/ui/flat/emblem_mod_1.svg"),
+	preload("res://assets/ui/flat/emblem_mod_2.svg"),
+	preload("res://assets/ui/flat/emblem_mod_3.svg"),
+	preload("res://assets/ui/flat/emblem_mod_4.svg"),
+	preload("res://assets/ui/flat/emblem_mod_5.svg"),
+	preload("res://assets/ui/flat/emblem_mod_6.svg"),
+	preload("res://assets/ui/flat/emblem_mod_7.svg"),
+	preload("res://assets/ui/flat/emblem_mod_8.svg"),
+	preload("res://assets/ui/flat/emblem_mod_9.svg"),
+]
 
 @export var kind: Kind = Kind.REGULAR:
 	set(value):
 		kind = value
 		_refresh()
-## Rank order: A, 2 to 10, J, Q, K.
 @export_range(0, 12) var rank_index := 0:
 	set(value):
 		rank_index = value
 		_refresh()
-## Suit order: spades, hearts, diamonds, clubs.
 @export_range(0, 3) var suit_index := 0:
 	set(value):
 		suit_index = value
 		_refresh()
-## Column in the special sheet (catalogue order of the GDD 4.4); used only for the centre emblem.
 @export_range(0, 9) var special_index := 0:
 	set(value):
 		special_index = value
@@ -61,7 +64,6 @@ const SUIT_TEXTURES: Array[Texture2D] = [
 			_apply_face_style()
 
 signal activated(card: CardView)
-## Emitted when hover or keyboard focus starts or ends on the card (the TipSource drives it).
 signal peek_changed(card: CardView, peeking: bool)
 
 var peeking := false
@@ -142,18 +144,11 @@ func _refresh_marks(cell: Vector2) -> void:
 		_suit.size = suit_sz
 		_suit.position = (cell - suit_sz) * 0.5
 	else:
-		var sheet: Texture2D = SHEET_SPECIAL_MINI if mini else SHEET_SPECIAL
-		var sheet_cell := SPECIAL_SHEET_MINI_CELL if mini else SPECIAL_SHEET_CELL
-		var atlas := _emblem.texture as AtlasTexture
-		if atlas == null:
-			atlas = AtlasTexture.new()
-			atlas.resource_local_to_scene = true
-			_emblem.texture = atlas
-		atlas.atlas = sheet
-		atlas.region = Rect2(Vector2(special_index * sheet_cell.x, 0), sheet_cell)
+		# Modifier emblem: bottom-centre, distinct from pink selection border.
 		var emblem_sz := EMBLEM_MINI_SIZE if mini else EMBLEM_SIZE
+		_emblem.texture = EMBLEM_TEXTURES[clampi(special_index, 0, EMBLEM_TEXTURES.size() - 1)]
 		_emblem.size = emblem_sz
-		_emblem.position = (cell - emblem_sz) * 0.5
+		_emblem.position = Vector2((cell.x - emblem_sz.x) * 0.5, cell.y - emblem_sz.y - (8.0 if mini else 12.0))
 
 
 func set_peek(on: bool) -> void:
@@ -166,7 +161,6 @@ func activate() -> void:
 	activated.emit(self)
 
 
-## The engine card this view stands for (specials carry their fixed rank, suit and effect).
 func to_instance(uid: int) -> CardInstance:
 	if kind == Kind.SPECIAL:
 		var def: Dictionary = CardCatalogue.SPECIALS[special_index]
@@ -174,7 +168,6 @@ func to_instance(uid: int) -> CardInstance:
 	return CardInstance.make(uid, 14 if rank_index == 0 else rank_index + 1, suit_index)
 
 
-## Applies an engine card to this view (regular face or special emblem column).
 func apply_instance(card: CardInstance) -> void:
 	if card.has_effect():
 		kind = Kind.SPECIAL

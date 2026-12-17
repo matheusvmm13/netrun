@@ -3,8 +3,8 @@ class_name SystemDock
 extends Control
 ## Japan Ramen daemon/window icons above the terminal well (tooltips on Daemons only).
 
-const PIP_FILLED := preload("res://assets/ui/icons/ui_ram_pip_filled_5x5.png")
-const PIP_EMPTY := preload("res://assets/ui/icons/ui_ram_pip_empty_5x5.png")
+const PIP_FILLED := preload("res://assets/ui/flat/icon_ram_on.svg")
+const PIP_EMPTY := preload("res://assets/ui/flat/icon_ram_off.svg")
 
 @onready var _ram: Label = $Amount
 @onready var _pips: HBoxContainer = $Pips

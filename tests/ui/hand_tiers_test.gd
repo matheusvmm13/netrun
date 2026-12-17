@@ -47,7 +47,8 @@ func test_all_combo_names_fit_and_plate_ink_is_not_filtered() -> void:
 	var banner := screen.get_node("%HandName") as HandNameBanner
 	var label := banner.get_node("HandName") as Label
 	var plate := banner.get_node("Plate") as Panel
-	assert_int(plate.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	# Flat demo: smooth filtering (not nearest/pixel).
+	assert_int(plate.texture_filter).is_not_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
 	var sizes := {}
 	for gain in [10, 50, 90, 100]:
 		banner.show_preview("Flush", gain, 100)
