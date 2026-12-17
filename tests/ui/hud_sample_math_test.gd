@@ -64,11 +64,14 @@ func test_the_board_previews_only_the_engine_hand_name() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Node
 	add_child(screen)
 	await get_tree().process_frame
-	assert_str(_screen_text(screen, "%HandName/HandName")).is_equal(Combos.combo_name(hit.combo))
-	var hand := screen.get_node("%HandName")
-	assert_int(hand.find_children("*", "Label", true, false).size()).is_equal(1)
+	assert_str(_screen_text(screen, "%TerminalTarget/Combo")).is_equal(Combos.combo_name(hit.combo).to_upper())
+	var terminal := screen.get_node("%TerminalTarget")
+	assert_object(terminal.get_node_or_null("Combo")).is_not_null()
+	# Banner no longer carries Points/Mult; terminal owns base×mult chips.
+	var banner := screen.get_node("%HandName")
 	for removed in ["PointsValue", "MultValue", "Times"]:
-		assert_object(hand.get_node_or_null(removed)).is_null()
+		assert_object(banner.get_node_or_null(removed)).is_null()
+	assert_object(terminal.get_node_or_null("BaseChip")).is_not_null()
 	assert_int(hit.points * int(hit.mult)).is_equal(hit.hand_score)
 	assert_str(_screen_text(screen, "%MainServerHUD/Main/ServerName")).is_equal("NightMarket Core")
 	assert_str(_screen_text(screen, "%MainServerHUD/Pair/TargetValue")).is_equal(str(LEVEL_TARGET))

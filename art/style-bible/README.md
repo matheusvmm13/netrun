@@ -1,6 +1,8 @@
 # NETRUN style bible, Stage 0
 
-The scene previews come from Godot 4.7.2 (`tools/art/render_previews.sh`). Each `*_480x270.png` shows the logical layout;
+> **Parked for the flat demo.** The current combat UI baseline is **1280×720** with Space Grotesk + JetBrains Mono — see [`docs/ui-demo-flat-direction.md`](../../docs/ui-demo-flat-direction.md). The `*_480x270*` stills and integer nearest-stretch notes below are historical pixel-direction reference, not the live demo.
+
+The scene previews come from Godot 4.7.2 (`tools/art/render_previews.sh`). Each `*_480x270.png` shows the (parked) 480 logical layout;
 `*_480x270_3x.png` is a separate 1440×810 render. Judge the type at display scale. The qualification sheet is a static art comparison.
 
 | Preview | Godot scene |

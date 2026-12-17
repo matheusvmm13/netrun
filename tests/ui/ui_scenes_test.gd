@@ -320,9 +320,29 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
 	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
 	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
+	assert_object(pad.run_button.get_node(pad.run_button.focus_neighbor_bottom)).is_same(pad.discard_button)
+	assert_object(pad.discard_button.get_node(pad.discard_button.focus_neighbor_top)).is_same(pad.run_button)
 	for button: Button in [pad.run_button, pad.discard_button]:
 		var font_size := button.get_theme_font_size("font_size")
 		assert_int(font_size).is_greater_equal(10)
 		assert_float(button.size.y).is_greater_equal(16.0)
 		var title_width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		assert_float(title_width).is_less_equal(button.size.x - 4.0)
+
+
+func test_begin_pay_scrape_rolls_back_when_present_hosted_fails() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as GameplayScreen
+	add_child(screen)
+	await get_tree().process_frame
+	var level: LevelState = screen.sample["level"]
+	var before := level.runs_left
+	var win := screen.get_node("%InteractionWindow") as InteractionWindow
+	var stub := Control.new()
+	stub.custom_minimum_size = Vector2(48, 48)
+	assert_bool(win.present("Busy", stub, true)).is_true()
+	var after := screen.begin_pay_scrape()
+	assert_int(after).is_equal(before)
+	assert_int(level.runs_left).is_equal(before)
+	assert_bool((screen.get_node("%Board") as HandBoard).interaction_locked).is_false()
+	assert_bool((screen.get_node("%Actions") as ActionPad).run_button.disabled).is_false()
+	win.dismiss()

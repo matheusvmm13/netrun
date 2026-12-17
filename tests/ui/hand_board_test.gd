@@ -35,7 +35,11 @@ func _accept(tip: TipSource) -> void:
 
 
 func _hand_text(screen: Control) -> String:
-	return (screen.get_node("%HandName/HandName") as Label).text
+	# Player-facing combo stamp lives on the terminal; banner stays for tier unit tests.
+	var combo := (screen.get_node("%TerminalTarget/Combo") as Label).text
+	if combo == "—":
+		return "No hand"
+	return combo.capitalize() if combo != combo.to_lower() else combo
 
 
 func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> void:
@@ -261,10 +265,10 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 func test_the_hand_name_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
 	assert_str(_hand_text(screen)).is_equal("Flush")
-	var label := screen.get_node("%HandName/HandName") as Label
-	assert_str(label.theme_type_variation).is_equal("HandSolid")
+	var combo := screen.get_node("%TerminalTarget/Combo") as Label
+	assert_str(combo.theme_type_variation).is_equal("HandSolid")
 	_click(_tip(screen, 7))
-	assert_str(label.theme_type_variation).is_equal("HandWeak")
+	assert_str(combo.theme_type_variation).is_equal("HandWeak")
 	assert_str(_hand_text(screen)).is_equal("High Card")
 	(screen.get_node("%Board") as HandBoard).clear_selection()
 	assert_str(_hand_text(screen)).is_equal("No hand")

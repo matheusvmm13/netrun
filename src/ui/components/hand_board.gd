@@ -183,7 +183,8 @@ func hand_step(count: int) -> float:
 		return CARD_SIZE.x
 	var preferred := float(CombatLayout.HAND_STEP_PREFERRED) if count >= 6 else float(CombatLayout.CARD.x)
 	var fit := (size.x - CARD_SIZE.x) / float(count - 1)
-	return maxf(float(CombatLayout.CARD.x), minf(preferred, fit)) if count <= 7 else maxf(40.0, minf(preferred, fit))
+	var floor_step := float(CombatLayout.CARD.x) * 0.4
+	return maxf(float(CombatLayout.CARD.x), minf(preferred, fit)) if count <= 7 else maxf(floor_step, minf(preferred, fit))
 
 
 static func arc(index: int, count: int) -> int:

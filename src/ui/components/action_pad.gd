@@ -1,7 +1,7 @@
 @tool
 class_name ActionPad
 extends Control
-## Compact horizontal Run / Discard pad. One coherent label per button (no nested count badge).
+## Compact vertical Run / Discard pad (VBox). One coherent label per button (no nested count badge).
 
 signal run_pressed
 signal discard_pressed
@@ -10,14 +10,15 @@ signal discard_pressed
 @onready var discard_button: Button = $Discard
 
 var _runs_max := 4
-var _discards_max := 2
+var _discards_max := 3
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	run_button.focus_neighbor_right = run_button.get_path_to(discard_button)
-	discard_button.focus_neighbor_left = discard_button.get_path_to(run_button)
+	# Stacked VBox: vertical neighbors. GameplayScreen._link_focus must not clobber this pair.
+	run_button.focus_neighbor_bottom = run_button.get_path_to(discard_button)
+	discard_button.focus_neighbor_top = discard_button.get_path_to(run_button)
 	run_button.pressed.connect(run_pressed.emit)
 	discard_button.pressed.connect(discard_pressed.emit)
 

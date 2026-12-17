@@ -20,24 +20,24 @@ func test_the_same_flush_uses_overflow_on_archive_and_net_on_the_main_server() -
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
 	var level: LevelState = screen.sample["level"]
-	var label := screen.get_node("%HandName/HandName") as Label
+	var combo := screen.get_node("%TerminalTarget/Combo") as Label
 	var outcome := screen.preview_scrape()
 	assert_int(outcome.net).is_equal(340)
 	assert_int(outcome.main_gain).is_equal(160)
-	assert_str(label.theme_type_variation).is_equal("HandSolid")
+	assert_str(combo.theme_type_variation).is_equal("HandSolid")
 	level.score = 300
 	screen.preview_scrape()
-	assert_str(label.theme_type_variation).is_equal("HandStrong")
+	assert_str(combo.theme_type_variation).is_equal("HandStrong")
 	level.score = 360
 	screen.preview_scrape()
-	assert_str(label.theme_type_variation).is_equal("HandCritical")
+	assert_str(combo.theme_type_variation).is_equal("HandCritical")
 	level.selected_target = TargetNode.MAIN_ID
 	level.score = 240
 	(screen.get_node("%Board") as HandBoard).set_selection(screen.initial_selection)
 	var main := screen.preview_scrape()
 	assert_int(main.main_gain).is_equal(main.net)
 	assert_int(main.main_gain).is_equal(270)
-	assert_str(label.theme_type_variation).is_equal("HandStrong")
+	assert_str(combo.theme_type_variation).is_equal("HandStrong")
 	assert_int(level.score).is_equal(240)
 
 
@@ -126,7 +126,7 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		await get_tree().process_frame
 		var screen := preview.get_node("Screen") as GameplayScreen
 		var level: LevelState = screen.sample["level"]
-		var label := screen.get_node("%HandName/HandName") as Label
+		var combo := screen.get_node("%TerminalTarget/Combo") as Label
 		var score := screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label
 		var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
 		var board := screen.get_node("%Board") as HandBoard
@@ -134,10 +134,10 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		level.score = 400
 		(screen.get_node("%MainServerHUD") as MainServerHUD).set_level(level.main.node_name, level.target_score, level.score)
 		(prompt.get_node("Slide/Row2/Check") as CheckBox).button_pressed = true
-		assert_str(label.theme_type_variation).is_equal("HandSolid")
+		assert_str(combo.theme_type_variation).is_equal("HandSolid")
 		assert_str((prompt.get_node("Slide/NetValue") as Label).text).is_equal("250")
 		(prompt.get_node("Slide/Row1/Check") as CheckBox).button_pressed = false
-		assert_str(label.theme_type_variation).is_equal("HandStrong")
+		assert_str(combo.theme_type_variation).is_equal("HandStrong")
 		assert_str((prompt.get_node("Slide/Breach") as Label).text).is_equal("BREACH +110")
 		assert_str(score.text).is_equal("400")
 		assert_int(level.score).is_equal(400)
@@ -149,7 +149,7 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		await get_tree().create_timer(0.45).timeout
 		assert_str(score.text).is_equal(str(level.score))
 		assert_bool(board.interaction_locked).is_false()
-		assert_str(label.text).is_equal("No hand")
+		assert_str(combo.text).is_equal("—")
 		assert_bool(screen.get_node("%Actions/Run").disabled).is_true()
 		preview.queue_free()
 
@@ -192,5 +192,5 @@ func test_discard_spends_a_discard_and_redraws_from_the_deck() -> void:
 	assert_int(level.discard_pile.size()).is_equal(10)
 	assert_str(deck.text).is_equal("[ 22 ]")
 	assert_str(discard.text).is_equal("[ 10 ]")
-	assert_str((screen.get_node("%HandName/HandName") as Label).text).is_equal("No hand")
+	assert_str((screen.get_node("%TerminalTarget/Combo") as Label).text).is_equal("—")
 	assert_bool(screen.get_node("%Actions/Discard").disabled).is_true()

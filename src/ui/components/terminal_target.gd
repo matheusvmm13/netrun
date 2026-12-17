@@ -3,6 +3,9 @@ class_name TerminalTarget
 extends Control
 ## Compact diegetic terminal: hand evaluation, target analysis, system status.
 ## Flat 1280×720 demo: Space Grotesk / JetBrains Mono type roles; values from HandPreview / LevelState.
+## Combo stamp uses HandWeak/Solid/Strong/Critical tiers (Balatro-style strength) on navy without a plate.
+
+@export var tiers: HandTiers = preload("res://src/ui/theme/hand_tiers.tres")
 
 @onready var _title: Label = $Title
 @onready var _status: Label = $Status
@@ -38,13 +41,26 @@ func set_target(node_name: String, defense: int, is_main: bool) -> void:
 		_defense_value.text = str(defense)
 
 
-func set_hand_status(combo: String, selected_count: int) -> void:
+## Applies Hand* theme_type_variation to the combo stamp. Strong/Critical use DemoPalette inks
+## (theme HandStrong/Critical assume a light plate; terminal has none).
+func set_hand_status(combo: String, selected_count: int, main_gain := 0, remaining := 0) -> void:
 	if selected_count <= 0 or combo.is_empty() or combo == "No hand":
 		_status.text = "NO HAND"
 		_combo.text = "—"
-	else:
-		_status.text = "HAND DETECTED"
-		_combo.text = combo.to_upper()
+		_combo.theme_type_variation = &"LabelCaption"
+		_combo.remove_theme_color_override(&"font_color")
+		return
+	_status.text = "HAND DETECTED"
+	_combo.text = combo.to_upper()
+	var style := tiers.style_for(main_gain, remaining)
+	_combo.theme_type_variation = style
+	match style:
+		&"HandCritical":
+			_combo.add_theme_color_override(&"font_color", DemoPalette.GOLD)
+		&"HandStrong":
+			_combo.add_theme_color_override(&"font_color", DemoPalette.TEAL)
+		_:
+			_combo.remove_theme_color_override(&"font_color")
 
 
 func set_hand_eval(points: int, mult: float, output: int, has_hand: bool) -> void:
@@ -92,6 +108,8 @@ func set_feedback(message: String) -> void:
 func clear_hand() -> void:
 	_status.text = "NO HAND"
 	_combo.text = "—"
+	_combo.theme_type_variation = &"LabelCaption"
+	_combo.remove_theme_color_override(&"font_color")
 	clear_hand_math()
 	_breach.text = "NO BREACH"
 	_breach.theme_type_variation = &"LabelCaption"

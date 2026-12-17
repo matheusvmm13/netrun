@@ -239,8 +239,9 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var combo := _preview.combo if _preview != null else ""
 	var selected_n := _board.selected_cards().size()
 	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No hand"
-	_hand_name.show_preview(combo, gain, level.target_score - level.score)
-	_terminal.set_hand_status(combo, selected_n)
+	var remaining := level.target_score - level.score
+	_hand_name.show_preview(combo, gain, remaining)
+	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
 	_terminal.set_breach_forecast(gain, breach)
 	var t := target()
@@ -385,8 +386,11 @@ func begin_pay_scrape() -> int:
 		_pay_prompt.set_runs_left(level.runs_left)
 		_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
 		if not _window.present_hosted(_pay_prompt, true):
+			level.runs_left += 1
+			_committed.clear()
 			_pay_scrape_open = false
 			_board.interaction_locked = false
+			_refresh_pad(_board.selected_cards().size())
 			return level.runs_left
 		_pay_prompt.open()
 		# Do not rebuild the board focus chain while the modal owns focus.
@@ -448,9 +452,9 @@ func _link_focus() -> void:
 	var picked := _board.selected_cards()
 	if not picked.is_empty() and not _pad.run_button.disabled:
 		var last := _board.tip_of(picked[picked.size() - 1])
+		# Board sits left of the pad: tip → Run via right. Keep Run↔Discard as vertical neighbors.
 		last.focus_neighbor_right = last.get_path_to(_pad.run_button)
 		_pad.run_button.focus_neighbor_left = _pad.run_button.get_path_to(last)
-		_pad.discard_button.focus_neighbor_left = _pad.discard_button.get_path_to(last)
 
 
 ## After a modal, land on the first enabled pad button or the first hand tip — never a disabled Run.
