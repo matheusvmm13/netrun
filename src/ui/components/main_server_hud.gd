@@ -168,6 +168,11 @@ func count_to(total: int) -> void:
 	if total == start:
 		_set_bar(total, false)
 		return
+	if not Juice.on():
+		_score.text = str(total)
+		_set_bar(total, false)
+		_refresh_close_pulse(total)
+		return
 	_count = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_count.tween_method(_tick_score, start, total, 0.34)
 	if total > start:

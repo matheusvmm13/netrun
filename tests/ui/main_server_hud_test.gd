@@ -3,6 +3,16 @@ extends GdUnitTestSuite
 
 const HUD := "res://src/ui/components/main_server_hud.tscn"
 
+var _motion_was := false
+
+
+func before() -> void:
+	_motion_was = Juice.reduced_motion
+
+
+func after() -> void:
+	Juice.reduced_motion = _motion_was
+
 
 func test_bar_fill_matches_score_ratio() -> void:
 	var hud := auto_free(load(HUD).instantiate()) as MainServerHUD
@@ -49,3 +59,17 @@ func test_count_to_reaches_final_score() -> void:
 	await get_tree().create_timer(0.5).timeout
 	assert_str((hud.get_node("Pair/ScoreValue") as Label).text).is_equal("260")
 	assert_float((hud.get_node("Pair/Bar") as ProgressBar).value).is_equal(260.0)
+
+
+func test_count_to_snaps_when_reduced_motion() -> void:
+	Juice.reduced_motion = true
+	var hud := auto_free(load(HUD).instantiate()) as MainServerHUD
+	add_child(hud)
+	await get_tree().process_frame
+	hud.set_level("NightMarket Core", 520, 200)
+	hud.count_to(260)
+	await get_tree().process_frame
+	var score := hud.get_node("Pair/ScoreValue") as Label
+	var bar := hud.get_node("Pair/Bar") as ProgressBar
+	assert_str(score.text).is_equal("260")
+	assert_float(bar.value).is_equal(260.0)
