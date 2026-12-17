@@ -27,10 +27,17 @@ var _log: Array = []
 @onready var _draw: Label = $Draw
 @onready var _discard: Label = $Discard
 @onready var _log_lines: Array[Label] = [$Log1, $Log2, $Log3]
+@onready var _base_chip: Control = $BaseChip
+@onready var _mult_chip: Control = $MultChip
+
+var _log_x: Array[float] = []
+var _output_value := 0
 
 
 func _ready() -> void:
 	_title.text = ">_ %s@netrun" % copy.runner_handle.to_lower()
+	for label in _log_lines:
+		_log_x.append(label.position.x)
 	clear_hand()
 	_render_log()
 
@@ -42,6 +49,21 @@ func push_log(line: String, voice: Voice) -> void:
 		_log.pop_front()
 	if is_node_ready():
 		_render_log()
+		_slide_in(_log_lines[_log.size() - 1], _log.size() - 1)
+
+
+func _slide_in(label: Label, row: int) -> void:
+	var home := _log_x[row]
+	label.position.x = home
+	label.modulate.a = 1.0
+	var t := Juice.tween(label)
+	if t == null:
+		return
+	label.position.x = home - 14.0
+	label.modulate.a = 0.0
+	t.set_parallel(true)
+	t.tween_property(label, "position:x", home, Juice.MID)
+	t.tween_property(label, "modulate:a", 1.0, 0.14)
 
 
 func clear_log() -> void:
@@ -111,9 +133,39 @@ func set_hand_eval(points: int, mult: float, output: int, has_hand: bool) -> voi
 	if not has_hand:
 		clear_hand_math()
 		return
-	_base.text = str(points)
-	_mult.text = str(int(round(mult))) if is_equal_approx(mult, roundf(mult)) else "%.1f" % mult
-	_output.text = str(output)
+	var base_text := str(points)
+	var mult_text := str(int(round(mult))) if is_equal_approx(mult, roundf(mult)) else "%.1f" % mult
+	if _base.text != base_text:
+		Juice.pulse(_base_chip, 1.14, 0.18)
+	if _mult.text != mult_text:
+		Juice.pulse(_mult_chip, 1.14, 0.18)
+	_base.text = base_text
+	_mult.text = mult_text
+	_set_output(output)
+
+
+func _set_output(value: int) -> void:
+	var from := _output_value
+	_output_value = value
+	if value <= from:
+		Juice.count_label(_output, value, value)
+		return
+	if Juice.on():
+		AudioManager.sfx(&"score_tick", 0.05)
+	Juice.count_label(_output, from, value, 0.22)
+
+
+## Counts the defense readout down (a breach takes it to 0). Presentation only.
+func tick_defense(to: int) -> void:
+	if not _defense_value.visible:
+		return
+	Juice.count_label(_defense_value, int(_defense_value.text), to, 0.3)
+
+
+## Brief flicker on a readout an ICE subroutine just hit: "output", "draw" or "defense".
+func flicker(which: StringName) -> void:
+	var target: Label = {&"output": _output, &"draw": _draw, &"defense": _defense_value}.get(which, _output)
+	Juice.flicker(target)
 
 
 func set_breach_forecast(main_gain: int, breach: bool) -> void:
@@ -162,4 +214,4 @@ func clear_hand() -> void:
 func clear_hand_math() -> void:
 	_base.text = "0"
 	_mult.text = "1"
-	_output.text = "0"
+	_set_output(0)

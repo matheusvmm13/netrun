@@ -4,6 +4,17 @@ extends GdUnitTestSuite
 const TERM := "res://src/ui/components/terminal_target.tscn"
 const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
 
+var _motion_was := false
+
+
+func before() -> void:
+	_motion_was = Juice.reduced_motion
+	Juice.reduced_motion = true
+
+
+func after() -> void:
+	Juice.reduced_motion = _motion_was
+
 
 func test_main_server_hides_defense() -> void:
 	var term := auto_free(load(TERM).instantiate()) as TerminalTarget

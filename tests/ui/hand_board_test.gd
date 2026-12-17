@@ -4,6 +4,17 @@ extends GdUnitTestSuite
 
 const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
 
+var _motion_was := false
+
+
+func before() -> void:
+	_motion_was = Juice.reduced_motion
+	Juice.reduced_motion = true
+
+
+func after() -> void:
+	Juice.reduced_motion = _motion_was
+
 
 func _open() -> GameplayScreen:
 	var screen := auto_free(load(SCREEN).instantiate()) as GameplayScreen

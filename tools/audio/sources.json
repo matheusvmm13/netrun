@@ -1,0 +1,98 @@
+{
+  "soundza": {
+    "searches": [
+      {"q": "sci-fi ui hover", "picked": "card_hover"},
+      {"pack": "interface-sounds", "picked": "ui_press,score_tick"},
+      {"pack": "sci-fi-beeps-and-terminals", "picked": "card_select,run,probe_reveal,score_pop"},
+      {"pack": "sci-fi-lasers-and-glitches", "picked": "card_deal,discard"},
+      {"q": "digital whoosh", "max_duration": 1, "picked": "card_play"},
+      {"q": "electric glitch impact", "max_duration": 0.35, "picked": "breach_hit"},
+      {"q": "sci-fi alarm zap", "max_duration": 1.5, "picked": "ice_fire"},
+      {"q": "sci-fi success", "max_duration": 3, "picked": "access_granted"},
+      {"q": "power down", "max_duration": 1, "picked": "connection_lost"}
+    ],
+    "music_jobs": [
+      {
+        "name": "combat_loop",
+        "music_id": "drvpyzdwnk58v7udcg84vd28",
+        "request": {
+          "description": "tense minimal synth loop: pulsing sub bass, muted arpeggio, tight hats, dark drone, no melody lead",
+          "looping": true,
+          "bpm": 104,
+          "model": "stable",
+          "game": "cyberpunk netrunner deckbuilder with a hacker terminal UI",
+          "scene": "breaking into a corporate server against ICE",
+          "mood": "tense, focused, cold",
+          "use_case": "game"
+        },
+        "detected_loop": {"bpm": 200, "bars": 12, "duration_s": 27.402, "seamless": true}
+      },
+      {
+        "name": "hub_loop",
+        "music_id": "d2gc4x37q86d3uk5rvhjhutr",
+        "request": {
+          "description": "calm ambient synth pad loop: soft evolving pads, slow gentle arpeggio, faint sub, no drums, minimal and clean",
+          "looping": true,
+          "bpm": 80,
+          "model": "stable",
+          "game": "cyberpunk netrunner deckbuilder with a hacker terminal UI",
+          "scene": "hub between runs, choosing the next server to hack at night",
+          "mood": "calm, moody, quietly focused",
+          "use_case": "game"
+        },
+        "detected_loop": {"bpm": 81.1, "bars": 8, "duration_s": 24, "seamless": true}
+      }
+    ]
+  },
+  "sfx": [
+    {"name": "ui_press", "soundza_id": "cmv5n0d7l011806l462oqkya7", "title": "Click 1", "slug": "click-1-2",
+     "pack": "interface-sounds",
+     "filter": "aresample=44100,highpass=f=250,acrusher=bits=10:mode=log:aa=1,lowpass=f=7500,volume=-7dB"},
+    {"name": "card_hover", "soundza_id": "cmv5n0d7m013q06l4kqtau4a0", "title": "Tick 4", "slug": "tick-4",
+     "pack": "interface-sounds",
+     "filter": "aresample=44100,highpass=f=1400,acrusher=bits=11:mode=log:aa=1,volume=-16dB"},
+    {"name": "card_select", "soundza_id": "cmv5o5pot02sn06l4serup1fn", "title": "Terminal 4", "slug": "terminal-4",
+     "pack": "sci-fi-beeps-and-terminals",
+     "filter": "aresample=44100,highpass=f=400,acrusher=bits=9:mode=log:aa=1,lowpass=f=9000,volume=-8dB"},
+    {"name": "card_deal", "soundza_id": "cmwx92fgj001c07jtewxq4a5d", "title": "Glitch Static 5", "slug": "glitch-static-5",
+     "pack": "sci-fi-lasers-and-glitches",
+     "filter": "atrim=0:0.14,aresample=44100,highpass=f=900,acrusher=bits=8:mode=log:aa=1,afade=t=out:st=0.08:d=0.05,volume=-11dB"},
+    {"name": "card_play", "soundza_id": "cmvl5w3tvowwgjgktxqwnj0k7", "title": "Digital Whoosh", "slug": "digital-whoosh",
+     "filter": "atrim=0:0.38,aresample=44100,highpass=f=450,lowpass=f=8500,afade=t=out:st=0.22:d=0.12,volume=-9dB"},
+    {"name": "run", "soundza_id": "cmv5o5pot02sd06l4g5zgl0v9", "title": "Retro Laser 1", "slug": "retro-laser-1-1",
+     "pack": "sci-fi-beeps-and-terminals",
+     "filter": "asetrate=44100*0.92,aresample=44100,highpass=f=180,acrusher=bits=9:mode=log:aa=1,lowpass=f=7800,volume=-6dB"},
+    {"name": "discard", "soundza_id": "cmwx92fgj001407jt85kw3wrz", "title": "Glitch Static 3", "slug": "glitch-static-3",
+     "pack": "sci-fi-lasers-and-glitches",
+     "filter": "atrim=0:0.28,areverse,asetrate=44100*0.9,aresample=44100,highpass=f=500,acrusher=bits=9:mode=log:aa=1,afade=t=in:d=0.02,afade=t=out:st=0.18:d=0.08,volume=-10dB"},
+    {"name": "score_tick", "soundza_id": "cmv5n0d7m013p06l4zl2vjk47", "title": "Tick 2", "slug": "tick-2",
+     "pack": "interface-sounds",
+     "filter": "aresample=44100,highpass=f=1800,acrusher=bits=11:mode=log:aa=1,volume=-19dB"},
+    {"name": "score_pop", "soundza_id": "cmv5o5pos02rl06l4it7tp7z5", "title": "Beep 2", "slug": "beep-2",
+     "pack": "sci-fi-beeps-and-terminals",
+     "filter": "atrim=0:0.22,aresample=44100,highpass=f=350,acrusher=bits=10:mode=log:aa=1,lowpass=f=8000,volume=-8dB"},
+    {"name": "breach_hit", "soundza_id": "cmv0i6i8f01ew06l8tyf26wtn", "title": "Electric Ground Hit", "slug": "electric-ground-hit",
+     "pack": "sci-fi-game-fx-pack",
+     "filter": "aresample=44100,acrusher=bits=8:mode=log:aa=1,lowpass=f=6500,volume=-5dB"},
+    {"name": "ice_fire", "soundza_id": "cmuynws8x001006nvmlp8cu4y", "title": "Zap Two Tone 1", "slug": "zap-two-tone-1",
+     "pack": "sci-fi-game-fx-pack",
+     "filter": "atrim=0:0.85,aresample=44100,acrusher=bits=8:mode=log:aa=1,lowpass=f=6000,afade=t=out:st=0.55:d=0.15,volume=-7dB"},
+    {"name": "probe_reveal", "soundza_id": "cmv5o5pot02s906l4tby0t489", "title": "Retro Beep 4", "slug": "retro-beep-4",
+     "pack": "sci-fi-beeps-and-terminals",
+     "filter": "atrim=0:0.55,aresample=44100,highpass=f=300,acrusher=bits=10:mode=log:aa=1,afade=t=out:st=0.38:d=0.15,volume=-9dB"},
+    {"name": "access_granted", "soundza_id": "cmuk5aj3tvr7gsotowmd5ie3h", "title": "Sci-Fi Success Chime", "slug": "sci-fi-success-chime",
+     "pack": "ui-sound-effects",
+     "filter": "atrim=0:1.85,aresample=44100,lowpass=f=7500,acrusher=bits=11:mode=log:aa=1,afade=t=out:st=1.4:d=0.45,volume=-8dB"},
+    {"name": "connection_lost", "soundza_id": "cmtm7ii3e1c2pfsj4103cbpjj", "title": "Descending Power Down", "slug": "descending-power-down",
+     "pack": "blackout-impacts-downlifters-and-drops",
+     "filter": "atrim=0:0.85,aresample=44100,acrusher=bits=9:mode=log:aa=1,lowpass=f=5000,afade=t=out:st=0.65:d=0.2,volume=-8dB"}
+  ],
+  "music": [
+    {"name": "hub_loop", "music_id": "d2gc4x37q86d3uk5rvhjhutr", "title": "Calm ambient synth pad loop (Soundza generated)", "slug": "hub-loop-generated",
+     "ai_content": "ai", "filter": "aresample=44100,lowpass=f=10000,volume=-4dB",
+     "loop_bpm": 81, "loop_bars": 8},
+    {"name": "combat_loop", "music_id": "drvpyzdwnk58v7udcg84vd28", "title": "Tense minimal synth loop (Soundza generated)", "slug": "combat-loop-generated",
+     "ai_content": "ai", "filter": "aresample=44100,lowpass=f=9500,volume=-4dB",
+     "loop_bpm": 200, "loop_bars": 12}
+  ]
+}

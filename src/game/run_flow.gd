@@ -33,6 +33,7 @@ func start_job(seed_value: int = -1) -> void:
 	engine.start()
 	_reward.visible = false
 	_hub.visible = false
+	AudioManager.music(&"combat")
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.visible = true
 	_game.bind_live(engine)
@@ -67,6 +68,7 @@ func _finish(summary: Dictionary) -> void:
 	_reward.visible = false
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	AudioManager.music(&"hub")
 	_hub.show_result(summary)
 	_hub.visible = true
 
@@ -76,6 +78,7 @@ func _show_hub() -> void:
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_hub.visible = true
+	AudioManager.music(&"hub")
 
 
 func _command_rejected(events: Array) -> bool:

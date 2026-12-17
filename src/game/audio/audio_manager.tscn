@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://c6j3uon04k6mf"]
+
+[ext_resource type="Script" uid="uid://bobpse72uugoh" path="res://src/game/audio/audio_manager.gd" id="1_5qu24"]
+
+[node name="AudioManager" type="Node" unique_id=1908178731]
+script = ExtResource("1_5qu24")
+
+[node name="MusicA" type="AudioStreamPlayer" parent="." unique_id=595334863]
+volume_db = -60.0
+bus = &"Music"
+
+[node name="MusicB" type="AudioStreamPlayer" parent="." unique_id=956515070]
+volume_db = -60.0
+bus = &"Music"
+
+[node name="Sfx" type="Node" parent="." unique_id=2074986210]
+
+[node name="Voice1" type="AudioStreamPlayer" parent="Sfx" unique_id=1550548137]
+bus = &"SFX"
+
+[node name="Voice2" type="AudioStreamPlayer" parent="Sfx" unique_id=538804045]
+bus = &"SFX"
+
+[node name="Voice3" type="AudioStreamPlayer" parent="Sfx" unique_id=594425953]
+bus = &"SFX"
+
+[node name="Voice4" type="AudioStreamPlayer" parent="Sfx" unique_id=1155636085]
+bus = &"SFX"
+
+[node name="Voice5" type="AudioStreamPlayer" parent="Sfx" unique_id=1867305216]
+bus = &"SFX"
+
+[node name="Voice6" type="AudioStreamPlayer" parent="Sfx" unique_id=1001745348]
+bus = &"SFX"
+
+[node name="Voice7" type="AudioStreamPlayer" parent="Sfx" unique_id=703950909]
+bus = &"SFX"
+
+[node name="Voice8" type="AudioStreamPlayer" parent="Sfx" unique_id=1136991412]
+bus = &"SFX"

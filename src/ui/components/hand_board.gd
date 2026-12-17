@@ -10,12 +10,21 @@ signal selection_changed(uids: Array[int])
 signal selection_rejected(card: CardView)
 signal layout_changed
 
+## How spent cards leave the board: PLAY flies them toward the run target, DISCARD slides them out to the right.
+enum Exit { NONE, PLAY, DISCARD }
+
 const MAX_SELECTED: int = LevelTable.MAX_PLAY_CARDS
 const CARD_SIZE := Vector2(CombatLayout.CARD)
 const SELECT_Y := CombatLayout.SELECT_Y
 const HAND_REST_Y := CombatLayout.HAND_REST_Y
 const PEEK_RAISE := CombatLayout.PEEK_RAISE
 const MOVE_SECONDS := 0.12
+const PEEK_SECONDS := 0.1
+const DEAL_SECONDS := 0.2
+const DEAL_STAGGER := 0.05
+const EXIT_SECONDS := 0.28
+## Small tilt a card settles out of when it lands in the selected row.
+const SETTLE_TILT := 0.07
 const Z_HAND := 0
 const Z_SELECTED := 5
 const Z_PEEK := 20
@@ -23,6 +32,7 @@ const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 
 @onready var _cards_root: Control = $Cards
+@onready var _fx: Control = $Fx
 
 var _selected: Array[CardView] = []
 var _peeked: CardView
@@ -93,6 +103,8 @@ func toggle(card: CardView) -> void:
 		return
 	else:
 		_selected.append(card)
+		_settle(card)
+	AudioManager.sfx(&"card_select", 0.04)
 	layout(true)
 	selection_changed.emit(selected_uids())
 
@@ -125,16 +137,47 @@ func clear_cards() -> void:
 	selection_changed.emit(selected_uids())
 
 
-## Removes the given cards from the board (used after a run or discard in the interactive mock).
-func remove_cards(to_remove: Array[CardView]) -> void:
+## Removes the given cards from the board (used after a run or discard). The board state changes at once; with motion on,
+## the views leave through the Fx layer (`toward` is the run target's global point for PLAY) and free themselves.
+func remove_cards(to_remove: Array[CardView], exit := Exit.NONE, toward := Vector2.ZERO) -> void:
+	var leaving: Array[CardView] = []
 	for card in to_remove:
 		_selected.erase(card)
 		if card == _peeked:
 			_peeked = null
-		card.queue_free()
+		if exit == Exit.NONE or not Juice.on() or not is_inside_tree():
+			card.queue_free()
+			continue
+		leaving.append(card)
+	for i in leaving.size():
+		_send_off(leaving[i], i, exit, toward)
 	await get_tree().process_frame
 	layout(true)
 	selection_changed.emit(selected_uids())
+
+
+func _send_off(card: CardView, order: int, exit: Exit, toward: Vector2) -> void:
+	var from := card.global_position
+	_kill_move(card)
+	card.reparent(_fx)
+	card.global_position = from
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(tip_of(card) as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(tip_of(card) as Control).focus_mode = Control.FOCUS_NONE
+	Juice.center_pivot(card)
+	var t := card.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var delay := order * 0.03
+	if exit == Exit.PLAY:
+		var dest := toward - card.size / 2.0 - card.get_parent_control().global_position
+		t.tween_property(card, "position", dest, EXIT_SECONDS).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(card, "scale", Vector2.ONE * 0.45, EXIT_SECONDS).set_delay(delay)
+		t.tween_property(card, "rotation", (order - 2) * 0.08, EXIT_SECONDS).set_delay(delay)
+		t.tween_property(card, "modulate:a", 0.0, 0.12).set_delay(delay + EXIT_SECONDS - 0.08)
+	else:
+		t.tween_property(card, "position", card.position + Vector2(220.0, 60.0), 0.24).set_delay(delay).set_ease(Tween.EASE_IN)
+		t.tween_property(card, "rotation", 0.35, 0.24).set_delay(delay).set_ease(Tween.EASE_IN)
+		t.tween_property(card, "modulate:a", 0.0, 0.16).set_delay(delay + 0.08)
+	t.chain().tween_callback(card.queue_free)
 
 
 ## Appends new hand cards from engine instances (drawn after a run or discard). New cards start unselected.
@@ -152,6 +195,14 @@ func add_cards(instances: Array[CardInstance]) -> Array[CardView]:
 		card.peek_changed.connect(_on_peek_changed)
 		card.position = Vector2(size.x / 2.0 - CARD_SIZE.x / 2.0, HAND_REST_Y)
 		added.append(card)
+	if Juice.on() and is_inside_tree():
+		# Dealt from the right edge (the deck side), one after another.
+		for i in added.size():
+			var card := added[i]
+			card.position = Vector2(size.x, HAND_REST_Y + 24.0)
+			card.rotation = 0.25
+			card.modulate.a = 0.0
+			card.set_meta(&"deal_delay", i * DEAL_STAGGER)
 	layout(true)
 	selection_changed.emit(selected_uids())
 	return added
@@ -216,23 +267,73 @@ func _place(animate: bool) -> void:
 		_move(card, target_position(card), animate and not Engine.is_editor_hint())
 
 
-func _move(card: CardView, pos: Vector2, animate: bool) -> void:
-	if card.has_meta(&"move_tween"):
-		(card.get_meta(&"move_tween") as Tween).kill()
-	if not animate or card.position == pos:
+func _move(card: CardView, pos: Vector2, animate: bool, seconds := MOVE_SECONDS) -> void:
+	_kill_move(card)
+	var delay := float(card.get_meta(&"deal_delay", -1.0))
+	card.remove_meta(&"deal_delay")
+	if not animate or not Juice.on() or not card.is_inside_tree():
 		card.position = pos
+		if not card.has_meta(&"settle_tween"):
+			card.rotation = 0.0
+		card.modulate.a = 1.0
 		return
-	var tween := create_tween()
-	tween.tween_property(card, "position", pos, MOVE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if delay >= 0.0:
+		var deal := card.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		deal.tween_callback(AudioManager.sfx.bind(&"card_deal", 0.06)).set_delay(delay)
+		deal.tween_property(card, "position", pos, DEAL_SECONDS).set_delay(delay)
+		deal.tween_property(card, "rotation", 0.0, DEAL_SECONDS).set_delay(delay)
+		deal.tween_property(card, "modulate:a", 1.0, 0.1).set_delay(delay)
+		card.set_meta(&"move_tween", deal)
+		return
+	var settling := card.has_meta(&"settle_tween")
+	if card.position == pos and card.modulate.a >= 1.0 and (settling or is_zero_approx(card.rotation)):
+		return
+	# Also finishes an interrupted deal, so no card is left tilted or see-through.
+	var tween := card.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "position", pos, seconds)
+	tween.tween_property(card, "modulate:a", 1.0, seconds)
+	if not settling:
+		tween.tween_property(card, "rotation", 0.0, seconds)
 	card.set_meta(&"move_tween", tween)
+
+
+func _kill_move(card: CardView) -> void:
+	if card.has_meta(&"move_tween"):
+		var old := card.get_meta(&"move_tween") as Tween
+		if old != null and old.is_valid():
+			old.kill()
+		card.remove_meta(&"move_tween")
+
+
+## Balatro-style wiggle as a card lands in the selected row: tilt, then settle flat.
+func _settle(card: CardView) -> void:
+	if card.has_meta(&"settle_tween"):
+		var old := card.get_meta(&"settle_tween") as Tween
+		if old != null and old.is_valid():
+			old.kill()
+		card.remove_meta(&"settle_tween")
+	var t := Juice.tween(card)
+	if t == null:
+		return
+	Juice.center_pivot(card)
+	card.rotation = SETTLE_TILT if card.get_index() % 2 == 0 else -SETTLE_TILT
+	t.tween_property(card, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_BACK)
+	t.tween_callback(card.remove_meta.bind(&"settle_tween"))
+	card.set_meta(&"settle_tween", t)
 
 
 func _on_peek_changed(card: CardView, peeking: bool) -> void:
 	if peeking:
 		_peeked = card
+		if card not in _selected:
+			AudioManager.sfx(&"card_hover", 0.05)
 	elif _peeked == card:
 		_peeked = null
-	_place(false)
+	for c in cards():
+		var tip := tip_of(c) as TipSource
+		tip.set_overhang(PEEK_RAISE if c == _peeked and c not in _selected else 0.0)
+		c.z_index = Z_PEEK if c == _peeked and c not in _selected else (Z_SELECTED if c in _selected else Z_HAND)
+		_move(c, target_position(c), Juice.on(), PEEK_SECONDS)
 
 
 func _reject(card: CardView) -> void:

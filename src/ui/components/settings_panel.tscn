@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cnsettingspnl"]
+
+[ext_resource type="Script" path="res://src/ui/components/settings_panel.gd" id="1_set"]
+
+[node name="SettingsPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(260, 0)
+offset_right = 260.0
+offset_bottom = 120.0
+theme_override_constants/separation = 6
+script = ExtResource("1_set")
+
+[node name="Head" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "SETTINGS"
+
+[node name="ReducedMotion" type="CheckBox" parent="."]
+layout_mode = 2
+text = "Reduced motion"
+
+[node name="MusicRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MusicRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_type_variation = &"LabelBody"
+text = "Music"
+
+[node name="Slider" type="HSlider" parent="MusicRow"]
+custom_minimum_size = Vector2(150, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="SfxRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SfxRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_type_variation = &"LabelBody"
+text = "SFX"
+
+[node name="Slider" type="HSlider" parent="SfxRow"]
+custom_minimum_size = Vector2(150, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="Mute" type="CheckBox" parent="."]
+layout_mode = 2
+text = "Mute all audio"

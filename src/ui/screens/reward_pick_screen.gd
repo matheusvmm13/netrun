@@ -78,6 +78,7 @@ func _choose(index: int) -> void:
 	if not _open:
 		return
 	_open = false
+	AudioManager.sfx(&"ui_press")
 	picked.emit(index)
 
 

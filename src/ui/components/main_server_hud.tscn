@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_normal.tres" id="2_menu_n"]
 [ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_hover.tres" id="3_menu_h"]
 [ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_emblem.tres" id="4_emblem"]
+[ext_resource type="PackedScene" path="res://src/ui/components/settings_panel.tscn" id="90_settings"]
 
 [node name="MainServerHUD" type="Control"]
 custom_minimum_size = Vector2(1280, 720)
@@ -231,13 +232,17 @@ text = "MENU"
 [node name="RunInfo" type="PopupPanel" parent="."]
 title = "Job Info"
 initial_position = 2
-size = Vector2i(280, 184)
+size = Vector2i(292, 336)
 
-[node name="Body" type="Label" parent="RunInfo"]
+[node name="Box" type="VBoxContainer" parent="RunInfo"]
 offset_left = 10.0
 offset_top = 8.0
-offset_right = 270.0
-offset_bottom = 176.0
+offset_right = 282.0
+offset_bottom = 328.0
+theme_override_constants/separation = 12
+
+[node name="Body" type="Label" parent="RunInfo/Box"]
+layout_mode = 2
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
 text = "JOB INFO
@@ -246,3 +251,6 @@ Corp  NightMarket Core
 Seed  1
 Rule  rationed_net
 Creds  12"
+
+[node name="Settings" parent="RunInfo/Box" instance=ExtResource("90_settings")]
+layout_mode = 2

@@ -10,6 +10,7 @@ signal new_job_pressed
 @onready var _status: Label = %Status
 @onready var _result_head: Label = %ResultHead
 @onready var _new_job: Button = %NewJob
+@onready var _result_in: AnimationPlayer = $ResultIn
 
 
 func _ready() -> void:
@@ -20,7 +21,9 @@ func _ready() -> void:
 	%NextTarget.text = copy.hub_next_target % [String(first["name"]), int(first["target"])]
 	_new_job.text = copy.hub_cta
 	_show_result("", "", DemoPalette.TEXT)
-	_new_job.pressed.connect(func() -> void: new_job_pressed.emit())
+	_new_job.pressed.connect(func() -> void:
+		AudioManager.sfx(&"ui_press")
+		new_job_pressed.emit())
 	_new_job.grab_focus()
 
 
@@ -30,11 +33,21 @@ func show_result(summary: Dictionary) -> void:
 	if bool(summary["cleared"]):
 		var won := "%s: %s\n+%d Creds" % [copy.runner_handle, copy.access_granted_line % corp, int(summary["reward"])]
 		_show_result(copy.access_granted_head, won, DemoPalette.GREEN)
+		AudioManager.sfx(&"access_granted")
 	else:
 		var lost := "%s: %s\nMain Server %d / %d" % [
 			corp.to_upper(), copy.connection_lost_line, int(summary["score"]), int(summary["target"])]
 		_show_result(copy.connection_lost_head, lost, DemoPalette.AMBER)
+		AudioManager.sfx(&"connection_lost")
+	_play_result_in()
 	_new_job.grab_focus()
+
+
+## Ending text types on (ResultHead) and the status fades in. Reduced motion jumps straight to the last frame.
+func _play_result_in() -> void:
+	_result_in.play(&"result_in")
+	if not Juice.on():
+		_result_in.advance(_result_in.current_animation_length)
 
 
 func _show_result(head: String, body: String, ink: Color) -> void:

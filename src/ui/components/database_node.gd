@@ -44,9 +44,14 @@ var _discover_tween: Tween
 @onready var _defense: Label = $Defense
 @onready var _ice: Label = $Ice
 @onready var _ice_costs: Label = $IceCosts
+@onready var _scan: ColorRect = $Scan
+
+var _hit_tween: Tween
+var _home := Vector2.ZERO
 
 
 func _ready() -> void:
+	_home = position
 	_refresh()
 
 
@@ -75,14 +80,53 @@ func set_probe_state(state: ProbeState) -> void:
 	_refresh()
 
 
-## Short discovery beat: flash to online chrome. No shaders.
+## Probe beat: the offline slot unfolds into the online node (scale + fade) under a short green scan line. No shaders.
 func play_discovered() -> void:
 	set_probe_state(ProbeState.ONLINE)
 	if _discover_tween:
 		_discover_tween.kill()
+	scale = Vector2.ONE
+	modulate = DemoPalette.MOD_ID
+	_scan.visible = false
+	_discover_tween = Juice.tween(self)
+	if _discover_tween == null:
+		return
+	AudioManager.sfx(&"probe_reveal")
+	pivot_offset = Vector2(size.x / 2.0, 0.0)
+	scale = Vector2(1.0, 0.15)
 	modulate = DemoPalette.GREEN
-	_discover_tween = create_tween()
+	modulate.a = 0.2
+	_scan.visible = true
+	_scan.position.y = 0.0
+	_scan.modulate.a = 1.0
+	_discover_tween.set_parallel(true)
+	_discover_tween.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	_discover_tween.tween_property(self, "modulate", DemoPalette.MOD_ID, 0.35)
+	_discover_tween.tween_property(_scan, "position:y", size.y - _scan.size.y, 0.3).set_trans(Tween.TRANS_LINEAR)
+	_discover_tween.tween_property(_scan, "modulate:a", 0.0, 0.1).set_delay(0.28)
+	_discover_tween.chain().tween_callback(func() -> void: _scan.visible = false)
+
+
+## Hit beat on the run target: shake + flash. A breach counts DEF down to 0 and flashes green; a held run flashes amber.
+func play_hit(breach: bool) -> void:
+	if _hit_tween and _hit_tween.is_valid():
+		_hit_tween.kill()
+		position = _home
+	if breach:
+		Juice.count_label(_defense, defense(), 0, 0.3, "DEF %d")
+	_hit_tween = Juice.shake(self, _home, 7.0 if breach else 4.0, 0.3)
+	Juice.flash(_art, DemoPalette.GREEN if breach else DemoPalette.AMBER, 0.3)
+
+
+## ICE fired from this node: quick pink-to-amber flash on the icon and the ICE caption flickers.
+func play_ice() -> void:
+	var t := Juice.tween(_art)
+	if t == null:
+		return
+	_art.modulate = DemoPalette.PINK
+	t.tween_property(_art, "modulate", DemoPalette.AMBER, 0.1)
+	t.tween_property(_art, "modulate", DemoPalette.MOD_ID, 0.2)
+	Juice.flicker(_ice)
 
 
 func request_select() -> void:
