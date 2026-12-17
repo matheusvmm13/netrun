@@ -34,12 +34,17 @@ func test_level_one_is_gentle() -> void:
 	for s in SEEDS:
 		var lv: LevelState = _gen(s + 1, 1)
 		assert_int(lv.target_score).is_equal(300)
-		assert_int(lv.databases.size()).is_between(1, 2)
+		assert_int(lv.databases.size()).is_equal(2)
 		assert_int(lv.main.ice.size()).is_equal(0)
 		assert_int(_ice_total(lv)).is_between(0, 1)
+		var known: int = 0
 		for db in lv.databases:
 			assert_int(db.tier).is_equal(1)
 			assert_int(db.defense).is_equal(60)
+			if db.discovered:
+				known += 1
+		assert_int(known).is_equal(1)
+		assert_int(lv.live_databases().size()).is_equal(1)
 
 func test_level_two_has_two_databases_of_tiers_one_and_two() -> void:
 	for s in SEEDS:
@@ -73,6 +78,19 @@ func test_a_free_tier_one_database_exists_on_the_early_levels() -> void:
 			var lv: LevelState = _gen(s + 1, li)
 			var free: int = lv.databases.filter(func(d: TargetNode) -> bool: return d.tier == 1 and d.ice.is_empty()).size()
 			assert_int(free).is_greater(0)
+
+
+func test_probe_starts_with_one_discovered_database() -> void:
+	for li in 4:
+		for s in SEEDS:
+			var lv: LevelState = _gen(s + 1, li + 1)
+			var known: int = lv.databases.filter(func(d: TargetNode) -> bool: return d.discovered).size()
+			assert_int(known).is_equal(1)
+			assert_int(lv.live_databases().size()).is_equal(1)
+			if li + 1 <= 2:
+				var free_known: int = lv.databases.filter(func(d: TargetNode) -> bool:
+					return d.discovered and d.tier == 1 and d.ice.is_empty()).size()
+				assert_int(free_known).is_equal(1)
 
 func test_universal_ice_placement_rules() -> void:
 	for li in 4:

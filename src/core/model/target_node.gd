@@ -12,6 +12,8 @@ var tier: int = 0
 var defense: int = 0
 var ice: Array[IceInstance] = []
 var consumed: bool = false
+## False until Probe reveals this Database (level start may already discover some).
+var discovered: bool = true
 
 func find_ice(ice_uid: int) -> IceInstance:
 	for i in ice:

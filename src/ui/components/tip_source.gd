@@ -54,6 +54,8 @@ func content() -> Dictionary:
 			return TooltipContent.for_regular(rank, card.suit_index)
 	elif parent is DatabaseNode:
 		var db := parent as DatabaseNode
+		if db.is_offline():
+			return TooltipContent.for_offline_database()
 		return TooltipContent.for_database(db.defense(), db.scrape_costs)
 	return TooltipContent.empty()
 

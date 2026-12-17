@@ -47,6 +47,46 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	assert_bool(flow.get_node("Hub").visible).is_false()
 
 
+func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	assert_int(level.databases.size()).is_equal(2)
+	assert_int(level.live_databases().size()).is_equal(1)
+	var screen := flow.get_node("Game") as GameplayScreen
+	var online := 0
+	var offline := 0
+	for node_name in ["Database1", "Database2", "Database3"]:
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
+		if not node.visible or node.target_uid == 0:
+			continue
+		if node.is_offline():
+			offline += 1
+			assert_str(node.get_node("Name").text).is_equal("???")
+			assert_str(node.get_node("Defense").text).is_equal("OFFLINE")
+		else:
+			online += 1
+	assert_int(online).is_equal(1)
+	assert_int(offline).is_equal(1)
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0])
+	await screen.resolve_run()
+	assert_int(level.live_databases().size()).is_equal(2)
+	assert_object(level.next_undiscovered()).is_null()
+	offline = 0
+	online = 0
+	for node_name in ["Database1", "Database2"]:
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
+		if not node.visible:
+			continue
+		if node.is_offline():
+			offline += 1
+		else:
+			online += 1
+	assert_int(online).is_equal(2)
+	assert_int(offline).is_equal(0)
+
+
 func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void:
 	var flow := await _flow()
 	flow.start_job(1)
@@ -272,7 +312,7 @@ func _aim_open_breach(flow: RunFlow) -> Dictionary:
 
 func _open_database(level: LevelState) -> TargetNode:
 	for db in level.databases:
-		if db.ice.is_empty() and not db.consumed:
+		if db.discovered and db.ice.is_empty() and not db.consumed:
 			return db
 	return null
 
