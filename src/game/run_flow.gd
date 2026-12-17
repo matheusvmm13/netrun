@@ -47,6 +47,13 @@ func _on_data_offered() -> void:
 
 func _on_picked(index: int) -> void:
 	var events := engine.apply(Commands.pick_data(index))
+	if _command_rejected(events):
+		var cards: Array = []
+		if not engine.job.pending_data.is_empty():
+			cards = engine.job.pending_data["cards"]
+		_reward.show_offer(cards)
+		_reward.visible = true
+		return
 	_reward.visible = false
 	if _has_ended(events):
 		_finish(_summary_from(events))
@@ -71,6 +78,10 @@ func _show_hub() -> void:
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_hub.visible = true
+
+
+func _command_rejected(events: Array) -> bool:
+	return not events.is_empty() and (events[0] as GameEvent).type == &"CommandRejected"
 
 
 func _has_ended(events: Array) -> bool:

@@ -177,13 +177,27 @@ func target() -> TargetNode:
 
 func selected_instances() -> Array:
 	var out: Array = []
+	var level: LevelState = sample["level"]
 	for card in _board.selected_cards():
-		out.append(card.to_instance(_board.uid_of(card)))
+		var uid := _board.uid_of(card)
+		if _live != null:
+			var live := level.find_play_card(uid)
+			if live != null:
+				out.append(live)
+				continue
+		out.append(card.to_instance(uid))
 	return out
 
 
 func _rebuild_preview() -> void:
-	_preview = HandPreview.new(sample["job"], target(), selected_instances())
+	var node := target()
+	var cards: Array = []
+	if node != null:
+		cards = selected_instances()
+	else:
+		# A consumed Database leaves no target. Previewing that with a hand crashes the resolver.
+		node = (sample["level"] as LevelState).main
+	_preview = HandPreview.new(sample["job"], node, cards)
 
 
 func _on_selection_changed(uids: Array[int]) -> void:
@@ -228,14 +242,18 @@ func _refresh_target_ring() -> void:
 	var level: LevelState = sample["level"]
 	_rail.set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
 	var db: DatabaseNode = null
-	if level.selected_target == _archive.target_uid:
+	if _ring_on(_archive, level.selected_target):
 		db = _archive
-	elif level.selected_target == _vault.target_uid:
+	elif _ring_on(_vault, level.selected_target):
 		db = _vault
 	_target_ring.visible = db != null
 	if db != null:
 		_target_ring.position = db.position - Vector2(4, 4)
 		_target_ring.size = db.size + Vector2(8, 8)
+
+
+func _ring_on(node: DatabaseNode, uid: int) -> bool:
+	return node.visible and node.target_uid != 0 and node.target_uid == uid
 
 
 ## The base mockup resolves pay-nothing. The post-commit prompt supplies the paid rows instead.

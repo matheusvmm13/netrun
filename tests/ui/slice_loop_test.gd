@@ -32,8 +32,12 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(level.runs_left).is_equal(4)
 	var board := flow.get_node("Game/Board") as HandBoard
+	var screen := flow.get_node("Game") as GameplayScreen
 	board.set_selection([0])
-	await (flow.get_node("Game") as GameplayScreen).resolve_run()
+	var shown: Array = screen.selected_instances()
+	assert_int(shown.size()).is_equal(1)
+	assert_object(shown[0]).is_same(level.find_play_card(board.uid_of(board.selected_cards()[0])))
+	await screen.resolve_run()
 	assert_int(level.runs_left).is_equal(3)
 	assert_int(level.score).is_greater(0)
 	assert_int(level.score).is_less(level.target_score)
@@ -75,32 +79,145 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 	assert_str(status).contains("%d / %d" % [level.score, level.target_score])
 
 
-func test_breaching_the_open_database_offers_a_pick_that_joins_the_deck() -> void:
-	var seed := _seed_that_breaches_now()
+func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	var flow := await _flow()
-	flow.start_job(seed)
+	flow.start_job(1)
 	var level := flow.engine.job.level
-	var db := _open_database(level)
+	var board := flow.get_node("Game/Board") as HandBoard
+	var draw_before := level.draw_pile.size()
+	var discard_before := level.discard_pile.size()
+	assert_int(level.discards_left).is_equal(3)
+	assert_int(draw_before).is_greater_equal(2)
+	board.set_selection([0, 1])
+	var spent: Array[int] = []
+	for card in board.selected_cards():
+		spent.append(board.uid_of(card))
+	await (flow.get_node("Game") as GameplayScreen).resolve_discard()
+	assert_int(spent.size()).is_equal(2)
+	assert_int(level.discards_left).is_equal(2)
+	assert_int(level.hand.size()).is_equal(8)
+	assert_int(board.cards().size()).is_equal(8)
+	assert_int(level.draw_pile.size()).is_equal(draw_before - spent.size())
+	assert_int(level.discard_pile.size()).is_equal(discard_before + spent.size())
+	for uid in spent:
+		assert_bool(_pile_has(level.hand, uid)).is_false()
+		assert_bool(_pile_has(level.discard_pile, uid)).is_true()
+	var dock := flow.get_node("Game/DrawDock")
+	assert_str((dock.get_node("Deck/Count") as Label).text).is_equal(str(level.draw_pile.size()))
+	assert_str((dock.get_node("Discard/Count") as Label).text).is_equal(str(level.discard_pile.size()))
+	assert_bool(flow.get_node("Game").visible).is_true()
+	assert_bool(flow.get_node("Hub").visible).is_false()
+
+
+func test_breaching_the_open_database_offers_a_pick_that_joins_the_deck() -> void:
+	var flow := await _breach_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
-	for node_name in ["Database1", "Database2"]:
-		var node := screen.get_node("NodeZone/" + node_name) as DatabaseNode
-		if node.target_uid == db.uid:
-			node.request_select()
-	var plays: Array = PlayFinder.best_plays(flow.engine.job, db, PlayFinder.subsets(level.hand))
-	_select(screen, plays[0]["cards"])
+	var play := _aim_open_breach(flow)
+	if play.is_empty():
+		return
+	_select(screen, play["cards"])
 	await screen.resolve_run()
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.AWAITING_DATA)
 	var offer: Array = flow.engine.job.pending_data["cards"]
 	assert_int(offer.size()).is_equal(3)
 	assert_bool(flow.get_node("Reward").visible).is_true()
+	assert_bool(screen.get_node("NodeZone/TargetRing").visible).is_false()
+	var board := screen.get_node("Board") as HandBoard
+	board.set_selection([0])
 	var picked: CardInstance = offer[0]
 	(flow.get_node("Reward") as RewardPickScreen)._choose(0)
 	assert_int(flow.engine.job.deck.size()).is_equal(19)
 	assert_bool(flow.engine.job.deck.has(picked)).is_true()
+	assert_bool(level.discard_pile.has(picked)).is_true()
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.LEVEL)
 	assert_bool(flow.get_node("Reward").visible).is_false()
 	assert_bool(flow.get_node("Game").visible).is_true()
 	assert_int(level.hand.size()).is_equal(8)
+
+
+func test_a_breach_that_clears_offers_a_pick_then_pays_the_level_reward() -> void:
+	var flow := await _breach_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var play := _aim_open_breach(flow)
+	if play.is_empty():
+		return
+	level.score = level.target_score - int(play["overflow"])
+	_select(screen, play["cards"])
+	await screen.resolve_run()
+	assert_bool(level.cleared).is_false()
+	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.AWAITING_DATA)
+	assert_bool(flow.get_node("Reward").visible).is_true()
+	assert_bool(flow.get_node("Hub").visible).is_false()
+	var creds_at_offer := flow.engine.job.creds
+	var picked: CardInstance = flow.engine.job.pending_data["cards"][0]
+	(flow.get_node("Reward") as RewardPickScreen)._choose(0)
+	var expected := level.base_reward + LevelTable.REWARD_PER_UNUSED_RUN * level.runs_left
+	assert_bool(level.cleared).is_true()
+	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.SHOP)
+	assert_int(flow.engine.job.creds).is_equal(creds_at_offer + expected)
+	assert_bool(flow.engine.job.deck.has(picked)).is_true()
+	assert_bool(flow.get_node("Hub").visible).is_true()
+	assert_bool(flow.get_node("Game").visible).is_false()
+	assert_bool(flow.get_node("Reward").visible).is_false()
+	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
+	assert_str(status).contains("ACCESS GRANTED")
+	assert_str(status).contains("Corner Ledger")
+	assert_str(status).contains("+%d Creds" % expected)
+
+
+func test_skipping_the_reward_leaves_the_deck_and_resumes() -> void:
+	var flow := await _breach_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var play := _aim_open_breach(flow)
+	if play.is_empty():
+		return
+	_select(screen, play["cards"])
+	await screen.resolve_run()
+	var offer: Array = flow.engine.job.pending_data["cards"]
+	var deck_size := flow.engine.job.deck.size()
+	var discard_size := level.discard_pile.size()
+	assert_bool(flow.get_node("Reward").visible).is_true()
+	var skip := flow.get_node("Reward/Skip") as Button
+	assert_str(skip.text).is_equal("SKIP")
+	skip.pressed.emit()
+	assert_int(flow.engine.job.deck.size()).is_equal(deck_size)
+	assert_int(level.discard_pile.size()).is_equal(discard_size)
+	for card in offer:
+		assert_bool(flow.engine.job.deck.has(card)).is_false()
+		assert_bool(level.discard_pile.has(card)).is_false()
+	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.LEVEL)
+	assert_bool(flow.get_node("Reward").visible).is_false()
+	assert_bool(flow.get_node("Game").visible).is_true()
+	assert_bool(flow.get_node("Hub").visible).is_false()
+	assert_int(level.hand.size()).is_equal(8)
+
+
+func test_a_bad_reward_index_keeps_the_offer_open() -> void:
+	var flow := await _breach_flow()
+	if flow == null:
+		return
+	var screen := flow.get_node("Game") as GameplayScreen
+	var play := _aim_open_breach(flow)
+	if play.is_empty():
+		return
+	_select(screen, play["cards"])
+	await screen.resolve_run()
+	var deck_size := flow.engine.job.deck.size()
+	(flow.get_node("Reward") as RewardPickScreen)._choose(9)
+	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.AWAITING_DATA)
+	assert_bool(flow.get_node("Reward").visible).is_true()
+	assert_bool(flow.get_node("Game").visible).is_true()
+	assert_int(flow.engine.job.deck.size()).is_equal(deck_size)
+	assert_int(flow.engine.job.pending_data["cards"].size()).is_equal(3)
 
 
 func _select(screen: GameplayScreen, cards: Array) -> void:
@@ -116,6 +233,43 @@ func _select(screen: GameplayScreen, cards: Array) -> void:
 	board.set_selection(indices)
 
 
+var _cached_breach_seed := 0
+
+
+func _breach_flow() -> RunFlow:
+	var seed := _seed_that_breaches_now()
+	if seed < 0:
+		return null
+	var flow := await _flow()
+	flow.start_job(seed)
+	return flow
+
+
+func _aim_open_breach(flow: RunFlow) -> Dictionary:
+	var level := flow.engine.job.level
+	var db := _open_database(level)
+	assert_object(db).override_failure_message("breach seed has no open database").is_not_null()
+	if db == null:
+		return {}
+	var screen := flow.get_node("Game") as GameplayScreen
+	for node_name in ["Database1", "Database2"]:
+		var node := screen.get_node("NodeZone/" + node_name) as DatabaseNode
+		if node.target_uid == db.uid:
+			node.request_select()
+	var plays: Array = PlayFinder.best_plays(flow.engine.job, db, PlayFinder.subsets(level.hand))
+	assert_bool(plays.is_empty()).override_failure_message("breach seed has no play").is_false()
+	if plays.is_empty():
+		return {}
+	var comp: RunComputation = plays[0]["comp"]
+	var overflow := comp.hand_score - db.defense
+	assert_bool(comp.severed).override_failure_message("breach seed best play is severed").is_false()
+	assert_int(comp.hand_score).override_failure_message("breach seed does not beat database defense").is_greater_equal(db.defense)
+	assert_int(overflow).override_failure_message("breach seed would clear before the pick").is_less(level.target_score)
+	if comp.severed or comp.hand_score < db.defense or overflow >= level.target_score:
+		return {}
+	return {"cards": plays[0]["cards"], "overflow": overflow}
+
+
 func _open_database(level: LevelState) -> TargetNode:
 	for db in level.databases:
 		if db.ice.is_empty() and not db.consumed:
@@ -123,18 +277,30 @@ func _open_database(level: LevelState) -> TargetNode:
 	return null
 
 
+func _pile_has(pile: Array, uid: int) -> bool:
+	for card in pile:
+		if (card as CardInstance).uid == uid:
+			return true
+	return false
+
+
 func _seed_that_breaches_now() -> int:
+	if _cached_breach_seed > 0:
+		return _cached_breach_seed
 	for seed in range(1, 80):
 		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false})
 		engine.start()
-		var db := _open_database(engine.job.level)
+		var level := engine.job.level
+		var db := _open_database(level)
 		if db == null:
 			continue
-		var plays: Array = PlayFinder.best_plays(engine.job, db, PlayFinder.subsets(engine.job.level.hand))
+		var plays: Array = PlayFinder.best_plays(engine.job, db, PlayFinder.subsets(level.hand))
 		if plays.is_empty():
 			continue
 		var comp: RunComputation = plays[0]["comp"]
 		var overflow := comp.hand_score - db.defense
-		if not comp.severed and comp.hand_score >= db.defense and overflow < engine.job.level.target_score:
+		if not comp.severed and comp.hand_score >= db.defense and overflow < level.target_score:
+			_cached_breach_seed = seed
 			return seed
-	return 1
+	fail("no open-database breach seed in 1..79; refusing to fall back")
+	return -1
