@@ -9,9 +9,9 @@ func test_mandatory_window_blocks_a_second_present() -> void:
 	add_child(win)
 	win.size = Vector2(480, 270)
 	await get_tree().process_frame
-	var a := Button.new()
+	var a: Button = auto_free(Button.new())
 	a.text = "A"
-	var b := Button.new()
+	var b: Button = auto_free(Button.new())
 	b.text = "B"
 	assert_bool(win.present_hosted(a, true)).is_true()
 	assert_bool(win.is_open()).is_true()
@@ -27,12 +27,12 @@ func test_dismiss_restores_enabled_focus_not_disabled() -> void:
 	var win := auto_free(load(WINDOW).instantiate()) as InteractionWindow
 	add_child(win)
 	win.size = Vector2(480, 270)
-	var outside := Button.new()
+	var outside: Button = auto_free(Button.new())
 	outside.text = "OUT"
 	add_child(outside)
 	outside.grab_focus()
 	await get_tree().process_frame
-	var inner := Button.new()
+	var inner: Button = auto_free(Button.new())
 	inner.text = "IN"
 	assert_bool(win.present_hosted(inner, true)).is_true()
 	await get_tree().process_frame
