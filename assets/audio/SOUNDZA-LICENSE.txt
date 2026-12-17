@@ -7,4 +7,5 @@ They are used under the Soundza Standard License: https://soundza.com/license
 - You may not use the sounds to train, fine-tune or develop any AI or machine-learning system.
 Others may use these sounds only as part of NETRUN. The license page is the authoritative text.
 
-music/combat_loop.ogg is a NETRUN original (synthesized in tools/audio/build_audio.py) and is not a Soundza sound.
+music/hub_loop.ogg and music/combat_loop.ogg are AI-generated via Soundza (Stable Audio 3). Use them under the terms
+on https://soundza.com/developers (commercial use allowed; do not train AI on them).
