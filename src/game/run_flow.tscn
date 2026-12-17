@@ -31,10 +31,10 @@ script = ExtResource("3_qc41g")
 [node name="Game" type="Control" parent="." unique_id=581609822 instance=ExtResource("4_dfvjl")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(480, 270)
+custom_minimum_size = Vector2(1280, 720)
 anchors_preset = 0
-offset_right = 480.0
-offset_bottom = 270.0
+offset_right = 1280.0
+offset_bottom = 720.0
 theme = ExtResource("5_3x77p")
 script = ExtResource("6_o4bei")
 use_sample = false

@@ -3,12 +3,12 @@ class_name GameTooltip
 extends Control
 ## Balatro-style tooltip: a dark plate with a title, an optional caption line, an optional inner well with the exact
 ## effect (key terms accented with palette colors) and a rarity badge only when the payload carries one (Daemons).
-## It sits next to the source Control, inside the 480x270 canvas, and never covers the source.
+## It sits next to the source Control, inside the CombatLayout canvas, and never covers the source.
 
 signal placed(rect: Rect2)
 signal dismissed
 
-const VIEW := Rect2(0, 0, 480, 270)
+const VIEW := Rect2(Vector2.ZERO, Vector2(CombatLayout.CANVAS))
 const EDGE := 2.0
 const GAP := 3.0
 const BADGE_NAMES: Array[String] = ["Common", "Uncommon", "Rare"]

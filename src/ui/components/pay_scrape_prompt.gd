@@ -1,12 +1,16 @@
 @tool
 class_name PayScrapePrompt
 extends Control
-## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). 200x104 over the selected target.
+## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). ~400x208 over the selected target (flat 1280×720).
 ## It slides down 12 px with a 2 px overshoot (AnimationPlayer "open"); PAY NOTHING owns the default focus.
+## When parented under InteractionWindow, leave auto_open false and call open() from begin_pay_scrape.
 
 signal pay_confirmed(paid_rows: Array[int])
 signal pay_nothing
 signal choice_changed
+
+## Art-preview scenes may leave this true; the combat HUD hosts the prompt closed until Pay Scrape opens.
+@export var auto_open := true
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _net: Label = $Slide/NetValue
@@ -23,7 +27,8 @@ func _ready() -> void:
 		row.toggled.connect(func(_pressed: bool): choice_changed.emit())
 	_pay.pressed.connect(func(): pay_confirmed.emit(paid_rows()))
 	_skip.pressed.connect(pay_nothing.emit)
-	open()
+	if auto_open:
+		open()
 
 
 func open() -> void:

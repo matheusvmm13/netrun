@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The tooltip is reusable Godot content: payloads come from the catalogues, key terms use palette colors only,
-## and the tooltip follows hover and keyboard focus, stays inside the 480x270 canvas and never covers its source.
+## and the tooltip follows hover and keyboard focus, stays inside the combat canvas and never covers its source.
 
 const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
 
@@ -86,6 +86,8 @@ func test_every_payload_color_is_on_the_palette() -> void:
 	var palette := {}
 	for c in Palette.ALL:
 		palette[c.to_html(false).to_lower()] = true
+	for c in DemoPalette.ALL:
+		palette[c.to_html(false).to_lower()] = true
 	var seen := 0
 	for payload in _all_payloads():
 		for m in _hex_regex.search_all(payload["caption"] + payload["body"]):
@@ -125,8 +127,8 @@ func test_placement_stays_inside_the_canvas_and_clear_of_the_source() -> void:
 
 func test_keyboard_focus_shows_the_tooltip_and_losing_focus_hides_it() -> void:
 	var screen := await _open_screen()
-	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("Board/Cards/Card8/Tip") as TipSource
+	var tip := screen.get_node("%Tooltip") as GameTooltip
+	var source := screen.get_node("%Board/Cards/Card8/Tip") as TipSource
 	assert_bool(tip.is_showing()).is_false()
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
@@ -146,11 +148,11 @@ func test_keyboard_focus_shows_the_tooltip_and_losing_focus_hides_it() -> void:
 
 func test_focus_moves_between_sources_and_arrow_keys_reach_them() -> void:
 	var screen := await _open_screen()
-	var tip := screen.get_node("Tooltip") as GameTooltip
-	(screen.get_node("Board/Cards/Card1/Tip") as TipSource).grab_focus()
+	var tip := screen.get_node("%Tooltip") as GameTooltip
+	(screen.get_node("%Board/Cards/Card1/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("3 of Clubs")
-	(screen.get_node("Board/Cards/Card2/Tip") as TipSource).grab_focus()
+	(screen.get_node("%Board/Cards/Card2/Tip") as TipSource).grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("King of Spades")
 	assert_bool((tip.get_node("Frame/Margin/Column/Well") as Control).visible).is_false()
@@ -162,8 +164,8 @@ func test_focus_moves_between_sources_and_arrow_keys_reach_them() -> void:
 
 func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 	var screen := await _open_screen()
-	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("NodeZone/Database1/Tip") as TipSource
+	var tip := screen.get_node("%Tooltip") as GameTooltip
+	var source := screen.get_node("%NodeZone/Database1/Tip") as TipSource
 	source.mouse_entered.emit()
 	await await_signal_on(tip, "placed", [], 2000)
 	assert_str((tip.get_node("Frame/Margin/Column/Name") as Label).text).is_equal("Defense 180")
@@ -177,22 +179,25 @@ func test_mouse_hover_shows_and_leaving_hides_the_tooltip() -> void:
 
 func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var screen := await _open_screen()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var source := board.tip_of(board.hand_cards()[0]) as TipSource
 	source.mouse_entered.emit()
 	var ring := source.get_node("FocusRing") as Control
 	assert_bool(ring.visible).is_true()
 	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
-	assert_float(ring.get_global_rect().end.y).is_less_equal(270.0)
-	assert_float(source.get_global_rect().end.y).is_greater_equal(270.0)
+	# Peek keeps both card corners and the gold ring inside the combat canvas.
+	assert_float(ring.get_global_rect().position.y).is_greater_equal(0.0)
+	assert_float(ring.get_global_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y))
+	assert_float(source.get_global_rect().position.y).is_greater_equal(0.0)
+	assert_float(source.get_global_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	assert_bool((source.get_parent() as CardView).peeking).is_true()
 	source.mouse_exited.emit()
 
 
 func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:
 	var screen := await _open_screen()
-	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("SystemDock/DaemonSlot2/Tip") as TipSource
+	var tip := screen.get_node("%Tooltip") as GameTooltip
+	var source := screen.get_node("%SystemDock/DaemonSlot2/Tip") as TipSource
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	source.mouse_entered.emit()
@@ -204,8 +209,8 @@ func test_hover_keeps_the_tooltip_while_the_source_still_has_focus() -> void:
 
 func test_escape_dismisses_until_the_source_is_left() -> void:
 	var screen := await _open_screen()
-	var tip := screen.get_node("Tooltip") as GameTooltip
-	var source := screen.get_node("Board/Cards/Card3/Tip") as TipSource
+	var tip := screen.get_node("%Tooltip") as GameTooltip
+	var source := screen.get_node("%Board/Cards/Card3/Tip") as TipSource
 	source.grab_focus()
 	await await_signal_on(tip, "placed", [], 2000)
 	var cancel := InputEventAction.new()
@@ -226,7 +231,7 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
-	assert_int(sources.size()).is_equal(12)
+	assert_int(sources.size()).is_equal(13)
 	var counts := {"card": 0, "database": 0, "daemon": 0}
 	for s in sources:
 		var source := s as TipSource
@@ -241,7 +246,7 @@ func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 			counts["daemon"] += 1
 		assert_int(source.focus_mode).is_equal(Control.FOCUS_ALL)
 		assert_str(source.content()["name"]).is_not_empty()
-	assert_dict(counts).is_equal({"card": 8, "database": 2, "daemon": 2})
+	assert_dict(counts).is_equal({"card": 8, "database": 3, "daemon": 2})
 	assert_array(TipSource.Kind.keys()).is_equal(["AUTO", "DAEMON"])
 	assert_object(screen.find_child("MainServer", true, false)).is_null()
 	assert_object(screen.find_child("Deck", true, false).get_node_or_null("Tip")).is_null()
@@ -252,13 +257,13 @@ func test_the_two_databases_show_their_defense_and_the_guarded_one_its_exact_scr
 	var s: Dictionary = (screen as GameplayScreen).sample
 	var archive: TargetNode = s["archive"]
 	var vault: TargetNode = s["vault"]
-	var guarded := (screen.get_node("NodeZone/Database1/Tip") as TipSource).content()
+	var guarded := (screen.get_node("%NodeZone/Database1/Tip") as TipSource).content()
 	assert_str(guarded["name"]).is_equal("Defense %d" % archive.defense)
 	var lines := (guarded["body"] as String).split("\n")
 	assert_int(lines.size()).is_equal(archive.ice.size())
 	for i in lines.size():
 		assert_str(_plain(lines[i])).is_equal("ICE Scrape %d" % archive.ice[i].scrape_cost)
-	var open := (screen.get_node("NodeZone/Database2/Tip") as TipSource).content()
+	var open := (screen.get_node("%NodeZone/Database2/Tip") as TipSource).content()
 	assert_str(open["name"]).is_equal("Defense %d" % vault.defense)
 	assert_str(open["body"]).is_empty()
 	assert_str(open["caption"]).is_empty()

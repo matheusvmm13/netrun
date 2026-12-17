@@ -13,11 +13,11 @@ func _open() -> GameplayScreen:
 
 
 func _card(screen: Control, n: int) -> CardView:
-	return screen.get_node("Board/Cards/Card%d" % n) as CardView
+	return screen.get_node("%Board").get_node("Cards/Card%d" % n) as CardView
 
 
 func _tip(screen: Control, n: int) -> TipSource:
-	return screen.get_node("Board/Cards/Card%d/Tip" % n) as TipSource
+	return screen.get_node("%Board").get_node("Cards/Card%d/Tip" % n) as TipSource
 
 
 func _click(tip: TipSource) -> void:
@@ -35,12 +35,16 @@ func _accept(tip: TipSource) -> void:
 
 
 func _hand_text(screen: Control) -> String:
-	return (screen.get_node("HandName/HandName") as Label).text
+	# Player-facing combo stamp lives on the terminal; banner stays for tier unit tests.
+	var combo := (screen.get_node("%TerminalTarget/Combo") as Label).text
+	if combo == "—":
+		return "No hand"
+	return combo.capitalize() if combo != combo.to_lower() else combo
 
 
 func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
 	assert_int(board.hand_cards().size()).is_equal(3)
 	for card in board.selected_cards():
@@ -52,7 +56,7 @@ func test_the_screen_opens_with_the_sample_selection_in_the_selected_row() -> vo
 
 func test_every_card_is_in_exactly_one_row_with_a_unique_slot() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var seen := {}
 	for n in range(1, 9):
 		var card := _card(screen, n)
@@ -66,7 +70,7 @@ func test_every_card_is_in_exactly_one_row_with_a_unique_slot() -> void:
 
 func test_click_and_accept_move_a_card_between_the_rows_without_duplicating_it() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	_click(_tip(screen, 8))
 	assert_bool(board.is_selected(_card(screen, 8))).is_false()
 	assert_array(board.selected_uids()).is_equal([2, 3, 5, 6, 7])
@@ -94,7 +98,7 @@ func test_a_mouse_click_does_not_leave_the_card_pinned_open_by_focus() -> void:
 
 func test_a_deselected_card_returns_to_its_place_in_the_hand_order() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	_click(_tip(screen, 3))
 	var hand_uids: Array[int] = []
 	for card in board.hand_cards():
@@ -108,7 +112,7 @@ func test_a_deselected_card_returns_to_its_place_in_the_hand_order() -> void:
 
 func test_the_selected_row_holds_at_most_five_cards() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var rejected: Array[CardView] = []
 	board.selection_rejected.connect(func(card: CardView): rejected.append(card))
 	_click(_tip(screen, 1))
@@ -124,14 +128,16 @@ func test_the_selected_row_holds_at_most_five_cards() -> void:
 
 func test_pointer_hover_reveals_a_hand_card_and_leaving_returns_it() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var card := _card(screen, 1)
 	var rest := board.rest_position(card)
-	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_greater(270.0)
+	# Resting hand stays on-canvas; peek raises it for readability without leaving the board.
+	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	_tip(screen, 1).mouse_entered.emit()
 	assert_float(card.position.y).is_equal(rest.y - HandBoard.PEEK_RAISE)
 	assert_int(card.z_index).is_equal(HandBoard.Z_PEEK)
-	assert_float(card.position.y + board.position.y + HandBoard.CARD_SIZE.y).override_failure_message("a revealed card is fully readable").is_greater_equal(270.0 - 6.0)
+	assert_float(card.position.y + board.position.y).override_failure_message("a revealed card stays on screen").is_greater_equal(0.0)
+	assert_float(card.position.y + board.position.y + HandBoard.CARD_SIZE.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	_tip(screen, 1).mouse_exited.emit()
 	assert_vector(card.position).is_equal(rest)
 	assert_int(card.z_index).is_equal(HandBoard.Z_HAND)
@@ -139,7 +145,7 @@ func test_pointer_hover_reveals_a_hand_card_and_leaving_returns_it() -> void:
 
 func test_keyboard_focus_reveals_and_releases_a_hand_card() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var card := _card(screen, 4)
 	var rest := board.rest_position(card)
 	_tip(screen, 4).grab_focus()
@@ -153,7 +159,7 @@ func test_keyboard_focus_reveals_and_releases_a_hand_card() -> void:
 
 func test_a_selected_card_is_not_raised_when_hovered() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var card := _card(screen, 2)
 	_tip(screen, 2).mouse_entered.emit()
 	assert_vector(card.position).is_equal(board.rest_position(card))
@@ -162,7 +168,7 @@ func test_a_selected_card_is_not_raised_when_hovered() -> void:
 
 func test_arrow_keys_stay_in_a_row_and_up_and_down_switch_rows() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var hand := board.hand_cards()
 	var first := board.tip_of(hand[0])
 	assert_object(first.get_node(first.focus_neighbor_left)).is_same(first)
@@ -188,7 +194,7 @@ func test_tab_visits_every_source_once_in_a_closed_chain() -> void:
 	assert_object(current).is_same(start)
 	var sources := screen.find_children("Tip", "TipSource", true, false)
 	assert_int(visited.size()).is_greater_equal(sources.size())
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var chain := board.focus_chain()
 	assert_object(chain[0]).is_same(board.tip_of(board.hand_cards()[0]))
 	assert_object(chain[board.hand_cards().size()]).is_same(board.tip_of(board.selected_cards()[0]))
@@ -196,10 +202,10 @@ func test_tab_visits_every_source_once_in_a_closed_chain() -> void:
 
 func test_run_and_discard_follow_the_selection() -> void:
 	var screen := await _open()
-	var pad := screen.get_node("Actions") as ActionPad
+	var pad := screen.get_node("%Actions") as ActionPad
 	assert_bool(pad.run_button.disabled).is_false()
 	assert_bool(pad.discard_button.disabled).is_false()
-	(screen.get_node("Board") as HandBoard).clear_selection()
+	(screen.get_node("%Board") as HandBoard).clear_selection()
 	assert_bool(pad.run_button.disabled).is_true()
 	assert_bool(pad.discard_button.disabled).is_true()
 	_click(_tip(screen, 2))
@@ -208,23 +214,21 @@ func test_run_and_discard_follow_the_selection() -> void:
 
 func test_action_badges_follow_remaining_uses() -> void:
 	var screen := await _open()
-	var pad := screen.get_node("Actions") as ActionPad
-	var runs := pad.get_node("Run/Count") as Label
-	var discards := pad.get_node("Discard/Count") as Label
-	assert_str(runs.text).is_equal("3")
-	assert_str(discards.text).is_equal("1")
-	pad.set_state(1, 1, 0)
-	assert_str(runs.text).is_equal("1")
-	assert_str(discards.text).is_equal("0")
+	var pad := screen.get_node("%Actions") as ActionPad
+	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
+	pad.set_state(1, 1, 0, false, 4, 2)
+	assert_str(pad.run_button.text).is_equal(">> RUN            1/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           0/2")
 	assert_bool(pad.discard_button.disabled).is_true()
 
 
 func test_selected_frames_and_empty_slots_track_the_two_rows() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	board.set_selection([1, 3] as Array[int])
 	for card in board.cards():
-		assert_bool((card.get_node("Selection") as Control).visible).is_equal(board.is_selected(card))
+		assert_bool(card.selected).is_equal(board.is_selected(card))
 	for i in HandBoard.MAX_SELECTED:
 		var slot := board.get_node("Slots").get_child(i) as Control
 		assert_bool(slot.visible).is_equal(i >= 2)
@@ -234,7 +238,7 @@ func test_selected_frames_and_empty_slots_track_the_two_rows() -> void:
 
 func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	assert_object(board.get_node_or_null("Count")).is_null()
 	assert_object(board.get_node_or_null("CountTab")).is_null()
 	var counter := RegEx.create_from_string("^\\d+\\s*/\\s*\\d+$")
@@ -246,7 +250,7 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 		await get_tree().process_frame
 		assert_int(board.selected_cards().size()).is_equal(n)
 		var labels := board.find_children("*", "Label", true, false)
-		labels.append_array(screen.get_node("HandName").find_children("*", "Label", true, false))
+		labels.append_array(screen.get_node("%HandName").find_children("*", "Label", true, false))
 		for label in labels:
 			var text := (label as Label).text
 			assert_object(counter.search(text)).override_failure_message("counter-like label '%s' at %d selected" % [text, n]).is_null()
@@ -261,18 +265,18 @@ func test_the_selected_row_shows_no_n_of_five_counter_at_any_count() -> void:
 func test_the_hand_name_previews_the_selection_with_the_engine() -> void:
 	var screen := await _open()
 	assert_str(_hand_text(screen)).is_equal("Flush")
-	var label := screen.get_node("HandName/HandName") as Label
-	assert_str(label.theme_type_variation).is_equal("HandSolid")
+	var combo := screen.get_node("%TerminalTarget/Combo") as Label
+	assert_str(combo.theme_type_variation).is_equal("HandSolid")
 	_click(_tip(screen, 7))
-	assert_str(label.theme_type_variation).is_equal("HandWeak")
+	assert_str(combo.theme_type_variation).is_equal("HandWeak")
 	assert_str(_hand_text(screen)).is_equal("High Card")
-	(screen.get_node("Board") as HandBoard).clear_selection()
+	(screen.get_node("%Board") as HandBoard).clear_selection()
 	assert_str(_hand_text(screen)).is_equal("No hand")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var tab := InputEventAction.new()
 	tab.action = &"ui_focus_next"
 	tab.pressed = true
@@ -289,7 +293,7 @@ func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_
 
 func test_card_uids_stay_stable_after_a_run_removes_selected_cards() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var kept := board.hand_cards().duplicate()
 	var before: Array[int] = []
 	for card in kept:
@@ -306,32 +310,32 @@ func test_card_uids_stay_stable_after_a_run_removes_selected_cards() -> void:
 
 func test_run_redraws_to_hand_size_and_updates_draw_dock() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var level: LevelState = screen.sample["level"]
-	var deck := screen.get_node("DrawDock/Deck/Count") as Label
-	var discard := screen.get_node("DrawDock/Discard/Count") as Label
-	assert_str(deck.text).is_equal("27")
-	assert_str(discard.text).is_equal("5")
+	var deck := screen.get_node("%DrawDock/Deck/Count") as Label
+	var discard := screen.get_node("%DrawDock/Discard/Count") as Label
+	assert_str(deck.text).is_equal("[ 27 ]")
+	assert_str(discard.text).is_equal("[ 5 ]")
 	assert_int(board.cards().size()).is_equal(8)
 	await screen.resolve_run()
 	assert_int(board.cards().size()).is_equal(LevelTable.HAND_SIZE)
 	assert_int(level.hand.size()).is_equal(LevelTable.HAND_SIZE)
 	assert_int(level.draw_pile.size()).is_equal(22)
 	assert_int(level.discard_pile.size()).is_equal(10)
-	assert_str(deck.text).is_equal("22")
-	assert_str(discard.text).is_equal("10")
+	assert_str(deck.text).is_equal("[ 22 ]")
+	assert_str(discard.text).is_equal("[ 10 ]")
 	assert_int(board.selected_cards().size()).is_equal(0)
 
 
 func test_refill_reshuffles_discard_when_the_draw_pile_is_empty() -> void:
 	var screen := await _open()
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var level: LevelState = screen.sample["level"]
-	var deck := screen.get_node("DrawDock/Deck/Count") as Label
-	var discard := screen.get_node("DrawDock/Discard/Count") as Label
+	var deck := screen.get_node("%DrawDock/Deck/Count") as Label
+	var discard := screen.get_node("%DrawDock/Discard/Count") as Label
 	level.draw_pile.clear()
 	screen._refresh_draw_dock()
-	assert_str(deck.text).is_equal("0")
+	assert_str(deck.text).is_equal("[ 0 ]")
 	assert_int(level.discard_pile.size()).is_equal(5)
 	board.set_selection([0, 1] as Array[int])
 	await screen.resolve_run()
@@ -340,5 +344,5 @@ func test_refill_reshuffles_discard_when_the_draw_pile_is_empty() -> void:
 	# Spent 2 into discard (was 5), then reshuffled all 7 and drew 2 → draw 5, discard 0.
 	assert_int(level.draw_pile.size()).is_equal(5)
 	assert_int(level.discard_pile.size()).is_equal(0)
-	assert_str(deck.text).is_equal("5")
-	assert_str(discard.text).is_equal("0")
+	assert_str(deck.text).is_equal("[ 5 ]")
+	assert_str(discard.text).is_equal("[ 0 ]")

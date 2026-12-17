@@ -7,6 +7,7 @@ extends RefCounted
 const LEVEL_TARGET := 520
 const ARCHIVE_UID := 1
 const VAULT_UID := 2
+const CACHE_UID := 3
 
 
 static func make() -> Dictionary:
@@ -26,6 +27,7 @@ static func make() -> Dictionary:
 	level.score = 240
 	level.runs_total = 4
 	level.runs_left = 3
+	level.discards_total = 2
 	level.discards_left = 1
 	level.main = TargetNode.new()
 	level.main.is_main = true
@@ -35,11 +37,14 @@ static func make() -> Dictionary:
 	archive.ice.append(_ice(&"tripwire", 100))
 	archive.ice.append(_ice(&"tarpit", 101))
 	var vault := _database(VAULT_UID, "Vault-2", 1)
+	var cache := _database(CACHE_UID, "Cache-9", 3)
+	cache.ice.append(_ice(&"sentry", 103))
 	level.databases.append(archive)
 	level.databases.append(vault)
+	level.databases.append(cache)
 	level.selected_target = ARCHIVE_UID
 	job.level = level
-	return {"job": job, "level": level, "archive": archive, "vault": vault}
+	return {"job": job, "level": level, "archive": archive, "vault": vault, "cache": cache}
 
 
 static func _database(uid: int, node_name: String, tier: int) -> TargetNode:

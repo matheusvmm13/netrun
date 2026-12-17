@@ -57,7 +57,6 @@ offset_right = 49.0
 offset_bottom = 37.0
 
 [node name="Title" type="Label" parent="RamBlock" unique_id=2018122778]
-texture_filter = 2
 layout_mode = 0
 offset_top = -4.0
 offset_right = 19.0
@@ -184,7 +183,6 @@ mouse_filter = 2
 texture = ExtResource("10_1oljv")
 
 [node name="Count" type="Label" parent="Deck" unique_id=1072340517]
-texture_filter = 2
 layout_mode = 0
 offset_left = 21.0
 offset_top = 27.0

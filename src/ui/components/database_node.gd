@@ -1,15 +1,16 @@
 @tool
 class_name DatabaseNode
 extends Control
-## A Database on the back wall (32x31 art) with its name strip. A Database guarded by ICE is the same cylinder in teal and
-## rose, inside an animated protection outline and with a shield seal; one without ICE has none of these. Its defense
-## follows the tier and the level target (LevelTable); the tooltip shows the defense and, when guarded, each ICE's
-## Scrape Cost on its own line. Activating the tip selects this Database as the run target.
+## A Database on the board with a flat SVG icon, name, DEF and ICE captions.
+## Guarded Databases swap to the ice icon; Aura/Seal pixel chrome is retired. Defense follows tier and level target
+## (LevelTable). Activating the tip selects this Database as the run target.
 
 signal selected
 
-const OPEN := preload("res://assets/nodes/node_database_32x31.png")
-const GUARDED := preload("res://assets/nodes/node_database_ice_32x31.png")
+const OPEN := preload("res://assets/ui/flat/icon_database.svg")
+const GUARDED := preload("res://assets/ui/flat/icon_database_ice.svg")
+const NODE_SIZE := Vector2(128, 140)
+const ICON_SIZE := Vector2(64, 64)
 
 ## Engine target uid once the sample wires the node (0 until then).
 var target_uid := 0
@@ -34,9 +35,10 @@ var target_uid := 0
 		_refresh()
 
 @onready var _art: TextureRect = $Art
-@onready var _name: Label = $Strip/Name
-@onready var _aura: AnimatedSprite2D = $Aura
-@onready var _seal: TextureRect = $Seal
+@onready var _name: Label = $Name
+@onready var _defense: Label = $Defense
+@onready var _ice: Label = $Ice
+@onready var _ice_costs: Label = $IceCosts
 
 
 func _ready() -> void:
@@ -66,9 +68,21 @@ func request_select() -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
+	custom_minimum_size = NODE_SIZE
 	_art.texture = GUARDED if is_guarded() else OPEN
+	_art.size = ICON_SIZE
+	_art.position = Vector2((NODE_SIZE.x - ICON_SIZE.x) * 0.5, 8.0)
 	_name.text = node_name
-	_aura.visible = is_guarded()
-	_seal.visible = is_guarded()
-	if is_guarded() and not Engine.is_editor_hint():
-		_aura.play(&"idle")
+	_defense.text = "DEF %d" % defense()
+	_defense.visible = true
+	var ice_n := scrape_costs.size()
+	_ice.text = "ICE×%d" % ice_n
+	_ice.visible = true
+	if ice_n == 0:
+		_ice_costs.text = ""
+	else:
+		var parts: PackedStringArray = []
+		for cost in scrape_costs:
+			parts.append(str(cost))
+		_ice_costs.text = " / ".join(parts)
+	_ice_costs.visible = true

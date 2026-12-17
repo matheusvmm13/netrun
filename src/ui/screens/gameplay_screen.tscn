@@ -2,123 +2,224 @@
 
 [ext_resource type="Theme" uid="uid://c2m7ud77kwjeq" path="res://src/ui/theme/netrun_theme.tres" id="1_8vshs"]
 [ext_resource type="Script" uid="uid://bqk2elyxqqba6" path="res://src/ui/screens/gameplay_screen.gd" id="2_8vshs"]
-[ext_resource type="Texture2D" uid="uid://b7i1s22mybb6s" path="res://assets/bg/bg_in_pc_room_480x270.png" id="3_j0mdi"]
-[ext_resource type="SpriteFrames" uid="uid://cu2y1l7nycp5s" path="res://assets/bg/bg_server_face_frames.tres" id="4_awkxm"]
-[ext_resource type="Texture2D" uid="uid://cnvnr7fphjt81" path="res://assets/bg/bg_in_pc_shelf_248x21.png" id="5_6l1bq"]
 [ext_resource type="PackedScene" uid="uid://ed216kp23bdw" path="res://src/ui/components/database_node.tscn" id="7_tkrgs"]
 [ext_resource type="PackedScene" uid="uid://blypcds5uygy3" path="res://src/ui/components/hand_board.tscn" id="11_rj8n6"]
-[ext_resource type="PackedScene" uid="uid://ckxvbjyk4oh4u" path="res://src/ui/components/score_rail.tscn" id="12_wgqwb"]
+[ext_resource type="PackedScene" uid="uid://cmainserverhud" path="res://src/ui/components/main_server_hud.tscn" id="12_wgqwb"]
 [ext_resource type="PackedScene" uid="uid://c8handnamebanner" path="res://src/ui/components/hand_name_banner.tscn" id="13_hand"]
 [ext_resource type="PackedScene" uid="uid://csystemdock01" path="res://src/ui/components/system_dock.tscn" id="14_sys"]
 [ext_resource type="PackedScene" uid="uid://cdrawdock0001" path="res://src/ui/components/draw_dock.tscn" id="15_draw"]
 [ext_resource type="PackedScene" uid="uid://dcrolf7im0l0u" path="res://src/ui/components/action_pad.tscn" id="16_pad"]
 [ext_resource type="PackedScene" uid="uid://criom7q464mok" path="res://src/ui/components/game_tooltip.tscn" id="17_tip"]
+[ext_resource type="PackedScene" uid="uid://cterminaltgt01" path="res://src/ui/components/terminal_target.tscn" id="18_term"]
+[ext_resource type="Script" path="res://src/ui/components/corner_brackets.gd" id="19_corners"]
+[ext_resource type="PackedScene" uid="uid://cinteraction01" path="res://src/ui/components/interaction_window.tscn" id="20_win"]
+[ext_resource type="PackedScene" uid="uid://1l0423dyrkpo" path="res://src/ui/components/pay_scrape_prompt.tscn" id="21_pay"]
 
 [node name="GameplayScreen" type="Control"]
-custom_minimum_size = Vector2(480, 270)
+custom_minimum_size = Vector2(1280, 720)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 480.0
-offset_bottom = 270.0
+offset_right = 1280.0
+offset_bottom = 720.0
 theme = ExtResource("1_8vshs")
 script = ExtResource("2_8vshs")
 
-[node name="Room" type="TextureRect" parent="."]
+[node name="Environment" type="Control" parent="."]
 layout_mode = 0
-offset_right = 480.0
-offset_bottom = 270.0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
-texture = ExtResource("3_j0mdi")
 
-[node name="Face" type="AnimatedSprite2D" parent="."]
-position = Vector2(258, 52)
-sprite_frames = ExtResource("4_awkxm")
-animation = &"idle"
-autoplay = "idle"
-
-[node name="Shelf" type="TextureRect" parent="."]
+[node name="Room" type="ColorRect" parent="Environment"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 152.0
-offset_top = 84.0
-offset_right = 400.0
-offset_bottom = 105.0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
-texture = ExtResource("5_6l1bq")
+color = Color(0.08235294, 0.09803922, 0.12941177, 1)
 
-[node name="NodeZone" type="Control" parent="."]
+[node name="Grid" type="ColorRect" parent="Environment"]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.14509805, 0.16862746, 0.22745098, 0.04)
+
+[node name="NodeZone" type="Control" parent="Environment"]
+unique_name_in_owner = true
 anchors_preset = 0
-offset_right = 480.0
-offset_bottom = 270.0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
-[node name="Database1" parent="NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(64, 43)
+[node name="Database1" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 182.0
-offset_top = 48.0
-offset_right = 246.0
-offset_bottom = 100.0
+offset_left = 390.0
+offset_top = 88.0
+offset_right = 530.0
+offset_bottom = 256.0
 tier = 2
 scrape_costs = Array[int]([40, 50])
 
-[node name="Database2" parent="NodeZone" instance=ExtResource("7_tkrgs")]
-custom_minimum_size = Vector2(64, 43)
+[node name="Database2" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 306.0
-offset_top = 48.0
-offset_right = 370.0
-offset_bottom = 100.0
+offset_left = 570.0
+offset_top = 88.0
+offset_right = 710.0
+offset_bottom = 256.0
 node_name = "Vault-2"
 
-[node name="TargetRing" type="Panel" parent="NodeZone"]
+[node name="Database3" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
+custom_minimum_size = Vector2(140, 168)
 layout_mode = 0
-offset_left = 178.0
-offset_top = 44.0
-offset_right = 250.0
-offset_bottom = 104.0
+offset_left = 750.0
+offset_top = 88.0
+offset_right = 890.0
+offset_bottom = 256.0
+node_name = "Cache-9"
+tier = 3
+scrape_costs = Array[int]([40])
+
+[node name="TargetRing" type="Control" parent="Environment/NodeZone"]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 82.0
+offset_right = 536.0
+offset_bottom = 262.0
 mouse_filter = 2
-theme_type_variation = &"BoxRingGold"
+script = ExtResource("19_corners")
 
-[node name="ScoreRail" parent="." instance=ExtResource("12_wgqwb")]
+[node name="HUD" type="Control" parent="."]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = 136.0
-offset_bottom = 68.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
 
-[node name="SystemDock" parent="." instance=ExtResource("14_sys")]
+[node name="MainServerHUD" parent="HUD" instance=ExtResource("12_wgqwb")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="TerminalWell" type="Panel" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 88.0
+offset_right = 264.0
+offset_bottom = 588.0
+mouse_filter = 2
+theme_type_variation = &"BoxPanel"
+
+[node name="TerminalTarget" parent="HUD" instance=ExtResource("18_term")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 96.0
+offset_right = 256.0
+offset_bottom = 580.0
+
+[node name="SystemDock" parent="HUD" instance=ExtResource("14_sys")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 604.0
+offset_right = 256.0
+offset_bottom = 676.0
+
+[node name="HandName" parent="HUD" instance=ExtResource("13_hand")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 24.0
+offset_top = 260.0
+offset_right = 256.0
+offset_bottom = 300.0
+
+[node name="DrawDock" parent="HUD" instance=ExtResource("15_draw")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 24.0
+offset_top = 520.0
+offset_right = 256.0
+offset_bottom = 560.0
+
+[node name="ExecutionBuffer" type="Control" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 360.0
+offset_top = 308.0
+offset_right = 920.0
+offset_bottom = 456.0
+mouse_filter = 2
+
+[node name="BufferLabel" type="Label" parent="HUD/ExecutionBuffer"]
+layout_mode = 0
+offset_left = 104.0
+offset_top = -28.0
+offset_right = 456.0
+offset_bottom = -8.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "EXECUTION BUFFER"
+vertical_alignment = 1
+
+[node name="Board" parent="HUD" instance=ExtResource("11_rj8n6")]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 300.0
-offset_top = 10.0
-offset_right = 468.0
-offset_bottom = 48.0
+offset_top = 300.0
+offset_right = 1020.0
+offset_bottom = 640.0
 
-[node name="HandName" parent="." instance=ExtResource("13_hand")]
+[node name="HandLabel" type="Label" parent="HUD"]
+z_index = 30
 layout_mode = 0
-offset_left = 200.0
-offset_top = 92.0
-offset_right = 280.0
-offset_bottom = 138.0
+offset_left = 540.0
+offset_top = 448.0
+offset_right = 780.0
+offset_bottom = 468.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "PLAYER HAND"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Board" parent="." instance=ExtResource("11_rj8n6")]
+[node name="Actions" parent="HUD" instance=ExtResource("16_pad")]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 72.0
-offset_top = 136.0
+offset_left = 1060.0
+offset_top = 560.0
+offset_right = 1260.0
+offset_bottom = 648.0
 
-[node name="Actions" parent="." instance=ExtResource("16_pad")]
+[node name="OverlayLayer" type="Control" parent="."]
+z_index = 50
 layout_mode = 0
-offset_left = 412.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="InteractionWindow" parent="OverlayLayer" instance=ExtResource("20_win")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="PayScrapePrompt" parent="OverlayLayer/InteractionWindow/Host" instance=ExtResource("21_pay")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 440.0
 offset_top = 200.0
-offset_right = 468.0
-offset_bottom = 260.0
+offset_right = 840.0
+offset_bottom = 420.0
+auto_open = false
 
-[node name="DrawDock" parent="." instance=ExtResource("15_draw")]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 208.0
-offset_right = 96.0
-offset_bottom = 260.0
-
-[node name="Tooltip" parent="." instance=ExtResource("17_tip")]
+[node name="Tooltip" parent="OverlayLayer" instance=ExtResource("17_tip")]
+unique_name_in_owner = true
 z_index = 100
 layout_mode = 0

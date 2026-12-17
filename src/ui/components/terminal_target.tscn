@@ -1,0 +1,242 @@
+[gd_scene format=3 uid="uid://cterminaltgt01"]
+
+[ext_resource type="Script" path="res://src/ui/components/terminal_target.gd" id="1_term"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_terminal.svg" id="2_icon"]
+[ext_resource type="StyleBox" uid="uid://flatchipteal1" path="res://src/ui/theme/styles/flat_chip_teal.tres" id="3_chip"]
+[ext_resource type="StyleBox" uid="uid://flatchippink1" path="res://src/ui/theme/styles/flat_chip_pink.tres" id="4_chip_pink"]
+
+[node name="TerminalTarget" type="Control"]
+custom_minimum_size = Vector2(232, 384)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 232.0
+offset_bottom = 384.0
+mouse_filter = 2
+script = ExtResource("1_term")
+
+[node name="TitleBar" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 232.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_type_variation = &"BoxWell"
+
+[node name="Icon" type="TextureRect" parent="TitleBar"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 20.0
+offset_bottom = 22.0
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 28.0
+offset_right = 224.0
+offset_bottom = 28.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 12
+text = ">_ netrun.sh"
+vertical_alignment = 1
+
+[node name="HandHead" type="Label" parent="."]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 232.0
+offset_bottom = 54.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "HAND EVALUATION"
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 0
+offset_top = 56.0
+offset_right = 232.0
+offset_bottom = 72.0
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+text = "NO HAND"
+vertical_alignment = 1
+
+[node name="Combo" type="Label" parent="."]
+layout_mode = 0
+offset_top = 74.0
+offset_right = 232.0
+offset_bottom = 100.0
+theme_type_variation = &"LabelDisplayLime"
+theme_override_font_sizes/font_size = 22
+text = "—"
+vertical_alignment = 1
+
+[node name="BaseChip" type="Panel" parent="."]
+layout_mode = 0
+offset_top = 108.0
+offset_right = 72.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_chip")
+
+[node name="BaseValue" type="Label" parent="BaseChip"]
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 28.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Times" type="Label" parent="."]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 108.0
+offset_right = 96.0
+offset_bottom = 136.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MultChip" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 108.0
+offset_right = 160.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("4_chip_pink")
+
+[node name="MultValue" type="Label" parent="MultChip"]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 28.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.8156863, 0.5019608, 0.5647059, 1)
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OutputLabel" type="Label" parent="."]
+layout_mode = 0
+offset_top = 148.0
+offset_right = 100.0
+offset_bottom = 162.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "OUTPUT"
+vertical_alignment = 1
+
+[node name="OutputValue" type="Label" parent="."]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 144.0
+offset_right = 232.0
+offset_bottom = 176.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TargetHead" type="Label" parent="."]
+layout_mode = 0
+offset_top = 196.0
+offset_right = 232.0
+offset_bottom = 210.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "TARGET ANALYSIS"
+vertical_alignment = 1
+
+[node name="Target" type="Label" parent="."]
+layout_mode = 0
+offset_top = 214.0
+offset_right = 232.0
+offset_bottom = 234.0
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+text = "TARGET // DATABASE"
+vertical_alignment = 1
+
+[node name="Defense" type="Label" parent="."]
+layout_mode = 0
+offset_top = 238.0
+offset_right = 100.0
+offset_bottom = 254.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "DEFENSE"
+vertical_alignment = 1
+
+[node name="DefenseValue" type="Label" parent="."]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 238.0
+offset_right = 232.0
+offset_bottom = 254.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Breach" type="Label" parent="."]
+layout_mode = 0
+offset_top = 260.0
+offset_right = 232.0
+offset_bottom = 284.0
+theme_type_variation = &"LabelDisplayLime"
+text = "NO BREACH"
+vertical_alignment = 1
+
+[node name="Scrape" type="Label" parent="."]
+layout_mode = 0
+offset_top = 288.0
+offset_right = 232.0
+offset_bottom = 304.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
+text = "SCRAPE —"
+vertical_alignment = 1
+
+[node name="SystemHead" type="Label" parent="."]
+layout_mode = 0
+offset_top = 332.0
+offset_right = 232.0
+offset_bottom = 346.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "SYSTEM STATUS"
+vertical_alignment = 1
+
+[node name="Draw" type="Label" parent="."]
+layout_mode = 0
+offset_top = 352.0
+offset_right = 112.0
+offset_bottom = 372.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_font_sizes/font_size = 12
+text = "DRAW 0"
+vertical_alignment = 1
+
+[node name="Discard" type="Label" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 352.0
+offset_right = 232.0
+offset_bottom = 372.0
+theme_type_variation = &"LabelMono"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_font_sizes/font_size = 12
+text = "DISC 0"
+horizontal_alignment = 2
+vertical_alignment = 1

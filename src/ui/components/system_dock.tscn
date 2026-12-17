@@ -1,102 +1,95 @@
 [gd_scene format=3 uid="uid://csystemdock01"]
 
 [ext_resource type="Script" path="res://src/ui/components/system_dock.gd" id="1_dock"]
-[ext_resource type="Texture2D" uid="uid://b2ofxfdupyl0t" path="res://assets/ui/icons/ui_ram_pip_filled_5x5.png" id="2_filled"]
-[ext_resource type="Texture2D" uid="uid://d1y4hd44xmnnf" path="res://assets/ui/icons/ui_ram_pip_empty_5x5.png" id="3_empty"]
-[ext_resource type="Texture2D" uid="uid://bavbbtfoac4cb" path="res://assets/daemons/daemon_chip_a_16x16.png" id="4_chip_a"]
-[ext_resource type="Texture2D" uid="uid://nn636gmtu1hb" path="res://assets/ui/frames/ui_slot_common_22x22.png" id="5_common"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_ram_on.svg" id="2_filled"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_ram_off.svg" id="3_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_program_a.svg" id="4_chip_a"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="6_tip"]
-[ext_resource type="Texture2D" uid="uid://2g71dqcqt4cj" path="res://assets/daemons/daemon_chip_b_16x16.png" id="7_chip_b"]
-[ext_resource type="Texture2D" uid="uid://d4geyphou4qou" path="res://assets/ui/frames/ui_slot_uncommon_22x22.png" id="8_uncommon"]
-[ext_resource type="Texture2D" uid="uid://be78y0r05gkwx" path="res://assets/ui/icons/ui_icon_plus_7x7.png" id="9_plus"]
-[ext_resource type="Texture2D" uid="uid://kbgefsw6qv8e" path="res://assets/ui/frames/ui_slot_empty_22x22.png" id="10_empty_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_program_b.svg" id="7_chip_b"]
+[ext_resource type="StyleBox" uid="uid://flatplate0001" path="res://src/ui/theme/styles/flat_plate.tres" id="8_plate"]
+[ext_resource type="StyleBox" uid="uid://flatwell00001" path="res://src/ui/theme/styles/flat_well.tres" id="9_well"]
 
 [node name="SystemDock" type="Control"]
-custom_minimum_size = Vector2(168, 38)
+custom_minimum_size = Vector2(240, 72)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 168.0
-offset_bottom = 38.0
+offset_right = 240.0
+offset_bottom = 72.0
 script = ExtResource("1_dock")
 
-[node name="Well" type="Panel" parent="."]
-layout_mode = 0
-offset_right = 168.0
-offset_bottom = 38.0
-mouse_filter = 2
-theme_type_variation = &"BoxWell"
-
-[node name="RamTitle" type="Label" parent="."]
-texture_filter = 2
-layout_mode = 0
-offset_left = 6.0
-offset_top = 3.0
-offset_right = 30.0
-offset_bottom = 14.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.6392157, 0.7058824, 0.61960787, 1)
-theme_override_font_sizes/font_size = 8
-text = "RAM"
-vertical_alignment = 1
-
 [node name="Amount" type="Label" parent="."]
-texture_filter = 2
 layout_mode = 0
-offset_left = 30.0
-offset_top = 2.0
-offset_right = 58.0
-offset_bottom = 15.0
-theme_type_variation = &"LabelDisplay"
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-theme_override_font_sizes/font_size = 10
-text = "2 / 3"
+offset_left = 168.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 30.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.53333336, 0.627451, 0.4392157, 1)
+text = "RAM 2/3"
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="Pips" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 16.0
-offset_right = 40.0
-offset_bottom = 22.0
-theme_override_constants/separation = 2
+offset_left = 168.0
+offset_top = 36.0
+offset_right = 232.0
+offset_bottom = 52.0
+alignment = 2
+theme_override_constants/separation = 4
 
 [node name="Pip1" type="TextureRect" parent="Pips"]
+custom_minimum_size = Vector2(12, 12)
+texture_filter = 2
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("2_filled")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Pip2" type="TextureRect" parent="Pips"]
+custom_minimum_size = Vector2(12, 12)
+texture_filter = 2
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("2_filled")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Pip3" type="TextureRect" parent="Pips"]
+custom_minimum_size = Vector2(12, 12)
+texture_filter = 2
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("3_empty")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DaemonSlot1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 8.0
-offset_right = 70.0
-offset_bottom = 30.0
+offset_left = 8.0
+offset_top = 10.0
+offset_right = 56.0
+offset_bottom = 58.0
 
-[node name="Frame" type="TextureRect" parent="DaemonSlot1"]
+[node name="Frame" type="Panel" parent="DaemonSlot1"]
 layout_mode = 0
-offset_right = 22.0
-offset_bottom = 22.0
+offset_right = 48.0
+offset_bottom = 48.0
 mouse_filter = 2
-texture = ExtResource("5_common")
+theme_override_styles/panel = ExtResource("8_plate")
 
 [node name="Art" type="TextureRect" parent="DaemonSlot1"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = 19.0
-offset_bottom = 19.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 40.0
+offset_bottom = 40.0
 mouse_filter = 2
 texture = ExtResource("4_chip_a")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Tip" parent="DaemonSlot1" instance=ExtResource("6_tip")]
 layout_mode = 1
@@ -105,26 +98,29 @@ entry_id = &"cache_line"
 
 [node name="DaemonSlot2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 74.0
-offset_top = 8.0
-offset_right = 96.0
-offset_bottom = 30.0
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 112.0
+offset_bottom = 58.0
 
-[node name="Frame" type="TextureRect" parent="DaemonSlot2"]
+[node name="Frame" type="Panel" parent="DaemonSlot2"]
 layout_mode = 0
-offset_right = 22.0
-offset_bottom = 22.0
+offset_right = 48.0
+offset_bottom = 48.0
 mouse_filter = 2
-texture = ExtResource("8_uncommon")
+theme_override_styles/panel = ExtResource("8_plate")
 
 [node name="Art" type="TextureRect" parent="DaemonSlot2"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = 19.0
-offset_bottom = 19.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 40.0
+offset_bottom = 40.0
 mouse_filter = 2
 texture = ExtResource("7_chip_b")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Tip" parent="DaemonSlot2" instance=ExtResource("6_tip")]
 layout_mode = 1
@@ -133,50 +129,26 @@ entry_id = &"laundromat"
 
 [node name="DaemonSlot3" type="Control" parent="."]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 8.0
-offset_right = 122.0
-offset_bottom = 30.0
+offset_left = 120.0
+offset_top = 10.0
+offset_right = 168.0
+offset_bottom = 58.0
 
-[node name="Frame" type="TextureRect" parent="DaemonSlot3"]
+[node name="Frame" type="Panel" parent="DaemonSlot3"]
 layout_mode = 0
-offset_right = 22.0
-offset_bottom = 22.0
+offset_right = 48.0
+offset_bottom = 48.0
 mouse_filter = 2
-texture = ExtResource("10_empty_slot")
+theme_override_styles/panel = ExtResource("9_well")
 
-[node name="Plus" type="TextureRect" parent="DaemonSlot3"]
+[node name="Plus" type="Label" parent="DaemonSlot3"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 15.0
-offset_bottom = 15.0
+offset_right = 48.0
+offset_bottom = 48.0
 mouse_filter = 2
-texture = ExtResource("9_plus")
-
-[node name="Menu" type="Button" parent="."]
-custom_minimum_size = Vector2(38, 22)
-layout_mode = 0
-offset_left = 126.0
-offset_top = 8.0
-offset_right = 164.0
-offset_bottom = 30.0
-theme_type_variation = &"ButtonSage"
-text = "Menu"
-
-[node name="RunInfo" type="PopupPanel" parent="."]
-title = "Run Info"
-initial_position = 2
-size = Vector2i(160, 90)
-
-[node name="Body" type="Label" parent="RunInfo"]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 152.0
-offset_bottom = 82.0
-theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
-theme_override_font_sizes/font_size = 10
-text = "NightMarket Core
-Seed 1
-Rule rationed_net
-Creds 12"
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_font_sizes/font_size = 22
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1

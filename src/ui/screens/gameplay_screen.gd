@@ -1,9 +1,9 @@
 @tool
 class_name GameplayScreen
 extends Control
-## Blackglass Open Board: perspective room without side rails. Upper-left Main score dock, center hand name, upper-right
-## system dock, lower-left draw dock, lower-right Run/Discard. Preview uses the engine; banking fills the score bar.
-## After Run or Discard, spent cards go to the discard pile and the hand redraws through CardPiles (with reshuffle).
+## Combat HUD wireframe (Phase 2): Environment / HUD / OverlayLayer nesting around the Japan Ramen layout.
+## EncounterBar, TerminalWindow stack, targets, Daemon slots, ExecutionBuffer + hand, compact Run/Discard,
+## and InteractionWindow for Pay Scrape. Preview uses the engine; banking fills the bar.
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
@@ -15,15 +15,19 @@ var _live: JobEngine
 signal data_offered
 signal job_ended(summary: Dictionary)
 
-@onready var _board: HandBoard = $Board
-@onready var _rail: ScoreRail = $ScoreRail
-@onready var _hand_name: HandNameBanner = $HandName
-@onready var _pad: ActionPad = $Actions
-@onready var _draw: DrawDock = $DrawDock
-@onready var _system: SystemDock = $SystemDock
-@onready var _archive: DatabaseNode = $NodeZone/Database1
-@onready var _vault: DatabaseNode = $NodeZone/Database2
-@onready var _target_ring: Panel = $NodeZone/TargetRing
+@onready var _board: HandBoard = %Board
+@onready var _main_hud: MainServerHUD = %MainServerHUD
+@onready var _hand_name: HandNameBanner = %HandName
+@onready var _pad: ActionPad = %Actions
+@onready var _draw: DrawDock = %DrawDock
+@onready var _system: SystemDock = %SystemDock
+@onready var _terminal: TerminalTarget = %TerminalTarget
+@onready var _archive: DatabaseNode = %NodeZone.get_node("Database1")
+@onready var _vault: DatabaseNode = %NodeZone.get_node("Database2")
+@onready var _cache: DatabaseNode = %NodeZone.get_node("Database3")
+@onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
+@onready var _window: InteractionWindow = %InteractionWindow
+@onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
 
 var sample: Dictionary
 var _chain: Array[Control] = []
@@ -33,17 +37,18 @@ var _busy := false
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
 var _committed: Array[CardView] = []
-
-
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
-	_rail.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
+	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_pad.run_pressed.connect(resolve_run)
 	_pad.discard_pressed.connect(resolve_discard)
 	_board.selection_changed.connect(_on_selection_changed)
 	_board.layout_changed.connect(_link_focus)
+	_pay_prompt.choice_changed.connect(_on_pay_choice_changed)
+	_pay_prompt.pay_confirmed.connect(_on_pay_confirmed)
+	_pay_prompt.pay_nothing.connect(_on_pay_confirmed)
 	if use_sample:
 		_open_sample()
 
@@ -52,12 +57,12 @@ func _open_sample() -> void:
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
-	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_main_hud.bind_level(level)
+	_main_hud.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_system.set_ram(2, 3)
-	_system.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_seed_piles_from_board()
 	_refresh_draw_dock()
-	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
+	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]], [_cache, sample["cache"]]]:
 		var node: DatabaseNode = pair[0]
 		var target: TargetNode = pair[1]
 		node.node_name = target.node_name
@@ -67,8 +72,8 @@ func _open_sample() -> void:
 		node.set_guards(target.ice)
 		node.selected.connect(_select_target.bind(target.uid))
 	_board.set_selection(initial_selection)
-	# Databases are laid out in the scene; ring placement needs no deferred layout wait.
 	_refresh_target_ring()
+	_refresh_main_links()
 
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
@@ -80,10 +85,11 @@ func bind_live(engine: JobEngine) -> void:
 	_board.clear_cards()
 	_board.add_cards(level.hand)
 	_wire_databases()
-	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_main_hud.bind_level(level)
 	_refresh_chrome()
 	_rebuild_preview()
 	preview_scrape()
+	_refresh_main_links()
 	_link_focus()
 
 
@@ -138,6 +144,7 @@ func _seed_piles_from_board() -> void:
 func _refresh_draw_dock() -> void:
 	var level: LevelState = sample["level"]
 	_draw.set_counts(level.draw_pile.size(), level.discard_pile.size())
+	_terminal.set_piles(level.draw_pile.size(), level.discard_pile.size())
 
 
 ## Moves spent cards into the discard pile, removes their views, draws `draw_count` cards (or up to hand size when
@@ -160,6 +167,8 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _pay_scrape_open or _window.is_open():
+		return
 	if _chain.is_empty() or get_viewport().gui_get_focus_owner() != null:
 		return
 	if event.is_action_pressed(&"ui_focus_next"):
@@ -210,7 +219,14 @@ func _on_selection_changed(uids: Array[int]) -> void:
 
 func _refresh_pad(selected_count: int) -> void:
 	var level: LevelState = sample["level"]
-	_pad.set_state(selected_count, level.runs_left, level.discards_left, _pay_scrape_open or _busy)
+	_pad.set_state(
+		selected_count,
+		level.runs_left,
+		level.discards_left,
+		_pay_scrape_open or _busy,
+		level.runs_total,
+		level.discards_total
+	)
 
 
 func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
@@ -219,7 +235,23 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		_rebuild_preview()
 	var outcome := _preview.settlement(paid_rows)
 	var gain := outcome.main_gain if outcome != null else 0
-	_hand_name.show_preview(_preview.combo, gain, level.target_score - level.score)
+	var breach := outcome != null and outcome.breach
+	var combo := _preview.combo if _preview != null else ""
+	var selected_n := _board.selected_cards().size()
+	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No hand"
+	var remaining := level.target_score - level.score
+	_hand_name.show_preview(combo, gain, remaining)
+	_terminal.set_hand_status(combo, selected_n, gain, remaining)
+	_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
+	_terminal.set_breach_forecast(gain, breach)
+	var t := target()
+	if t != null and not t.is_main:
+		var costs: Array[int] = []
+		for ice: IceInstance in t.ice:
+			costs.append(ice.scrape_cost)
+		_terminal.set_scrape_costs(costs)
+	else:
+		_terminal.set_scrape_costs([])
 	return outcome
 
 
@@ -240,16 +272,39 @@ func _select_target(uid: int) -> void:
 
 func _refresh_target_ring() -> void:
 	var level: LevelState = sample["level"]
-	_rail.set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
+	_main_hud.refresh_presence(level)
 	var db: DatabaseNode = null
-	if _ring_on(_archive, level.selected_target):
-		db = _archive
-	elif _ring_on(_vault, level.selected_target):
-		db = _vault
+	for node in _database_nodes():
+		if _ring_on(node, level.selected_target):
+			db = node
+			break
 	_target_ring.visible = db != null
 	if db != null:
 		_target_ring.position = db.position - Vector2(4, 4)
 		_target_ring.size = db.size + Vector2(8, 8)
+		_target_ring.queue_redraw()
+	var t := target()
+	if t != null:
+		if t.is_main:
+			_terminal.set_target(t.node_name, -1, true)
+		else:
+			var defense := ScrapeRules.defense_of(sample["job"], t)
+			_terminal.set_target(t.node_name, defense, false)
+	_refresh_main_links()
+
+
+func _refresh_main_links() -> void:
+	var points: Array[Vector2] = []
+	for node in _database_nodes():
+		if node.visible:
+			var rect := node.get_global_rect()
+			# Top-centre, above the icon — connectors must never cross DB art or labels.
+			points.append(Vector2(rect.get_center().x, rect.position.y - 8.0))
+	_main_hud.set_database_anchors(points)
+
+
+func _database_nodes() -> Array[DatabaseNode]:
+	return [_archive, _vault, _cache]
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
@@ -282,7 +337,7 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 		level.runs_left -= 1
 	_refresh_pad(spent.size())
 	level.score += outcome.main_gain
-	_rail.count_to(level.score)
+	_main_hud.count_to(level.score)
 	await _spend_and_refill(spent)
 	_busy = false
 	end_pay_scrape()
@@ -328,7 +383,17 @@ func begin_pay_scrape() -> int:
 		_board.interaction_locked = true
 		level.runs_left -= 1
 		_refresh_pad(_board.selected_cards().size())
-		_link_focus()
+		_pay_prompt.set_runs_left(level.runs_left)
+		_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
+		if not _window.present_hosted(_pay_prompt, true):
+			level.runs_left += 1
+			_committed.clear()
+			_pay_scrape_open = false
+			_board.interaction_locked = false
+			_refresh_pad(_board.selected_cards().size())
+			return level.runs_left
+		_pay_prompt.open()
+		# Do not rebuild the board focus chain while the modal owns focus.
 	return level.runs_left
 
 
@@ -336,22 +401,40 @@ func end_pay_scrape() -> void:
 	_pay_scrape_open = false
 	_committed.clear()
 	_board.interaction_locked = false
+	if _window.is_open():
+		_window.dismiss()
 	_rebuild_preview()
 	preview_scrape()
 	_refresh_pad(_board.selected_cards().size())
 	_link_focus()
+	_focus_after_modal()
+
+
+func _on_pay_choice_changed() -> void:
+	if not _pay_scrape_open:
+		return
+	_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
+
+
+func _on_pay_confirmed(rows: Array[int] = []) -> void:
+	if not _pay_scrape_open:
+		return
+	# Hide the modal immediately; resolve_run awaits refill before end_pay_scrape clears state.
+	if _window.is_open():
+		_window.dismiss()
+	resolve_run(rows)
 
 
 ## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
 func _link_focus() -> void:
-	if not is_node_ready():
+	if not is_node_ready() or _pay_scrape_open or _window.is_open():
 		return
 	var chain: Array[Control] = []
 	chain.append_array(_board.focus_chain())
 	for button in [_pad.run_button, _pad.discard_button]:
 		if not button.disabled:
 			chain.append(button)
-	chain.append(_rail.get_node("Main") as Control)
+	chain.append(_main_hud.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
 		if _board.is_ancestor_of(tip):
 			continue
@@ -360,7 +443,7 @@ func _link_focus() -> void:
 			if host != null and not host.is_visible_in_tree():
 				continue
 		chain.append(tip)
-	var menu := _system.get_node("Menu") as Control
+	var menu := _main_hud.get_node("Menu") as Control
 	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
@@ -369,9 +452,22 @@ func _link_focus() -> void:
 	var picked := _board.selected_cards()
 	if not picked.is_empty() and not _pad.run_button.disabled:
 		var last := _board.tip_of(picked[picked.size() - 1])
+		# Board sits left of the pad: tip → Run via right. Keep Run↔Discard as vertical neighbors.
 		last.focus_neighbor_right = last.get_path_to(_pad.run_button)
 		_pad.run_button.focus_neighbor_left = _pad.run_button.get_path_to(last)
-		_pad.discard_button.focus_neighbor_left = _pad.discard_button.get_path_to(last)
+
+
+## After a modal, land on the first enabled pad button or the first hand tip — never a disabled Run.
+func _focus_after_modal() -> void:
+	if not _pad.run_button.disabled:
+		_pad.run_button.grab_focus()
+		return
+	if not _pad.discard_button.disabled:
+		_pad.discard_button.grab_focus()
+		return
+	var tips := _board.focus_chain()
+	if not tips.is_empty():
+		tips[0].grab_focus()
 
 
 func _resolve_live_run() -> void:
@@ -388,7 +484,8 @@ func _resolve_live_run() -> void:
 		_busy = false
 		_refresh_pad(_board.selected_cards().size())
 		return
-	# The Open Board still resolves pay-nothing: the prompt is not on this screen.
+	# Live Pay Scrape InteractionWindow is deferred: auto-pay nothing (same as main).
+	# Art-preview / begin_pay_scrape still exercises the modal for layout shots.
 	if _has_event(events, &"PaymentOffered"):
 		var paid := _live.apply(Commands.pay_scrape([]))
 		if _command_rejected(paid):
@@ -396,12 +493,12 @@ func _resolve_live_run() -> void:
 			_refresh_pad(_board.selected_cards().size())
 			return
 		events.append_array(paid)
-	_rail.count_to(level.score)
+	_main_hud.count_to(level.score)
 	await _sync_hand_views()
 	_refresh_databases()
 	_ensure_live_target()
 	_busy = false
-	_refresh_chrome()
+	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
@@ -428,7 +525,7 @@ func _resolve_live_discard() -> void:
 		return
 	await _sync_hand_views()
 	_busy = false
-	_refresh_chrome()
+	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
@@ -465,7 +562,7 @@ func _sync_hand_views() -> void:
 
 func _wire_databases() -> void:
 	var level: LevelState = sample["level"]
-	var nodes: Array[DatabaseNode] = [_archive, _vault]
+	var nodes := _database_nodes()
 	for node in nodes:
 		for conn in node.selected.get_connections():
 			node.selected.disconnect(conn["callable"])
@@ -486,7 +583,7 @@ func _wire_databases() -> void:
 
 func _refresh_databases() -> void:
 	var level: LevelState = sample["level"]
-	for node in [_archive, _vault]:
+	for node in _database_nodes():
 		if node.target_uid == 0:
 			node.visible = false
 			continue
@@ -508,14 +605,20 @@ func _ensure_live_target() -> void:
 	_refresh_target_ring()
 
 
-func _refresh_chrome() -> void:
+func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	_system.set_ram(job.daemons.size(), job.ram)
-	_system.set_run_info(job.seed_value, rule, job.creds, level.level_name)
+	if reset_score:
+		_main_hud.bind_level(level)
+	else:
+		_main_hud.refresh_presence(level)
+		_main_hud.set_score(level.score, level.target_score)
+	_main_hud.set_run_info(job.seed_value, rule, job.creds, level.level_name)
 	_refresh_draw_dock()
 	_refresh_pad(_board.selected_cards().size())
+	_refresh_main_links()
 
 
 func _job_summary(events: Array) -> Dictionary:
@@ -537,7 +640,11 @@ func _job_summary(events: Array) -> Dictionary:
 
 
 func _command_rejected(events: Array) -> bool:
-	return not events.is_empty() and (events[0] as GameEvent).type == &"CommandRejected"
+	if events.is_empty() or (events[0] as GameEvent).type != &"CommandRejected":
+		return false
+	var reason := str((events[0] as GameEvent).data.get("reason", "REJECTED"))
+	_terminal.set_feedback(reason.to_upper())
+	return true
 
 
 func _has_event(events: Array, kind: StringName) -> bool:

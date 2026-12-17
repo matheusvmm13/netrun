@@ -3,10 +3,13 @@
 [ext_resource type="Script" path="res://src/ui/screens/hub_screen.gd" id="1_s7gk0"]
 
 [node name="HubScreen" type="Control" unique_id=531821758]
+custom_minimum_size = Vector2(1280, 720)
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 1280.0
+offset_bottom = 720.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_s7gk0")
@@ -14,41 +17,42 @@ script = ExtResource("1_s7gk0")
 [node name="Dim" type="ColorRect" parent="." unique_id=1968751751]
 unique_name_in_owner = true
 layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
+color = Color(0.08235294, 0.09803922, 0.12941177, 1)
 
 [node name="Center" type="CenterContainer" parent="." unique_id=868527247]
 layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
 [node name="Box" type="VBoxContainer" parent="Center" unique_id=1707528137]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="Title" type="Label" parent="Center/Box" unique_id=1093191484]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"LabelSlam"
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 48
 text = "NETRUN"
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Center/Box" unique_id=1716107894]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 48)
+custom_minimum_size = Vector2(420, 64)
 layout_mode = 2
+theme_type_variation = &"LabelBody"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="NewJob" type="Button" parent="Center/Box" unique_id=1361179088]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 22)
+custom_minimum_size = Vector2(200, 44)
 layout_mode = 2
 theme_type_variation = &"ButtonLime"
 text = "NEW JOB"

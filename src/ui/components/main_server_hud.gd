@@ -1,0 +1,207 @@
+@tool
+class_name MainServerHUD
+extends Control
+## Encounter objective chrome for the Main Server (GDD §6): identity, emblem placeholder, score / target,
+## accurate breach bar, derived status, and level rule when one is active. No invented challenges.
+
+signal main_selected
+signal menu_pressed
+
+enum Status { ONLINE, TARGETED, GUARDED, CLEARED, LOCKED }
+
+const RULE_LABELS := {
+	&"rationed_net": "RATIONED NET",
+	&"hardened_perimeter": "HARDENED PERIMETER",
+	&"aegis_adaptive": "AEGIS ADAPTIVE",
+}
+
+@onready var _server: Label = $Main/ServerName
+@onready var _emblem_mark: Label = $Main/EmblemMark
+@onready var _status: Label = $StatusLine
+@onready var _rule: Label = $RuleLine
+@onready var _target: Label = $Pair/TargetValue
+@onready var _score: Label = $Pair/ScoreValue
+@onready var _slash: Label = $Pair/Slash
+@onready var _bar: ProgressBar = $Pair/Bar
+@onready var _main_ring: Panel = $Main/Ring
+@onready var _menu: Button = $Menu
+@onready var _info: PopupPanel = $RunInfo
+@onready var _links: Control = $NetworkLinks
+
+var _count: Tween
+var _target_score := 520
+var _score_value := 240
+var _status_kind: Status = Status.ONLINE
+var _db_anchors: Array[Vector2] = []
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	$Main.gui_input.connect(_on_main_gui_input)
+	$Main.focus_entered.connect(func(): $Main/FocusRing.visible = true)
+	$Main.focus_exited.connect(func(): $Main/FocusRing.visible = false)
+	_menu.pressed.connect(func():
+		menu_pressed.emit()
+		_info.popup_centered()
+	)
+	_slash.text = "/"
+	_links.draw.connect(_draw_links)
+	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Identity + objective from LevelState / Main TargetNode. Emblem mark is a placeholder from the name.
+func set_level(server_name: String, target: int, score: int) -> void:
+	if _count:
+		_count.kill()
+	_server.text = server_name
+	_emblem_mark.text = _initials(server_name)
+	_target_score = target
+	_score_value = score
+	_target.text = str(target)
+	_score.text = str(score)
+	_set_bar(score, false)
+
+
+## Updates score/target without killing an in-flight count-up tween when values match the tween end.
+func set_score(score: int, target: int = -1) -> void:
+	if target >= 0:
+		_target_score = target
+		_target.text = str(target)
+	if _count and _count.is_running() and score == _score_value:
+		return
+	if _count:
+		_count.kill()
+	_score_value = score
+	_score.text = str(score)
+	_set_bar(score, false)
+
+
+## Binds the live level: score, rule (only when present), ICE-derived status, selection.
+func bind_level(level: LevelState) -> void:
+	var server_name := level.level_name
+	if level.main != null and not level.main.node_name.is_empty():
+		server_name = level.main.node_name
+	set_level(server_name, level.target_score, level.score)
+	refresh_presence(level)
+
+
+## Status / rule / targeting from LevelState without resetting the score count tween.
+func refresh_presence(level: LevelState) -> void:
+	set_rule(level.rule)
+	var ice_n := level.main.ice.size() if level.main != null else 0
+	set_status(_status_for(level, ice_n), ice_n)
+	set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
+
+
+func set_rule(rule: StringName) -> void:
+	if rule == &"" or rule == null:
+		_rule.visible = false
+		_rule.text = ""
+		return
+	_rule.visible = true
+	var label: String = RULE_LABELS.get(rule, String(rule).to_upper().replace("_", " "))
+	_rule.text = "RULE // %s" % label
+
+
+func set_status(kind: Status, ice_count: int = 0) -> void:
+	_status_kind = kind
+	match kind:
+		Status.CLEARED:
+			_status.text = "STATUS // CLEARED"
+		Status.LOCKED:
+			_status.text = "STATUS // LOCKED"
+		Status.TARGETED:
+			_status.text = "STATUS // TARGETED" if ice_count == 0 else "STATUS // TARGETED · ICE×%d" % ice_count
+		Status.GUARDED:
+			_status.text = "STATUS // GUARDED · ICE×%d" % maxi(ice_count, 1)
+		_:
+			_status.text = "STATUS // ONLINE" if ice_count == 0 else "STATUS // ONLINE · ICE×%d" % ice_count
+
+
+func set_run_info(seed_value: int, rule: String, creds: int, level_name: String) -> void:
+	($RunInfo/Body as Label).text = "%s\nSeed %d\nRule %s\nCreds %d" % [level_name, seed_value, rule, creds]
+
+
+func set_main_targeted(on: bool) -> void:
+	_main_ring.visible = on
+
+
+## Database global centers for subtle network stubs from under the HUD chrome.
+func set_database_anchors(points: Array[Vector2]) -> void:
+	_db_anchors = points.duplicate()
+	_links.queue_redraw()
+
+
+func count_to(total: int) -> void:
+	if _count:
+		_count.kill()
+	var start := _score_value
+	_score_value = total
+	if total == start:
+		_set_bar(total, false)
+		return
+	_count = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_count.tween_method(_tick_score, start, total, 0.34)
+
+
+func _status_for(level: LevelState, ice_count: int) -> Status:
+	if level.cleared:
+		return Status.CLEARED
+	if level.runs_left <= 0:
+		return Status.LOCKED
+	if level.selected_target == TargetNode.MAIN_ID:
+		return Status.TARGETED
+	if ice_count > 0:
+		return Status.GUARDED
+	return Status.ONLINE
+
+
+func _initials(server_name: String) -> String:
+	var parts := server_name.split(" ", false)
+	if parts.is_empty():
+		return "?"
+	if parts.size() == 1:
+		return parts[0].substr(0, mini(2, parts[0].length())).to_upper()
+	return (parts[0].substr(0, 1) + parts[parts.size() - 1].substr(0, 1)).to_upper()
+
+
+func _tick_score(value: int) -> void:
+	_score.text = str(value)
+	_set_bar(value, true)
+
+
+func _set_bar(score: int, animating: bool) -> void:
+	_bar.max_value = maxi(_target_score, 1)
+	_bar.value = mini(score, _target_score)
+	if score >= _target_score:
+		_bar.theme_type_variation = &"ProgressBarThinGold"
+		if animating:
+			_bar.value = _bar.max_value
+	else:
+		_bar.theme_type_variation = &"ProgressBarThin"
+
+
+func _draw_links() -> void:
+	if _db_anchors.is_empty():
+		return
+	# Origin under the objective chrome; endpoints are already above each DB icon.
+	var origin := Vector2(size.x * 0.5, float(CombatLayout.HUD.size.y))
+	var max_y := float(CombatLayout.TARGET_AREA.position.y) - 2.0
+	for point in _db_anchors:
+		var local := _links.get_global_transform_with_canvas().affine_inverse() * point
+		# Clamp above the target band so a bad anchor can never paint over icons/labels.
+		var end := Vector2(local.x, mini(local.y, max_y))
+		if end.y <= origin.y + 2.0:
+			continue
+		var link_c := DemoPalette.BORDER
+		link_c.a = 0.45
+		_links.draw_line(origin, end, link_c, 1.0, false)
+
+
+func _on_main_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed(&"ui_accept"):
+		$Main.grab_focus()
+		main_selected.emit()
+		accept_event()

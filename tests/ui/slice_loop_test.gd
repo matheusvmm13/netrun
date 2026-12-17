@@ -31,7 +31,7 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	assert_int(level.target_score).is_equal(300)
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(level.runs_left).is_equal(4)
-	var board := flow.get_node("Game/Board") as HandBoard
+	var board := flow.get_node("Game").get_node("%Board") as HandBoard
 	var screen := flow.get_node("Game") as GameplayScreen
 	board.set_selection([0])
 	var shown: Array = screen.selected_instances()
@@ -69,7 +69,7 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 	flow.start_job(1)
 	var level := flow.engine.job.level
 	level.runs_left = 1
-	var board := flow.get_node("Game/Board") as HandBoard
+	var board := flow.get_node("Game").get_node("%Board") as HandBoard
 	board.set_selection([0])
 	await (flow.get_node("Game") as GameplayScreen).resolve_run()
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.LOST)
@@ -83,7 +83,7 @@ func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	var flow := await _flow()
 	flow.start_job(1)
 	var level := flow.engine.job.level
-	var board := flow.get_node("Game/Board") as HandBoard
+	var board := flow.get_node("Game").get_node("%Board") as HandBoard
 	var draw_before := level.draw_pile.size()
 	var discard_before := level.discard_pile.size()
 	assert_int(level.discards_left).is_equal(3)
@@ -102,9 +102,9 @@ func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	for uid in spent:
 		assert_bool(_pile_has(level.hand, uid)).is_false()
 		assert_bool(_pile_has(level.discard_pile, uid)).is_true()
-	var dock := flow.get_node("Game/DrawDock")
-	assert_str((dock.get_node("Deck/Count") as Label).text).is_equal(str(level.draw_pile.size()))
-	assert_str((dock.get_node("Discard/Count") as Label).text).is_equal(str(level.discard_pile.size()))
+	var dock := flow.get_node("Game").get_node("%DrawDock")
+	assert_str((dock.get_node("Deck/Count") as Label).text).is_equal("[ %d ]" % level.draw_pile.size())
+	assert_str((dock.get_node("Discard/Count") as Label).text).is_equal("[ %d ]" % level.discard_pile.size())
 	assert_bool(flow.get_node("Game").visible).is_true()
 	assert_bool(flow.get_node("Hub").visible).is_false()
 
@@ -124,8 +124,8 @@ func test_breaching_the_open_database_offers_a_pick_that_joins_the_deck() -> voi
 	var offer: Array = flow.engine.job.pending_data["cards"]
 	assert_int(offer.size()).is_equal(3)
 	assert_bool(flow.get_node("Reward").visible).is_true()
-	assert_bool(screen.get_node("NodeZone/TargetRing").visible).is_false()
-	var board := screen.get_node("Board") as HandBoard
+	assert_bool(screen.get_node("%NodeZone/TargetRing").visible).is_false()
+	var board := screen.get_node("%Board") as HandBoard
 	board.set_selection([0])
 	var picked: CardInstance = offer[0]
 	(flow.get_node("Reward") as RewardPickScreen)._choose(0)
@@ -221,7 +221,7 @@ func test_a_bad_reward_index_keeps_the_offer_open() -> void:
 
 
 func _select(screen: GameplayScreen, cards: Array) -> void:
-	var board := screen.get_node("Board") as HandBoard
+	var board := screen.get_node("%Board") as HandBoard
 	var wanted := {}
 	for card in cards:
 		wanted[(card as CardInstance).uid] = true
@@ -253,7 +253,7 @@ func _aim_open_breach(flow: RunFlow) -> Dictionary:
 		return {}
 	var screen := flow.get_node("Game") as GameplayScreen
 	for node_name in ["Database1", "Database2"]:
-		var node := screen.get_node("NodeZone/" + node_name) as DatabaseNode
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
 		if node.target_uid == db.uid:
 			node.request_select()
 	var plays: Array = PlayFinder.best_plays(flow.engine.job, db, PlayFinder.subsets(level.hand))

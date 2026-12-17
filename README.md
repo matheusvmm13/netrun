@@ -6,7 +6,7 @@ This repository holds the **pure-logic core, a headless balance simulation, test
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
-- UI and card ranks: Space Grotesk Regular and Bold (SIL OFL 1.1, `assets/fonts`).
+- UI: flat 1280×720 demo — Space Grotesk + JetBrains Mono; Japan Ramen gameplay HUD in `src/ui/screens/gameplay_screen.tscn`. Pixel / 480 direction is parked (see `docs/ui-demo-flat-direction.md`).
 
 ## Layout
 
@@ -49,15 +49,13 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 ## Art and UI
 
-Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. The Blackglass Open Board has no side rails: score and Main target sit upper left, RAM/Daemons/Menu upper right, Deck/Discard lower left, Run/Discard lower right, and the hand name sits above the selected row. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Click NightMarket Core or a Database to retarget. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip.
+**Current demo baseline:** flat 1280×720 combat UI — see [`docs/ui-demo-flat-direction.md`](docs/ui-demo-flat-direction.md). Space Grotesk (display/body/caption) and JetBrains Mono (terminal/numeric); `canvas_items` + aspect keep + fractional scale; navy `StyleBoxFlat` chrome via `DemoPalette`. Pixel art, Galmuri/m5x7 as primary UI fonts, and 480×270 / 640×360 canvases are **parked**.
 
-The hand name changes style with the share of the remaining target the engine predicts will reach the Main Server. Edit `src/ui/theme/hand_tiers.tres` to tune the thresholds. The score bar fills only when points bank. Run resolves a sample with no Scrape payment, counts up the Score, spends the selected cards into the discard pile, and redraws from the draw pile up to hand size (reshuffling discard into draw when empty). Discard spends a discard the same way and redraws the spent count (plus Recycler extras). The Draw dock shows live deck and discard counts. For the separate post-commit payment example, run `art_preview/gameplay_pay_scrape.tscn`, change the checked rows and confirm either option; the committed hand is frozen while the prompt is open.
+Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. The Japan Ramen HUD has no side rails: top Main Server bar (identity, `current // target`, rule, Menu), Database towers with gold corner brackets, left terminal well (hand eval with HandWeak/Solid/Strong/Critical combo stamp, target/defense, draw/discard), programs/RAM under the terminal, hand fan center-bottom, and compact `>> RUN n/max` / `DISCARD n/max` lower right. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Click NightMarket Core or a Database to retarget. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip. After Run or Discard the hand refills from the draw pile.
 
-![In-PC gameplay, rendered at 1440×810](art/style-bible/gameplay_480x270_3x.png)
+The terminal combo stamp changes style with the share of the remaining target the engine predicts will reach the Main Server. Edit `src/ui/theme/hand_tiers.tres` to tune the thresholds. The score bar fills only when points bank. Run resolves a sample with no Scrape payment, counts up the Score, spends the selected cards into the discard pile, and redraws from the draw pile up to hand size (reshuffling discard into draw when empty). Discard spends a discard the same way and redraws the spent count (plus Recycler extras). For the separate post-commit payment example, run `art_preview/gameplay_pay_scrape.tscn` (1280×720), change the checked rows and confirm either option; the committed hand is frozen while the prompt is open.
 
-The 480×270 logical layout uses integer `canvas_items` stretch: nearest-filtered artwork stays pixel-sharp and the font rasterizes at the window resolution. See the [style bible](art/style-bible/README.md) for the separate artwork and glyph-coverage checks.
-
-The UI is built as Godot content (scenes in `src/ui/components` and `src/ui/screens`, the Theme `src/ui/theme/netrun_theme.tres`, SpriteFrames next to the ICE sprites), authored through the Godot MCP toolkit below. `art/` holds the palette, pixmap sources, the credit ledger and the style bible (`art/style-bible/README.md`); `art_preview/` holds the mockup scenes. Run `python3 tools/art/palette_check.py --code` for the palette gate (also part of `tools/ci.sh`) and `tools/art/render_previews.sh` to re-render the previews from the scenes under Xvfb. Sprite Fusion calls go through `tools/art/sf.py` only (key from `SPRITE_FUSION_API_KEY`, 330-credit hard cap, 22-credit floor).
+The UI is built as Godot content (scenes in `src/ui/components` and `src/ui/screens`, the Theme `src/ui/theme/netrun_theme.tres`). `art/` holds the (parked) pixel palette, pixmap sources, credit ledger and [style bible](art/style-bible/README.md); `art_preview/` holds mockup scenes. Run `python3 tools/art/palette_check.py --code` for the palette gate (also part of `tools/ci.sh`; DemoPalette tokens are allowed for the flat demo). Sprite Fusion calls go through `tools/art/sf.py` only (key from `SPRITE_FUSION_API_KEY`, 330-credit hard cap, 22-credit floor).
 
 ## Godot MCP toolkit (optional, for AI-assisted editor work)
 

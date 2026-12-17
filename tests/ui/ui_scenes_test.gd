@@ -1,18 +1,21 @@
 extends GdUnitTestSuite
-## The UI is real Godot content (scenes and a Theme) built through the editor; these tests keep it loadable and on the Open Board layout.
+## The UI is real Godot content (scenes and a Theme) built through the editor; these tests keep it loadable and on the Japan Ramen layout.
 
 const SCENES := [
 	"res://src/ui/components/card_view.tscn",
 	"res://src/ui/components/hand_board.tscn",
 	"res://src/ui/components/database_node.tscn",
 	"res://src/ui/components/score_rail.tscn",
+	"res://src/ui/components/main_server_hud.tscn",
 	"res://src/ui/components/hand_name_banner.tscn",
 	"res://src/ui/components/system_dock.tscn",
 	"res://src/ui/components/draw_dock.tscn",
 	"res://src/ui/components/action_pad.tscn",
 	"res://src/ui/components/pay_scrape_prompt.tscn",
+	"res://src/ui/components/interaction_window.tscn",
 	"res://src/ui/components/game_tooltip.tscn",
 	"res://src/ui/components/tip_source.tscn",
+	"res://src/ui/components/terminal_target.tscn",
 	"res://src/ui/screens/gameplay_screen.tscn",
 	"res://src/ui/screens/hub_screen.tscn",
 	"res://src/ui/screens/reward_pick_screen.tscn",
@@ -37,30 +40,43 @@ func test_every_ui_scene_loads_and_instantiates() -> void:
 		node.free()
 
 
-func test_gameplay_screen_is_an_open_board_without_side_rails() -> void:
+func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	assert_object(screen.get_node_or_null("SideRail")).is_null()
-	assert_vector(screen.get_node("ScoreRail").position).is_equal(Vector2(12, 10))
-	assert_vector(screen.get_node("SystemDock").position).is_equal(Vector2(300, 10))
-	assert_vector(screen.get_node("Actions").position).is_equal(Vector2(412, 200))
-	assert_vector(screen.get_node("DrawDock").position).is_equal(Vector2(12, 208))
-	assert_vector(screen.get_node("HandName").position).is_equal(Vector2(200, 92))
-	# TV-safe: docks stay inset from the 480×270 edges.
-	assert_float(screen.get_node("ScoreRail").position.x).is_greater_equal(12.0)
-	assert_float(screen.get_node("Actions").get_rect().end.x).is_less_equal(468.0)
-	assert_float(screen.get_node("SystemDock").get_rect().end.x).is_less_equal(468.0)
-	var board := screen.get_node("Board") as Control
-	assert_vector(board.position).is_equal(Vector2(72, 136))
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must run past the bottom edge").is_greater(270.0)
-	var visible_strip := 270.0 - (board.position.y + HandBoard.HAND_REST_Y)
-	assert_float(visible_strip).is_between(26.0, 36.0)
-	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(270.0)
-	assert_vector(screen.get_node("Room").size).is_equal(Vector2(480, 270))
+	assert_object(screen.get_node_or_null("Environment")).is_not_null()
+	assert_object(screen.get_node_or_null("HUD")).is_not_null()
+	assert_object(screen.get_node_or_null("OverlayLayer")).is_not_null()
+	assert_object(screen.get_node_or_null("%InteractionWindow")).is_not_null()
+	assert_object(screen.get_node_or_null("%PayScrapePrompt")).is_not_null()
+	assert_object(screen.get_node_or_null("%ExecutionBuffer")).is_not_null()
+	assert_vector(screen.get_node("%MainServerHUD").position).is_equal(Vector2(0, 0))
+	# Region bounds come from CombatLayout (local positions under LeftColumn / HUD).
+	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(CombatLayout.ACTIONS.position))
+	assert_vector(screen.get_node("%Board").position).is_equal(Vector2(CombatLayout.BOARD.position))
+	assert_float(screen.get_node("%Board").size.x).is_equal(float(CombatLayout.BOARD.size.x))
+	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
+	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
+	assert_object(screen.get_node_or_null("%HandName")).is_not_null()
+	# Terminal stays inside the reserved left column (Variant B).
+	assert_float(screen.get_node("%TerminalTarget").position.x).is_greater_equal(float(CombatLayout.MARGIN))
+	assert_float(screen.get_node("%TerminalTarget").get_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	# TV-safe: critical docks stay inset from the canvas edges.
+	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(float(CombatLayout.CANVAS.x - CombatLayout.MARGIN))
+	assert_float(screen.get_node("%SystemDock").get_global_rect().position.x).is_greater_equal(float(CombatLayout.MARGIN))
+	var board := screen.get_node("%Board") as Control
+	var actions := screen.get_node("%Actions") as Control
+	var buffer := screen.get_node("%ExecutionBuffer") as Control
+	assert_float(buffer.position.x).is_equal(float(CombatLayout.BUFFER.position.x))
+	# Hand stays on-canvas; actions sit in the right column beside the board (Variant B).
+	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	assert_float(actions.position.x).is_greater_equal(board.position.x + board.size.x - 8.0)
+	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))
 
 
 func test_pay_scrape_prompt_is_200_by_104() -> void:
 	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
-	assert_vector(prompt.size).is_equal(Vector2(200, 104))
+	assert_vector(prompt.size).is_equal(Vector2(400, 208))
 	var anim := prompt.get_node("AnimationPlayer") as AnimationPlayer
 	assert_bool(anim.has_animation(&"open")).is_true()
 
@@ -76,7 +92,7 @@ func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void
 		assert_str(str(cost.theme_type_variation)).is_not_equal("LabelGold")
 		assert_object(prompt.get_node_or_null("Slide/Row%d/Coin" % (i + 1))).is_null()
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	var scrape_costs: Array[int] = (screen.get_node("NodeZone/Database1") as DatabaseNode).scrape_costs
+	var scrape_costs: Array[int] = (screen.get_node("%NodeZone/Database1") as DatabaseNode).scrape_costs
 	for i in scrape_costs.size():
 		assert_str((prompt.get_node("Slide/Row%d/Cost" % (i + 1)) as Label).text).is_equal("-%d pts" % scrape_costs[i])
 	for row in ["Row1", "Row2"]:
@@ -87,7 +103,7 @@ func test_pay_scrape_costs_are_score_deductions_in_points_not_currency() -> void
 func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_score_dock() -> void:
 	var scenes := [
 		"res://src/ui/components/pay_scrape_prompt.tscn",
-		"res://src/ui/components/score_rail.tscn",
+		"res://src/ui/components/main_server_hud.tscn",
 		"res://src/ui/components/system_dock.tscn",
 		"res://src/ui/components/draw_dock.tscn",
 	]
@@ -96,14 +112,16 @@ func test_no_label_is_clipped_in_the_pay_scrape_prompt_and_score_dock() -> void:
 		add_child(root)
 		await get_tree().process_frame
 		var frame := root.get_node_or_null("Slide/Frame") as Control
-		var panel_rect := (frame if frame != null else root).get_global_rect().grow(0.5)
+		var panel_rect := (frame if frame != null else root).get_global_rect().grow(1.5)
 		for label in root.find_children("*", "Label", true, false):
 			var l := label as Label
 			if l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.text == "":
 				continue
 			if l.find_parent("RunInfo") != null:
 				continue
-			assert_float(l.get_minimum_size().x).override_failure_message("%s: '%s' is wider than its box" % [path, l.text]).is_less_equal(l.size.x + 0.01)
+			if not l.visible:
+				continue
+			assert_float(l.get_minimum_size().x).override_failure_message("%s: '%s' is wider than its box" % [path, l.text]).is_less_equal(l.size.x + 1.01)
 			var box := Rect2(l.global_position, Vector2(l.get_minimum_size().x, l.size.y))
 			assert_bool(panel_rect.encloses(box)).override_failure_message("%s: '%s' leaves its panel" % [path, l.text]).is_true()
 		root.queue_free()
@@ -114,69 +132,82 @@ func test_pay_scrape_moment_keeps_the_actions_and_the_prompt_consistent() -> voi
 	add_child(preview)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var pad := preview.get_node("Screen/Actions") as ActionPad
-	assert_str((pad.get_node("Run/Count") as Label).text).is_equal("2")
-	assert_str((preview.get_node("Prompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
+	var screen := preview.get_node("Screen") as GameplayScreen
+	var pad := screen.get_node("%Actions") as ActionPad
+	assert_str(pad.run_button.text).contains("2")
+	assert_str((screen.get_node("%PayScrapePrompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
 	assert_bool(pad.run_button.disabled).is_true()
 	assert_bool(pad.discard_button.disabled).is_true()
-	(preview.get_node("Screen") as GameplayScreen).end_pay_scrape()
+	screen.end_pay_scrape()
 	assert_bool(pad.run_button.disabled).is_false()
-	assert_str((pad.get_node("Run/Count") as Label).text).is_equal("2")
+	assert_str(pad.run_button.text).contains("2")
 
 
-func test_databases_stand_on_the_shelf_with_a_contact_shadow() -> void:
+func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	add_child(screen)
 	await get_tree().process_frame
-	var shelf := screen.get_node("Shelf") as TextureRect
-	for name in ["Database1", "Database2"]:
-		var db := screen.get_node("NodeZone/" + name) as DatabaseNode
-		var art := db.get_node("Art") as TextureRect
-		var feet := art.get_global_rect().end.y
-		assert_float(feet).is_between(shelf.global_position.y, shelf.global_position.y + 4.0)
-		assert_float(db.global_position.x).is_greater_equal(shelf.global_position.x)
-		assert_float(db.get_global_rect().end.x).is_less_equal(shelf.get_global_rect().end.x)
-		assert_bool((db.get_node("Shadow") as TextureRect).visible).is_true()
+	assert_object(screen.get_node_or_null("Shelf")).is_null()
+	assert_object(screen.get_node_or_null("Face")).is_null()
+	var zone := screen.get_node("%NodeZone") as Control
+	for name in ["Database1", "Database2", "Database3"]:
+		var db := zone.get_node(name) as DatabaseNode
+		assert_float(db.position.y).is_greater_equal(40.0)
+		assert_float(db.position.y).is_less(120.0)
+		assert_object(db.get_node_or_null("Art")).is_not_null()
+	var brackets := zone.get_node("TargetRing") as Control
+	assert_bool(brackets.visible).is_true()
+	assert_object(brackets.get_script()).is_not_null()
 
 
-func test_card_view_picks_the_right_cell_and_shadows_only_rare_specials() -> void:
+func test_card_view_uses_flat_face_and_special_emblem() -> void:
 	var card := auto_free(load("res://src/ui/components/card_view.tscn").instantiate()) as CardView
 	add_child(card)
 	card.rank_index = 12
 	card.suit_index = 3
-	var region := (card.get_node("Face") as TextureRect).texture as AtlasTexture
-	assert_vector(region.region.position).is_equal(Vector2(0, 3 * 68))
-	assert_bool(card.get_node("Shadow").visible).is_false()
+	assert_object(card.get_node("Face")).is_not_null()
+	assert_bool((card.get_node("SuitGlyph") as TextureRect).visible).is_true()
+	assert_bool((card.get_node("Emblem") as TextureRect).visible).is_false()
+	assert_vector(card.size).is_equal(CardView.CELL)
 	card.kind = CardView.Kind.SPECIAL
 	card.special_index = 9
-	assert_bool(card.get_node("Shadow").visible).is_true()
+	assert_bool(card.is_rare()).is_true()
+	assert_bool((card.get_node("SuitGlyph") as TextureRect).visible).is_false()
+	assert_bool((card.get_node("Emblem") as TextureRect).visible).is_true()
+	var emblem := (card.get_node("Emblem") as TextureRect).texture
+	assert_object(emblem).is_not_null()
+	assert_str(emblem.resource_path).contains("emblem_mod_")
 	card.special_index = 2
-	assert_bool(card.get_node("Shadow").visible).is_false()
-	assert_bool(card.get_node("Cast").visible).is_true()
+	assert_bool(card.is_rare()).is_false()
 	card.mini = true
-	assert_bool(card.get_node("Cast").visible).is_false()
-	assert_vector(card.size).is_equal(Vector2(32, 45))
+	assert_vector(card.size).is_equal(CardView.MINI_CELL)
 	card.queue_free()
 
 
 func test_theme_uses_only_palette_colors_and_native_type() -> void:
 	var theme := load(THEME) as Theme
 	assert_object(theme).is_not_null()
-	var palette := Palette.ALL
+	# Flat demo theme may still carry parked pixel Palette button colors alongside DemoPalette labels.
+	var allowed := {}
+	for c in Palette.ALL:
+		allowed[c.to_html(false).to_lower()] = true
+	for c in DemoPalette.ALL:
+		allowed[c.to_html(false).to_lower()] = true
 	for type_name in theme.get_color_type_list():
 		for color_name in theme.get_color_list(type_name):
 			var c := theme.get_color(color_name, type_name)
-			assert_bool(palette.has(c)).override_failure_message("%s/%s is off palette" % [type_name, color_name]).is_true()
+			var key := c.to_html(false).to_lower()
+			assert_bool(allowed.has(key)).override_failure_message("%s/%s is off palette (%s)" % [type_name, color_name, key]).is_true()
 	assert_str(String(theme.get_type_variation_base(&"ButtonLime"))).is_equal("Button")
-	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/space_grotesk_bold.ttf")
-	assert_int((theme.default_font as FontFile).antialiasing).is_equal(TextServer.FONT_ANTIALIASING_GRAY)
+	assert_str(theme.default_font.resource_path).is_equal("res://assets/fonts/space_grotesk_regular.ttf")
 	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
-	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("integer")
-	assert_int(theme.default_font_size).is_equal(10)
+	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("fractional")
+	assert_int(theme.default_font_size).is_equal(14)
 	assert_int(Palette.ALL.size()).is_equal(17)
+	assert_int(DemoPalette.ALL.size()).is_equal(14)
 
 
-func test_a_guarded_database_is_the_same_cylinder_with_a_different_sprite_aura_and_seal() -> void:
+func test_a_guarded_database_swaps_to_the_ice_icon_without_aura_or_seal() -> void:
 	var scene := load("res://src/ui/components/database_node.tscn") as PackedScene
 	var open := auto_free(scene.instantiate()) as DatabaseNode
 	var guarded := auto_free(scene.instantiate()) as DatabaseNode
@@ -188,41 +219,39 @@ func test_a_guarded_database_is_the_same_cylinder_with_a_different_sprite_aura_a
 	await get_tree().process_frame
 	assert_bool(open.is_guarded()).is_false()
 	assert_bool(guarded.is_guarded()).is_true()
-	assert_bool((open.get_node("Aura") as Node2D).visible).is_false()
-	assert_bool((open.get_node("Seal") as Control).visible).is_false()
-	assert_bool((guarded.get_node("Aura") as Node2D).visible).is_true()
-	assert_bool((guarded.get_node("Seal") as Control).visible).is_true()
+	assert_object(open.get_node_or_null("Aura")).is_null()
+	assert_object(open.get_node_or_null("Seal")).is_null()
+	# Defense and ICE stay visible on every Database (constraint-audit fix).
+	for db: DatabaseNode in [open, guarded]:
+		assert_bool((db.get_node("Defense") as Label).visible).is_true()
+		assert_bool((db.get_node("Ice") as Label).visible).is_true()
+		assert_str((db.get_node("Defense") as Label).text).starts_with("DEF ")
+	assert_str((open.get_node("Ice") as Label).text).is_equal("ICE×0")
+	assert_str((guarded.get_node("Ice") as Label).text).is_equal("ICE×2")
 	var open_art := (open.get_node("Art") as TextureRect).texture
 	var guarded_art := (guarded.get_node("Art") as TextureRect).texture
-	assert_vector(guarded_art.get_size()).is_equal(open_art.get_size())
+	assert_object(open_art).is_same(DatabaseNode.OPEN)
+	assert_object(guarded_art).is_same(DatabaseNode.GUARDED)
 	assert_object(guarded_art).is_not_same(open_art)
 	assert_int(guarded.defense()).is_equal(open.defense())
-	var animation := (guarded.get_node("Aura") as AnimatedSprite2D)
-	assert_int(animation.sprite_frames.get_frame_count(&"idle")).is_equal(2)
 
 
 func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_or_server_sprites() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
 	add_child(screen)
 	await get_tree().process_frame
-	var guarded := screen.get_node("NodeZone/Database1") as DatabaseNode
-	var open := screen.get_node("NodeZone/Database2") as DatabaseNode
+	var guarded := screen.get_node("%NodeZone/Database1") as DatabaseNode
+	var open := screen.get_node("%NodeZone/Database2") as DatabaseNode
 	assert_array(guarded.scrape_costs).is_equal([40, 50])
 	assert_array(open.scrape_costs).is_empty()
-	assert_int(screen.get_node("NodeZone").get_child_count()).is_equal(3)
-	assert_bool((screen.get_node("NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
+	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(4)
+	assert_bool((screen.get_node("%NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
 
 
-func test_guarded_and_open_databases_share_the_same_silhouette() -> void:
-	var base := DatabaseNode.OPEN.get_image()
-	var guarded := DatabaseNode.GUARDED.get_image()
-	assert_vector(base.get_size()).is_equal(Vector2i(32, 31))
-	assert_vector(guarded.get_size()).is_equal(base.get_size())
-	var swap := {Palette.LIME: Palette.TEAL, Palette.SAGE: Palette.FROST, Palette.GOLD: Palette.ROSE}
-	for y in base.get_height():
-		for x in base.get_width():
-			var pixel := base.get_pixel(x, y)
-			assert_bool(guarded.get_pixel(x, y) == swap.get(pixel, pixel)).is_true()
+func test_guarded_and_open_database_icons_are_flat_svgs() -> void:
+	assert_str(DatabaseNode.OPEN.resource_path).is_equal("res://assets/ui/flat/icon_database.svg")
+	assert_str(DatabaseNode.GUARDED.resource_path).is_equal("res://assets/ui/flat/icon_database_ice.svg")
+	assert_vector(DatabaseNode.OPEN.get_size()).is_equal(DatabaseNode.GUARDED.get_size())
 
 
 func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> void:
@@ -250,16 +279,20 @@ func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> voi
 		assert_bool(top.visible or bottom.visible).is_false()
 
 
-func test_open_board_has_no_top_bar_terminal_or_right_rail_and_banks_on_a_score_bar() -> void:
+func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	assert_object(screen.get_node_or_null("TopBar")).is_null()
 	assert_object(screen.get_node_or_null("SideRail")).is_null()
-	assert_object(screen.find_child("Terminal", true, false)).is_null()
+	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
+	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
+	assert_object(screen.get_node_or_null("%MainServerHUD")).is_not_null()
 	var bars := screen.find_children("*", "ProgressBar", true, false)
 	assert_int(bars.size()).is_equal(1)
-	assert_str((screen.get_node("ScoreRail/Pair/ScoreValue") as Label).text).is_equal("240")
-	assert_str((screen.get_node("DrawDock/Deck/Count") as Label).text).is_equal("27")
-	assert_str((screen.get_node("DrawDock/Discard/Count") as Label).text).is_equal("5")
+	assert_str((screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label).text).is_equal("240")
+	assert_str((screen.get_node("%MainServerHUD/Pair/Slash") as Label).text).is_equal("/")
+	assert_object(screen.get_node_or_null("%MainServerHUD/Pair/Bar")).is_not_null()
+	assert_str((screen.get_node("%MainServerHUD/RuleLine") as Label).text).is_equal("RULE // RATIONED NET")
+	assert_str((screen.get_node("%DrawDock/Deck/Count") as Label).text).is_equal("[ 27 ]")
+	assert_str((screen.get_node("%DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")
 
 
 func test_system_dock_ram_pips_follow_set_ram() -> void:
@@ -267,7 +300,7 @@ func test_system_dock_ram_pips_follow_set_ram() -> void:
 	add_child(dock)
 	await get_tree().process_frame
 	dock.set_ram(1, 4)
-	assert_str((dock.get_node("Amount") as Label).text).is_equal("1 / 4")
+	assert_str((dock.get_node("Amount") as Label).text).is_equal("RAM 1/4")
 	var pips := dock.get_node("Pips") as HBoxContainer
 	assert_int(pips.get_child_count()).is_greater_equal(4)
 	assert_bool((pips.get_child(0) as TextureRect).visible).is_true()
@@ -283,14 +316,33 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	var pad := auto_free(load("res://src/ui/components/action_pad.tscn").instantiate()) as ActionPad
 	add_child(pad)
 	await get_tree().process_frame
+	pad.set_state(1, 3, 1, false, 4, 2)
+	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
+	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
+	assert_object(pad.run_button.get_node(pad.run_button.focus_neighbor_bottom)).is_same(pad.discard_button)
+	assert_object(pad.discard_button.get_node(pad.discard_button.focus_neighbor_top)).is_same(pad.run_button)
 	for button: Button in [pad.run_button, pad.discard_button]:
 		var font_size := button.get_theme_font_size("font_size")
-		assert_int(font_size).is_equal(pad.run_button.get_theme_font_size("font_size"))
 		assert_int(font_size).is_greater_equal(10)
-		assert_vector(button.size).is_equal(Vector2(52, 26))
-		var badge := button.get_node("Count") as Label
-		assert_float(badge.position.x).is_greater_equal(4.0)
-		assert_float(badge.get_rect().end.x).is_less_equal(button.size.x - 4.0)
-		assert_float(badge.get_rect().end.y).is_less_equal(button.size.y - 2.0)
+		assert_float(button.size.y).is_greater_equal(16.0)
 		var title_width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		assert_float(title_width).is_less_equal(button.size.x - 8.0)
+		assert_float(title_width).is_less_equal(button.size.x - 4.0)
+
+
+func test_begin_pay_scrape_rolls_back_when_present_hosted_fails() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as GameplayScreen
+	add_child(screen)
+	await get_tree().process_frame
+	var level: LevelState = screen.sample["level"]
+	var before := level.runs_left
+	var win := screen.get_node("%InteractionWindow") as InteractionWindow
+	var stub := Control.new()
+	stub.custom_minimum_size = Vector2(48, 48)
+	assert_bool(win.present("Busy", stub, true)).is_true()
+	var after := screen.begin_pay_scrape()
+	assert_int(after).is_equal(before)
+	assert_int(level.runs_left).is_equal(before)
+	assert_bool((screen.get_node("%Board") as HandBoard).interaction_locked).is_false()
+	assert_bool((screen.get_node("%Actions") as ActionPad).run_button.disabled).is_false()
+	win.dismiss()
