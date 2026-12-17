@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The tooltip is reusable Godot content: payloads come from the catalogues, key terms use palette colors only,
-## and the tooltip follows hover and keyboard focus, stays inside the 480x270 canvas and never covers its source.
+## and the tooltip follows hover and keyboard focus, stays inside the 640x360 canvas and never covers its source.
 
 const SCREEN := "res://src/ui/screens/gameplay_screen.tscn"
 
@@ -183,11 +183,11 @@ func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var ring := source.get_node("FocusRing") as Control
 	assert_bool(ring.visible).is_true()
 	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
-	# Peek keeps both card corners and the gold ring inside the 480×270 frame.
+	# Peek keeps both card corners and the gold ring inside the 640×360 frame.
 	assert_float(ring.get_global_rect().position.y).is_greater_equal(0.0)
-	assert_float(ring.get_global_rect().end.y).is_less_equal(270.0)
+	assert_float(ring.get_global_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	assert_float(source.get_global_rect().position.y).is_greater_equal(0.0)
-	assert_float(source.get_global_rect().end.y).is_less_equal(270.0)
+	assert_float(source.get_global_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y))
 	assert_bool((source.get_parent() as CardView).peeking).is_true()
 	source.mouse_exited.emit()
 
@@ -229,7 +229,7 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
-	assert_int(sources.size()).is_equal(12)
+	assert_int(sources.size()).is_equal(13)
 	var counts := {"card": 0, "database": 0, "daemon": 0}
 	for s in sources:
 		var source := s as TipSource
@@ -244,7 +244,7 @@ func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 			counts["daemon"] += 1
 		assert_int(source.focus_mode).is_equal(Control.FOCUS_ALL)
 		assert_str(source.content()["name"]).is_not_empty()
-	assert_dict(counts).is_equal({"card": 8, "database": 2, "daemon": 2})
+	assert_dict(counts).is_equal({"card": 8, "database": 3, "daemon": 2})
 	assert_array(TipSource.Kind.keys()).is_equal(["AUTO", "DAEMON"])
 	assert_object(screen.find_child("MainServer", true, false)).is_null()
 	assert_object(screen.find_child("Deck", true, false).get_node_or_null("Tip")).is_null()

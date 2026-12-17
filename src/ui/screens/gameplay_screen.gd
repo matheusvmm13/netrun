@@ -24,6 +24,7 @@ signal job_ended(summary: Dictionary)
 @onready var _terminal: TerminalTarget = %TerminalTarget
 @onready var _archive: DatabaseNode = %NodeZone.get_node("Database1")
 @onready var _vault: DatabaseNode = %NodeZone.get_node("Database2")
+@onready var _cache: DatabaseNode = %NodeZone.get_node("Database3")
 @onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
 @onready var _window: InteractionWindow = %InteractionWindow
 @onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
@@ -61,7 +62,7 @@ func _open_sample() -> void:
 	_system.set_ram(2, 3)
 	_seed_piles_from_board()
 	_refresh_draw_dock()
-	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]]]:
+	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]], [_cache, sample["cache"]]]:
 		var node: DatabaseNode = pair[0]
 		var target: TargetNode = pair[1]
 		node.node_name = target.node_name
@@ -143,6 +144,7 @@ func _seed_piles_from_board() -> void:
 func _refresh_draw_dock() -> void:
 	var level: LevelState = sample["level"]
 	_draw.set_counts(level.draw_pile.size(), level.discard_pile.size())
+	_terminal.set_piles(level.draw_pile.size(), level.discard_pile.size())
 
 
 ## Moves spent cards into the discard pile, removes their views, draws `draw_count` cards (or up to hand size when
@@ -233,9 +235,22 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		_rebuild_preview()
 	var outcome := _preview.settlement(paid_rows)
 	var gain := outcome.main_gain if outcome != null else 0
+	var breach := outcome != null and outcome.breach
 	var combo := _preview.combo if _preview != null else ""
+	var selected_n := _board.selected_cards().size()
+	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No hand"
 	_hand_name.show_preview(combo, gain, level.target_score - level.score)
-	_terminal.set_hand_status(combo, _board.selected_cards().size())
+	_terminal.set_hand_status(combo, selected_n)
+	_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
+	_terminal.set_breach_forecast(gain, breach)
+	var t := target()
+	if t != null and not t.is_main:
+		var costs: Array[int] = []
+		for ice: IceInstance in t.ice:
+			costs.append(ice.scrape_cost)
+		_terminal.set_scrape_costs(costs)
+	else:
+		_terminal.set_scrape_costs([])
 	return outcome
 
 
@@ -258,10 +273,10 @@ func _refresh_target_ring() -> void:
 	var level: LevelState = sample["level"]
 	_main_hud.refresh_presence(level)
 	var db: DatabaseNode = null
-	if _ring_on(_archive, level.selected_target):
-		db = _archive
-	elif _ring_on(_vault, level.selected_target):
-		db = _vault
+	for node in _database_nodes():
+		if _ring_on(node, level.selected_target):
+			db = node
+			break
 	_target_ring.visible = db != null
 	if db != null:
 		_target_ring.position = db.position - Vector2(4, 4)
@@ -279,10 +294,14 @@ func _refresh_target_ring() -> void:
 
 func _refresh_main_links() -> void:
 	var points: Array[Vector2] = []
-	for node in [_archive, _vault]:
+	for node in _database_nodes():
 		if node.visible:
 			points.append(node.get_global_rect().get_center())
 	_main_hud.set_database_anchors(points)
+
+
+func _database_nodes() -> Array[DatabaseNode]:
+	return [_archive, _vault, _cache]
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
@@ -537,7 +556,7 @@ func _sync_hand_views() -> void:
 
 func _wire_databases() -> void:
 	var level: LevelState = sample["level"]
-	var nodes: Array[DatabaseNode] = [_archive, _vault]
+	var nodes := _database_nodes()
 	for node in nodes:
 		for conn in node.selected.get_connections():
 			node.selected.disconnect(conn["callable"])
@@ -558,7 +577,7 @@ func _wire_databases() -> void:
 
 func _refresh_databases() -> void:
 	var level: LevelState = sample["level"]
-	for node in [_archive, _vault]:
+	for node in _database_nodes():
 		if node.target_uid == 0:
 			node.visible = false
 			continue

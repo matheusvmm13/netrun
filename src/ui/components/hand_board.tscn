@@ -6,69 +6,69 @@
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_iblx8"]
 
 [node name="HandBoard" type="Control"]
-custom_minimum_size = Vector2(320, 136)
+custom_minimum_size = Vector2(370, 148)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 136.0
+offset_right = 370.0
+offset_bottom = 148.0
 mouse_filter = 2
 script = ExtResource("1_x8anu")
 
 [node name="Slots" type="Control" parent="."]
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 136.0
+offset_right = 370.0
+offset_bottom = 148.0
 mouse_filter = 2
 
 [node name="Slot1" type="TextureRect" parent="Slots"]
 layout_mode = 0
-offset_left = 52.0
+offset_left = 57.0
 offset_top = 4.0
-offset_right = 100.0
+offset_right = 105.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot2" type="TextureRect" parent="Slots"]
 layout_mode = 0
-offset_left = 94.0
+offset_left = 109.0
 offset_top = 4.0
-offset_right = 142.0
+offset_right = 157.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot3" type="TextureRect" parent="Slots"]
 layout_mode = 0
-offset_left = 136.0
+offset_left = 161.0
 offset_top = 4.0
-offset_right = 184.0
+offset_right = 209.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot4" type="TextureRect" parent="Slots"]
 layout_mode = 0
-offset_left = 178.0
+offset_left = 213.0
 offset_top = 4.0
-offset_right = 226.0
+offset_right = 261.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Slot5" type="TextureRect" parent="Slots"]
 layout_mode = 0
-offset_left = 220.0
+offset_left = 265.0
 offset_top = 4.0
-offset_right = 268.0
+offset_right = 313.0
 offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("2_iblx8")
 
 [node name="Cards" type="Control" parent="."]
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 136.0
+offset_right = 370.0
+offset_bottom = 148.0
 mouse_filter = 2
 
 [node name="Card1" parent="Cards" instance=ExtResource("2_y3scr")]

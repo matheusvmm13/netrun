@@ -4,6 +4,9 @@ extends RefCounted
 ## refer to the original ICE order, whereas PreviewBuilder takes ICE identifiers.
 
 var combo := "No hand"
+var points := 0
+var mult := 1.0
+var hand_score := 0
 var _options: Dictionary
 var _ice_uids: Array[int] = []
 
@@ -14,6 +17,9 @@ func _init(job: JobState, target: TargetNode, cards: Array) -> void:
 	_options = PreviewBuilder.build_for_cards(job, target, cards)
 	var computation: RunComputation = _options["computation"]
 	combo = Combos.combo_name(computation.combo)
+	points = computation.points
+	mult = computation.mult
+	hand_score = computation.hand_score
 	for ice in target.ice:
 		_ice_uids.append(ice.uid)
 

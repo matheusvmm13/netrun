@@ -37,6 +37,7 @@ var target_uid := 0
 @onready var _name: Label = $Strip/Name
 @onready var _defense: Label = $Defense
 @onready var _ice: Label = $Ice
+@onready var _ice_costs: Label = $IceCosts
 @onready var _aura: AnimatedSprite2D = $Aura
 @onready var _seal: TextureRect = $Seal
 
@@ -75,6 +76,14 @@ func _refresh() -> void:
 	var ice_n := scrape_costs.size()
 	_ice.text = "ICE×%d" % ice_n
 	_ice.visible = true
+	if ice_n == 0:
+		_ice_costs.text = ""
+	else:
+		var parts: PackedStringArray = []
+		for cost in scrape_costs:
+			parts.append(str(cost))
+		_ice_costs.text = " / ".join(parts)
+	_ice_costs.visible = true
 	_aura.visible = is_guarded()
 	_seal.visible = is_guarded()
 	if is_guarded() and not Engine.is_editor_hint():

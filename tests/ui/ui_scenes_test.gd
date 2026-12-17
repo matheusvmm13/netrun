@@ -56,18 +56,21 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	assert_float(screen.get_node("%Board").size.x).is_equal(float(CombatLayout.BOARD.size.x))
 	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
 	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
-	# Terminal target/defense sits above the hand-name plate with no overlap.
-	assert_float(screen.get_node("%TerminalTarget").get_rect().end.y).is_less_equal(screen.get_node("%HandName").position.y)
-	# TV-safe: critical docks stay inset from the 480×270 edges.
+	assert_object(screen.get_node_or_null("%HandName")).is_not_null()
+	# Terminal stays inside the reserved left column (Variant B).
+	assert_float(screen.get_node("%TerminalTarget").position.x).is_greater_equal(float(CombatLayout.MARGIN))
+	assert_float(screen.get_node("%TerminalTarget").get_rect().end.y).is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	# TV-safe: critical docks stay inset from the canvas edges.
 	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(float(CombatLayout.CANVAS.x - CombatLayout.MARGIN))
 	assert_float(screen.get_node("%SystemDock").get_global_rect().position.x).is_greater_equal(float(CombatLayout.MARGIN))
 	var board := screen.get_node("%Board") as Control
 	var actions := screen.get_node("%Actions") as Control
 	var buffer := screen.get_node("%ExecutionBuffer") as Control
 	assert_float(buffer.position.x).is_equal(float(CombatLayout.BUFFER.position.x))
-	# Hand sits above the horizontal action pad; buffer stays clear of it.
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(actions.position.y))
-	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(float(actions.position.y))
+	# Hand stays on-canvas; actions sit in the right column beside the board (Variant B).
+	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	assert_float(actions.position.x).is_greater_equal(board.position.x + board.size.x - 8.0)
 	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))
 
 
@@ -147,10 +150,10 @@ func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
 	assert_object(screen.get_node_or_null("Shelf")).is_null()
 	assert_object(screen.get_node_or_null("Face")).is_null()
 	var zone := screen.get_node("%NodeZone") as Control
-	for name in ["Database1", "Database2"]:
+	for name in ["Database1", "Database2", "Database3"]:
 		var db := zone.get_node(name) as DatabaseNode
 		assert_float(db.position.y).is_greater_equal(40.0)
-		assert_float(db.position.y).is_less(100.0)
+		assert_float(db.position.y).is_less(120.0)
 		assert_bool((db.get_node("Shadow") as TextureRect).visible).is_true()
 	var brackets := zone.get_node("TargetRing") as Control
 	assert_bool(brackets.visible).is_true()
@@ -234,7 +237,7 @@ func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_o
 	var open := screen.get_node("%NodeZone/Database2") as DatabaseNode
 	assert_array(guarded.scrape_costs).is_equal([40, 50])
 	assert_array(open.scrape_costs).is_empty()
-	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(3)
+	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(4)
 	assert_bool((screen.get_node("%NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
 
 

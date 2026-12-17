@@ -181,9 +181,9 @@ func target_position(card: CardView) -> Vector2:
 func hand_step(count: int) -> float:
 	if count <= 1:
 		return CARD_SIZE.x
-	var preferred := 34.0 if count >= 6 else 40.0
+	var preferred := float(CombatLayout.HAND_STEP_PREFERRED) if count >= 6 else 52.0
 	var fit := (size.x - CARD_SIZE.x) / float(count - 1)
-	return maxf(20.0, minf(preferred, fit))
+	return maxf(float(CombatLayout.CARD.x), minf(preferred, fit)) if count <= 7 else maxf(40.0, minf(preferred, fit))
 
 
 static func arc(index: int, count: int) -> int:

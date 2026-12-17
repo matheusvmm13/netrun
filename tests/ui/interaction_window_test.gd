@@ -7,7 +7,7 @@ const WINDOW := "res://src/ui/components/interaction_window.tscn"
 func test_mandatory_window_blocks_a_second_present() -> void:
 	var win := auto_free(load(WINDOW).instantiate()) as InteractionWindow
 	add_child(win)
-	win.size = Vector2(480, 270)
+	win.size = Vector2(CombatLayout.CANVAS)
 	await get_tree().process_frame
 	var a: Button = auto_free(Button.new())
 	a.text = "A"
@@ -26,7 +26,7 @@ func test_mandatory_window_blocks_a_second_present() -> void:
 func test_dismiss_restores_enabled_focus_not_disabled() -> void:
 	var win := auto_free(load(WINDOW).instantiate()) as InteractionWindow
 	add_child(win)
-	win.size = Vector2(480, 270)
+	win.size = Vector2(CombatLayout.CANVAS)
 	var outside: Button = auto_free(Button.new())
 	outside.text = "OUT"
 	add_child(outside)
