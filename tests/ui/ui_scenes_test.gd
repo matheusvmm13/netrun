@@ -51,20 +51,28 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	assert_object(screen.get_node_or_null("%ExecutionBuffer")).is_not_null()
 	assert_vector(screen.get_node("%MainServerHUD").position).is_equal(Vector2(0, 0))
 	assert_vector(screen.get_node("%SystemDock").position).is_equal(Vector2(8, 140))
-	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(380, 198))
-	assert_vector(screen.get_node("%DrawDock").position).is_equal(Vector2(12, 234))
-	assert_vector(screen.get_node("%HandName").position).is_equal(Vector2(16, 196))
+	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(384, 198))
+	assert_vector(screen.get_node("%DrawDock").position).is_equal(Vector2(12, 240))
+	assert_vector(screen.get_node("%HandName").position).is_equal(Vector2(12, 212))
 	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
 	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
+	# Terminal target/defense sits above the hand-name plate with no overlap.
+	assert_float(screen.get_node("%TerminalTarget").get_rect().end.y).is_less_equal(screen.get_node("%HandName").position.y)
 	# TV-safe: critical docks stay inset from the 480×270 edges.
 	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(476.0)
 	assert_float(screen.get_node("%SystemDock").position.x).is_greater_equal(8.0)
 	var board := screen.get_node("%Board") as Control
-	assert_vector(board.position).is_equal(Vector2(156, 136))
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must run past the bottom edge").is_greater(270.0)
-	var visible_strip := 270.0 - (board.position.y + HandBoard.HAND_REST_Y)
-	assert_float(visible_strip).is_between(26.0, 36.0)
-	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(270.0)
+	var actions := screen.get_node("%Actions") as Control
+	var buffer := screen.get_node("%ExecutionBuffer") as Control
+	assert_vector(board.position).is_equal(Vector2(156, 94))
+	assert_float(board.size.x).is_equal(220.0)
+	# Buffer hugs the five play slots; it must not spill under the terminal or Run/Discard.
+	assert_float(buffer.position.x).is_greater_equal(152.0)
+	assert_float(buffer.get_rect().end.x).is_less_equal(actions.position.x)
+	assert_float(board.get_rect().end.x).is_less_equal(actions.position.x)
+	# Whole hand stays on-canvas; selected row stays clear of the action pad.
+	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(270.0)
+	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(actions.position.y)
 	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(480, 270))
 
 
@@ -275,6 +283,7 @@ func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	assert_int(bars.size()).is_equal(1)
 	assert_str((screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label).text).is_equal("240")
 	assert_str((screen.get_node("%MainServerHUD/Pair/Slash") as Label).text).is_equal("//")
+	assert_object(screen.get_node_or_null("%MainServerHUD/Pair/Bar")).is_not_null()
 	assert_str((screen.get_node("%MainServerHUD/RuleLine") as Label).text).is_equal("RULE // RATIONED NET")
 	assert_str((screen.get_node("%DrawDock/Deck/Count") as Label).text).is_equal("[ 27 ]")
 	assert_str((screen.get_node("%DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")

@@ -29,7 +29,7 @@ theme_type_variation = &"BoxPanel"
 layout_mode = 0
 offset_left = 4.0
 offset_top = 2.0
-offset_right = 120.0
+offset_right = 112.0
 offset_bottom = 34.0
 focus_mode = 2
 mouse_filter = 0
@@ -63,7 +63,7 @@ texture_filter = 2
 layout_mode = 0
 offset_left = 24.0
 offset_top = 1.0
-offset_right = 116.0
+offset_right = 108.0
 offset_bottom = 20.0
 mouse_filter = 2
 theme_type_variation = &"LabelDisplay"
@@ -81,7 +81,7 @@ z_index = 2
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
-offset_right = 118.0
+offset_right = 110.0
 offset_bottom = 34.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
@@ -92,36 +92,25 @@ z_index = 2
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
-offset_right = 118.0
+offset_right = 110.0
 offset_bottom = 34.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingFocus"
 
-[node name="Bar" type="ProgressBar" parent="."]
-custom_minimum_size = Vector2(252, 16)
+[node name="Pair" type="Control" parent="."]
+z_index = 2
 layout_mode = 0
-offset_left = 124.0
-offset_top = 4.0
-offset_right = 376.0
-offset_bottom = 20.0
-mouse_filter = 2
-max_value = 520.0
-value = 240.0
-show_percentage = false
-
-[node name="Pair" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 124.0
+offset_left = 116.0
 offset_top = 2.0
-offset_right = 376.0
+offset_right = 412.0
 offset_bottom = 22.0
 mouse_filter = 2
-alignment = 1
-theme_override_constants/separation = 4
 
 [node name="ScoreValue" type="Label" parent="Pair"]
 texture_filter = 2
-layout_mode = 2
+layout_mode = 0
+offset_right = 44.0
+offset_bottom = 20.0
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
 theme_override_font_sizes/font_size = 14
@@ -131,27 +120,45 @@ vertical_alignment = 1
 
 [node name="Slash" type="Label" parent="Pair"]
 texture_filter = 2
-layout_mode = 2
+layout_mode = 0
+offset_left = 44.0
+offset_right = 56.0
+offset_bottom = 20.0
 theme_override_colors/font_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
 theme_override_font_sizes/font_size = 12
 text = "//"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Bar" type="ProgressBar" parent="Pair"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 3.0
+offset_right = 236.0
+offset_bottom = 17.0
+mouse_filter = 2
+max_value = 520.0
+value = 240.0
+show_percentage = false
+
 [node name="TargetValue" type="Label" parent="Pair"]
 texture_filter = 2
-layout_mode = 2
+layout_mode = 0
+offset_left = 244.0
+offset_right = 296.0
+offset_bottom = 20.0
 theme_type_variation = &"LabelDisplayGold"
 theme_override_colors/font_color = Color(0.7921569, 0.65882355, 0.34117648, 1)
 theme_override_font_sizes/font_size = 14
 text = "520"
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="StatusLine" type="Label" parent="."]
 layout_mode = 0
-offset_left = 124.0
-offset_top = 20.0
-offset_right = 320.0
+offset_left = 116.0
+offset_top = 22.0
+offset_right = 300.0
 offset_bottom = 34.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"
@@ -162,9 +169,9 @@ vertical_alignment = 1
 
 [node name="RuleLine" type="Label" parent="."]
 layout_mode = 0
-offset_left = 324.0
-offset_top = 20.0
-offset_right = 416.0
+offset_left = 304.0
+offset_top = 22.0
+offset_right = 412.0
 offset_bottom = 34.0
 mouse_filter = 2
 theme_type_variation = &"LabelCaption"

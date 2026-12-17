@@ -73,7 +73,7 @@ func test_the_board_previews_only_the_engine_hand_name() -> void:
 	assert_str(_screen_text(screen, "%MainServerHUD/Main/ServerName")).is_equal("NightMarket Core")
 	assert_str(_screen_text(screen, "%MainServerHUD/Pair/TargetValue")).is_equal(str(LEVEL_TARGET))
 	assert_str(_screen_text(screen, "%MainServerHUD/Pair/ScoreValue")).is_equal("240")
-	var bar := screen.get_node("%MainServerHUD/Bar") as ProgressBar
+	var bar := screen.get_node("%MainServerHUD/Pair/Bar") as ProgressBar
 	assert_float(bar.value).is_equal(240.0)
 	assert_float(bar.max_value).is_equal(float(LEVEL_TARGET))
 	for gone in ["Preview", "Server", "Math", "ScoreBar", "RuleChip", "DeckBack", "LevelName", "TargetCaption", "ScoreCaption"]:

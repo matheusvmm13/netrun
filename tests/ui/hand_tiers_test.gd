@@ -101,7 +101,7 @@ func test_run_counts_only_resolved_gain_once() -> void:
 	var screen := auto_free(SCREEN.instantiate()) as GameplayScreen
 	add_child(screen)
 	var score := screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label
-	var bar := screen.get_node("%MainServerHUD/Bar") as ProgressBar
+	var bar := screen.get_node("%MainServerHUD/Pair/Bar") as ProgressBar
 	var level: LevelState = screen.sample["level"]
 	var run := screen.get_node("%Actions/Run") as Button
 	assert_str(score.text).is_equal("240")

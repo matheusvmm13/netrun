@@ -114,33 +114,33 @@ theme_type_variation = &"BoxWell"
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
-offset_top = 172.0
+offset_top = 170.0
 offset_right = 148.0
-offset_bottom = 208.0
+offset_bottom = 204.0
 
 [node name="HandName" parent="HUD/LeftColumn" instance=ExtResource("13_hand")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 16.0
-offset_top = 196.0
-offset_right = 144.0
-offset_bottom = 236.0
+offset_left = 12.0
+offset_top = 212.0
+offset_right = 148.0
+offset_bottom = 240.0
 
 [node name="DrawDock" parent="HUD/LeftColumn" instance=ExtResource("15_draw")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
-offset_top = 234.0
+offset_top = 240.0
 offset_right = 148.0
 offset_bottom = 262.0
 
 [node name="ExecutionBuffer" type="Panel" parent="HUD"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 160.0
-offset_top = 118.0
-offset_right = 410.0
-offset_bottom = 190.0
+offset_left = 156.0
+offset_top = 94.0
+offset_right = 376.0
+offset_bottom = 170.0
 mouse_filter = 2
 theme_type_variation = &"BoxWell"
 
@@ -158,14 +158,16 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 156.0
-offset_top = 136.0
+offset_top = 94.0
+offset_right = 376.0
+offset_bottom = 266.0
 
 [node name="Actions" parent="HUD" instance=ExtResource("16_pad")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 380.0
+offset_left = 384.0
 offset_top = 198.0
-offset_right = 472.0
+offset_right = 476.0
 offset_bottom = 262.0
 
 [node name="OverlayLayer" type="Control" parent="."]

@@ -183,8 +183,11 @@ func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var ring := source.get_node("FocusRing") as Control
 	assert_bool(ring.visible).is_true()
 	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
+	# Peek keeps both card corners and the gold ring inside the 480×270 frame.
+	assert_float(ring.get_global_rect().position.y).is_greater_equal(0.0)
 	assert_float(ring.get_global_rect().end.y).is_less_equal(270.0)
-	assert_float(source.get_global_rect().end.y).is_greater_equal(270.0)
+	assert_float(source.get_global_rect().position.y).is_greater_equal(0.0)
+	assert_float(source.get_global_rect().end.y).is_less_equal(270.0)
 	assert_bool((source.get_parent() as CardView).peeking).is_true()
 	source.mouse_exited.emit()
 

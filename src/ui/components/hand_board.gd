@@ -176,8 +176,13 @@ func target_position(card: CardView) -> Vector2:
 	return pos
 
 
-static func hand_step(count: int) -> float:
-	return 34.0 if count >= 6 else 40.0
+## Step between hand cards; shrinks to keep the whole hand inside this board's width.
+func hand_step(count: int) -> float:
+	if count <= 1:
+		return CARD_SIZE.x
+	var preferred := 34.0 if count >= 6 else 40.0
+	var fit := (size.x - CARD_SIZE.x) / float(count - 1)
+	return minf(preferred, fit)
 
 
 static func arc(index: int, count: int) -> int:

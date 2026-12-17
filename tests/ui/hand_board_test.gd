@@ -127,11 +127,13 @@ func test_pointer_hover_reveals_a_hand_card_and_leaving_returns_it() -> void:
 	var board := screen.get_node("%Board") as HandBoard
 	var card := _card(screen, 1)
 	var rest := board.rest_position(card)
-	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_greater(270.0)
+	# Resting hand stays on-canvas; peek raises it for readability without leaving the board.
+	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_less_equal(270.0)
 	_tip(screen, 1).mouse_entered.emit()
 	assert_float(card.position.y).is_equal(rest.y - HandBoard.PEEK_RAISE)
 	assert_int(card.z_index).is_equal(HandBoard.Z_PEEK)
-	assert_float(card.position.y + board.position.y + HandBoard.CARD_SIZE.y).override_failure_message("a revealed card is fully readable").is_greater_equal(270.0 - 6.0)
+	assert_float(card.position.y + board.position.y).override_failure_message("a revealed card stays on screen").is_greater_equal(0.0)
+	assert_float(card.position.y + board.position.y + HandBoard.CARD_SIZE.y).is_less_equal(270.0)
 	_tip(screen, 1).mouse_exited.emit()
 	assert_vector(card.position).is_equal(rest)
 	assert_int(card.z_index).is_equal(HandBoard.Z_HAND)
