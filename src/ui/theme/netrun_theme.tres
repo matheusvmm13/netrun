@@ -427,6 +427,7 @@ PanelChipCrimson/base_type = &"PanelContainer"
 PanelChipCrimson/styles/panel = ExtResource("44_ron2y")
 PanelChipSage/base_type = &"PanelContainer"
 PanelChipSage/styles/panel = ExtResource("45_8px8x")
+PopupPanel/styles/panel = ExtResource("1_y1r24")
 PanelChipTeal/base_type = &"PanelContainer"
 PanelChipTeal/styles/panel = ExtResource("46_tyswi")
 PanelContainer/styles/panel = ExtResource("1_y1r24")

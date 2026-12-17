@@ -6,6 +6,12 @@ extends Control
 ## Combo stamp uses HandWeak/Solid/Strong/Critical tiers (Balatro-style strength) on navy without a plate.
 
 @export var tiers: HandTiers = preload("res://src/ui/theme/hand_tiers.tres")
+@export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
+
+enum Voice { RUNNER, CORP }
+
+## Newest last. Each entry: [text, Voice].
+var _log: Array = []
 
 @onready var _title: Label = $Title
 @onready var _status: Label = $Status
@@ -20,11 +26,49 @@ extends Control
 @onready var _scrape: Label = $Scrape
 @onready var _draw: Label = $Draw
 @onready var _discard: Label = $Discard
+@onready var _log_lines: Array[Label] = [$Log1, $Log2, $Log3]
 
 
 func _ready() -> void:
-	_title.text = ">_ netrun.sh"
+	_title.text = ">_ %s@netrun" % copy.runner_handle.to_lower()
 	clear_hand()
+	_render_log()
+
+
+## Net log: Runner lines in teal, Corp / ICE lines in amber; older lines dim.
+func push_log(line: String, voice: Voice) -> void:
+	_log.append([line, voice])
+	while _log.size() > _log_lines.size():
+		_log.pop_front()
+	if is_node_ready():
+		_render_log()
+
+
+func clear_log() -> void:
+	_log.clear()
+	if is_node_ready():
+		_render_log()
+
+
+func log_text() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for entry in _log:
+		out.append(String(entry[0]))
+	return out
+
+
+func _render_log() -> void:
+	for i in _log_lines.size():
+		var label := _log_lines[i]
+		if i >= _log.size():
+			label.text = ""
+			continue
+		var entry: Array = _log[i]
+		label.text = String(entry[0])
+		var ink := DemoPalette.TEAL if entry[1] == Voice.RUNNER else DemoPalette.AMBER
+		if i < _log.size() - 1:
+			ink = ink.lerp(DemoPalette.TEXT_DIM, 0.6)
+		label.add_theme_color_override(&"font_color", ink)
 
 
 ## Defense < 0 hides the defense row (Main Server has no defense).

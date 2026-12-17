@@ -103,7 +103,7 @@ func _refresh() -> void:
 		_defense.text = "OFFLINE"
 		_defense.visible = true
 		_defense.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-		_ice.text = "PROBE"
+		_ice.text = "UNMAPPED"
 		_ice.visible = true
 		_ice.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
 		_ice_costs.text = ""
@@ -120,9 +120,9 @@ func _refresh() -> void:
 	_defense.visible = true
 	_defense.add_theme_color_override("font_color", DemoPalette.AMBER)
 	var ice_n := scrape_costs.size()
-	_ice.text = "ICE×%d" % ice_n
+	_ice.text = "NO ICE" if ice_n == 0 else "ICE×%d" % ice_n
 	_ice.visible = true
-	_ice.add_theme_color_override("font_color", DemoPalette.TEAL)
+	_ice.add_theme_color_override("font_color", DemoPalette.TEXT_DIM if ice_n == 0 else DemoPalette.TEAL)
 	if ice_n == 0:
 		_ice_costs.text = ""
 	else:

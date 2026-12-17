@@ -41,7 +41,7 @@ offset_bottom = 28.0
 theme_type_variation = &"LabelMono"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
 theme_override_font_sizes/font_size = 12
-text = ">_ netrun.sh"
+text = ">_ kestrel@netrun"
 vertical_alignment = 1
 
 [node name="HandHead" type="Label" parent="."]
@@ -240,3 +240,43 @@ theme_override_font_sizes/font_size = 12
 text = "DISC 0"
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="LogHead" type="Label" parent="."]
+layout_mode = 0
+offset_top = 392.0
+offset_right = 232.0
+offset_bottom = 406.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+text = "NET LOG"
+vertical_alignment = 1
+
+[node name="Log1" type="Label" parent="."]
+layout_mode = 0
+offset_top = 412.0
+offset_right = 232.0
+offset_bottom = 430.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Log2" type="Label" parent="."]
+layout_mode = 0
+offset_top = 432.0
+offset_right = 232.0
+offset_bottom = 450.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Log3" type="Label" parent="."]
+layout_mode = 0
+offset_top = 452.0
+offset_right = 232.0
+offset_bottom = 470.0
+theme_type_variation = &"LabelCaption"
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+vertical_alignment = 1
+text_overrun_behavior = 3

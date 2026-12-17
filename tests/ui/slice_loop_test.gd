@@ -17,7 +17,9 @@ func test_the_slice_opens_on_the_hub() -> void:
 	assert_bool(flow.get_node("Game").visible).is_false()
 	assert_bool((flow.get_node("Game") as GameplayScreen).use_sample).is_false()
 	var new_job := flow.get_node("Hub/Center/Box/NewJob") as Button
-	assert_str(new_job.text).is_equal("NEW JOB")
+	assert_str(new_job.text).is_equal("JACK IN")
+	assert_str((flow.get_node("Hub/Center/Box/RunnerTag") as Label).text).is_equal("RUNNER // KESTREL")
+	assert_str((flow.get_node("Hub/Center/Box/NextTarget") as Label).text).contains("Corner Ledger")
 	new_job.pressed.emit()
 	assert_bool(flow.get_node("Game").visible).is_true()
 	assert_str(flow.engine.job.level.level_name).is_equal("Corner Ledger")
@@ -73,6 +75,9 @@ func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() 
 	await screen.resolve_run()
 	assert_int(level.live_databases().size()).is_equal(2)
 	assert_object(level.next_undiscovered()).is_null()
+	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
+	assert_str(log[log.size() - 1]).starts_with("PROBE // ")
+	assert_str(log[log.size() - 1]).ends_with(" mapped.")
 	offline = 0
 	online = 0
 	for node_name in ["Database1", "Database2"]:
@@ -98,8 +103,9 @@ func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void
 	assert_bool(level.cleared).is_true()
 	assert_bool(flow.get_node("Hub").visible).is_true()
 	assert_bool(flow.get_node("Game").visible).is_false()
+	assert_str(_result_head(flow)).is_equal("ACCESS GRANTED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
-	assert_str(status).contains("ACCESS GRANTED")
+	assert_str(status).starts_with("KESTREL:")
 	assert_str(status).contains("Corner Ledger")
 	assert_str(status).contains("+10 Creds")
 
@@ -114,8 +120,9 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 	await (flow.get_node("Game") as GameplayScreen).resolve_run()
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.LOST)
 	assert_bool(flow.get_node("Hub").visible).is_true()
+	assert_str(_result_head(flow)).is_equal("CONNECTION LOST")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
-	assert_str(status).contains("CONNECTION LOST")
+	assert_str(status).starts_with("CORNER LEDGER:")
 	assert_str(status).contains("%d / %d" % [level.score, level.target_score])
 
 
@@ -165,6 +172,12 @@ func test_breaching_the_open_database_offers_a_pick_that_joins_the_deck() -> voi
 	assert_int(offer.size()).is_equal(3)
 	assert_bool(flow.get_node("Reward").visible).is_true()
 	assert_bool(screen.get_node("%NodeZone/TargetRing").visible).is_false()
+	var breached := screen.last_breach_name
+	assert_str(breached).is_not_empty()
+	assert_str((flow.get_node("Reward/Sub") as Label).text).starts_with(breached + " //")
+	assert_str((screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label).text).is_equal(str(level.score))
+	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
+	assert_bool(log.has("KESTREL // %s breached." % breached)).is_true()
 	var board := screen.get_node("%Board") as HandBoard
 	board.set_selection([0])
 	var picked: CardInstance = offer[0]
@@ -205,8 +218,8 @@ func test_a_breach_that_clears_offers_a_pick_then_pays_the_level_reward() -> voi
 	assert_bool(flow.get_node("Hub").visible).is_true()
 	assert_bool(flow.get_node("Game").visible).is_false()
 	assert_bool(flow.get_node("Reward").visible).is_false()
+	assert_str(_result_head(flow)).is_equal("ACCESS GRANTED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
-	assert_str(status).contains("ACCESS GRANTED")
 	assert_str(status).contains("Corner Ledger")
 	assert_str(status).contains("+%d Creds" % expected)
 
@@ -258,6 +271,46 @@ func test_a_bad_reward_index_keeps_the_offer_open() -> void:
 	assert_bool(flow.get_node("Game").visible).is_true()
 	assert_int(flow.engine.job.deck.size()).is_equal(deck_size)
 	assert_int(flow.engine.job.pending_data["cards"].size()).is_equal(3)
+
+
+func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
+	var seed := -1
+	for s in range(1, 80):
+		var probe := JobEngine.create({"seed": s, "starter_deck": &"standard_issue", "unlock_all": false})
+		probe.start()
+		var next := probe.job.level.next_undiscovered()
+		if next != null and not next.ice.is_empty():
+			seed = s
+			break
+	assert_int(seed).override_failure_message("no seed whose Probe reveals a guarded Database").is_greater(0)
+	if seed < 0:
+		return
+	var flow := await _flow()
+	flow.start_job(seed)
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var board := screen.get_node("%Board") as HandBoard
+	var guarded := level.next_undiscovered()
+	board.set_selection([0])
+	await screen.resolve_run()
+	assert_bool(guarded.discovered).is_true()
+	for node_name in ["Database1", "Database2"]:
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
+		if node.target_uid == guarded.uid:
+			node.request_select()
+	assert_int(level.selected_target).is_equal(guarded.uid)
+	board.set_selection([0])
+	await screen.resolve_run()
+	var ice: IceInstance = guarded.ice[0]
+	var sub := String(IceCatalogue.def(ice.ice_id)["subs"][0]["id"])
+	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
+	assert_bool(log.has("ICE // %s fires %s." % [ice.ice_name, sub])).override_failure_message(str(log)).is_true()
+
+
+func _result_head(flow: RunFlow) -> String:
+	var head := flow.get_node("Hub/Center/Box/ResultHead") as Label
+	assert_bool(head.visible).is_true()
+	return head.text
 
 
 func _select(screen: GameplayScreen, cards: Array) -> void:

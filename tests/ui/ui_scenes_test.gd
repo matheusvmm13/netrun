@@ -226,7 +226,7 @@ func test_a_guarded_database_swaps_to_the_ice_icon_without_aura_or_seal() -> voi
 		assert_bool((db.get_node("Defense") as Label).visible).is_true()
 		assert_bool((db.get_node("Ice") as Label).visible).is_true()
 		assert_str((db.get_node("Defense") as Label).text).starts_with("DEF ")
-	assert_str((open.get_node("Ice") as Label).text).is_equal("ICE×0")
+	assert_str((open.get_node("Ice") as Label).text).is_equal("NO ICE")
 	assert_str((guarded.get_node("Ice") as Label).text).is_equal("ICE×2")
 	var open_art := (open.get_node("Art") as TextureRect).texture
 	var guarded_art := (guarded.get_node("Art") as TextureRect).texture
