@@ -329,6 +329,48 @@ func test_skipping_data_adds_nothing() -> void:
 	e.apply(Commands.pick_data(-1))
 	assert_int(e.job.deck.size()).is_equal(before)
 
+
+func test_probe_rejects_an_undiscovered_database() -> void:
+	var e: JobEngine = _engine()
+	e.job.level.databases.clear()
+	var known: TargetNode = _add_db(e, 1, [])
+	var hidden: TargetNode = _add_db(e, 1, [])
+	hidden.discovered = false
+	assert_object(e.job.level.target(hidden.uid)).is_null()
+	var ev: Array = e.apply(Commands.select_target(hidden.uid))
+	assert_str(String(ev[0].type)).is_equal("CommandRejected")
+	assert_object(e.job.level.target(known.uid)).is_not_null()
+
+
+func test_a_main_hit_probes_the_next_offline_database() -> void:
+	var e: JobEngine = _engine()
+	assert_int(e.job.level.databases.size()).is_equal(2)
+	assert_int(e.job.level.live_databases().size()).is_equal(1)
+	var hidden: TargetNode = e.job.level.next_undiscovered()
+	assert_object(hidden).is_not_null()
+	var cards: Array = _setup_hand(e, ["KS", "KH"])
+	var ev: Array = e.apply(Commands.run(TargetNode.MAIN_ID, _uids(cards)))
+	assert_bool(_types(ev).has("DatabaseDiscovered")).is_true()
+	assert_bool(hidden.discovered).is_true()
+	assert_int(_find(ev, &"DatabaseDiscovered").data["target"]).is_equal(hidden.uid)
+	assert_int(e.job.level.live_databases().size()).is_equal(2)
+
+
+func test_a_breach_probes_the_next_offline_database() -> void:
+	var e: JobEngine = _engine()
+	e.job.level.databases.clear()
+	var known: TargetNode = _add_db(e, 1, [])
+	var hidden: TargetNode = _add_db(e, 1, [])
+	hidden.discovered = false
+	e.job.level.target_score = 5000
+	var cards: Array = _setup_hand(e, ["KS", "KH", "KD", "3C"])
+	var ev: Array = e.apply(Commands.run(known.uid, _uids(cards.slice(0, 3))))
+	assert_bool(_types(ev).has("DatabaseBreached")).is_true()
+	assert_bool(_types(ev).has("DatabaseDiscovered")).is_true()
+	assert_bool(hidden.discovered).is_true()
+	assert_int(e.job.level.live_databases().size()).is_equal(1)
+
+
 func _breach_with(e: JobEngine, specs: Array) -> TargetNode:
 	e.job.level.databases.clear()
 	var db: TargetNode = _add_db(e, 1, [])

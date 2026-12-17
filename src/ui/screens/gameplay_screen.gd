@@ -296,7 +296,7 @@ func _refresh_target_ring() -> void:
 func _refresh_main_links() -> void:
 	var points: Array[Vector2] = []
 	for node in _database_nodes():
-		if node.visible:
+		if node.visible and not node.is_offline():
 			var rect := node.get_global_rect()
 			# Top-centre, above the icon — connectors must never cross DB art or labels.
 			points.append(Vector2(rect.get_center().x, rect.position.y - 8.0))
@@ -308,7 +308,7 @@ func _database_nodes() -> Array[DatabaseNode]:
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
-	return node.visible and node.target_uid != 0 and node.target_uid == uid
+	return node.visible and not node.is_offline() and node.target_uid != 0 and node.target_uid == uid
 
 
 ## The base mockup resolves pay-nothing. The post-commit prompt supplies the paid rows instead.
@@ -495,7 +495,12 @@ func _resolve_live_run() -> void:
 		events.append_array(paid)
 	_main_hud.count_to(level.score)
 	await _sync_hand_views()
-	_refresh_databases()
+	var discovered_uids: Array = []
+	for event in events:
+		var ev := event as GameEvent
+		if ev.type == &"DatabaseDiscovered":
+			discovered_uids.append(int(ev.data.get("target", 0)))
+	_refresh_databases(discovered_uids)
 	_ensure_live_target()
 	_busy = false
 	_refresh_chrome(false)
@@ -568,30 +573,48 @@ func _wire_databases() -> void:
 			node.selected.disconnect(conn["callable"])
 		node.visible = false
 		node.target_uid = 0
+		node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
 	for i in mini(level.databases.size(), nodes.size()):
 		var node := nodes[i]
 		var target: TargetNode = level.databases[i]
-		node.visible = not target.consumed
-		node.node_name = target.node_name
-		node.tier = target.tier
-		node.target = level.target_score
 		node.target_uid = target.uid
-		node.set_guards(target.ice)
 		node.selected.connect(_select_target.bind(target.uid))
+		_apply_database_view(node, target)
 	_refresh_target_ring()
 
 
-func _refresh_databases() -> void:
+func _refresh_databases(discovered_uids: Array = []) -> void:
 	var level: LevelState = sample["level"]
 	for node in _database_nodes():
 		if node.target_uid == 0:
 			node.visible = false
 			continue
-		var target := level.target(node.target_uid)
-		node.visible = target != null
-		if target != null:
-			node.set_guards(target.ice)
+		var target: TargetNode = null
+		for d in level.databases:
+			if d.uid == node.target_uid:
+				target = d
+				break
+		if target == null or target.consumed:
+			node.visible = false
+			continue
+		var was_offline := node.is_offline()
+		_apply_database_view(node, target)
+		if was_offline and target.discovered and discovered_uids.has(target.uid):
+			node.play_discovered()
 	_refresh_target_ring()
+
+
+func _apply_database_view(node: DatabaseNode, target: TargetNode) -> void:
+	node.visible = true
+	node.node_name = target.node_name
+	node.tier = target.tier
+	node.target = sample["level"].target_score
+	if not target.discovered:
+		node.set_guards([])
+		node.set_probe_state(DatabaseNode.ProbeState.OFFLINE)
+		return
+	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
+	node.set_guards(target.ice)
 
 
 func _ensure_live_target() -> void:

@@ -90,7 +90,10 @@ func _start_level(index: int, events: Array[GameEvent]) -> void:
 	CardPiles.start_level(job, level)
 	var dbs: Array = []
 	for d in level.databases:
-		dbs.append({"id": d.uid, "name": d.node_name, "tier": d.tier, "defense": d.defense, "ice": d.ice.size()})
+		dbs.append({
+			"id": d.uid, "name": d.node_name, "tier": d.tier, "defense": d.defense, "ice": d.ice.size(),
+			"discovered": d.discovered,
+		})
 	events.append(GameEvent.new(&"LevelStarted", {
 		"index": index, "name": level.level_name, "target": level.target_score, "boss": level.boss, "rule": String(level.rule),
 		"runs": level.runs_left, "discards": level.discards_left, "databases": dbs, "main_ice": level.main.ice.size()}))
@@ -256,6 +259,20 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 			job.pending_data = {"source": &"database", "cards": offer}
 		else:
 			events.append(GameEvent.new(&"BreachFailed", {"target": target.uid, "defense": st.defense, "net": st.net}))
+	# Probe: one new Database per run that banks Main score or breaches.
+	if st.main_gain > 0 or st.breach:
+		_discover_next(events)
+
+## Reveal the next offline Database (generation order). At most one call should run per settlement.
+func _discover_next(events: Array[GameEvent]) -> void:
+	var node: TargetNode = job.level.next_undiscovered()
+	if node == null:
+		return
+	node.discovered = true
+	events.append(GameEvent.new(&"DatabaseDiscovered", {
+		"target": node.uid, "name": node.node_name, "tier": node.tier, "defense": node.defense,
+	}))
+
 
 func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
@@ -493,6 +510,9 @@ func digest() -> int:
 		parts.append(",".join(PackedStringArray(lv.draw_pile.map(func(c: CardInstance) -> String: return str(c.uid)))))
 		parts.append(",".join(PackedStringArray(lv.salvage.map(func(c: CardInstance) -> String: return str(c.uid)))))
 		for t in [lv.main] + lv.databases:
-			parts.append("%d:%d:%s" % [t.uid, 1 if t.consumed else 0, ",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid))))])
+			parts.append("%d:%d:%d:%s" % [
+				t.uid, 1 if t.consumed else 0, 1 if t.discovered else 0,
+				",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid)))),
+			])
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()

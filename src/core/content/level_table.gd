@@ -7,19 +7,20 @@ const FINAL_LEVEL: int = 4
 # rule ids: "" none, "rationed_net", "hardened_perimeter", "aegis_adaptive"
 # db_tiers: fixed tier list, or {"pool": [tier weights]} drawn per Database.
 # main_ice: tiers to place on the Main Server; boss adds Black Ice.
+# start_discovered: how many Databases begin known (Probe). Remaining stay offline until a Main hit or breach.
 static var LEVELS: Array = [
 	{"name": "Corner Ledger", "target": 300, "boss": false, "rule": &"", "reward": 4, "runs": 4, "discards": 3,
-		"db_count": [1, 2], "db_tiers": [1, 1], "db_ice": [0, 1], "main_ice_tiers": [], "black_ice": false,
-		"ice_tier_weights": [1, 0, 0], "free_tier1_db": true},
+		"db_count": [2, 2], "db_tiers": [1, 1], "db_ice": [0, 1], "main_ice_tiers": [], "black_ice": false,
+		"ice_tier_weights": [1, 0, 0], "free_tier1_db": true, "start_discovered": 1},
 	{"name": "NightMarket Core", "target": 520, "boss": false, "rule": &"rationed_net", "reward": 5, "runs": 4, "discards": 2,
 		"db_count": [2, 2], "db_tiers": [1, 2], "db_ice": [1, 2], "main_ice_tiers": [1], "black_ice": false,
-		"ice_tier_weights": [1, 1, 0], "free_tier1_db": true},
+		"ice_tier_weights": [1, 1, 0], "free_tier1_db": true, "start_discovered": 1},
 	{"name": "Helix Biolabs Mainframe", "target": 950, "boss": false, "rule": &"hardened_perimeter", "reward": 6, "runs": 4, "discards": 3,
 		"db_count": [2, 3], "db_tiers": {"pool": [1, 1, 1]}, "db_ice": [2, 3], "main_ice_tiers": [2], "black_ice": false,
-		"ice_tier_weights": [3, 4, 3], "free_tier1_db": false},
+		"ice_tier_weights": [3, 4, 3], "free_tier1_db": false, "start_discovered": 1},
 	{"name": "AEGIS-9", "target": 1500, "boss": true, "rule": &"aegis_adaptive", "reward": 8, "runs": 4, "discards": 3,
 		"db_count": [2, 3], "db_tiers": {"pool": [0, 1, 1]}, "db_ice": [2, 3], "main_ice_tiers": [2], "black_ice": true,
-		"ice_tier_weights": [2, 4, 4], "free_tier1_db": false},
+		"ice_tier_weights": [2, 4, 4], "free_tier1_db": false, "start_discovered": 1},
 ]
 
 static var REWARD_PER_UNUSED_RUN: int = 2

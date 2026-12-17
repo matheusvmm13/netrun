@@ -34,16 +34,23 @@ func target(target_id: int) -> TargetNode:
 	if target_id == TargetNode.MAIN_ID:
 		return main
 	for d in databases:
-		if d.uid == target_id and not d.consumed:
+		if d.uid == target_id and not d.consumed and d.discovered:
 			return d
 	return null
 
 func live_databases() -> Array[TargetNode]:
 	var out: Array[TargetNode] = []
 	for d in databases:
-		if not d.consumed:
+		if not d.consumed and d.discovered:
 			out.append(d)
 	return out
+
+## Next offline Database in generation order, or null.
+func next_undiscovered() -> TargetNode:
+	for d in databases:
+		if not d.discovered and not d.consumed:
+			return d
+	return null
 
 func find_play_card(card_uid: int) -> CardInstance:
 	for c in hand:

@@ -204,4 +204,25 @@ static func _instantiate(job: JobState, ldef: Dictionary, index: int, plan: Arra
 			level.databases.append(node)
 		for spec: Dictionary in entry["ice"]:
 			node.ice.append(_make_ice(job, level, spec))
+	_apply_probe(level, ldef)
 	return level
+
+
+## Probe: start with start_discovered Databases known (prefer a free tier I); the rest stay offline.
+static func _apply_probe(level: LevelState, ldef: Dictionary) -> void:
+	var start_n: int = int(ldef.get("start_discovered", level.databases.size()))
+	for d in level.databases:
+		d.discovered = false
+	var remaining: int = clampi(start_n, 0, level.databases.size())
+	for d in level.databases:
+		if remaining <= 0:
+			break
+		if d.tier == 1 and d.ice.is_empty():
+			d.discovered = true
+			remaining -= 1
+	for d in level.databases:
+		if remaining <= 0:
+			break
+		if not d.discovered:
+			d.discovered = true
+			remaining -= 1
