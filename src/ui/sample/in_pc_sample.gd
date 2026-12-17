@@ -56,6 +56,41 @@ static func _database(uid: int, node_name: String, tier: int) -> TargetNode:
 	return t
 
 
+## Mid-run mock piles: the staged hand becomes level.hand; draw starts at 27 and discard at 5.
+static func seed_mid_run_piles(board: HandBoard, job: JobState, level: LevelState) -> void:
+	level.hand_size = LevelTable.HAND_SIZE
+	level.hand.clear()
+	level.draw_pile.clear()
+	level.discard_pile.clear()
+	var used: Dictionary = {}
+	var next_uid := 1
+	for card in board.cards():
+		var uid := board.uid_of(card)
+		next_uid = maxi(next_uid, uid + 1)
+		var inst: CardInstance = card.to_instance(uid)
+		level.hand.append(inst)
+		used[inst.entry_id] = true
+	for spec in ["2S", "3H", "4D", "5C", "6S"]:
+		var discarded := CardInstance.parse(spec, next_uid)
+		next_uid += 1
+		level.discard_pile.append(discarded)
+		used[discarded.entry_id] = true
+	for id in CardCatalogue.regular_ids():
+		if used.has(id):
+			continue
+		level.draw_pile.append(CardCatalogue.make_card(id, next_uid))
+		next_uid += 1
+		if level.draw_pile.size() >= 27:
+			break
+	var pile: Array = []
+	for c in level.draw_pile:
+		pile.append(c)
+	job.rng.shuffle(&"shuffle", pile)
+	level.draw_pile.clear()
+	for c in pile:
+		level.draw_pile.append(c)
+
+
 static func _ice(ice_id: StringName, uid: int) -> IceInstance:
 	var def: Dictionary = IceCatalogue.DEFS[ice_id]
 	var i := IceInstance.new()

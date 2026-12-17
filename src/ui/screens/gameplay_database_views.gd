@@ -1,0 +1,50 @@
+class_name GameplayDatabaseViews
+extends RefCounted
+## Keeps the three DatabaseNode views aligned with LevelState (presentation only).
+
+
+func wire(nodes: Array[DatabaseNode], level: LevelState, on_select: Callable) -> void:
+	for node in nodes:
+		for conn in node.selected.get_connections():
+			node.selected.disconnect(conn["callable"])
+		node.visible = false
+		node.target_uid = 0
+		node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
+	for i in mini(level.databases.size(), nodes.size()):
+		var node := nodes[i]
+		var target: TargetNode = level.databases[i]
+		node.target_uid = target.uid
+		node.selected.connect(on_select.bind(target.uid))
+		apply(node, target, level.target_score)
+
+
+func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Array = []) -> void:
+	for node in nodes:
+		if node.target_uid == 0:
+			node.visible = false
+			continue
+		var target: TargetNode = null
+		for d in level.databases:
+			if d.uid == node.target_uid:
+				target = d
+				break
+		if target == null or target.consumed:
+			node.visible = false
+			continue
+		var was_offline := node.is_offline()
+		apply(node, target, level.target_score)
+		if was_offline and target.discovered and discovered_uids.has(target.uid):
+			node.play_discovered()
+
+
+static func apply(node: DatabaseNode, target: TargetNode, target_score: int) -> void:
+	node.visible = true
+	node.node_name = target.node_name
+	node.tier = target.tier
+	node.target = target_score
+	if not target.discovered:
+		node.set_guards([])
+		node.set_probe_state(DatabaseNode.ProbeState.OFFLINE)
+		return
+	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
+	node.set_guards(target.ice)

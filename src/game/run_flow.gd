@@ -49,7 +49,7 @@ func _on_data_offered() -> void:
 
 func _on_picked(index: int) -> void:
 	var events := engine.apply(Commands.pick_data(index))
-	if _command_rejected(events):
+	if GameEvents.is_rejected(events):
 		var cards: Array = []
 		if not engine.job.pending_data.is_empty():
 			cards = engine.job.pending_data["cards"]
@@ -57,8 +57,8 @@ func _on_picked(index: int) -> void:
 		_reward.visible = true
 		return
 	_reward.visible = false
-	if _has_ended(events):
-		_finish(_summary_from(events))
+	if GameEvents.level_ended(events):
+		_finish(GameEvents.level_summary(events, engine.job.level))
 		return
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.resume_after_data()
@@ -81,31 +81,3 @@ func _show_hub() -> void:
 	AudioManager.music(&"hub")
 
 
-func _command_rejected(events: Array) -> bool:
-	return not events.is_empty() and (events[0] as GameEvent).type == &"CommandRejected"
-
-
-func _has_ended(events: Array) -> bool:
-	for event in events:
-		var kind: StringName = (event as GameEvent).type
-		if kind == &"LevelCleared" or kind == &"JobLost":
-			return true
-	return false
-
-
-func _summary_from(events: Array) -> Dictionary:
-	var level := engine.job.level
-	var cleared := false
-	var reward := 0
-	for event in events:
-		var ev := event as GameEvent
-		if ev.type == &"LevelCleared":
-			cleared = true
-			reward = int(ev.data.get("reward", 0))
-	return {
-		"cleared": cleared,
-		"reward": reward,
-		"score": level.score,
-		"target": level.target_score,
-		"name": level.level_name,
-	}

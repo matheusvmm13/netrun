@@ -88,10 +88,10 @@ func play_discovered() -> void:
 	scale = Vector2.ONE
 	modulate = DemoPalette.MOD_ID
 	_scan.visible = false
+	AudioManager.sfx(&"probe_reveal")
 	_discover_tween = Juice.tween(self)
 	if _discover_tween == null:
 		return
-	AudioManager.sfx(&"probe_reveal")
 	pivot_offset = Vector2(size.x / 2.0, 0.0)
 	scale = Vector2(1.0, 0.15)
 	modulate = DemoPalette.GREEN

@@ -339,7 +339,13 @@ func _on_peek_changed(card: CardView, peeking: bool) -> void:
 func _reject(card: CardView) -> void:
 	selection_rejected.emit(card)
 	var home := rest_position(card)
-	var tween := create_tween()
+	if not Juice.on():
+		card.position = home
+		return
+	var tween := Juice.tween(card)
+	if tween == null:
+		card.position = home
+		return
 	for dx in [3.0, -3.0, 2.0, -2.0, 0.0]:
 		tween.tween_property(card, "position:x", home.x + dx, 0.03)
 

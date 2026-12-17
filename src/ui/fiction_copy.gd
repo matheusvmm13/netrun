@@ -45,13 +45,13 @@ func runner_says(line: String) -> String:
 	return "%s // %s" % [runner_handle, line]
 
 
-static func corp_says(line: String) -> String:
+func corp_says(line: String) -> String:
 	return "CORP // " + line
 
 
-static func ice_says(line: String) -> String:
+func ice_says(line: String) -> String:
 	return "ICE // " + line
 
 
-static func probe_says(line: String) -> String:
+func probe_says(line: String) -> String:
 	return "PROBE // " + line
