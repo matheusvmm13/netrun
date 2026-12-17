@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://c362n5f4cccog"]
+
+[ext_resource type="Script" uid="uid://cusv3v2jddfmb" path="res://src/game/audio/sound_bank.gd" id="1_q1foy"]
+[ext_resource type="AudioStream" uid="uid://dlg57o3p03bht" path="res://assets/audio/sfx/ui_press.wav" id="s0_ui_press"]
+[ext_resource type="AudioStream" uid="uid://d1mwvqo60pogu" path="res://assets/audio/sfx/card_hover.wav" id="s1_card_hover"]
+[ext_resource type="AudioStream" uid="uid://bspcalbtv520i" path="res://assets/audio/sfx/card_select.wav" id="s2_card_select"]
+[ext_resource type="AudioStream" uid="uid://d37g04naa34qn" path="res://assets/audio/sfx/card_deal.wav" id="s3_card_deal"]
+[ext_resource type="AudioStream" uid="uid://6l2cln3ys0tu" path="res://assets/audio/sfx/card_play.wav" id="s4_card_play"]
+[ext_resource type="AudioStream" uid="uid://b1ik318xthned" path="res://assets/audio/sfx/run.wav" id="s5_run"]
+[ext_resource type="AudioStream" uid="uid://bbem70m6qotq8" path="res://assets/audio/sfx/discard.wav" id="s6_discard"]
+[ext_resource type="AudioStream" uid="uid://bl8o5sgyuobja" path="res://assets/audio/sfx/score_tick.wav" id="s7_score_tick"]
+[ext_resource type="AudioStream" uid="uid://b1ey2erj1r4j3" path="res://assets/audio/sfx/score_pop.wav" id="s8_score_pop"]
+[ext_resource type="AudioStream" uid="uid://dkbe1mqx6u15k" path="res://assets/audio/sfx/breach_hit.wav" id="s9_breach_hit"]
+[ext_resource type="AudioStream" uid="uid://bklpt81u3hcoe" path="res://assets/audio/sfx/ice_fire.wav" id="s10_ice_fire"]
+[ext_resource type="AudioStream" uid="uid://bhmmcdewpeh0m" path="res://assets/audio/sfx/probe_reveal.wav" id="s11_probe_reveal"]
+[ext_resource type="AudioStream" uid="uid://dlu00mn1b3jwc" path="res://assets/audio/sfx/access_granted.wav" id="s12_access_granted"]
+[ext_resource type="AudioStream" uid="uid://xwe5kmxtjepn" path="res://assets/audio/sfx/connection_lost.wav" id="s13_connection_lost"]
+[ext_resource type="AudioStream" uid="uid://buumu1wcml8se" path="res://assets/audio/music/hub_loop.ogg" id="m_hub"]
+[ext_resource type="AudioStream" uid="uid://dbl8an5wy6uhj" path="res://assets/audio/music/combat_loop.ogg" id="m_combat"]
+
+[resource]
+script = ExtResource("1_q1foy")
+sfx = Dictionary[StringName, AudioStream]({
+&"ui_press": ExtResource("s0_ui_press"),
+&"card_hover": ExtResource("s1_card_hover"),
+&"card_select": ExtResource("s2_card_select"),
+&"card_deal": ExtResource("s3_card_deal"),
+&"card_play": ExtResource("s4_card_play"),
+&"run": ExtResource("s5_run"),
+&"discard": ExtResource("s6_discard"),
+&"score_tick": ExtResource("s7_score_tick"),
+&"score_pop": ExtResource("s8_score_pop"),
+&"breach_hit": ExtResource("s9_breach_hit"),
+&"ice_fire": ExtResource("s10_ice_fire"),
+&"probe_reveal": ExtResource("s11_probe_reveal"),
+&"access_granted": ExtResource("s12_access_granted"),
+&"connection_lost": ExtResource("s13_connection_lost")
+})
+music = Dictionary[StringName, AudioStream]({
+&"hub": ExtResource("m_hub"),
+&"combat": ExtResource("m_combat")
+})
+sfx_db = Dictionary[StringName, float]({
+&"card_hover": -4.0,
+&"score_tick": -6.0
+})

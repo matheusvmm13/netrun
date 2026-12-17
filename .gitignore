@@ -8,3 +8,4 @@ art/concepts/raw/
 art/concepts/snapped/
 __pycache__/
 *.pyc
+tools/audio/.cache/

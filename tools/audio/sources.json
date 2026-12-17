@@ -1,0 +1,37 @@
+{
+  "sfx": [
+    {"name": "ui_press", "soundza_id": "cmvcmc87hgzf3uucy2sw01dvc", "title": "UI Click", "slug": "ui-click",
+     "filter": "asetrate=44100*0.84,aresample=44100,highpass=f=180,lowpass=f=7000,volume=-5dB"},
+    {"name": "card_hover", "soundza_id": "cmvcmc87hgzf3uucy2sw01dvc", "title": "UI Click", "slug": "ui-click",
+     "filter": "asetrate=44100*1.5,aresample=44100,highpass=f=900,lowpass=f=9000,volume=-14dB"},
+    {"name": "card_select", "soundza_id": "cmvcmc87hgzf3uucy2sw01dvc", "title": "UI Click", "slug": "ui-click",
+     "filter": "asetrate=44100*1.19,aresample=44100,highpass=f=300,acrusher=bits=10:mode=log:aa=1,volume=-7dB"},
+    {"name": "card_deal", "soundza_id": "cmujgwiaemieyyycjr33k5tab", "title": "Swipe UI Transition", "slug": "swipe-ui-transition",
+     "filter": "atrim=0:0.16,asetrate=48000*1.33,aresample=44100,highpass=f=700,afade=t=out:st=0.06:d=0.06,volume=-12dB"},
+    {"name": "card_play", "soundza_id": "cmujf9hu5kt4uctc82ipzfo2x", "title": "Quick Air Whoosh", "slug": "quick-air-whoosh",
+     "filter": "atrim=0:0.3,aresample=44100,highpass=f=500,lowpass=f=8000,afade=t=out:st=0.18:d=0.12,volume=-8dB"},
+    {"name": "run", "soundza_id": "cmv5n0uyt017t06l40vm4kdqv", "title": "Small Laser 3", "slug": "small-laser-3",
+     "filter": "asetrate=44100*0.89,aresample=44100,highpass=f=220,acrusher=bits=9:mode=log:aa=1,lowpass=f=7500,volume=-5dB"},
+    {"name": "discard", "soundza_id": "cmujgwiaemieyyycjr33k5tab", "title": "Swipe UI Transition", "slug": "swipe-ui-transition",
+     "filter": "atrim=0:0.32,areverse,asetrate=48000*0.84,aresample=44100,highpass=f=300,afade=t=in:d=0.03,afade=t=out:st=0.24:d=0.12,volume=-9dB"},
+    {"name": "score_tick", "soundza_id": "cmvcmc87hgzf3uucy2sw01dvc", "title": "UI Click", "slug": "ui-click",
+     "filter": "asetrate=44100*2.0,aresample=44100,highpass=f=1500,volume=-18dB"},
+    {"name": "score_pop", "soundza_id": "cmujgiu330pk9elyt85dggi9i", "title": "Pop-Up Notification Chime", "slug": "pop-up-notification-chime",
+     "filter": "aresample=44100,highpass=f=300,acrusher=bits=11:mode=log:aa=1,volume=-7dB"},
+    {"name": "breach_hit", "soundza_id": "cmvcm7a6809ezelyj5xjojlco", "title": "Punch Impact", "slug": "punch-impact",
+     "filter": "aresample=44100,acrusher=bits=8:mode=log:aa=1,lowpass=f=6000,volume=-6dB"},
+    {"name": "ice_fire", "soundza_id": "cmujgpldqzlhc2mvxt816d8ny", "title": "Error Beep", "slug": "error-beep",
+     "filter": "aresample=44100,acrusher=bits=7:mode=log:aa=1,lowpass=f=5000,afade=t=out:st=0.3:d=0.12,volume=-7dB"},
+    {"name": "probe_reveal", "soundza_id": "cmvjojndbtrytenjwifst69oo", "title": "Power-Up Apply Chime", "slug": "power-up-apply-chime",
+     "filter": "atrim=0:0.6,aresample=44100,highpass=f=400,afade=t=out:st=0.4:d=0.2,volume=-9dB"},
+    {"name": "access_granted", "soundza_id": "cmukcoyaw6cw3tgbqo1uoedvs", "title": "Level Complete Victory Stinger", "slug": "level-complete-victory-stinger",
+     "filter": "atrim=0:2.4,aresample=44100,lowpass=f=7000,afade=t=out:st=1.8:d=0.6,volume=-8dB"},
+    {"name": "connection_lost", "soundza_id": "cmukcq5xz7yxa5bcws4c454e8", "title": "8-Bit Game Over Jingle", "slug": "8-bit-game-over-jingle",
+     "filter": "aresample=44100,lowpass=f=4500,volume=-7dB"}
+  ],
+  "music": [
+    {"name": "hub_loop", "soundza_id": "cmtl4ineo89bx3g5mpe112h4b", "title": "Ambient Arp Pad", "slug": "ambient-arp-pad", "creator": "LABADI",
+     "filter": "aresample=44100,lowpass=f=9000,volume=8dB"},
+    {"name": "combat_loop", "synth": "combat_loop"}
+  ]
+}

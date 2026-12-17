@@ -1,0 +1,10 @@
+The Soundza sounds in this folder (see CREDITS.md) are NOT covered by this repository's own terms.
+
+They are used under the Soundza Standard License: https://soundza.com/license
+(Orange Lake, LLC, doing business as soundza). In short, as stated on that page:
+- Royalty-free use in commercial and non-commercial New Works (games included); no attribution required.
+- You may not resell or distribute a sound on its own, unmodified, or claim it as your own.
+- You may not use the sounds to train, fine-tune or develop any AI or machine-learning system.
+Others may use these sounds only as part of NETRUN. The license page is the authoritative text.
+
+music/combat_loop.ogg is a NETRUN original (synthesized in tools/audio/build_audio.py) and is not a Soundza sound.
