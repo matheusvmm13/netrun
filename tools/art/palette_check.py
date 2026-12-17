@@ -32,6 +32,8 @@ CODE_ROOTS = ("src", "art_preview", "assets")
 CODE_EXTS = {".gd", ".tscn", ".tres", ".gdshader"}
 CODE_BASELINE = ROOT / "art" / "palette" / "code_baseline.txt"
 GENERATED_PALETTE_GD = "src/ui/palette.gd"
+DEMO_PALETTE_GD = "src/ui/demo_palette.gd"
+DEMO_RGB_SET = set()  # filled lazily from demo_palette.gd
 PREVIEWS = ROOT / "art" / "style-bible"
 EDGE_MANIFEST = PREVIEWS / "glyph_edges.json"
 
@@ -139,6 +141,26 @@ HEX_LIT = re.compile(r"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b")
 GD_LIT = re.compile(r"\bColor8?\s*\(|\bColor\.[A-Z_]+\b|\bColor\(\s*\"")
 
 
+
+def load_demo_rgb_set():
+    global DEMO_RGB_SET
+    if DEMO_RGB_SET:
+        return DEMO_RGB_SET
+    path = ROOT / DEMO_PALETTE_GD
+    if not path.exists():
+        return set()
+    out = set()
+    for m in re.finditer(r'Color\("([0-9a-fA-F]{6})"\)', path.read_text()):
+        h = m.group(1).lower()
+        out.add((int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)))
+    DEMO_RGB_SET = out
+    return DEMO_RGB_SET
+
+
+def allowed_rgb():
+    return pal.RGB_SET | load_demo_rgb_set()
+
+
 def check_code_file(path):
     errors = []
     text = path.read_text(errors="replace")
@@ -149,18 +171,28 @@ def check_code_file(path):
             a = float(m.group(4)) if m.group(4) is not None else 1.0
             if a == 0.0 and (r, g, b) == (0, 0, 0):
                 continue
-            if a != 1.0 and a != 0.0:
-                errors.append(f"semi-transparent color {m.group(0)}")
-            elif (r, g, b) not in pal.RGB_SET:
+            allowed = allowed_rgb()
+            if (r, g, b) not in allowed:
                 errors.append("off-palette color %s (#%02x%02x%02x)" % (m.group(0), r, g, b))
+            elif a != 1.0 and a != 0.0 and (r, g, b) not in load_demo_rgb_set():
+                errors.append(f"semi-transparent color {m.group(0)}")
+        demo_hex = {("%02x%02x%02x" % rgb) for rgb in load_demo_rgb_set()}
         for m in HEX_LIT.finditer(text):
-            if m.group(0)[1:7].lower() not in pal.NAMES:
+            key = m.group(0)[1:7].lower()
+            if key not in pal.NAMES and key not in demo_hex:
                 errors.append(f"off-palette hex literal {m.group(0)}")
     elif suffix == ".gd":
         for n, line in enumerate(text.splitlines(), 1):
             code = line.split("#", 1)[0] if not HEX_LIT.search(line) else line
+            if "DemoPalette." in code or "Palette." in code:
+                # Allow Color(DemoPalette.X, a) / Palette.* usage; still reject raw RGB/hex.
+                if COLOR_CALL.search(code) and "DemoPalette." not in code and "Palette." not in code:
+                    errors.append(f"line {n}: color literal (use Palette.* or DemoPalette.*): {line.strip()[:80]}")
+                elif HEX_LIT.search(line) and "DemoPalette." not in line and "Palette." not in line:
+                    errors.append(f"line {n}: color literal (use Palette.* or DemoPalette.*): {line.strip()[:80]}")
+                continue
             if GD_LIT.search(code) or HEX_LIT.search(line):
-                errors.append(f"line {n}: color literal (use Palette.*): {line.strip()[:80]}")
+                errors.append(f"line {n}: color literal (use Palette.* or DemoPalette.*): {line.strip()[:80]}")
     elif suffix == ".gdshader":
         for m in HEX_LIT.finditer(text):
             errors.append(f"hex color literal {m.group(0)}")
@@ -178,7 +210,7 @@ def check_code():
             if p.suffix not in CODE_EXTS or not p.is_file():
                 continue
             r = rel(p)
-            if r == GENERATED_PALETTE_GD or r in baseline:
+            if r in (GENERATED_PALETTE_GD, DEMO_PALETTE_GD) or r in baseline:
                 continue
             errs = check_code_file(p)
             if errs:

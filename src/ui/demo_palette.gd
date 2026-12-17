@@ -7,6 +7,7 @@ const NAVY_0 := Color("151921") ## Room / deepest surface
 const NAVY_1 := Color("1c2230") ## Panels / terminal well
 const NAVY_2 := Color("252b3a") ## Raised chrome / chips
 const CREAM := Color("e8e0d0") ## Card face
+const CREAM_EDGE := Color("b2a68c") ## Card face border
 const INK := Color("1a1c22") ## Text on cream
 const TEXT := Color("d8dee8") ## Primary light text
 const TEXT_DIM := Color("8a93a8") ## Captions / secondary
@@ -18,5 +19,5 @@ const GOLD := Color("caa857") ## Database selection ring
 const BORDER := Color("3a4254") ## Thin 1 px borders on navy
 
 const ALL: Array[Color] = [
-	NAVY_0, NAVY_1, NAVY_2, CREAM, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
+	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

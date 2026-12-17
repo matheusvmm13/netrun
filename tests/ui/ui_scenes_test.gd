@@ -203,7 +203,7 @@ func test_theme_uses_only_palette_colors_and_native_type() -> void:
 	assert_str(ProjectSettings.get_setting("display/window/stretch/scale_mode")).is_equal("fractional")
 	assert_int(theme.default_font_size).is_equal(14)
 	assert_int(Palette.ALL.size()).is_equal(17)
-	assert_int(DemoPalette.ALL.size()).is_equal(13)
+	assert_int(DemoPalette.ALL.size()).is_equal(14)
 
 
 func test_a_guarded_database_swaps_to_the_ice_icon_without_aura_or_seal() -> void:
