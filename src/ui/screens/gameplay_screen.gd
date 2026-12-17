@@ -7,6 +7,13 @@ extends Control
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
+## The NightMarket sample. The slice sets this false and calls bind_live with a JobEngine.
+@export var use_sample := true
+
+var _live: JobEngine
+
+signal data_offered
+signal job_ended(summary: Dictionary)
 
 @onready var _board: HandBoard = $Board
 @onready var _rail: ScoreRail = $ScoreRail
@@ -32,6 +39,16 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
+	_rail.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
+	_pad.run_pressed.connect(resolve_run)
+	_pad.discard_pressed.connect(resolve_discard)
+	_board.selection_changed.connect(_on_selection_changed)
+	_board.layout_changed.connect(_link_focus)
+	if use_sample:
+		_open_sample()
+
+
+func _open_sample() -> void:
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
@@ -49,14 +66,36 @@ func _ready() -> void:
 		node.target_uid = target.uid
 		node.set_guards(target.ice)
 		node.selected.connect(_select_target.bind(target.uid))
-	_rail.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
-	_pad.run_pressed.connect(resolve_run)
-	_pad.discard_pressed.connect(resolve_discard)
-	_board.selection_changed.connect(_on_selection_changed)
-	_board.layout_changed.connect(_link_focus)
 	_board.set_selection(initial_selection)
 	# Databases are laid out in the scene; ring placement needs no deferred layout wait.
 	_refresh_target_ring()
+
+
+## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
+func bind_live(engine: JobEngine) -> void:
+	_live = engine
+	var job := engine.job
+	var level := job.level
+	sample = {"job": job, "level": level}
+	_board.clear_cards()
+	_board.add_cards(level.hand)
+	_wire_databases()
+	_rail.set_level(level.main.node_name, level.target_score, level.score)
+	_refresh_chrome()
+	_rebuild_preview()
+	preview_scrape()
+	_link_focus()
+
+
+## After a data pick, the hand is unchanged; piles, Creds and the target ring may have moved.
+func resume_after_data() -> void:
+	_busy = false
+	_ensure_live_target()
+	_refresh_databases()
+	_refresh_chrome()
+	_rebuild_preview()
+	preview_scrape()
+	_link_focus()
 
 
 ## Mid-run mock piles: the staged hand becomes level.hand; draw starts at 27 and discard at 5.
@@ -138,13 +177,27 @@ func target() -> TargetNode:
 
 func selected_instances() -> Array:
 	var out: Array = []
+	var level: LevelState = sample["level"]
 	for card in _board.selected_cards():
-		out.append(card.to_instance(_board.uid_of(card)))
+		var uid := _board.uid_of(card)
+		if _live != null:
+			var live := level.find_play_card(uid)
+			if live != null:
+				out.append(live)
+				continue
+		out.append(card.to_instance(uid))
 	return out
 
 
 func _rebuild_preview() -> void:
-	_preview = HandPreview.new(sample["job"], target(), selected_instances())
+	var node := target()
+	var cards: Array = []
+	if node != null:
+		cards = selected_instances()
+	else:
+		# A consumed Database leaves no target. Previewing that with a hand crashes the resolver.
+		node = (sample["level"] as LevelState).main
+	_preview = HandPreview.new(sample["job"], node, cards)
 
 
 func _on_selection_changed(uids: Array[int]) -> void:
@@ -174,7 +227,11 @@ func _select_target(uid: int) -> void:
 	if _pay_scrape_open:
 		return
 	var level: LevelState = sample["level"]
-	level.selected_target = uid
+	if _live != null:
+		if _command_rejected(_live.apply(Commands.select_target(uid))):
+			return
+	else:
+		level.selected_target = uid
 	_refresh_target_ring()
 	_rebuild_preview()
 	preview_scrape()
@@ -185,9 +242,9 @@ func _refresh_target_ring() -> void:
 	var level: LevelState = sample["level"]
 	_rail.set_main_targeted(level.selected_target == TargetNode.MAIN_ID)
 	var db: DatabaseNode = null
-	if level.selected_target == _archive.target_uid:
+	if _ring_on(_archive, level.selected_target):
 		db = _archive
-	elif level.selected_target == _vault.target_uid:
+	elif _ring_on(_vault, level.selected_target):
 		db = _vault
 	_target_ring.visible = db != null
 	if db != null:
@@ -195,8 +252,15 @@ func _refresh_target_ring() -> void:
 		_target_ring.size = db.size + Vector2(8, 8)
 
 
+func _ring_on(node: DatabaseNode, uid: int) -> bool:
+	return node.visible and node.target_uid != 0 and node.target_uid == uid
+
+
 ## The base mockup resolves pay-nothing. The post-commit prompt supplies the paid rows instead.
 func resolve_run(paid_rows: Array[int] = []) -> void:
+	if _live != null:
+		await _resolve_live_run()
+		return
 	var level: LevelState = sample["level"]
 	if _busy or (level.runs_left == 0 and not _pay_scrape_open):
 		return
@@ -225,6 +289,9 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 
 
 func resolve_discard() -> void:
+	if _live != null:
+		await _resolve_live_discard()
+		return
 	var level: LevelState = sample["level"]
 	if _busy or _pay_scrape_open or level.discards_left == 0:
 		return
@@ -286,8 +353,13 @@ func _link_focus() -> void:
 			chain.append(button)
 	chain.append(_rail.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
-		if not _board.is_ancestor_of(tip):
-			chain.append(tip)
+		if _board.is_ancestor_of(tip):
+			continue
+		if _live != null:
+			var host := tip.get_parent() as CanvasItem
+			if host != null and not host.is_visible_in_tree():
+				continue
+		chain.append(tip)
 	var menu := _system.get_node("Menu") as Control
 	chain.append(menu)
 	_chain = chain
@@ -300,3 +372,176 @@ func _link_focus() -> void:
 		last.focus_neighbor_right = last.get_path_to(_pad.run_button)
 		_pad.run_button.focus_neighbor_left = _pad.run_button.get_path_to(last)
 		_pad.discard_button.focus_neighbor_left = _pad.discard_button.get_path_to(last)
+
+
+func _resolve_live_run() -> void:
+	var level: LevelState = sample["level"]
+	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.runs_left == 0:
+		return
+	var uids := _selected_uids()
+	if uids.is_empty():
+		return
+	_busy = true
+	_refresh_pad(uids.size())
+	var events := _live.apply(Commands.run(level.selected_target, uids))
+	if _command_rejected(events):
+		_busy = false
+		_refresh_pad(_board.selected_cards().size())
+		return
+	# The Open Board still resolves pay-nothing: the prompt is not on this screen.
+	if _has_event(events, &"PaymentOffered"):
+		var paid := _live.apply(Commands.pay_scrape([]))
+		if _command_rejected(paid):
+			_busy = false
+			_refresh_pad(_board.selected_cards().size())
+			return
+		events.append_array(paid)
+	_rail.count_to(level.score)
+	await _sync_hand_views()
+	_refresh_databases()
+	_ensure_live_target()
+	_busy = false
+	_refresh_chrome()
+	_rebuild_preview()
+	preview_scrape()
+	_link_focus()
+	if _has_event(events, &"DataOffered"):
+		data_offered.emit()
+		return
+	if _has_event(events, &"LevelCleared") or _has_event(events, &"JobLost"):
+		job_ended.emit(_job_summary(events))
+
+
+func _resolve_live_discard() -> void:
+	var level: LevelState = sample["level"]
+	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.discards_left == 0:
+		return
+	var uids := _selected_uids()
+	if uids.is_empty():
+		return
+	_busy = true
+	_refresh_pad(uids.size())
+	var events := _live.apply(Commands.discard(uids))
+	if _command_rejected(events):
+		_busy = false
+		_refresh_pad(_board.selected_cards().size())
+		return
+	await _sync_hand_views()
+	_busy = false
+	_refresh_chrome()
+	_rebuild_preview()
+	preview_scrape()
+	_link_focus()
+
+
+func _selected_uids() -> Array:
+	var uids: Array = []
+	for card in _board.selected_cards():
+		uids.append(_board.uid_of(card))
+	return uids
+
+
+func _sync_hand_views() -> void:
+	var level: LevelState = sample["level"]
+	var have: Dictionary = {}
+	for card in _board.cards():
+		have[_board.uid_of(card)] = card
+	var keep: Dictionary = {}
+	for inst in level.hand:
+		keep[inst.uid] = inst
+	var remove: Array[CardView] = []
+	for uid in have:
+		if not keep.has(uid):
+			remove.append(have[uid])
+	if not remove.is_empty():
+		await _board.remove_cards(remove)
+	var drawn: Array[CardInstance] = []
+	for inst in level.hand:
+		if not have.has(inst.uid):
+			drawn.append(inst)
+	if not drawn.is_empty():
+		_board.add_cards(drawn)
+
+
+func _wire_databases() -> void:
+	var level: LevelState = sample["level"]
+	var nodes: Array[DatabaseNode] = [_archive, _vault]
+	for node in nodes:
+		for conn in node.selected.get_connections():
+			node.selected.disconnect(conn["callable"])
+		node.visible = false
+		node.target_uid = 0
+	for i in mini(level.databases.size(), nodes.size()):
+		var node := nodes[i]
+		var target: TargetNode = level.databases[i]
+		node.visible = not target.consumed
+		node.node_name = target.node_name
+		node.tier = target.tier
+		node.target = level.target_score
+		node.target_uid = target.uid
+		node.set_guards(target.ice)
+		node.selected.connect(_select_target.bind(target.uid))
+	_refresh_target_ring()
+
+
+func _refresh_databases() -> void:
+	var level: LevelState = sample["level"]
+	for node in [_archive, _vault]:
+		if node.target_uid == 0:
+			node.visible = false
+			continue
+		var target := level.target(node.target_uid)
+		node.visible = target != null
+		if target != null:
+			node.set_guards(target.ice)
+	_refresh_target_ring()
+
+
+func _ensure_live_target() -> void:
+	var level: LevelState = sample["level"]
+	if level.target(level.selected_target) != null:
+		_refresh_target_ring()
+		return
+	if _live.job.phase != JobState.Phase.LEVEL:
+		return
+	_live.apply(Commands.select_target(TargetNode.MAIN_ID))
+	_refresh_target_ring()
+
+
+func _refresh_chrome() -> void:
+	var job: JobState = sample["job"]
+	var level: LevelState = sample["level"]
+	var rule := "none" if level.rule == &"" else String(level.rule)
+	_system.set_ram(job.daemons.size(), job.ram)
+	_system.set_run_info(job.seed_value, rule, job.creds, level.level_name)
+	_refresh_draw_dock()
+	_refresh_pad(_board.selected_cards().size())
+
+
+func _job_summary(events: Array) -> Dictionary:
+	var level: LevelState = sample["level"]
+	var cleared := false
+	var reward := 0
+	for event in events:
+		var ev := event as GameEvent
+		if ev.type == &"LevelCleared":
+			cleared = true
+			reward = int(ev.data.get("reward", 0))
+	return {
+		"cleared": cleared,
+		"reward": reward,
+		"score": level.score,
+		"target": level.target_score,
+		"name": level.level_name,
+	}
+
+
+func _command_rejected(events: Array) -> bool:
+	return not events.is_empty() and (events[0] as GameEvent).type == &"CommandRejected"
+
+
+func _has_event(events: Array, kind: StringName) -> bool:
+	for event in events:
+		if (event as GameEvent).type == kind:
+			return true
+	return false

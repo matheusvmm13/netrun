@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/run_flow.gd" id="1_n8pxi"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/hub_screen.tscn" id="2_a605j"]
+[ext_resource type="Script" path="res://src/ui/screens/hub_screen.gd" id="3_qc41g"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/gameplay_screen.tscn" id="4_dfvjl"]
+[ext_resource type="Theme" path="res://src/ui/theme/netrun_theme.tres" id="5_3x77p"]
+[ext_resource type="Script" path="res://src/ui/screens/gameplay_screen.gd" id="6_o4bei"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/reward_pick_screen.tscn" id="7_boi4y"]
+[ext_resource type="Script" path="res://src/ui/screens/reward_pick_screen.gd" id="8_xiqeh"]
+
+[node name="RunFlow" type="Control" unique_id=1070984182]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_n8pxi")
+
+[node name="Hub" type="Control" parent="." unique_id=531821758 instance=ExtResource("2_a605j")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_qc41g")
+
+[node name="Game" type="Control" parent="." unique_id=581609822 instance=ExtResource("4_dfvjl")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(480, 270)
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+theme = ExtResource("5_3x77p")
+script = ExtResource("6_o4bei")
+use_sample = false
+
+[node name="Reward" type="Control" parent="." unique_id=1192173559 instance=ExtResource("7_boi4y")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_xiqeh")
