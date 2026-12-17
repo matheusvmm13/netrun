@@ -3,7 +3,7 @@ class_name CornerBrackets
 extends Control
 ## Gold L-brackets around the selected Database (Japan Ramen selection cue).
 
-@export var arm := 8
+@export var arm := 14
 @export var thickness := 2
 
 
@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var c := Palette.GOLD
+	var c := DemoPalette.GOLD
 	var a := arm
 	var t := thickness
 	var w := size.x

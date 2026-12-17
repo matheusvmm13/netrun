@@ -1,5 +1,21 @@
 # Font credits
 
+## Flat demo UI (current)
+
+- **Space Grotesk** (`space_grotesk_regular.ttf`, `space_grotesk_bold.ttf`) — The Space Grotesk Project Authors, SIL OFL 1.1. See `OFL-SpaceGrotesk.txt`.
+- **JetBrains Mono** (`jetbrains_mono_regular.ttf`, `jetbrains_mono_bold.ttf`) — JetBrains, SIL OFL 1.1. See `OFL-JetBrainsMono.txt`. Used for terminal and numeric readout.
+
+## Parked pixel direction
+
+The earlier combat UI used Galmuri (Lee Minseo / quiple, SIL OFL 1.1) and m5x7 (Daniel Linssen, CC0). Those files remain in-tree for the parked pixel art direction; see `docs/ui-art-direction.md`.
+
+
+---
+
+## Previous notes
+
+# Font credits
+
 The interface and card ranks use `space_grotesk_bold.ttf` (Latin 700), with `space_grotesk_regular.ttf` (Latin 400)
 for the unplated Weak hand preview. Both are faces of
 [Space Grotesk](https://github.com/floriankarsten/space-grotesk), copyright 2020 The Space Grotesk Project Authors.
