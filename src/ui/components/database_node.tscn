@@ -69,5 +69,13 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Scan" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.53333336, 0.627451, 0.4392157, 1)
+
 [node name="Tip" parent="." instance=ExtResource("3_46036")]
 layout_mode = 1

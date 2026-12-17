@@ -32,6 +32,13 @@ signal job_ended(summary: Dictionary)
 @onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
 @onready var _window: InteractionWindow = %InteractionWindow
 @onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
+@onready var _overlay: Control = $OverlayLayer
+
+const POPUP_SCENE := preload("res://src/ui/components/score_popup.tscn")
+## Pause after a breach so the hit reads before the reward opens; skipped with reduced motion.
+const BREACH_BEAT := 0.32
+## Very low screen shake when ICE fires.
+const ICE_SHAKE_PX := 3.0
 
 var sample: Dictionary
 var _chain: Array[Control] = []
@@ -41,11 +48,13 @@ var _busy := false
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
 var _committed: Array[CardView] = []
+var _home := Vector2.ZERO
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
+	_home = position
 	_pad.run_pressed.connect(resolve_run)
 	_pad.discard_pressed.connect(resolve_discard)
 	_board.selection_changed.connect(_on_selection_changed)
@@ -161,7 +170,7 @@ func _refresh_draw_dock() -> void:
 
 ## Moves spent cards into the discard pile, removes their views, draws `draw_count` cards (or up to hand size when
 ## `draw_count` is negative), and refreshes the Draw dock. Reshuffles discard into draw when the draw pile runs dry.
-func _spend_and_refill(spent: Array[CardView], draw_count: int = -1) -> void:
+func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := HandBoard.Exit.NONE) -> void:
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
 	for card in spent:
@@ -170,7 +179,7 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1) -> void:
 			continue
 		level.hand.erase(inst)
 		level.discard_pile.append(inst)
-	await _board.remove_cards(spent)
+	await _board.remove_cards(spent, exit, _target_anchor(level.selected_target))
 	var n := draw_count if draw_count >= 0 else maxi(0, level.hand_size - level.hand.size())
 	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
 	if not drawn.is_empty():
@@ -348,9 +357,13 @@ func resolve_run(paid_rows: Array[int] = []) -> void:
 	if not _pay_scrape_open:
 		level.runs_left -= 1
 	_refresh_pad(spent.size())
+	AudioManager.sfx(&"run")
+	AudioManager.sfx(&"card_play")
 	level.score += outcome.main_gain
 	_main_hud.count_to(level.score)
-	await _spend_and_refill(spent)
+	if outcome.main_gain > 0:
+		_popup(level.selected_target, "+%d" % outcome.main_gain, DemoPalette.GREEN)
+	await _spend_and_refill(spent, -1, HandBoard.Exit.PLAY)
 	_busy = false
 	end_pay_scrape()
 
@@ -376,7 +389,8 @@ func resolve_discard() -> void:
 			var fx: Dictionary = CardCatalogue.EFFECTS[inst.effect_id]
 			if fx["hook"] == &"recycle":
 				extra += int(fx["n"])
-	await _spend_and_refill(spent, spent.size() + extra)
+	AudioManager.sfx(&"discard")
+	await _spend_and_refill(spent, spent.size() + extra, HandBoard.Exit.DISCARD)
 	_busy = false
 	_refresh_pad(0)
 	_rebuild_preview()
@@ -491,7 +505,8 @@ func _resolve_live_run() -> void:
 		return
 	_busy = true
 	_refresh_pad(uids.size())
-	var events := _live.apply(Commands.run(level.selected_target, uids))
+	var target_uid := level.selected_target
+	var events := _live.apply(Commands.run(target_uid, uids))
 	if _command_rejected(events):
 		_busy = false
 		_refresh_pad(_board.selected_cards().size())
@@ -507,7 +522,12 @@ func _resolve_live_run() -> void:
 		events.append_array(paid)
 	_main_hud.count_to(level.score)
 	_log_run(events)
-	await _sync_hand_views()
+	AudioManager.sfx(&"run")
+	AudioManager.sfx(&"card_play")
+	var breached := _play_run_feedback(events, target_uid)
+	await _sync_hand_views(HandBoard.Exit.PLAY, _target_anchor(target_uid))
+	if breached and Juice.on() and is_inside_tree():
+		await get_tree().create_timer(BREACH_BEAT).timeout
 	var discovered_uids: Array = []
 	for event in events:
 		var ev := event as GameEvent
@@ -541,7 +561,8 @@ func _resolve_live_discard() -> void:
 		_busy = false
 		_refresh_pad(_board.selected_cards().size())
 		return
-	await _sync_hand_views()
+	AudioManager.sfx(&"discard")
+	await _sync_hand_views(HandBoard.Exit.DISCARD)
 	_busy = false
 	_refresh_chrome(false)
 	_rebuild_preview()
@@ -595,7 +616,7 @@ func _selected_uids() -> Array:
 	return uids
 
 
-func _sync_hand_views() -> void:
+func _sync_hand_views(exit := HandBoard.Exit.NONE, toward := Vector2.ZERO) -> void:
 	var level: LevelState = sample["level"]
 	var have: Dictionary = {}
 	for card in _board.cards():
@@ -608,7 +629,7 @@ func _sync_hand_views() -> void:
 		if not keep.has(uid):
 			remove.append(have[uid])
 	if not remove.is_empty():
-		await _board.remove_cards(remove)
+		await _board.remove_cards(remove, exit, toward)
 	var drawn: Array[CardInstance] = []
 	for inst in level.hand:
 		if not have.has(inst.uid):
@@ -727,3 +748,74 @@ func _has_event(events: Array, kind: StringName) -> bool:
 		if (event as GameEvent).type == kind:
 			return true
 	return false
+
+
+## Global point where a run on `uid` lands: the Database's icon, or under the Main Server score.
+func _target_anchor(uid: int) -> Vector2:
+	for node in _database_nodes():
+		if node.visible and node.target_uid == uid and uid != TargetNode.MAIN_ID:
+			var rect := node.get_global_rect()
+			return Vector2(rect.get_center().x, rect.position.y + 40.0)
+	return _main_hud.score_anchor()
+
+
+func _database_view(uid: int) -> DatabaseNode:
+	for node in _database_nodes():
+		if node.visible and node.target_uid == uid:
+			return node
+	return null
+
+
+func _popup(uid: int, message: String, ink: Color) -> void:
+	if not Juice.on():
+		return
+	var popup := POPUP_SCENE.instantiate() as ScorePopup
+	popup.process_mode = Node.PROCESS_MODE_ALWAYS
+	_overlay.add_child(popup)
+	popup.pop(_target_anchor(uid) + Vector2(0.0, -24.0), message, ink)
+
+
+## Presentation for one resolved run: score popup, hit on the target, ICE flashes. Returns true on a breach.
+func _play_run_feedback(events: Array, target_uid: int) -> bool:
+	var view := _database_view(target_uid)
+	var breached := false
+	var ice_fired := false
+	var flicker := &"output"
+	for event in events:
+		var ev := event as GameEvent
+		match ev.type:
+			&"SubroutineFired":
+				if not bool(ev.data.get("broken", false)):
+					ice_fired = true
+			&"PenaltiesApplied":
+				if int(ev.data.get("draw_penalty", 0)) > 0:
+					flicker = &"draw"
+				if int(ev.data.get("discards_lost", 0)) > 0:
+					Juice.flicker(_pad.discard_button)
+			&"RunCancelled":
+				flicker = &"output"
+				_popup(target_uid, "CUT", DemoPalette.PINK)
+			&"ScoreApplied":
+				var gain := int(ev.data.get("main_gain", 0))
+				if gain > 0:
+					_popup(TargetNode.MAIN_ID, "+%d" % gain, DemoPalette.GREEN)
+					AudioManager.sfx(&"score_pop")
+			&"DatabaseBreached":
+				breached = true
+				_popup(target_uid, "BREACH", DemoPalette.GREEN)
+				_terminal.tick_defense(0)
+				if view != null:
+					view.play_hit(true)
+				AudioManager.sfx(&"breach_hit")
+			&"BreachFailed":
+				_popup(target_uid, "HELD", DemoPalette.AMBER)
+				if view != null:
+					view.play_hit(false)
+				AudioManager.sfx(&"breach_hit", 0.1)
+	if ice_fired:
+		AudioManager.sfx(&"ice_fire")
+		if view != null:
+			view.play_ice()
+		_terminal.flicker(flicker)
+		Juice.shake(self, _home, ICE_SHAKE_PX, 0.2)
+	return breached

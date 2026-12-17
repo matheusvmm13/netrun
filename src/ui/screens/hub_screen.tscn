@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/hub_screen.gd" id="1_s7gk0"]
+[ext_resource type="AnimationLibrary" uid="uid://chubresultin1" path="res://src/ui/screens/hub_screen_anims.tres" id="2_anims"]
 
 [node name="HubScreen" type="Control" unique_id=531821758]
 custom_minimum_size = Vector2(1280, 720)
@@ -97,3 +98,8 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ButtonLime"
 text = "JACK IN"
+
+[node name="ResultIn" type="AnimationPlayer" parent="." unique_id=1402266871]
+libraries = {
+&"": ExtResource("2_anims")
+}

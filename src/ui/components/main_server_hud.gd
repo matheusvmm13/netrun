@@ -11,6 +11,9 @@ enum Status { ONLINE, TARGETED, GUARDED, CLEARED, LOCKED }
 
 @export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
+## Fraction of the target left at which the required score starts to pulse.
+const CLOSE_FRACTION := 0.3
+
 const RULE_LABELS := {
 	&"rationed_net": "RATIONED NET",
 	&"hardened_perimeter": "HARDENED PERIMETER",
@@ -36,6 +39,7 @@ var _target_score := 520
 var _score_value := 240
 var _status_kind: Status = Status.ONLINE
 var _db_anchors: Array[Vector2] = []
+var _close_pulse: Tween
 
 
 func _ready() -> void:
@@ -45,7 +49,9 @@ func _ready() -> void:
 	$Main.focus_entered.connect(func(): $Main/FocusRing.visible = true)
 	$Main.focus_exited.connect(func(): $Main/FocusRing.visible = false)
 	_menu.pressed.connect(func():
+		AudioManager.sfx(&"ui_press")
 		menu_pressed.emit()
+		($RunInfo/Box/Settings as SettingsPanel).sync()
 		_info.popup_centered()
 	)
 	_slash.text = "/"
@@ -64,6 +70,7 @@ func set_level(server_name: String, target: int, score: int) -> void:
 	_target.text = str(target)
 	_score.text = str(score)
 	_set_bar(score, false)
+	_refresh_close_pulse(score)
 
 
 ## Updates score/target without killing an in-flight count-up tween when values match the tween end.
@@ -78,6 +85,7 @@ func set_score(score: int, target: int = -1) -> void:
 	_score_value = score
 	_score.text = str(score)
 	_set_bar(score, false)
+	_refresh_close_pulse(score)
 
 
 ## Binds the live level: score, rule (only when present), ICE-derived status, selection.
@@ -125,8 +133,14 @@ func set_status(kind: Status, ice_count: int = 0) -> void:
 
 
 func set_run_info(seed_value: int, rule: String, creds: int, level_name: String) -> void:
-	($RunInfo/Body as Label).text = "JOB INFO\nRunner  %s\nCorp  %s\nSeed  %d\nRule  %s\nCreds  %d" % [
+	($RunInfo/Box/Body as Label).text = "JOB INFO\nRunner  %s\nCorp  %s\nSeed  %d\nRule  %s\nCreds  %d" % [
 		copy.runner_handle, level_name, seed_value, rule, creds]
+
+
+## Global point under the score readout, where Main Server run feedback lands.
+func score_anchor() -> Vector2:
+	var rect := _score.get_global_rect()
+	return Vector2(rect.get_center().x, rect.end.y + 18.0)
 
 
 func set_main_targeted(on: bool) -> void:
@@ -156,6 +170,28 @@ func count_to(total: int) -> void:
 		return
 	_count = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_count.tween_method(_tick_score, start, total, 0.34)
+	if total > start:
+		Juice.pulse(_score, 1.18, 0.24)
+		_count.tween_callback(func() -> void: Juice.flash(_bar, Juice.bright(), Juice.MID))
+	_refresh_close_pulse(total)
+
+
+
+func _refresh_close_pulse(score: int) -> void:
+	var remaining := _target_score - score
+	var close := remaining > 0 and remaining <= int(_target_score * CLOSE_FRACTION)
+	if _close_pulse and _close_pulse.is_valid():
+		if close and Juice.on():
+			return
+		_close_pulse.kill()
+	_close_pulse = null
+	_target.scale = Vector2.ONE
+	if not close or not Juice.on() or not is_inside_tree() or Engine.is_editor_hint():
+		return
+	Juice.center_pivot(_target)
+	_close_pulse = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_close_pulse.tween_property(_target, "scale", Vector2.ONE * 1.08, 0.35)
+	_close_pulse.tween_property(_target, "scale", Vector2.ONE, 0.35)
 
 
 func _status_for(level: LevelState, ice_count: int) -> Status:
