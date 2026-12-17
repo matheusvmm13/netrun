@@ -1,7 +1,7 @@
 @tool
 class_name MainServerHUD
 extends Control
-## Encounter objective chrome for the Main Server (GDD §6): identity, emblem placeholder, score // target,
+## Encounter objective chrome for the Main Server (GDD §6): identity, emblem placeholder, score / target,
 ## accurate breach bar, derived status, and level rule when one is active. No invented challenges.
 
 signal main_selected
@@ -16,7 +16,6 @@ const RULE_LABELS := {
 }
 
 @onready var _server: Label = $Main/ServerName
-@onready var _emblem: TextureRect = $Main/Emblem
 @onready var _emblem_mark: Label = $Main/EmblemMark
 @onready var _status: Label = $StatusLine
 @onready var _rule: Label = $RuleLine
@@ -46,7 +45,7 @@ func _ready() -> void:
 		menu_pressed.emit()
 		_info.popup_centered()
 	)
-	_slash.text = "//"
+	_slash.text = "/"
 	_links.draw.connect(_draw_links)
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -64,12 +63,26 @@ func set_level(server_name: String, target: int, score: int) -> void:
 	_set_bar(score, false)
 
 
+## Updates score/target without killing an in-flight count-up tween when values match the tween end.
+func set_score(score: int, target: int = -1) -> void:
+	if target >= 0:
+		_target_score = target
+		_target.text = str(target)
+	if _count and _count.is_running() and score == _score_value:
+		return
+	if _count:
+		_count.kill()
+	_score_value = score
+	_score.text = str(score)
+	_set_bar(score, false)
+
+
 ## Binds the live level: score, rule (only when present), ICE-derived status, selection.
 func bind_level(level: LevelState) -> void:
-	var name := level.level_name
+	var server_name := level.level_name
 	if level.main != null and not level.main.node_name.is_empty():
-		name = level.main.node_name
-	set_level(name, level.target_score, level.score)
+		server_name = level.main.node_name
+	set_level(server_name, level.target_score, level.score)
 	refresh_presence(level)
 
 
@@ -114,7 +127,7 @@ func set_main_targeted(on: bool) -> void:
 	_main_ring.visible = on
 
 
-## Database global centers for subtle network stubs (wireframe). Empty clears the lines.
+## Database global centers for subtle network stubs from under the HUD chrome.
 func set_database_anchors(points: Array[Vector2]) -> void:
 	_db_anchors = points.duplicate()
 	_links.queue_redraw()
@@ -162,20 +175,23 @@ func _set_bar(score: int, animating: bool) -> void:
 	_bar.max_value = maxi(_target_score, 1)
 	_bar.value = mini(score, _target_score)
 	if score >= _target_score:
-		_bar.theme_type_variation = &"ProgressBarGold"
+		_bar.theme_type_variation = &"ProgressBarThinGold"
 		if animating:
 			_bar.value = _bar.max_value
 	else:
-		_bar.theme_type_variation = &""
+		_bar.theme_type_variation = &"ProgressBarThin"
 
 
 func _draw_links() -> void:
 	if _db_anchors.is_empty():
 		return
-	var origin := Vector2(size.x * 0.5, size.y)
+	# Origin under the objective chrome, not the full-canvas bottom.
+	var origin := Vector2(size.x * 0.5, float(CombatLayout.HUD.size.y))
 	for point in _db_anchors:
 		var local := _links.get_global_transform_with_canvas().affine_inverse() * point
-		_links.draw_line(origin, local, Palette.SLATE, 1.0, false)
+		# Stop short of the card band so stubs do not cross buffer/hand text.
+		var end := Vector2(local.x, mini(local.y, float(CombatLayout.BOARD.position.y) - 4.0))
+		_links.draw_line(origin, end, Palette.SLATE, 1.0, false)
 
 
 func _on_main_gui_input(event: InputEvent) -> void:

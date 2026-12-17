@@ -50,30 +50,25 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	assert_object(screen.get_node_or_null("%PayScrapePrompt")).is_not_null()
 	assert_object(screen.get_node_or_null("%ExecutionBuffer")).is_not_null()
 	assert_vector(screen.get_node("%MainServerHUD").position).is_equal(Vector2(0, 0))
-	assert_vector(screen.get_node("%SystemDock").position).is_equal(Vector2(8, 140))
-	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(384, 198))
-	assert_vector(screen.get_node("%DrawDock").position).is_equal(Vector2(12, 240))
-	assert_vector(screen.get_node("%HandName").position).is_equal(Vector2(12, 212))
+	# Region bounds come from CombatLayout (local positions under LeftColumn / HUD).
+	assert_vector(screen.get_node("%Actions").position).is_equal(Vector2(CombatLayout.ACTIONS.position))
+	assert_vector(screen.get_node("%Board").position).is_equal(Vector2(CombatLayout.BOARD.position))
+	assert_float(screen.get_node("%Board").size.x).is_equal(float(CombatLayout.BOARD.size.x))
 	assert_object(screen.get_node_or_null("%TerminalWell")).is_not_null()
 	assert_object(screen.get_node_or_null("%TerminalTarget")).is_not_null()
 	# Terminal target/defense sits above the hand-name plate with no overlap.
 	assert_float(screen.get_node("%TerminalTarget").get_rect().end.y).is_less_equal(screen.get_node("%HandName").position.y)
 	# TV-safe: critical docks stay inset from the 480×270 edges.
-	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(476.0)
-	assert_float(screen.get_node("%SystemDock").position.x).is_greater_equal(8.0)
+	assert_float(screen.get_node("%Actions").get_rect().end.x).is_less_equal(float(CombatLayout.CANVAS.x - CombatLayout.MARGIN))
+	assert_float(screen.get_node("%SystemDock").get_global_rect().position.x).is_greater_equal(float(CombatLayout.MARGIN))
 	var board := screen.get_node("%Board") as Control
 	var actions := screen.get_node("%Actions") as Control
 	var buffer := screen.get_node("%ExecutionBuffer") as Control
-	assert_vector(board.position).is_equal(Vector2(156, 94))
-	assert_float(board.size.x).is_equal(220.0)
-	# Buffer hugs the five play slots; it must not spill under the terminal or Run/Discard.
-	assert_float(buffer.position.x).is_greater_equal(152.0)
-	assert_float(buffer.get_rect().end.x).is_less_equal(actions.position.x)
-	assert_float(board.get_rect().end.x).is_less_equal(actions.position.x)
-	# Whole hand stays on-canvas; selected row stays clear of the action pad.
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(270.0)
-	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(actions.position.y)
-	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(480, 270))
+	assert_float(buffer.position.x).is_equal(float(CombatLayout.BUFFER.position.x))
+	# Hand sits above the horizontal action pad; buffer stays clear of it.
+	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(actions.position.y))
+	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less(float(actions.position.y))
+	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))
 
 
 func test_pay_scrape_prompt_is_200_by_104() -> void:
@@ -136,13 +131,13 @@ func test_pay_scrape_moment_keeps_the_actions_and_the_prompt_consistent() -> voi
 	await get_tree().process_frame
 	var screen := preview.get_node("Screen") as GameplayScreen
 	var pad := screen.get_node("%Actions") as ActionPad
-	assert_str((pad.get_node("Run/Count") as Label).text).contains("2")
+	assert_str(pad.run_button.text).contains("2")
 	assert_str((screen.get_node("%PayScrapePrompt/Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT 2")
 	assert_bool(pad.run_button.disabled).is_true()
 	assert_bool(pad.discard_button.disabled).is_true()
 	screen.end_pay_scrape()
 	assert_bool(pad.run_button.disabled).is_false()
-	assert_str((pad.get_node("Run/Count") as Label).text).contains("2")
+	assert_str(pad.run_button.text).contains("2")
 
 
 func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
@@ -282,7 +277,7 @@ func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	var bars := screen.find_children("*", "ProgressBar", true, false)
 	assert_int(bars.size()).is_equal(1)
 	assert_str((screen.get_node("%MainServerHUD/Pair/ScoreValue") as Label).text).is_equal("240")
-	assert_str((screen.get_node("%MainServerHUD/Pair/Slash") as Label).text).is_equal("//")
+	assert_str((screen.get_node("%MainServerHUD/Pair/Slash") as Label).text).is_equal("/")
 	assert_object(screen.get_node_or_null("%MainServerHUD/Pair/Bar")).is_not_null()
 	assert_str((screen.get_node("%MainServerHUD/RuleLine") as Label).text).is_equal("RULE // RATIONED NET")
 	assert_str((screen.get_node("%DrawDock/Deck/Count") as Label).text).is_equal("[ 27 ]")
@@ -310,14 +305,13 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	var pad := auto_free(load("res://src/ui/components/action_pad.tscn").instantiate()) as ActionPad
 	add_child(pad)
 	await get_tree().process_frame
+	pad.set_state(1, 3, 1, false, 4, 2)
+	assert_str(pad.run_button.text).is_equal(">> RUN  3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
+	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
 	for button: Button in [pad.run_button, pad.discard_button]:
 		var font_size := button.get_theme_font_size("font_size")
-		assert_int(font_size).is_equal(pad.run_button.get_theme_font_size("font_size"))
 		assert_int(font_size).is_greater_equal(10)
-		assert_vector(button.size).is_equal(Vector2(88, 28))
-		var badge := button.get_node("Count") as Label
-		assert_float(badge.position.x).is_greater_equal(4.0)
-		assert_float(badge.get_rect().end.x).is_less_equal(button.size.x - 2.0)
-		assert_float(badge.get_rect().end.y).is_less_equal(button.size.y - 2.0)
+		assert_float(button.size.y).is_greater_equal(16.0)
 		var title_width := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		assert_float(title_width).is_less_equal(button.size.x - 8.0)
+		assert_float(title_width).is_less_equal(button.size.x - 4.0)

@@ -26,6 +26,7 @@ static func make() -> Dictionary:
 	level.score = 240
 	level.runs_total = 4
 	level.runs_left = 3
+	level.discards_total = 2
 	level.discards_left = 1
 	level.main = TargetNode.new()
 	level.main.is_main = true

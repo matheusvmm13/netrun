@@ -9,6 +9,7 @@ var target_score: int = 0
 var score: int = 0
 var runs_total: int = 4
 var runs_left: int = 4
+var discards_total: int = 3
 var discards_left: int = 3
 var hand_size: int = 8
 var base_reward: int = 4

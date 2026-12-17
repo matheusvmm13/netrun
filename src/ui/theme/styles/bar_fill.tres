@@ -1,6 +1,5 @@
-[gd_resource type="StyleBoxTexture" format=3 uid="uid://bl2ni0vfwo7ep"]
-
-[ext_resource type="Texture2D" uid="uid://bj3m7swglpmyn" path="res://assets/ui/bars/ui_bar_fill_8x6.png" id="1_rtwfj"]
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://bl2ni0vfwo7ep"]
 
 [resource]
-texture = ExtResource("1_rtwfj")
+bg_color = Color(0.39215687, 0.6509804, 0.68235296, 1)
+anti_aliasing = false

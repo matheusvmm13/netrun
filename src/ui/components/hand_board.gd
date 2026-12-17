@@ -11,10 +11,10 @@ signal selection_rejected(card: CardView)
 signal layout_changed
 
 const MAX_SELECTED: int = LevelTable.MAX_PLAY_CARDS
-const CARD_SIZE := Vector2(48, 68)
-const SELECT_Y := 4.0
-const HAND_REST_Y := 104.0
-const PEEK_RAISE := 42.0
+const CARD_SIZE := Vector2(CombatLayout.CARD)
+const SELECT_Y := CombatLayout.SELECT_Y
+const HAND_REST_Y := CombatLayout.HAND_REST_Y
+const PEEK_RAISE := CombatLayout.PEEK_RAISE
 const MOVE_SECONDS := 0.12
 const Z_HAND := 0
 const Z_SELECTED := 5
@@ -177,12 +177,13 @@ func target_position(card: CardView) -> Vector2:
 
 
 ## Step between hand cards; shrinks to keep the whole hand inside this board's width.
+## Selecting cards must not change neighbors' X (step depends only on hand count + width).
 func hand_step(count: int) -> float:
 	if count <= 1:
 		return CARD_SIZE.x
 	var preferred := 34.0 if count >= 6 else 40.0
 	var fit := (size.x - CARD_SIZE.x) / float(count - 1)
-	return minf(preferred, fit)
+	return maxf(20.0, minf(preferred, fit))
 
 
 static func arc(index: int, count: int) -> int:

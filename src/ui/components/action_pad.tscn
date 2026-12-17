@@ -2,55 +2,25 @@
 
 [ext_resource type="Script" uid="uid://d4apbkqd5gcke" path="res://src/ui/components/action_pad.gd" id="1_33vsb"]
 
-[node name="ActionPad" type="Control"]
-custom_minimum_size = Vector2(92, 64)
+[node name="ActionPad" type="HBoxContainer"]
+custom_minimum_size = Vector2(176, 20)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 92.0
-offset_bottom = 64.0
+offset_right = 176.0
+offset_bottom = 20.0
+theme_override_constants/separation = 4
 script = ExtResource("1_33vsb")
 
 [node name="Run" type="Button" parent="."]
-custom_minimum_size = Vector2(88, 28)
-layout_mode = 0
-offset_left = 2.0
-offset_right = 90.0
-offset_bottom = 28.0
-theme_type_variation = &"ButtonRun"
-text = "RUN"
-
-[node name="Count" type="Label" parent="Run"]
-texture_filter = 2
-layout_mode = 0
-offset_left = 40.0
-offset_top = 8.0
-offset_right = 84.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
-theme_override_font_sizes/font_size = 10
-text = "[3/4]"
-horizontal_alignment = 1
-vertical_alignment = 1
+custom_minimum_size = Vector2(88, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ButtonLime"
+text = ">> RUN  3/4"
 
 [node name="Discard" type="Button" parent="."]
-custom_minimum_size = Vector2(88, 28)
-layout_mode = 0
-offset_left = 2.0
-offset_top = 34.0
-offset_right = 90.0
-offset_bottom = 62.0
-theme_type_variation = &"ButtonDiscard"
-text = "DISCARD"
-
-[node name="Count" type="Label" parent="Discard"]
-texture_filter = 2
-layout_mode = 0
-offset_left = 40.0
-offset_top = 8.0
-offset_right = 84.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
-theme_override_font_sizes/font_size = 10
-text = "[1/2]"
-horizontal_alignment = 1
-vertical_alignment = 1
+custom_minimum_size = Vector2(84, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ButtonAmber"
+text = "DISCARD 1/2"

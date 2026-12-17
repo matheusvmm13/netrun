@@ -181,7 +181,8 @@ static func _instantiate(job: JobState, ldef: Dictionary, index: int, plan: Arra
 	level.target_score = int(ldef["target"])
 	level.runs_total = int(ldef["runs"])
 	level.runs_left = level.runs_total
-	level.discards_left = int(ldef["discards"])
+	level.discards_total = int(ldef["discards"])
+	level.discards_left = level.discards_total
 	level.hand_size = LevelTable.HAND_SIZE
 	level.base_reward = int(ldef["reward"])
 	var names: Array = LevelTable.DB_NAMES.duplicate()

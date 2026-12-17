@@ -36,9 +36,6 @@ var _busy := false
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
 var _committed: Array[CardView] = []
-var _discards_max := 2
-
-
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
@@ -59,7 +56,6 @@ func _open_sample() -> void:
 	sample = InPcSample.make()
 	var level: LevelState = sample["level"]
 	var job: JobState = sample["job"]
-	_discards_max = int(LevelTable.level(level.index).get("discards", level.discards_left))
 	_main_hud.bind_level(level)
 	_main_hud.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
 	_system.set_ram(2, 3)
@@ -169,6 +165,8 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _pay_scrape_open or _window.is_open():
+		return
 	if _chain.is_empty() or get_viewport().gui_get_focus_owner() != null:
 		return
 	if event.is_action_pressed(&"ui_focus_next"):
@@ -225,7 +223,7 @@ func _refresh_pad(selected_count: int) -> void:
 		level.discards_left,
 		_pay_scrape_open or _busy,
 		level.runs_total,
-		_discards_max
+		level.discards_total
 	)
 
 
@@ -235,7 +233,9 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		_rebuild_preview()
 	var outcome := _preview.settlement(paid_rows)
 	var gain := outcome.main_gain if outcome != null else 0
-	_hand_name.show_preview(_preview.combo, gain, level.target_score - level.score)
+	var combo := _preview.combo if _preview != null else ""
+	_hand_name.show_preview(combo, gain, level.target_score - level.score)
+	_terminal.set_hand_status(combo, _board.selected_cards().size())
 	return outcome
 
 
@@ -269,7 +269,11 @@ func _refresh_target_ring() -> void:
 		_target_ring.queue_redraw()
 	var t := target()
 	if t != null:
-		_terminal.set_target(t.node_name, t.defense, t.is_main)
+		if t.is_main:
+			_terminal.set_target(t.node_name, -1, true)
+		else:
+			var defense := ScrapeRules.defense_of(sample["job"], t)
+			_terminal.set_target(t.node_name, defense, false)
 	_refresh_main_links()
 
 
@@ -359,9 +363,12 @@ func begin_pay_scrape() -> int:
 		_refresh_pad(_board.selected_cards().size())
 		_pay_prompt.set_runs_left(level.runs_left)
 		_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
-		_window.present_hosted(_pay_prompt, true)
+		if not _window.present_hosted(_pay_prompt, true):
+			_pay_scrape_open = false
+			_board.interaction_locked = false
+			return level.runs_left
 		_pay_prompt.open()
-		_link_focus()
+		# Do not rebuild the board focus chain while the modal owns focus.
 	return level.runs_left
 
 
@@ -375,6 +382,7 @@ func end_pay_scrape() -> void:
 	preview_scrape()
 	_refresh_pad(_board.selected_cards().size())
 	_link_focus()
+	_focus_after_modal()
 
 
 func _on_pay_choice_changed() -> void:
@@ -394,7 +402,7 @@ func _on_pay_confirmed(rows: Array[int] = []) -> void:
 
 ## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
 func _link_focus() -> void:
-	if not is_node_ready():
+	if not is_node_ready() or _pay_scrape_open or _window.is_open():
 		return
 	var chain: Array[Control] = []
 	chain.append_array(_board.focus_chain())
@@ -424,6 +432,19 @@ func _link_focus() -> void:
 		_pad.discard_button.focus_neighbor_left = _pad.discard_button.get_path_to(last)
 
 
+## After a modal, land on the first enabled pad button or the first hand tip — never a disabled Run.
+func _focus_after_modal() -> void:
+	if not _pad.run_button.disabled:
+		_pad.run_button.grab_focus()
+		return
+	if not _pad.discard_button.disabled:
+		_pad.discard_button.grab_focus()
+		return
+	var tips := _board.focus_chain()
+	if not tips.is_empty():
+		tips[0].grab_focus()
+
+
 func _resolve_live_run() -> void:
 	var level: LevelState = sample["level"]
 	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.runs_left == 0:
@@ -438,7 +459,8 @@ func _resolve_live_run() -> void:
 		_busy = false
 		_refresh_pad(_board.selected_cards().size())
 		return
-	# The Open Board still resolves pay-nothing: the prompt is not on this screen.
+	# Live Pay Scrape InteractionWindow is deferred: auto-pay nothing (same as main).
+	# Art-preview / begin_pay_scrape still exercises the modal for layout shots.
 	if _has_event(events, &"PaymentOffered"):
 		var paid := _live.apply(Commands.pay_scrape([]))
 		if _command_rejected(paid):
@@ -451,7 +473,7 @@ func _resolve_live_run() -> void:
 	_refresh_databases()
 	_ensure_live_target()
 	_busy = false
-	_refresh_chrome()
+	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
@@ -478,7 +500,7 @@ func _resolve_live_discard() -> void:
 		return
 	await _sync_hand_views()
 	_busy = false
-	_refresh_chrome()
+	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
@@ -558,12 +580,16 @@ func _ensure_live_target() -> void:
 	_refresh_target_ring()
 
 
-func _refresh_chrome() -> void:
+func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	_system.set_ram(job.daemons.size(), job.ram)
-	_main_hud.bind_level(level)
+	if reset_score:
+		_main_hud.bind_level(level)
+	else:
+		_main_hud.refresh_presence(level)
+		_main_hud.set_score(level.score, level.target_score)
 	_main_hud.set_run_info(job.seed_value, rule, job.creds, level.level_name)
 	_refresh_draw_dock()
 	_refresh_pad(_board.selected_cards().size())
@@ -589,7 +615,11 @@ func _job_summary(events: Array) -> Dictionary:
 
 
 func _command_rejected(events: Array) -> bool:
-	return not events.is_empty() and (events[0] as GameEvent).type == &"CommandRejected"
+	if events.is_empty() or (events[0] as GameEvent).type != &"CommandRejected":
+		return false
+	var reason := str((events[0] as GameEvent).data.get("reason", "REJECTED"))
+	_terminal.set_feedback(reason.to_upper())
+	return true
 
 
 func _has_event(events: Array, kind: StringName) -> bool:
