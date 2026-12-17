@@ -39,7 +39,8 @@ const OVERLAY := Rect2i(0, 0, 1280, 720)
 # HandBoard local Y (relative to BOARD).
 const SELECT_Y := 8.0
 const HAND_REST_Y := 196.0
-const PEEK_RAISE := 20.0
+## Keep peek clear of the PLAYER HAND caption (HUD y≈448–468).
+const PEEK_RAISE := 16.0
 const HAND_BOTTOM_MARGIN := S
 
 

@@ -185,12 +185,15 @@ func _set_bar(score: int, animating: bool) -> void:
 func _draw_links() -> void:
 	if _db_anchors.is_empty():
 		return
-	# Origin under the objective chrome, not the full-canvas bottom.
+	# Origin under the objective chrome; endpoints are already above each DB icon.
 	var origin := Vector2(size.x * 0.5, float(CombatLayout.HUD.size.y))
+	var max_y := float(CombatLayout.TARGET_AREA.position.y) - 2.0
 	for point in _db_anchors:
 		var local := _links.get_global_transform_with_canvas().affine_inverse() * point
-		# Stop short of the card band so stubs do not cross buffer/hand text.
-		var end := Vector2(local.x, mini(local.y, float(CombatLayout.BOARD.position.y) - 4.0))
+		# Clamp above the target band so a bad anchor can never paint over icons/labels.
+		var end := Vector2(local.x, mini(local.y, max_y))
+		if end.y <= origin.y + 2.0:
+			continue
 		var link_c := DemoPalette.BORDER
 		link_c.a = 0.45
 		_links.draw_line(origin, end, link_c, 1.0, false)

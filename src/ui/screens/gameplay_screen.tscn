@@ -176,11 +176,12 @@ offset_right = 1020.0
 offset_bottom = 640.0
 
 [node name="HandLabel" type="Label" parent="HUD"]
+z_index = 30
 layout_mode = 0
 offset_left = 540.0
-offset_top = 468.0
+offset_top = 448.0
 offset_right = 780.0
-offset_bottom = 488.0
+offset_bottom = 468.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "PLAYER HAND"

@@ -296,7 +296,9 @@ func _refresh_main_links() -> void:
 	var points: Array[Vector2] = []
 	for node in _database_nodes():
 		if node.visible:
-			points.append(node.get_global_rect().get_center())
+			var rect := node.get_global_rect()
+			# Top-centre, above the icon — connectors must never cross DB art or labels.
+			points.append(Vector2(rect.get_center().x, rect.position.y - 8.0))
 	_main_hud.set_database_anchors(points)
 
 
