@@ -17,7 +17,7 @@ func _init(job: JobState, target: TargetNode, cards: Array) -> void:
 		return
 	_options = PreviewBuilder.build_for_cards(job, target, cards)
 	computation = _options["computation"]
-	combo = Combos.combo_name(computation.combo)
+	combo = Protocols.SCRIPTS[computation.combo] if job.protocols else Combos.combo_name(computation.combo)
 	points = computation.points
 	mult = computation.mult
 	hand_score = computation.hand_score

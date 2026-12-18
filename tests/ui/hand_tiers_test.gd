@@ -5,8 +5,8 @@ const PAY := preload("res://art_preview/gameplay_pay_scrape.tscn")
 const TIERS := preload("res://src/ui/theme/hand_tiers.tres")
 
 
-func test_tunable_edges_include_25_and_60_in_solid_and_require_a_clear_for_critical() -> void:
-	for pair in [[0, "Weak"], [69, "Weak"], [70, "Solid"], [168, "Solid"], [169, "Strong"], [279, "Strong"], [280, "Critical"], [350, "Critical"]]:
+func test_tunable_edges_start_solid_at_25_and_strong_at_60_and_require_a_clear_for_critical() -> void:
+	for pair in [[0, "Weak"], [69, "Weak"], [70, "Solid"], [167, "Solid"], [168, "Strong"], [279, "Strong"], [280, "Critical"], [350, "Critical"]]:
 		assert_str(TIERS.style_for(pair[0], 280)).is_equal("Hand" + pair[1])
 	assert_str(TIERS.style_for(1, 0)).is_equal("HandWeak")
 	var tuned := TIERS.duplicate() as HandTiers

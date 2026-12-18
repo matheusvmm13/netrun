@@ -33,7 +33,7 @@ func show_preview(combo: String, main_gain: int, remaining: int) -> void:
 
 
 func _play_entry(style: StringName) -> void:
-	if style == &"HandWeak":
+	if style == &"HandWeak" or not Juice.on():
 		return
 	_motion = create_tween()
 	if style == &"HandCritical":

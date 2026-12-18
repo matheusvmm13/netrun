@@ -45,7 +45,7 @@ static func music(track: StringName) -> void:
 		a.play_music(track)
 
 
-func play_sfx(sound: StringName, pitch_jitter := 0.0) -> void:
+func play_sfx(sound: StringName, pitch_jitter := 0.0, pitch := 1.0) -> void:
 	var stream: AudioStream = bank.sfx.get(sound)
 	if stream == null or _pool.is_empty():
 		return
@@ -53,7 +53,7 @@ func play_sfx(sound: StringName, pitch_jitter := 0.0) -> void:
 	_next_voice = (_next_voice + 1) % _pool.size()
 	voice.stream = stream
 	voice.volume_db = float(bank.sfx_db.get(sound, 0.0))
-	voice.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	voice.pitch_scale = pitch + randf_range(-pitch_jitter, pitch_jitter)
 	voice.play()
 
 
@@ -82,3 +82,9 @@ func play_music(track: StringName) -> void:
 
 func current_music() -> StringName:
 	return _music_now
+
+
+static func note(step: int) -> void:
+	var manager := instance()
+	if manager != null:
+		manager.play_sfx(&"score_tick", 0.0, 0.8 + 0.12 * mini(step, 8))

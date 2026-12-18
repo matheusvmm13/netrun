@@ -12,7 +12,7 @@ func style_for(gain: int, remaining: int) -> StringName:
 		return &"HandWeak"
 	if gain >= remaining:
 		return &"HandCritical"
-	if gain * 100 > remaining * strong_above_percent:
+	if gain * 100 >= remaining * strong_above_percent:
 		return &"HandStrong"
 	if gain * 100 >= remaining * solid_at_percent:
 		return &"HandSolid"

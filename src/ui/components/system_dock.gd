@@ -26,3 +26,33 @@ func set_ram(used: int, total: int) -> void:
 
 func set_run_info(_seed_value: int, _rule: String, _creds: int, _level_name: String) -> void:
 	pass
+
+
+func bind_programs(programs: Array[StringName], capacity: int) -> void:
+	set_ram(programs.size(), capacity)
+	for i in 3:
+		var slot := get_node("DaemonSlot%d" % (i + 1)) as Control
+		var active := i < programs.size()
+		var tip := slot.get_node_or_null("Tip") as TipSource
+		if tip == null:
+			tip = $DaemonSlot1/Tip.duplicate() as TipSource
+			slot.add_child(tip)
+		if active:
+			tip.entry_id = programs[i]
+		tip.visible = active
+		slot.get_node("Frame").modulate.a = 1.0 if active else 0.45
+		if slot.has_node("Art"):
+			slot.get_node("Art").hide()
+		if slot.has_node("Plus"):
+			slot.get_node("Plus").hide()
+		var mark := slot.get_node_or_null("Mark") as Label
+		if mark == null:
+			mark = Label.new()
+			mark.name = "Mark"
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			slot.add_child(mark)
+			mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mark.text = str(DaemonCatalogue.def(programs[i]).name).left(3).to_upper() if active else "+"
+		mark.add_theme_color_override("font_color", DemoPalette.TEAL if active else DemoPalette.TEXT_DIM)

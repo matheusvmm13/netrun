@@ -18,6 +18,9 @@ static func _arr(d: Dictionary, key: String) -> Array:
 
 static func add(stats: Dictionary, rec: Dictionary) -> void:
 	_inc(stats, "jobs")
+	for key in ["pulses", "scripts"]:
+		for value in rec.get(key, []):
+			_inc(_sub(stats, key), value)
 	if rec["won"]:
 		_inc(stats, "wins")
 	_inc(_sub(stats, "death_level"), rec["death_level"] if not rec["won"] else "won")

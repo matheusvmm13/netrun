@@ -38,6 +38,18 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					points += int(fx["n"])
 				&"add_mult":
 					mult += float(fx["n"])
+	if job.protocols:
+		var logic := 0
+		for k in s:
+			if locked[k]:
+				continue
+			var suit: int = cards[scoring[k]].suit
+			if suit == CardInstance.SPADES:
+				points += 3
+			elif suit == CardInstance.DIAMONDS:
+				logic += 1
+		if logic >= 2:
+			mult += 1.0
 	var pair: bool = Combos.contains_pair(combo)
 	for daemon_id in job.daemons:
 		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
@@ -76,7 +88,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	var comp := RunComputation.new()
 	comp.target_id = target.uid
 	comp.cards = cards
-	var cr: ComboResult = HandEvaluator.evaluate(cards)
+	var cr: ComboResult = Protocols.evaluate(cards) if job.protocols else HandEvaluator.evaluate(cards)
 	comp.combo = cr.combo
 	comp.scoring = cr.scoring
 	var scoring: Array[int] = cr.scoring
@@ -96,13 +108,16 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	var breaks: int = 0
 	if job.has_daemon(&"ghost_protocol"):
 		breaks += int(DaemonCatalogue.DEFS[&"ghost_protocol"]["n"])
-	if pair:
+	if job.protocols:
+		breaks += Protocols.break_count(cards, cr.combo)
+	elif pair:
 		for k in s:
 			if active[k]:
 				var fx: Dictionary = effect_def(cards[scoring[k]])
 				if fx["hook"] == &"break_first":
 					breaks += int(fx["n"])
 
+	comp.breaks_available = breaks
 	var degrade: int = 0
 	var throttle: int = 0
 	var feedback: int = 0
@@ -158,6 +173,19 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 					if s > 0 and not shield[s - 1]:
 						comp.quarantine_uid = (cards[scoring[s - 1]] as CardInstance).uid
 
+	if job.protocols:
+		var cache := 0
+		for k in s:
+			if not locked[k] and cards[scoring[k]].suit == CardInstance.CLUBS:
+				cache += 1
+		comp.cache_gain = 1 if cache >= 2 else 0
+		# Network-wide security runs independently of target ICE.
+		if Protocols.pulse(level):
+			comp.pulse = Protocols.ALERTS[level.index - 1]
+			match level.index:
+				2: comp.lockout += 1
+				3: comp.drain += 1
+				4: comp.siphon += 3
 	var folded: Array = _fold(job, level, cr.combo, cards, scoring, pts, active, locked, degrade, throttle)
 	comp.points = folded[0]
 	comp.mult = folded[1]

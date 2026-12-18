@@ -1,20 +1,26 @@
 class_name PlayFinder
 extends RefCounted
 ## Enumerates candidate plays from the hand and Salvage slots for the bots.
-## Kicker-free subsets only; they are ranked by a cheap estimate and the best few go through the full pipeline.
+## Demo candidates include defensive kickers; they are ranked by a cheap estimate and the best few go through the full pipeline.
 
 const TOP_K: int = 8
 
 static func pool(level: LevelState) -> Array:
 	return level.hand + level.salvage
 
-static func _estimate(cards: Array, cr: ComboResult) -> int:
+static func _estimate(cards: Array, cr: ComboResult, protocols: bool) -> int:
 	var pts: int = Combos.base_points(cr.combo)
 	var mult: int = Combos.base_mult(cr.combo)
+	var logic := 0
 	var x: int = 1
 	for i in cr.scoring:
 		var c: CardInstance = cards[i]
 		pts += c.points()
+		if protocols:
+			if c.suit == CardInstance.SPADES:
+				pts += 3
+			elif c.suit == CardInstance.DIAMONDS:
+				logic += 1
 		if c.effect_id != &"":
 			var fx: Dictionary = CardCatalogue.EFFECTS[c.effect_id]
 			match fx["hook"]:
@@ -24,35 +30,50 @@ static func _estimate(cards: Array, cr: ComboResult) -> int:
 					mult += int(fx["n"])
 				&"x_mult":
 					x *= int(fx["n"])
+	if logic >= 2:
+		mult += 1
 	return pts * mult * x
 
-## All kicker-free subsets of 1 to 5 cards as index arrays into `cards`, with their cheap estimate.
-static func subsets(cards: Array) -> Array:
+## Rank subsets before ICE. Keep spare cards only when they can interrupt.
+static func subsets(cards: Array, protocols := false) -> Array:
 	var out: Array = []
 	var n: int = cards.size()
 	var idx: Array[int] = []
-	_gen(cards, n, 0, idx, out)
+	_gen(cards, n, 0, idx, out, protocols)
 	return out
 
-static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array) -> void:
+static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, protocols: bool) -> void:
 	if not idx.is_empty():
 		var chosen: Array = []
 		for i in idx:
 			chosen.append(cards[i])
-		var cr: ComboResult = HandEvaluator.evaluate(chosen)
-		if cr.scoring.size() == chosen.size():
-			out.append({"cards": chosen, "estimate": _estimate(chosen, cr), "combo": cr.combo})
+		var cr: ComboResult = Protocols.evaluate(chosen) if protocols else HandEvaluator.evaluate(chosen)
+		var interrupts := Protocols.break_count(chosen, cr.combo) if protocols else 0
+		if cr.scoring.size() == chosen.size() or interrupts > 0:
+			out.append({"cards": chosen, "estimate": _estimate(chosen, cr, protocols), "interrupts": interrupts, "combo": cr.combo})
 	if idx.size() == LevelTable.MAX_PLAY_CARDS:
 		return
 	for i in range(start, n):
 		idx.append(i)
-		_gen(cards, n, i + 1, idx, out)
+		_gen(cards, n, i + 1, idx, out, protocols)
 		idx.pop_back()
 
 ## Best plays against a target by Hand Score, using the full pipeline on the top candidates.
 static func best_plays(job: JobState, target: TargetNode, candidates: Array, top_k: int = TOP_K) -> Array:
 	var ranked: Array = candidates.duplicate()
 	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
+	# Include the strongest option at each interrupt count even below the cutoff.
+	if job.protocols:
+		var seen := {}
+		var shortlist := ranked.slice(0, top_k)
+		for candidate in ranked:
+			var count: int = candidate.interrupts
+			if not seen.has(count):
+				seen[count] = true
+				if not shortlist.has(candidate):
+					shortlist.append(candidate)
+		ranked = shortlist
+		top_k = ranked.size()
 	var results: Array = []
 	for i in mini(top_k, ranked.size()):
 		var cards: Array = ranked[i]["cards"]
@@ -62,14 +83,14 @@ static func best_plays(job: JobState, target: TargetNode, candidates: Array, top
 	return results
 
 ## Candidate keep-sets: the best play, pairs/trips, a flush or straight draw, the two best cards.
-static func keep_sets(hand: Array) -> Array:
+static func keep_sets(hand: Array, protocols := false) -> Array:
 	var sets: Array = []
 	var by_rank: Dictionary = {}
 	var by_suit: Dictionary = {}
 	for c: CardInstance in hand:
 		by_rank[c.rank] = by_rank.get(c.rank, 0) + 1
 		by_suit[c.suit] = by_suit.get(c.suit, 0) + 1
-	var plays: Array = PlayFinder.subsets(hand)
+	var plays: Array = PlayFinder.subsets(hand, protocols)
 	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	if not plays.is_empty():
 		sets.append(plays[0]["cards"])

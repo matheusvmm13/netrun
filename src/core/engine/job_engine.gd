@@ -10,6 +10,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	var eng := JobEngine.new()
 	eng.config = p_config.duplicate(true)
 	var j := JobState.new()
+	j.protocols = bool(p_config.get("protocols", false))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
@@ -20,7 +21,10 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.creds = int(deck_def["creds"])
 	j.target_pct = int(deck_def.get("target_pct", 100))
 	for entry_id in deck_def["cards"]:
-		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
+		var id := StringName(entry_id)
+		if j.protocols and j.starter_deck == &"standard_issue":
+			id = {&"TC": &"breaker", &"8H": &"shielded_chip"}.get(id, id)
+		j.deck.append(CardCatalogue.make_card(id, j.new_uid()))
 	eng.job = j
 	return eng
 
@@ -172,16 +176,21 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	level.selected_target = target.uid
 	var comp: RunComputation = RunResolver.compute(job, level, target, cards)
 	events.append(GameEvent.new(&"RunCommitted", {
-		"target": target.uid, "cards": _uids(comp.cards), "combo": comp.combo, "combo_name": Combos.combo_name(comp.combo),
+		"target": target.uid, "cards": _uids(comp.cards), "combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),
 		"scoring": comp.scoring.duplicate()}))
 	for f in comp.fired:
 		events.append(GameEvent.new(&"SubroutineFired", f.duplicate()))
+	if not comp.pulse.is_empty():
+		events.append(GameEvent.new(&"SecurityPulse", {"name": comp.pulse}))
 	var lost_creds: int = mini(comp.siphon, job.creds)
 	job.creds -= lost_creds
+	if comp.cache_gain > 0:
+		job.creds += comp.cache_gain
+		events.append(GameEvent.new(&"CachePaid", {"amount": comp.cache_gain}))
 	level.discards_left = maxi(0, level.discards_left - comp.lockout)
 	level.drain_pending += comp.drain
 	if lost_creds > 0 or comp.lockout > 0 or comp.drain > 0:
-		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": comp.lockout, "draw_penalty": comp.drain}))
+		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": mini(comp.lockout, level.discards_left), "draw_penalty": comp.drain}))
 	level.used_combos[comp.combo] = true
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
