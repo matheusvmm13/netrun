@@ -838,7 +838,7 @@ Compile a five-card Pipeline to crack a corporate server, or split it into small
 
 | Beat | What the player sees | Decision |
 |---|---|---|
-| Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 4 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
+| Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 6 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
 | First relay | Reward, cumulative haul, next target, encrypted Main ICE | Secure the session score or risk it. Visiting the market commits to continuing |
 | NightMarket Core · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
 | Helix Biolabs · 950 | Tier II ICE with two ordered subroutines | Check which cards still score. A different target may preserve the hand's value |
@@ -846,9 +846,19 @@ Compile a five-card Pipeline to crack a corporate server, or split it into small
 
 **The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered subroutines, protocol or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known routines and interruptions before you commit. Reselecting a target cannot reroll its ICE.
 
+#### Discovery and risk
+
+F5 launches the live contract with both `rig` and `protocols` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. The star marks recent discoveries when the Library opens.
+
+The Script Library groups patterns into Attack, Intrusion, Exploitation and Overload. These categories organize the reference and grant no bonuses. Hover or focus a tile to see a clue or an example. All patterns reveals recipes without awarding discoveries. Base scoring shows the starting points and Mult only. The board offers one contextual hint at a time. Hints can be disabled or reset independently of records.
+
+The game keeps plays, bests, encountered ICE, protocol effects, market sightings and preferences locally in `user://script_library_v1.cfg`. New jobs retain this knowledge. The engine, random number streams and replays never read the profile.
+
+Trace carries between servers. A Run adds 3 plus the server number, 1 per routine that fires and 3 for a pulse. Signal Filter saves 1 per Run. Interrupts prevent the corresponding routine cost. The forecast distinguishes blocked routines from those that fire. At 100 Trace the job ends even if the same hand cleared Main. A lethal Run or discard opens a warning with Cancel focused. Returning to the hand costs nothing. Cooling at market costs 4 Creds and removes up to 15 Trace once at each relay.
+
 #### How a Script works
 
-Select one to five of eight cards in any order. Run spends one of four attempts. A discard replaces selected cards without advancing security. Open Script Guide on the board to check a pattern without losing the selection. Each protocol has a distinct glyph and printed name.
+Select one to five of eight cards in any order. Run spends one of six attempts. A discard adds 1 Trace and replaces selected cards without advancing the pulse clock. Open Script Library to check a pattern without losing the selection. Each protocol has a distinct glyph and printed name.
 
 | Protocol | Trigger | Benefit |
 |---|---|---|
@@ -893,18 +903,18 @@ The route fixes the security schedule. The revealed ICE varies by seed. The mark
 
 #### Reading power
 
-The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60% and Critical reaches the objective. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, pulse and power. The recap tracks runs, breaches, interrupts and peak power.
+The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, pulse and power. The recap tracks runs, breaches, interrupts and peak power.
 
-**What you keep.** Haul is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add haul. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unbanked haul. Clearing AEGIS-9 is the only full win. Only the best banked haul survives a fresh job during this session. Reloading clears it. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
+**What you keep.** Haul is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add haul. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unbanked haul. Clearing AEGIS-9 is the only full win. Best banked haul lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
 
 **Scope compared with the larger pitch**
 
 | Idea | Demo decision | Reason |
 |---|---|---|
 | Numbered protocols and custom Scripts | Four protocols and 14 Scripts | Short patterns trade peak power for protection |
-| Detection meter and scanning currency | Use four runs, limited discards and free inspection | An extra meter would charge the player twice for investigating a target |
+| Detection meter and scanning currency | Six Runs per server, global Trace and free inspection | Preview and inspection are safe ways to experiment |
 | Branching map | Use the existing open board and Probe | Main versus Database already creates a routing decision every turn |
-| Software and hardware | Three RAM slots, buy and sell Daemons, buy cards, refresh stock | Each purchase affects the next board. The starting unlock pool stays intact |
+| Software and hardware | Three starting RAM slots, two Hardware slots, Daemon trading, cards and stock refresh | Each purchase affects the next board. The starting unlock pool stays intact |
 | Rare loot | Teal, single-use Salvage joins the hand. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
 | CRT desktop and apartment | Preserve the flat 1280 × 720 HUD, use full-screen relay and ICE reports | Keep the board legible inside a browser embed |
 
@@ -924,7 +934,7 @@ Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- -
 
 All 150 jobs completed without rejected commands. The heuristic model samples redraws and evaluates shop purchases. It took 146 Database breaches across 50 jobs. The greedy model always attacks Main and never discards. These policies differ in several ways, so the results cannot isolate the value of one mechanic. Test whether new players discover redraws and Database rewards before tuning targets. Bots always continue at relays and cannot measure voluntary extraction or session length.
 
-Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
+Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
 
 ### 18.2 First playtest
 

@@ -4,6 +4,10 @@ extends RefCounted
 ## Built by RunResolver.compute and shared by the preview and the engine.
 
 var trace_gain := 0
+var force_points := 0
+var logic_bonus := 0
+var ghost_interrupt := false
+var full_set_interrupt := false
 var cache_gain := 0
 var pulse := ""
 var breaks_available := 0

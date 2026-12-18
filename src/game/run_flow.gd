@@ -13,6 +13,9 @@ var _interrupts := 0
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
+var profile := DiscoveryProfile.new()
+@onready var _notice := Label.new()
+@onready var _notice_timer := Timer.new()
 var enable_rig := true
 
 @onready var _hub: HubScreen = %Hub
@@ -21,7 +24,12 @@ var enable_rig := true
 
 
 func _ready() -> void:
+	if get_tree().current_scene == self:
+		profile = DiscoveryProfile.new(DiscoveryProfile.SAVE_PATH)
+	_game.profile = profile
 	add_child(_relay)
+	_setup_notice()
+	_game.trace_warning.connect(_warn_trace)
 	_relay.transaction.connect(_trade)
 	_relay.closed.connect(_resume)
 	_game.contact_requested.connect(_contact)
@@ -29,7 +37,9 @@ func _ready() -> void:
 	_game.guide_requested.connect(func() -> void:
 		_game.process_mode = Node.PROCESS_MODE_DISABLED
 		_game.hide()
-		_relay.guide())
+		_notice.hide()
+		_relay.guide(profile, _game.preview_id())
+		profile.recent.clear())
 	_recap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_recap.add_theme_color_override("font_color", DemoPalette.TEAL)
 	_hub.get_node("Center/Box").add_child(_recap)
@@ -58,6 +68,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"protocols": true,
 		"rig": use_rig and enable_rig,
 	})
+	_notice.hide()
 	engine.start()
 	_runs = 0
 	_interrupts = 0
@@ -130,14 +141,27 @@ func _finish(summary: Dictionary) -> void:
 		else:
 			_haul = 0
 		_reset_hub()
+		if engine.job.rig and engine.job.trace >= RigRules.LIMIT:
+			_hub.get_node("%Tagline").text = "Traced at 100. Interrupt ICE or cool Trace at a relay."
 
 
 func _enter() -> void:
 	if _at_market:
 		_hub.hide()
-		_relay.market(engine.job)
+		_notice.hide()
+		_market()
 	else:
 		start_job()
+
+
+func _market() -> void:
+	for id in engine.job.shop.daemon_slots:
+		if id != &"":
+			profile.remember("daemons", str(id))
+	if engine.job.rig:
+		for id in RigRules.HARDWARE:
+			profile.remember("hardware", str(id))
+	_relay.market(engine.job)
 
 
 func _trade(command: Command) -> void:
@@ -149,12 +173,16 @@ func _trade(command: Command) -> void:
 		_at_market = false
 		_open_level()
 	else:
-		_relay.market(engine.job)
+		_notice.hide()
+		_market()
 
 
 func _contact(node: TargetNode) -> void:
+	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_game.hide()
+	for ice in node.ice:
+		profile.remember("ice", str(ice.ice_id))
 	_relay.contact(engine.job, node)
 	AudioManager.sfx(&"probe_reveal")
 
@@ -164,6 +192,7 @@ func _resume() -> void:
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.show()
 	_game.resume_after_data()
+	_game.restore_board_focus()
 
 
 func _bank() -> void:
@@ -199,9 +228,14 @@ func _show_hub() -> void:
 
 
 func _track(events: Array) -> void:
+	var script_id := -1
 	for ev in events:
 		match ev.type:
+			&"RunCommitted":
+				script_id = ev.data.combo
 			&"HandScored":
+				if script_id >= 0 and profile.record(script_id, ev.data.hand_score):
+					_show_discovery(script_id)
 				_runs += 1
 				_peak = maxi(_peak, int(ev.data.hand_score))
 			&"DatabaseBreached":
@@ -209,3 +243,42 @@ func _track(events: Array) -> void:
 			&"SubroutineFired":
 				if ev.data.broken:
 					_interrupts += 1
+
+func _setup_notice() -> void:
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_notice.add_theme_color_override("font_color", DemoPalette.CREAM)
+	_notice.add_theme_font_size_override("font_size", 15)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = DemoPalette.NAVY_2
+	plate.border_width_left = 4
+	plate.border_color = DemoPalette.TEAL
+	_notice.add_theme_stylebox_override("normal", plate)
+	_notice.position = Vector2(684, 650)
+	_notice.size = Vector2(370, 66)
+	_notice.hide()
+	add_child(_notice)
+	add_child(_notice_timer)
+	_notice_timer.one_shot = true
+	_notice_timer.timeout.connect(_notice.hide)
+
+
+func _show_discovery(id: int) -> void:
+	_notice.text = "NEW SCRIPT    /    %s\n%s\n%s" % [Protocols.SCRIPTS[id].to_upper(),
+		DiscoveryProfile.PATTERNS[id], DiscoveryProfile.effect(id)]
+	_notice.show()
+	_notice_timer.start(3.0)
+	AudioManager.sfx(&"probe_reveal")
+
+
+func _warn_trace(gain: int, discard: bool) -> void:
+	_notice.hide()
+	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	_game.hide()
+	_relay.warn_trace(engine.job.trace, gain, discard, _confirm_trace.bind(discard))
+
+
+func _confirm_trace(discard: bool) -> void:
+	_resume()
+	_game.commit_after_warning(discard)

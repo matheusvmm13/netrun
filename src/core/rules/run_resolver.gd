@@ -18,7 +18,7 @@ static func effect_def(c: CardInstance) -> Dictionary:
 
 ## Steps 3, 4, 5, 7, 8 for a given state of the cards; returns [points, mult, hand_score].
 static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, scoring: Array[int],
-		pts: Array[int], active: Array[bool], locked: Array[bool], degrade: int, throttle: int) -> Array:
+		pts: Array[int], active: Array[bool], locked: Array[bool], degrade: int, throttle: int, report: RunComputation = null) -> Array:
 	var base_pts: int = Combos.base_points(combo)
 	for i in degrade:
 		base_pts = base_pts / 2
@@ -46,9 +46,13 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 			var suit: int = cards[scoring[k]].suit
 			if suit == CardInstance.SPADES:
 				points += 3
+				if report != null:
+					report.force_points += 3
 			elif suit == CardInstance.DIAMONDS:
 				logic += 1
 		if logic >= 2:
+			if report != null:
+				report.logic_bonus = 1
 			mult += 1.0
 	var pair: bool = Combos.contains_pair(combo)
 	for daemon_id in job.daemons:
@@ -109,7 +113,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	if job.has_daemon(&"ghost_protocol"):
 		breaks += int(DaemonCatalogue.DEFS[&"ghost_protocol"]["n"])
 	if job.protocols:
-		breaks += Protocols.break_count(cards, cr.combo)
+		breaks += Protocols.break_count(cards, cr.combo, comp)
 	elif pair:
 		for k in s:
 			if active[k]:
@@ -186,7 +190,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 				2: comp.lockout += 1
 				3: comp.drain += 1
 				4: comp.siphon += 3
-	var folded: Array = _fold(job, level, cr.combo, cards, scoring, pts, active, locked, degrade, throttle)
+	var folded: Array = _fold(job, level, cr.combo, cards, scoring, pts, active, locked, degrade, throttle, comp)
 	comp.points = folded[0]
 	comp.mult = folded[1]
 	var hs: int = folded[2]

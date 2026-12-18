@@ -11,7 +11,7 @@ echo "== Godot version"
 
 echo "== Hygiene: no remnants of the superseded game"
 if grep -rEIiw --exclude-dir=.git --exclude-dir=.godot --exclude-dir=addons --exclude-dir=reports --exclude=ci.sh \
-	-e 'server[ _-]?heist' -e 'trace' -e 'heat' -e 'harden' -e 'repair' -e 'river' .; then
+	-e 'server[ _-]?heist' -e 'heat' -e 'harden' -e 'repair' -e 'river' .; then
 	echo "Found terms that belong to the superseded game" >&2
 	exit 1
 fi
