@@ -367,7 +367,12 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	assert_str((prompt.get_node("Slide/Header") as Label).text).is_equal("PAY SCRAPE?")
 	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
 	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
-	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).is_not_empty()
+	var sub_ids: PackedStringArray = []
+	for subroutine in guarded.ice[0].subs:
+		sub_ids.append(String(subroutine.get("id", "")))
+	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).is_equal(" ".join(sub_ids))
+	assert_bool((prompt.get_node("Slide/Row1/SubA") as CanvasItem).visible).is_false()
+	assert_int((prompt.get_node("Slide/Row1/Check") as CheckBox).focus_mode).is_equal(Control.FOCUS_ALL)
 	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % runs_before)
 	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
 	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           %d/%d" % [level.discards_left, level.discards_total])
@@ -381,6 +386,89 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	assert_int(level.runs_left).is_equal(runs_before - 1)
 	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
 	assert_int(level.hand.size()).is_equal(8)
+
+
+func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void:
+	var flow := await _scrape_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var guarded := _guarded_database(level)
+	var ice_before := guarded.ice.size()
+	screen.begin_live_run()
+	assert_bool(await _wait_for_scrape(screen)).is_true()
+	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
+	var right := InputEventAction.new()
+	right.action = &"ui_right"
+	right.pressed = true
+	prompt._input(right)
+	var check := prompt.get_node("Slide/Row1/Check") as CheckBox
+	assert_bool(check.has_focus()).is_true()
+	var space := InputEventKey.new()
+	space.pressed = true
+	space.keycode = KEY_SPACE
+	prompt._input(space)
+	assert_bool(check.button_pressed).is_true()
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	prompt._input(cancel)
+	await _wait_until_idle(screen)
+	assert_int(guarded.ice.size()).is_equal(ice_before)
+	assert_bool(screen.scrape_is_open()).is_false()
+
+
+func test_target_stays_put_during_the_refill_beat() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0])
+	await _finish_run(screen)
+	var open := _open_database(level)
+	assert_object(open).is_not_null()
+	if open == null:
+		return
+	board.set_selection([0])
+	var before := level.selected_target
+	screen.begin_live_run()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(screen.action_busy()).is_true()
+	screen._select_target(open.uid)
+	assert_int(level.selected_target).is_equal(before)
+	await _wait_until_idle(screen)
+
+
+func test_crowbar_changes_the_scrape_hint_cost() -> void:
+	var flow := await _scrape_flow()
+	if flow == null:
+		return
+	var job := flow.engine.job
+	var screen := flow.get_node("Game") as GameplayScreen
+	var guarded := _guarded_database(job.level)
+	job.daemons.append(&"crowbar")
+	screen.preview_scrape()
+	var shown := (screen.get_node("%TerminalTarget/Scrape") as Label).text
+	var cost := ScrapeRules.ice_cost(job, guarded.ice[0])
+	assert_int(cost).is_less(guarded.ice[0].scrape_cost)
+	assert_str(shown).contains(str(cost))
+	assert_str(shown).contains("PAY?")
+
+
+func test_an_uncleared_summary_is_not_labeled_job_lost() -> void:
+	var hub := auto_free(load("res://src/ui/screens/hub_screen.tscn").instantiate()) as HubScreen
+	add_child(hub)
+	await get_tree().process_frame
+	hub.show_result({
+		"cleared": false, "job_won": false, "job_lost": false,
+		"name": "Corner Ledger", "score": 40, "target": 300, "reward": 0,
+	})
+	var verdict := hub.get_node("%Verdict") as Label
+	assert_bool(verdict.visible).is_false()
+	assert_str(verdict.text).is_not_equal("JOB LOST")
 
 
 func test_paying_scrape_destroys_that_ice_after_the_prompt() -> void:

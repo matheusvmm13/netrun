@@ -7,6 +7,7 @@ var combo := "No hand"
 var points := 0
 var mult := 1.0
 var hand_score := 0
+var computation: RunComputation
 var _options: Dictionary
 var _ice_uids: Array[int] = []
 
@@ -15,7 +16,7 @@ func _init(job: JobState, target: TargetNode, cards: Array) -> void:
 	if cards.is_empty() or cards.size() > LevelTable.MAX_PLAY_CARDS:
 		return
 	_options = PreviewBuilder.build_for_cards(job, target, cards)
-	var computation: RunComputation = _options["computation"]
+	computation = _options["computation"]
 	combo = Combos.combo_name(computation.combo)
 	points = computation.points
 	mult = computation.mult

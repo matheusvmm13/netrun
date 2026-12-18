@@ -31,7 +31,7 @@ func _ready() -> void:
 ## summary: cleared, job_won, job_lost, name, score, target, reward (RunFlow / GameplayScreen job summary).
 func show_result(summary: Dictionary) -> void:
 	var corp := String(summary["name"])
-	var verdict := "JOB LOST"
+	var verdict := ""
 	var ink := DemoPalette.AMBER
 	if bool(summary.get("job_won", false)):
 		verdict = "JOB WON"
@@ -39,15 +39,21 @@ func show_result(summary: Dictionary) -> void:
 	elif bool(summary.get("cleared", false)):
 		verdict = "LEVEL CLEARED"
 		ink = DemoPalette.GREEN
+	elif bool(summary.get("job_lost", false)):
+		verdict = "JOB LOST"
 	if bool(summary.get("cleared", false)):
 		var won := "%s: %s\n+%d Creds" % [copy.runner_handle, copy.access_granted_line % corp, int(summary["reward"])]
 		_show_result(copy.access_granted_head, won, DemoPalette.GREEN)
 		AudioManager.sfx(&"access_granted")
-	else:
+	elif bool(summary.get("job_lost", false)):
 		var lost := "%s: %s\nMain Server %d / %d" % [
 			corp.to_upper(), copy.connection_lost_line, int(summary["score"]), int(summary["target"])]
 		_show_result(copy.connection_lost_head, lost, DemoPalette.AMBER)
 		AudioManager.sfx(&"connection_lost")
+	else:
+		_show_result("", "", DemoPalette.TEXT)
+		_verdict.visible = false
+		return
 	_verdict.text = verdict
 	_verdict.visible = true
 	_verdict.add_theme_color_override(&"font_color", ink)

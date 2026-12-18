@@ -24,9 +24,11 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	for row in _rows:
+		row.focus_mode = Control.FOCUS_ALL
 		row.toggled.connect(func(_pressed: bool): choice_changed.emit())
 	_pay.pressed.connect(func(): pay_confirmed.emit(paid_rows()))
 	_skip.pressed.connect(pay_nothing.emit)
+	set_process_input(true)
 	if auto_open:
 		open()
 
@@ -34,6 +36,62 @@ func _ready() -> void:
 func open() -> void:
 	_anim.play(&"open")
 	_skip.grab_focus.call_deferred()
+
+
+## GDD 14.2: Left/Right pick an ICE, Space toggles it, Esc / controller B pays nothing.
+## Enter still confirms through the focused button. Space and controller A toggle the focused ICE.
+func _input(event: InputEvent) -> void:
+	if not visible or not is_visible_in_tree():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		pay_nothing.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
+		_pick_ice(-1 if event.is_action_pressed(&"ui_left") else 1)
+		get_viewport().set_input_as_handled()
+		return
+	if _toggle_pressed(event) and _focused_check() != null:
+		var check := _focused_check()
+		check.button_pressed = not check.button_pressed
+		get_viewport().set_input_as_handled()
+
+
+func _toggle_pressed(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		return key.pressed and not key.echo and key.keycode == KEY_SPACE
+	if event is InputEventJoypadButton:
+		var joy := event as InputEventJoypadButton
+		return joy.pressed and joy.button_index == JOY_BUTTON_A
+	return false
+
+
+func _focused_check() -> CheckBox:
+	var owner := get_viewport().gui_get_focus_owner()
+	for row in _rows:
+		if row == owner and row.get_parent().visible:
+			return row
+	return null
+
+
+func _pick_ice(step: int) -> void:
+	var visible_rows: Array[CheckBox] = []
+	for row in _rows:
+		if row.get_parent().visible:
+			visible_rows.append(row)
+	if visible_rows.is_empty():
+		return
+	var index := 0
+	var focused := _focused_check()
+	if focused != null:
+		index = visible_rows.find(focused)
+	elif step < 0:
+		index = 0
+	index = (index + step + visible_rows.size()) % visible_rows.size()
+	if focused == null and step > 0:
+		index = 0
+	visible_rows[index].grab_focus()
 
 
 func set_runs_left(runs_left: int) -> void:
@@ -55,6 +113,10 @@ func bind_offer(rows: Array) -> void:
 		var sub := row.get_node_or_null("Sub") as Label
 		if sub != null:
 			sub.text = String(spec.get("sub", ""))
+			sub.clip_text = false
+		var leftover := row.get_node_or_null("SubA") as CanvasItem
+		if leftover != null:
+			leftover.visible = false
 		var crate := row.get_node_or_null("Crate") as CanvasItem
 		if crate != null:
 			crate.visible = bool(spec.get("may_drop", false))

@@ -256,19 +256,18 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var costs: Array[int] = []
 	var prompt := false
 	if t != null:
+		var job: JobState = sample["job"]
 		for ice: IceInstance in t.ice:
-			costs.append(ice.scrape_cost)
-		if _preview != null and _preview.hand_score > 0:
-			for cost in costs:
-				if cost <= _preview.hand_score:
-					prompt = true
-					break
+			costs.append(ScrapeRules.ice_cost(job, ice))
+		# Same rule as the engine offer: Crowbar changes the cost, Lockpick can make one ICE payable.
+		if _preview != null and _preview.computation != null:
+			prompt = not ScrapeRules.payable_ice(job, _preview.computation, t).is_empty()
 	_terminal.set_scrape_costs(costs, prompt)
 	return outcome
 
 
 func _select_target(uid: int) -> void:
-	if _pay_scrape_open:
+	if _pay_scrape_open or _busy:
 		return
 	var level: LevelState = sample["level"]
 	if _live != null:
@@ -619,9 +618,10 @@ func _prompt_scrape(events: Array, level: LevelState) -> Array:
 			if ice == null:
 				continue
 			_scrape_uids.append(ice.uid)
-			var sub := ""
-			if not ice.subs.is_empty():
-				sub = String(ice.subs[0].get("id", ""))
+			var sub_ids: PackedStringArray = []
+			for subroutine in ice.subs:
+				sub_ids.append(String(subroutine.get("id", "")))
+			var sub := " ".join(sub_ids)
 			rows.append({
 				"name": ice.ice_name,
 				"cost": int(costs.get(ice.uid, costs.get(str(ice.uid), ice.scrape_cost))),

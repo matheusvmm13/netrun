@@ -65,7 +65,6 @@ offset_left = 8.0
 offset_top = 6.0
 offset_right = 26.0
 offset_bottom = 24.0
-focus_mode = 0
 button_pressed = true
 
 [node name="IceMini" type="TextureRect" parent="Slide/Row1" unique_id=1180686908]
@@ -125,7 +124,7 @@ stretch_mode = 5
 layout_mode = 0
 offset_left = 250.0
 offset_top = 2.0
-offset_right = 298.0
+offset_right = 336.0
 offset_bottom = 30.0
 theme_type_variation = &"LabelCaption"
 vertical_alignment = 1
@@ -151,7 +150,6 @@ offset_left = 8.0
 offset_top = 6.0
 offset_right = 26.0
 offset_bottom = 24.0
-focus_mode = 0
 
 [node name="IceMini" type="TextureRect" parent="Slide/Row2" unique_id=1012152014]
 layout_mode = 0
@@ -216,7 +214,7 @@ vertical_alignment = 1
 layout_mode = 0
 offset_left = 250.0
 offset_top = 2.0
-offset_right = 298.0
+offset_right = 336.0
 offset_bottom = 30.0
 theme_type_variation = &"LabelCaption"
 vertical_alignment = 1
