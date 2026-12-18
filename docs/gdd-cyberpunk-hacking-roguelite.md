@@ -52,7 +52,7 @@ Around the Main Server sit **Databases** that hold new cards, and **ICE** that g
 | P2 | **Every run is a three-way choice.** | Each run the player weighs: feed the Main Server, crack a Database (new cards, costs points and a run), or pay Scrape to burn an ICE for the runs that follow. A run that does only one of them must feel like a real trade-off. |
 | P3 | **The deck and the Daemons are the build.** | Cards come from Databases and the shop; Daemons come from the shop. A good job is a coherent synergy found by acquiring and thinning, as in Balatro. |
 | P4 | **The enemy is readable.** | Online targets, defenses, ICE subroutines and costs are visible before committing. Databases still offline from Probe stay unmapped until a reveal (section 7). The preview shows the exact final score, including subroutine effects. Randomness exists in level generation and drops, never in resolving a committed run (only a few effect-card destruction rolls, shown on the card). |
-| P5 | **Pressure comes from scarcity, not meters.** | Limited runs, limited discards, ICE subroutines. There is no Trace or other fail meter. |
+| P5 | **Pressure comes from scarcity, not meters.** | Limited runs, limited discards, ICE subroutines. There is no detection fail meter or other fail meter. |
 | P6 | **Small, finishable, replayable.** | Short levels (3 to 5 minutes), short jobs, deterministic seeds, meta unlocks that widen the pool rather than power the player up. |
 | P7 | **Cyberpunk terminal fantasy.** | Retro computers, hacker vocabulary, hostile-system tone. **Demo UI** is the Japan Ramen layout in the flat clean demo at 1280×720, with Space Grotesk and JetBrains Mono (`ui-demo-flat-direction.md`); pixel art / CRT chrome is **parked**. Every mechanic has an in-fiction name. |
 
@@ -576,7 +576,7 @@ A typical clear with 1 unused run on L1 pays 4 + 2 = 6 Creds; with the 4 startin
 ## 13. Win and lose conditions
 
 - **Win a level:** Main Server score >= target.
-- **Lose the job:** runs left reaches 0 and the target is not met. A losing run draws back to hand size before the job is lost. There is no other lose condition (no Trace, no HP).
+- **Lose the job:** runs left reaches 0 and the target is not met. A losing run draws back to hand size before the job is lost. There is no other lose condition (no detection meter, no HP).
 - **Win the job:** clear the final boss level (Level 4 in the MVP, Level 8 in the full game).
 - Quitting mid-level resumes from the last checkpoint (section 12.3). Abandoning a job counts as a loss (Rep paid for levels cleared).
 - **Currently shipped demo slice:** the playable slice is Corner Ledger only. Clearing it shows **LEVEL CLEARED**. The boss level is not in this slice.
