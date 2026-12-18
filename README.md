@@ -1,6 +1,6 @@
 # NETRUN
 
-Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, kept in the project store, not in this repo). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
+Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, [`docs/gdd-cyberpunk-hacking-roguelite.md`](docs/gdd-cyberpunk-hacking-roguelite.md)). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
 
 This repository holds the **pure-logic core, a headless balance simulation, tests and a prototype slice**. The project entry `src/game/run_flow.tscn` starts a Standard Issue job on Corner Ledger (the Open Board), offers a database card pick on breach, and returns to the hub. Shop and later levels are not in the slice.
 
