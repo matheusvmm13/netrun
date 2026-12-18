@@ -3,6 +3,7 @@ extends RefCounted
 ## Everything a committed run determines before Scrape is paid (turn steps 3 to 6).
 ## Built by RunResolver.compute and shared by the preview and the engine.
 
+var trace_gain := 0
 var cache_gain := 0
 var pulse := ""
 var breaks_available := 0

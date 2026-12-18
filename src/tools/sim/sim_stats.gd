@@ -18,6 +18,9 @@ static func _arr(d: Dictionary, key: String) -> Array:
 
 static func add(stats: Dictionary, rec: Dictionary) -> void:
 	_inc(stats, "jobs")
+	_arr(stats, "trace_end").append(rec.get("trace", 0))
+	for id in rec.get("hardware", []):
+		_inc(_sub(stats, "hardware"), id)
 	for key in ["pulses", "scripts"]:
 		for value in rec.get(key, []):
 			_inc(_sub(stats, key), value)

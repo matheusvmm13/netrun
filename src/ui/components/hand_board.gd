@@ -392,3 +392,20 @@ func _nearest(card: CardView, row: Array[CardView]) -> CardView:
 			best_dx = dx
 			best = other
 	return best
+
+
+func sort_hand(by_protocol: bool) -> void:
+	if interaction_locked:
+		return
+	var picked := selected_cards()
+	var hand := hand_cards()
+	hand.sort_custom(func(a: CardView, b: CardView) -> bool:
+		var av := a.suit_index * 100 + a.rank_index if by_protocol else a.rank_index * 10 + a.suit_index
+		var bv := b.suit_index * 100 + b.rank_index if by_protocol else b.rank_index * 10 + b.suit_index
+		return av < bv)
+	var order: Array[CardView] = []
+	order.append_array(hand)
+	order.append_array(picked)
+	for i in order.size():
+		_cards_root.move_child(order[i], i)
+	layout(Juice.on())

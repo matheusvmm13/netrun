@@ -83,6 +83,13 @@ func market(job: JobState) -> void:
 		job.level_number, job.creds, job.deck.size(), job.daemons.size(), job.ram], DemoPalette.TEAL)
 	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
 	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
+	if job.rig:
+		_line("TRACE %d / 100    ·    Reaching 100 forfeits your haul" % job.trace, DemoPalette.PINK)
+		_button("4 CR    Cool relay / −15 Trace / once here", transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
+		_line("HARDWARE    /    Two permanent rig slots for this job", DemoPalette.TEAL)
+		for id in RigRules.HARDWARE:
+			var item: Dictionary = RigRules.HARDWARE[id]
+			_button("%d CR    %s / %s%s" % [item.price, item.name, item.text, " / INSTALLED" if job.hardware.has(id) else ""], transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.hardware.has(id) or job.hardware.size() >= 2 or job.creds < int(item.price))
 	if job.daemons.size() >= job.ram:
 		_line("RAM FULL    /    Sell an installed Daemon below to free a slot", DemoPalette.PINK)
 	else:
@@ -146,8 +153,9 @@ func guide() -> void:
 	_reset()
 	_line("KESTREL    /    FIELD MANUAL                                           01    SCRIPTING", DemoPalette.TEAL)
 	_line("Build a Script", DemoPalette.CREAM, 34)
+	_line("Trace persists across servers. Runs add 4–7 plus fired routines and pulses. Discard adds 1. Inspection is free.")
 	_line("Select 1–5 cards. Run spends a turn. Discard replaces cards without spending a turn.")
-	_line("Fill Main in four runs. Breach a Database for a card and send excess power to Main.")
+	_line("Fill Main in six Runs. Trace 100 ends the job. Breach a Database for a card and send excess power to Main.")
 	_line("Weak   /   Stable   /   Strong   /   Critical      ·      Critical reaches the selected target.", DemoPalette.GOLD)
 	_line("PATTERNS    /    Exact card counts for Chain and Stream", DemoPalette.PINK)
 	_line("Ping   High card       ·       Echo   Pair       ·       Double Echo   Two pairs       ·       Fork   Three equal")

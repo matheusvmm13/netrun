@@ -48,6 +48,8 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	rec["special_cards"] = job.deck.filter(func(c: CardInstance) -> bool: return c.effect_id != &"").map(func(c: CardInstance) -> String: return String(c.entry_id))
 	rec["deck_size"] = job.deck.size()
 	rec["creds_end"] = job.creds
+	rec["trace"] = job.trace
+	rec["hardware"] = job.hardware.duplicate()
 	rec["digest"] = engine.digest()
 	return rec
 

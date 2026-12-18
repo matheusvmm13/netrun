@@ -357,3 +357,15 @@ func test_refill_reshuffles_discard_when_the_draw_pile_is_empty() -> void:
 	assert_int(level.discard_pile.size()).is_equal(0)
 	assert_str(deck.text).is_equal("[ 5 ]")
 	assert_str(discard.text).is_equal("[ 0 ]")
+
+
+func test_sort_keeps_selected_script_order() -> void:
+	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as GameplayScreen
+	add_child(screen)
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0, 2, 4])
+	var before := board.selected_uids()
+	board.sort_hand(false)
+	assert_array(board.selected_uids()).is_equal(before)
+	board.sort_hand(true)
+	assert_array(board.selected_uids()).is_equal(before)

@@ -6,6 +6,7 @@ const FLOW := "res://src/game/run_flow.tscn"
 
 func _flow() -> RunFlow:
 	var flow := auto_free(load(FLOW).instantiate()) as RunFlow
+	flow.enable_rig = false
 	add_child(flow)
 	await get_tree().process_frame
 	return flow
@@ -27,7 +28,7 @@ func test_the_slice_opens_on_the_hub() -> void:
 
 func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	assert_str(level.level_name).is_equal("Corner Ledger")
 	assert_int(level.target_score).is_equal(300)
@@ -55,7 +56,7 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 
 func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	assert_int(level.databases.size()).is_equal(2)
 	assert_int(level.live_databases().size()).is_equal(1)
@@ -98,7 +99,7 @@ func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() 
 
 func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	level.score = level.target_score - 1
 	var plays: Array = PlayFinder.best_plays(flow.engine.job, level.main, PlayFinder.subsets(level.hand))
@@ -117,7 +118,7 @@ func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void
 
 func test_running_out_of_runs_returns_connection_lost() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	level.runs_left = 1
 	var board := flow.get_node("Game").get_node("%Board") as HandBoard
@@ -135,7 +136,7 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 
 func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	var board := flow.get_node("Game").get_node("%Board") as HandBoard
 	var draw_before := level.draw_pile.size()
@@ -295,7 +296,7 @@ func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
 	if seed < 0:
 		return
 	var flow := await _flow()
-	flow.start_job(seed)
+	flow.start_job(seed, false)
 	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
 	var board := screen.get_node("%Board") as HandBoard
@@ -321,7 +322,7 @@ func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
 
 func test_discard_counter_moves_before_the_hand_refills_including_a_reshuffle() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
 	var board := screen.get_node("%Board") as HandBoard
@@ -423,7 +424,7 @@ func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void
 
 func test_target_stays_put_during_the_refill_beat() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
 	var board := screen.get_node("%Board") as HandBoard
@@ -492,7 +493,7 @@ func test_paying_scrape_destroys_that_ice_after_the_prompt() -> void:
 
 func test_clicking_the_main_server_bar_selects_it() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
 	var open := _open_database(level)
@@ -535,7 +536,7 @@ func test_reduced_motion_skips_the_refill_delay() -> void:
 
 func _discard_elapsed_ms() -> int:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var screen := flow.get_node("Game") as GameplayScreen
 	var board := screen.get_node("%Board") as HandBoard
 	board.set_selection([0])
@@ -602,7 +603,7 @@ func _scrape_flow() -> RunFlow:
 	if seed < 0:
 		return null
 	var flow := await _flow()
-	flow.start_job(seed)
+	flow.start_job(seed, false)
 	var level := flow.engine.job.level
 	var screen := flow.get_node("Game") as GameplayScreen
 	var board := screen.get_node("%Board") as HandBoard
@@ -692,7 +693,7 @@ func _breach_flow() -> RunFlow:
 	if seed < 0:
 		return null
 	var flow := await _flow()
-	flow.start_job(seed)
+	flow.start_job(seed, false)
 	return flow
 
 
@@ -759,7 +760,7 @@ func _seed_that_breaches_now() -> int:
 
 func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var job := flow.engine.job
 	for index in range(1, 5):
 		var level := job.level
@@ -797,7 +798,7 @@ func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
 
 func test_extraction_ends_the_job_and_fresh_start_keeps_only_the_record() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	level.score = level.target_score - 1
 	_select(flow._game, [level.hand[0]])
@@ -820,7 +821,7 @@ func test_ice_report_resolves_seeded_parameters() -> void:
 
 func test_salvage_is_visible_and_single_use() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	flow.start_job(1, false)
 	var level := flow.engine.job.level
 	var card := CardInstance.parse("AS", flow.engine.job.new_uid())
 	card.salvage = true
@@ -835,7 +836,7 @@ func test_salvage_is_visible_and_single_use() -> void:
 
 func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
 	var flow := await _flow()
-	flow.start_job(1780000004)
+	flow.start_job(1780000004, false)
 	var game := flow._game
 	var hand := flow.engine.job.level.hand
 	_select(game, [hand[0], hand[1], hand[2], hand[4], hand[6]])
@@ -850,7 +851,7 @@ func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
 
 func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 	var flow := await _flow()
-	flow.start_job(34)
+	flow.start_job(34, false)
 	var job := flow.engine.job
 	var buyer := GreedyBot.new()
 	for index in range(1, 5):
@@ -877,3 +878,35 @@ func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 	assert_int(flow._interrupts).is_greater(0)
 	var replay := JobEngine.replay({"seed": 34, "protocols": true, "unlock_all": false}, job.action_log)
 	assert_int(replay.digest()).is_equal(flow.engine.digest())
+
+
+func test_trace_contract_can_bank_at_natural_targets() -> void:
+	var flow := await _flow()
+	flow.enable_rig = true
+	flow.start_job(15)
+	var job := flow.engine.job
+	var buyer := GreedyBot.new()
+	for index in range(1, 5):
+		var level := job.level
+		assert_int(level.index).is_equal(index)
+		if index > 1:
+			flow._relay.closed.emit()
+		for attempt in 6:
+			var plays := PlayFinder.best_plays(job, level.main, PlayFinder.subsets(level.hand, true))
+			_select(flow._game, plays[0].cards)
+			await _finish_run(flow._game)
+			if flow._hub.visible:
+				break
+		assert_int(level.score).is_greater_equal(level.target_score)
+		assert_bool(flow._hub.visible).is_true()
+		if job.phase == JobState.Phase.SHOP:
+			flow._hub.new_job_pressed.emit()
+			for action in 10:
+				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
+				if job.phase != JobState.Phase.SHOP:
+					break
+	assert_str(_verdict(flow)).is_equal("JOB WON")
+	assert_int(flow._best).is_greater(0)
+	assert_int(flow._interrupts).is_greater(0)
+	assert_int(job.trace).is_less(100)
+	assert_bool(job.hardware.has("filter")).is_true()

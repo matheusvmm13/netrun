@@ -13,6 +13,12 @@ func level_turn(engine: JobEngine) -> Command:
 	return Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(plays[0]["cards"]))
 
 func shop_turn(engine: JobEngine) -> Command:
+	if engine.job.rig:
+		var j := engine.job
+		if j.trace >= 30 and j.creds >= 4 and j.serviced_level != j.level_number:
+			return Command.new(&"CoolTrace")
+		if not j.hardware.has("filter") and j.hardware.size() < 2 and j.creds >= 6:
+			return Command.new(&"BuyHardware", {"id": "filter"})
 	var job: JobState = engine.job
 	if job.daemons.size() < job.ram:
 		var best_slot: int = -1

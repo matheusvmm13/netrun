@@ -232,4 +232,5 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 					comp.glass_uids.append(c3.uid)
 					comp.glass_pct = int(fx3["destroy_pct"])
 	comp.lockpick_discount = lockpick
+	comp.trace_gain = RigRules.run_trace(job, level, comp)
 	return comp
