@@ -1,7 +1,7 @@
 class_name RunFlow
 extends Control
 ## Prototype slice: hub → one small server (Level 1) → data reward on breach → hub.
-## Shop, later levels and the Pay Scrape prompt stay out of this slice. Pay-nothing is the board's existing commit.
+## Shop and later levels stay out of this slice. An affordable scrape opens the pay prompt.
 
 var engine: JobEngine
 

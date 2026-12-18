@@ -46,6 +46,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	$Main.gui_input.connect(_on_main_gui_input)
+	if has_node("Hit"):
+		$Hit.gui_input.connect(_on_main_gui_input)
 	$Main.focus_entered.connect(func(): $Main/FocusRing.visible = true)
 	$Main.focus_exited.connect(func(): $Main/FocusRing.visible = false)
 	_menu.pressed.connect(func():
@@ -145,6 +147,12 @@ func score_anchor() -> Vector2:
 
 func set_main_targeted(on: bool) -> void:
 	_main_ring.visible = on
+	if has_node("TargetBar"):
+		$TargetBar.visible = on
+	if has_node("SelectCue"):
+		var cue := $SelectCue as Label
+		cue.text = "TARGETED" if on else "SELECT SERVER"
+		cue.add_theme_color_override(&"font_color", DemoPalette.GOLD if on else DemoPalette.TEXT_DIM)
 
 
 ## Database global centers for subtle network stubs from under the HUD chrome.

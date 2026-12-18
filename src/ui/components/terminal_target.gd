@@ -180,7 +180,7 @@ func set_breach_forecast(main_gain: int, breach: bool) -> void:
 		_breach.theme_type_variation = &"LabelCaption"
 
 
-func set_scrape_costs(costs: Array[int]) -> void:
+func set_scrape_costs(costs: Array[int], prompt := false) -> void:
 	if costs.is_empty():
 		_scrape.text = "SCRAPE —"
 		return
@@ -188,6 +188,8 @@ func set_scrape_costs(costs: Array[int]) -> void:
 	for c in costs:
 		parts.append(str(c))
 	_scrape.text = "SCRAPE " + " / ".join(parts)
+	if prompt:
+		_scrape.text += " · PAY?"
 
 
 func set_piles(draw_n: int, discard_n: int) -> void:
