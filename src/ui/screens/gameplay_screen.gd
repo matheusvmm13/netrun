@@ -629,7 +629,8 @@ func _prompt_scrape(events: Array, level: LevelState) -> Array:
 				"may_drop": ice.may_drop,
 			})
 	_pay_prompt.bind_offer(rows)
-	_pay_prompt.set_runs_left(maxi(0, level.runs_left - 1))
+	# Step 8 spends the run after payment. Until then the prompt shows the engine's runs left.
+	_pay_prompt.set_runs_left(level.runs_left)
 	_pay_scrape_open = true
 	_committed.assign(_board.selected_cards())
 	_board.interaction_locked = true

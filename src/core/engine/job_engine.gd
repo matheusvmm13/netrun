@@ -304,15 +304,16 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		else:
 			_complete_level(events)
 		return
+	# Step 8 draws back to hand size before the lose check.
+	var n: int = maxi(0, level.hand_size - level.hand.size() - level.drain_pending)
+	level.drain_pending = 0
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
+	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
 	if level.runs_left <= 0:
 		job.pending_data = {}
 		job.phase = JobState.Phase.LOST
 		events.append(GameEvent.new(&"JobLost", {"level": level.index, "score": level.score, "rep": job.rep_earned()}))
 		return
-	var n: int = maxi(0, level.hand_size - level.hand.size() - level.drain_pending)
-	level.drain_pending = 0
-	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
-	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
 	if not job.pending_data.is_empty():
 		job.phase = JobState.Phase.AWAITING_DATA
 		events.append(GameEvent.new(&"DataOffered", {"cards": _uids(job.pending_data["cards"]), "source": "database"}))

@@ -117,6 +117,8 @@ func test_running_out_of_runs_loses_the_job() -> void:
 		var ev: Array = e.apply(Commands.run(0, [cards[0].uid]))
 		if i == 3:
 			assert_bool(_types(ev).has("JobLost")).is_true()
+			assert_bool(_types(ev).has("CardsDrawn")).is_true()
+			assert_int(e.job.level.hand.size()).is_equal(8)
 	assert_int(e.job.phase).is_equal(JobState.Phase.LOST)
 	assert_int(e.job.rep_earned()).is_equal(0)
 
