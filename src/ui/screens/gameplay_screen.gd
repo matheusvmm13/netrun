@@ -285,20 +285,26 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var selected_n := _board.selected_cards().size()
 	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No hand"
 	var remaining := level.target_score - level.score
+	var t := target()
+	var protocols := _live != null and _live.job.protocols
+	var database := t != null and not t.is_main
+	if protocols:
+		# The signal describes the selected objective before optional Scrape.
+		if database:
+			remaining = ScrapeRules.defense_of(_live.job, t)
+		var comp := _preview.computation
+		gain = comp.hand_score if comp != null and not comp.severed else 0
 	_hand_name.show_preview(combo, gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
-	var t := target()
-	if _live != null and _live.job.protocols:
-		var database := t != null and not t.is_main
-		var goal := ScrapeRules.defense_of(_live.job, t) if database else remaining
-		_terminal.show_signal(_preview.computation, maxi(goal, 1), breach, database)
+	if protocols:
+		_terminal.show_signal(_preview.computation, maxi(remaining, 1), breach, database)
 		var hint := "Match ranks or link three consecutive cards."
 		if selected_n > 0:
-			hint = "Run to commit. Discard to redraw."
-			if _preview.computation != null and _preview.computation.breaks_available > 0:
-				hint = "Breaker ready   /   %d interrupt(s)" % _preview.computation.breaks_available
+			hint = "Run spends an attempt. Discard only redraws."
+			if t != null and not t.ice.is_empty() and _preview.computation != null and _preview.computation.breaks_available > 0:
+				hint = "ICE interrupts ready   /   %d" % _preview.computation.breaks_available
 		_brief.text = "%s   /   0%d\n%s\n\n%s" % [Protocols.CORPS[level.index - 1].to_upper(), level.index, Protocols.forecast(level), hint]
-		_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else DemoPalette.TEXT)
+		_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
 	else:
 		_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
 		_terminal.set_breach_forecast(gain, breach)
@@ -880,9 +886,12 @@ func _play_script(events: Array) -> void:
 					await get_tree().create_timer(0.19).timeout
 			&"SecurityPulse":
 				_brief.text = "SECURITY PULSE\n" + str(ev.data.name)
+				_brief.add_theme_color_override("font_color", DemoPalette.PINK)
+				AudioManager.sfx(&"breach_hit")
+				Juice.pulse(_brief, 1.06, 0.24)
 				_terminal.push_log(str(ev.data.name), TerminalTarget.Voice.CORP)
 				if Juice.on():
-					await get_tree().create_timer(0.2).timeout
+					await get_tree().create_timer(0.55).timeout
 			&"HandScored":
 				total = int(ev.data.hand_score)
 			&"CachePaid":

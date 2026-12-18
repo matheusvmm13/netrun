@@ -62,7 +62,7 @@ static func score_sets(job: JobState, sets: Array, rng: Pcg32, hands: int, next_
 	if job.level == null:
 		job.level = LevelState.new()
 	for n in hands:
-		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng))
+		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng), job.protocols)
 		var ref: TargetNode = guarded[n % guarded.size()]
 		for k in sets.size():
 			job.daemons.assign(sets[k])

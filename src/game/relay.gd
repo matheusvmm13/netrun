@@ -12,9 +12,18 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.add_child(column)
-	column.custom_minimum_size.x = 930
-	column.add_theme_constant_override("separation", 10)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1080, 680)
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.add_child(scroll)
+	var content := CenterContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	content.add_child(column)
+	column.custom_minimum_size.x = 1020
+	column.add_theme_constant_override("separation", 7)
 	hide()
 
 
@@ -28,6 +37,7 @@ func _reset() -> void:
 func _line(value: String, ink := DemoPalette.TEXT, font_size := 17) -> void:
 	var label := Label.new()
 	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", ink)
 	column.add_child(label)
@@ -36,6 +46,7 @@ func _line(value: String, ink := DemoPalette.TEXT, font_size := 17) -> void:
 func _button(value: String, action: Callable, off := false, primary := false) -> Button:
 	var button := Button.new()
 	button.text = value
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.custom_minimum_size.y = 42
 	button.disabled = off
 	button.theme_type_variation = &"ButtonLime" if primary else &"Button"
@@ -70,8 +81,12 @@ func market(job: JobState) -> void:
 	var next := LevelTable.level(job.level_number + 1)
 	_line("KESTREL    /    RELAY  0%d     +     %d CREDS     /     %d CARDS     /     RAM %d of %d" % [
 		job.level_number, job.creds, job.deck.size(), job.daemons.size(), job.ram], DemoPalette.TEAL)
-	_line("Night market    /    " + Protocols.CORPS[job.level_number], DemoPalette.CREAM, 32)
-	_line("INSTALL    /    Active for the rest of the job", DemoPalette.AMBER)
+	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
+	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
+	if job.daemons.size() >= job.ram:
+		_line("RAM FULL    /    Sell an installed Daemon below to free a slot", DemoPalette.PINK)
+	else:
+		_line("INSTALL    /    Active for the rest of the job", DemoPalette.AMBER)
 	for i in shop.daemon_slots.size():
 		var id := shop.daemon_slots[i]
 		if id == &"":
@@ -98,7 +113,6 @@ func market(job: JobState) -> void:
 			var id := job.daemons[i]
 			_button("SELL   +%d CR      %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
 				transaction.emit.bind(Commands.sell_daemon(i)))
-	_line("Main ICE encrypted    /    Connect to reveal.    ·    " + Protocols.ALERTS[job.level_number], DemoPalette.TEXT_DIM)
 	_button("CONNECT    /    %s    ·    %d" % [next.name, next.target],
 		transaction.emit.bind(Commands.next_level()), false, true).grab_focus()
 
@@ -109,7 +123,7 @@ func contact(job: JobState, node: TargetNode) -> void:
 	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
 		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
 	_line(Protocols.forecast(level) + "     ·     Network pulses cannot be broken.", DemoPalette.AMBER)
-	_line(node.node_name + "    /    ICE decoded", DemoPalette.CREAM, 32)
+	_line(Protocols.CORPS[level.index - 1] + "    /    " + node.node_name, ProtocolFace.corp_ink(level.index), 30)
 	if level.boss:
 		_line("ADAPTIVE    /    Repeating a combination costs 1 base Mult, down to 1.", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":

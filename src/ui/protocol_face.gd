@@ -1,3 +1,4 @@
+class_name ProtocolFace
 extends Control
 ## Distinct silhouettes keep all four channels legible without colour.
 const INKS := [DemoPalette.PINK, DemoPalette.TEAL, DemoPalette.INK, DemoPalette.GOLD]
@@ -31,3 +32,7 @@ func _draw() -> void:
 			tag = "BREAK"
 		draw_rect(Rect2(size.x - 54, 7, 48, 18), DemoPalette.INK)
 		draw_string(font, Vector2(size.x - 54, 20), tag, HORIZONTAL_ALIGNMENT_CENTER, 48, 10, DemoPalette.CREAM)
+
+
+static func corp_ink(server: int) -> Color:
+	return [DemoPalette.GOLD, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.PINK][server - 1]

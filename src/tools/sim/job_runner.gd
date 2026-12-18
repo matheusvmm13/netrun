@@ -99,7 +99,11 @@ static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
 static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Command, events: Array[GameEvent], job: JobState) -> void:
 	for e in events:
 		match e.type:
+			&"SecurityPulse":
+				rec.get_or_add("pulses", []).append(e.data.name)
 			&"RunCommitted":
+				if job.protocols:
+					rec.get_or_add("scripts", []).append(e.data.combo_name)
 				if pre.get("target_main", true):
 					cur["main_runs"] += 1
 				else:

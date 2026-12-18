@@ -846,3 +846,34 @@ func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
 	flow._relay.closed.emit()
 	assert_int(game._board.selected_cards().size()).is_equal(5)
 	assert_str(game._terminal._output.text).is_equal("Critical")
+
+
+func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
+	var flow := await _flow()
+	flow.start_job(34)
+	var job := flow.engine.job
+	var buyer := GreedyBot.new()
+	for index in range(1, 5):
+		var level := job.level
+		assert_int(level.index).is_equal(index)
+		if index > 1:
+			flow._relay.closed.emit()
+		for attempt in 4:
+			var plays := PlayFinder.best_plays(job, level.main, PlayFinder.subsets(level.hand, true))
+			_select(flow._game, plays[0].cards)
+			await _finish_run(flow._game)
+			if flow._hub.visible:
+				break
+		assert_int(level.score).is_greater_equal(level.target_score)
+		assert_bool(flow._hub.visible).is_true()
+		if job.phase == JobState.Phase.SHOP:
+			flow._hub.new_job_pressed.emit()
+			for action in 4:
+				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
+				if job.phase != JobState.Phase.SHOP:
+					break
+	assert_str(_verdict(flow)).is_equal("JOB WON")
+	assert_int(flow._best).is_greater(0)
+	assert_int(flow._interrupts).is_greater(0)
+	var replay := JobEngine.replay({"seed": 34, "protocols": true, "unlock_all": false}, job.action_log)
+	assert_int(replay.digest()).is_equal(flow.engine.digest())

@@ -29,13 +29,18 @@ func _init(p_seed: int = 1) -> void:
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level))
+	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols)
 	var main_plays: Array = PlayFinder.best_plays(job, level.main, cands)
 	var best_main: Dictionary = main_plays[0]
 	var main_score: int = best_main["comp"].hand_score
 	var need: int = level.target_score - level.score
 	if main_score >= need:
 		return Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(best_main["cards"]))
+	# Spend the last discard before Sweep takes it.
+	if job.protocols and Protocols.pulse(level) and level.index == 2 and use_discards and level.discards_left == 1:
+		var drop := choose_discard(job, level.hand)
+		if not drop.is_empty():
+			return Commands.discard(PlayFinder.uids(drop))
 	if use_databases and level.runs_left >= 2 and level.breaches < max_breaches_per_level:
 		var option: Dictionary = _best_database_run(job, level, cands, main_score)
 		if not option.is_empty():
@@ -70,7 +75,12 @@ func _best_database_run(job: JobState, level: LevelState, cands: Array, main_sco
 			break
 	return best
 
-func _best_estimate(cards: Array) -> int:
+func _best_estimate(cards: Array, protocols: bool) -> int:
+	if protocols:
+		var best := 0
+		for candidate in PlayFinder.subsets(cards, true):
+			best = maxi(best, candidate.estimate)
+		return best
 	return QuickScore.best(cards)
 
 ## Picks the keep-set whose redraw has the best expected best-hand estimate (sampled from the draw pile).
@@ -79,10 +89,10 @@ func choose_discard(job: JobState, hand: Array) -> Array:
 	var source: Array = level.draw_pile if level.draw_pile.size() >= 5 else level.draw_pile + level.discard_pile
 	if source.is_empty():
 		return []
-	var current: int = _best_estimate(hand)
+	var current: int = _best_estimate(hand, job.protocols)
 	var best_discard: Array = []
 	var best_mean: float = float(current) * (1.0 + discard_gain)
-	for keep in PlayFinder.keep_sets(hand):
+	for keep in PlayFinder.keep_sets(hand, job.protocols):
 		var rest: Array = hand.filter(func(c: CardInstance) -> bool: return not keep.has(c))
 		rest.sort_custom(func(a: CardInstance, b: CardInstance) -> bool: return a.points() < b.points())
 		var drop: Array = rest.slice(0, LevelTable.MAX_DISCARD_CARDS)
@@ -99,7 +109,7 @@ func choose_discard(job: JobState, hand: Array) -> Array:
 				pool.remove_at(pick)
 				if pool.is_empty():
 					break
-			total += float(_best_estimate(hand2 + level.salvage))
+			total += float(_best_estimate(hand2 + level.salvage, job.protocols))
 		var mean: float = total / float(samples)
 		if mean > best_mean:
 			best_mean = mean

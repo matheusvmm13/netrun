@@ -910,6 +910,22 @@ The engine adds scoring ranks and effects to the Script base, applies Mult and r
 
 The demo excludes progression saves, packs, purging, manual Daemon reordering, other starter decks and online scores. The broader MVP table below describes future scope. Sections 3, 11–13 and 16 describe the larger game wherever they extend this demo.
 
+#### Demo simulation and regression checks
+
+The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies a due pulse in text. The market forecasts the third Run before purchases and flags full RAM.
+
+Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The JSON includes Script counts and pulses that fired.
+
+| Bot, seeds 1–50 | Reached AEGIS-9 | Won | Chain plays | Stream plays |
+|---|---:|---:|---:|---:|
+| Greedy | 19 | 2 | 138 | 93 |
+| Novice | 28 | 14 | 138 | 124 |
+| Heuristic | 47 | 45 | 14 | 56 |
+
+All 150 jobs completed without rejected commands. The heuristic model samples redraws and evaluates shop purchases. It took 146 Database breaches across 50 jobs. The greedy model always attacks Main and never discards. These policies differ in several ways, so the results cannot isolate the value of one mechanic. Test whether new players discover redraws and Database rewards before tuning targets. Bots always continue at relays and cannot measure voluntary extraction or session length.
+
+Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
+
 ### 18.2 First playtest
 
 Check whether players can distinguish an ICE interrupt from a pulse and predict a breach from the signal alone. Recruit five players who know poker hands and five who rarely play deckbuilders. Let them play without coaching. Record the seed from Menu, time to first run, first Database attempt, first paid Scrape, first purchase, extraction depth and whether they start again. Ask what the last ICE did and when the payment took effect.

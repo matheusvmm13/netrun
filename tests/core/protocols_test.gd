@@ -67,3 +67,14 @@ func test_protocol_job_replays_from_config() -> void:
 	engine.apply(Commands.run(0, chosen))
 	assert_int(level.score).is_equal(preview.options[0].settlement.main_gain)
 	assert_int(JobEngine.replay(config, engine.job.action_log).digest()).is_equal(engine.digest())
+
+
+func test_demo_simulation_records_short_scripts_and_unbreakable_pulses() -> void:
+	var stats := {}
+	var config := {"seed": 34, "protocols": true, "unlock_all": false}
+	SimStats.add(stats, JobRunner.run_job(config, GreedyBot.new()))
+	assert_int(int(stats.rejected_commands)).is_zero()
+	assert_int(int(stats.get("wins", 0))).is_equal(1)
+	for index in range(1, 4):
+		assert_int(int(stats.pulses.get(Protocols.ALERTS[index], 0))).is_equal(1)
+	assert_int(int(stats.scripts.get("Chain", 0)) + int(stats.scripts.get("Stream", 0))).is_greater(0)

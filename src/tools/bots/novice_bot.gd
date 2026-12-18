@@ -22,18 +22,18 @@ func _init(p_seed: int = 1) -> void:
 func _roll(pct: int) -> bool:
 	return rng.bounded(100) < pct
 
-func _ranked(level: LevelState) -> Array:
-	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level))
+func _ranked(level: LevelState, protocols: bool) -> Array:
+	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), protocols)
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	return cands
 
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	var cands: Array = _ranked(level)
+	var cands: Array = _ranked(level, job.protocols)
 	var best: Dictionary = cands[0]
 	if level.discards_left > 0 and int(best["combo"]) <= Combos.TWO_PAIR and _roll(discard_pct):
-		var drop: Array = _novice_discard(level.hand, best)
+		var drop: Array = _novice_discard(level.hand, best, job.protocols)
 		if not drop.is_empty():
 			return Commands.discard(PlayFinder.uids(drop))
 	var index: int = 0
@@ -47,7 +47,7 @@ func level_turn(engine: JobEngine) -> Command:
 	return Commands.run(target_id, PlayFinder.uids(cands[index]["cards"]))
 
 ## A new player chases an obvious Flush or Straight draw and otherwise keeps pairs and throws the rest.
-func _novice_discard(hand: Array, best: Dictionary) -> Array:
+func _novice_discard(hand: Array, best: Dictionary, protocols: bool) -> Array:
 	var keep: Array = []
 	var combo: int = int(best["combo"])
 	var by_suit: Dictionary = {}
@@ -69,13 +69,13 @@ func _novice_discard(hand: Array, best: Dictionary) -> Array:
 				keep = window
 				break
 	if keep.is_empty():
-		keep = _scoring_cards(best["cards"])
+		keep = _scoring_cards(best["cards"], protocols)
 	var spare: Array = hand.filter(func(c: CardInstance) -> bool: return not keep.has(c))
 	spare.sort_custom(func(a: CardInstance, b: CardInstance) -> bool: return a.points() < b.points())
 	return spare.slice(0, mini(LevelTable.MAX_DISCARD_CARDS, spare.size()))
 
-func _scoring_cards(cards: Array) -> Array:
-	var cr: ComboResult = HandEvaluator.evaluate(cards)
+func _scoring_cards(cards: Array, protocols: bool) -> Array:
+	var cr: ComboResult = Protocols.evaluate(cards) if protocols else HandEvaluator.evaluate(cards)
 	var out: Array = []
 	for i in cr.scoring:
 		out.append(cards[i])
