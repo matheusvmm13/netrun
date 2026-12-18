@@ -18,7 +18,7 @@ func wire(nodes: Array[DatabaseNode], level: LevelState, on_select: Callable) ->
 		apply(node, target, level.target_score)
 
 
-func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Array = []) -> void:
+func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Array = [], revealed_uids: Dictionary = {}) -> void:
 	for node in nodes:
 		if node.target_uid == 0:
 			node.visible = false
@@ -32,12 +32,12 @@ func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Arr
 			node.visible = false
 			continue
 		var was_offline := node.is_offline()
-		apply(node, target, level.target_score)
+		apply(node, target, level.target_score, revealed_uids.has(target.uid))
 		if was_offline and target.discovered and discovered_uids.has(target.uid):
 			node.play_discovered()
 
 
-static func apply(node: DatabaseNode, target: TargetNode, target_score: int) -> void:
+static func apply(node: DatabaseNode, target: TargetNode, target_score: int, reveal_ice := true) -> void:
 	node.visible = true
 	node.node_name = target.node_name
 	node.tier = target.tier
@@ -47,4 +47,4 @@ static func apply(node: DatabaseNode, target: TargetNode, target_score: int) -> 
 		node.set_probe_state(DatabaseNode.ProbeState.OFFLINE)
 		return
 	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
-	node.set_guards(target.ice)
+	node.set_guards(target.ice if reveal_ice else [])

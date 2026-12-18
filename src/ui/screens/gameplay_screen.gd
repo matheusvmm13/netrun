@@ -15,6 +15,7 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
+var _revealed_ice: Dictionary = {}
 @onready var _brief := Label.new()
 @onready var _guide := Button.new()
 signal guide_requested
@@ -140,6 +141,7 @@ func _open_sample() -> void:
 func bind_live(engine: JobEngine) -> void:
 	_live = engine
 	_seen.clear()
+	_revealed_ice.clear()
 	var job := engine.job
 	var level := job.level
 	sample = {"job": job, "level": level}
@@ -335,6 +337,8 @@ func _select_target(uid: int) -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+	if _live != null and target() != null and not target().ice.is_empty():
+		_revealed_ice[uid] = true
 	if _live != null and uid != TargetNode.MAIN_ID and not _seen.has(uid) and not target().ice.is_empty():
 		_seen[uid] = true
 		contact_requested.emit(target())
@@ -796,7 +800,7 @@ func _wire_databases() -> void:
 
 
 func _refresh_databases(discovered_uids: Array = []) -> void:
-	_db_views.refresh(_database_nodes(), sample["level"], discovered_uids)
+	_db_views.refresh(_database_nodes(), sample["level"], discovered_uids, _revealed_ice)
 	_refresh_target_ring()
 
 
@@ -816,7 +820,7 @@ func _refresh_chrome(reset_score := true) -> void:
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	if job.protocols:
-		var ink: Color = [DemoPalette.GOLD, DemoPalette.PINK, DemoPalette.GREEN, DemoPalette.TEAL][level.index - 1]
+		var ink: Color = ProtocolFace.corp_ink(level.index)
 		var role := _main_hud.get_node("Main/Role") as Label
 		role.text = Protocols.CORPS[level.index - 1].to_upper() + "   /   MAIN"
 		role.add_theme_color_override("font_color", ink)

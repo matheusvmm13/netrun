@@ -190,7 +190,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	level.discards_left = maxi(0, level.discards_left - comp.lockout)
 	level.drain_pending += comp.drain
 	if lost_creds > 0 or comp.lockout > 0 or comp.drain > 0:
-		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": comp.lockout, "draw_penalty": comp.drain}))
+		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": mini(comp.lockout, level.discards_left), "draw_penalty": comp.drain}))
 	level.used_combos[comp.combo] = true
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
