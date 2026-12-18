@@ -10,6 +10,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	var eng := JobEngine.new()
 	eng.config = p_config.duplicate(true)
 	var j := JobState.new()
+	j.rig = bool(p_config.get("rig", false))
 	j.protocols = bool(p_config.get("protocols", false))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
@@ -49,6 +50,10 @@ func apply(cmd: Command) -> Array[GameEvent]:
 	var events: Array[GameEvent] = []
 	var err: String = ""
 	match cmd.type:
+		&"BuyHardware":
+			err = _buy_hardware(cmd.args, events)
+		&"CoolTrace":
+			err = _cool_trace(events)
 		Commands.SELECT_TARGET:
 			err = _select_target(cmd.args, events)
 		Commands.RUN:
@@ -89,6 +94,12 @@ func apply(cmd: Command) -> Array[GameEvent]:
 func _start_level(index: int, events: Array[GameEvent]) -> void:
 	job.level_number = index
 	var level: LevelState = LevelGenerator.generate(job, index)
+	if job.rig:
+		level.runs_total = 6
+		level.runs_left = 6
+		if job.hardware.has("buffer"):
+			level.discards_total += 1
+			level.discards_left += 1
 	job.level = level
 	job.phase = JobState.Phase.LEVEL
 	CardPiles.start_level(job, level)
@@ -142,6 +153,8 @@ func _discard(args: Dictionary, events: Array[GameEvent]) -> String:
 			return "card not in hand"
 		chosen.append(found)
 	level.discards_left -= 1
+	if job.rig:
+		_change_trace(1, events)
 	var extra: int = 0
 	for c in chosen:
 		level.hand.erase(c)
@@ -181,16 +194,17 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	for f in comp.fired:
 		events.append(GameEvent.new(&"SubroutineFired", f.duplicate()))
 	if not comp.pulse.is_empty():
-		events.append(GameEvent.new(&"SecurityPulse", {"name": comp.pulse}))
+		events.append(GameEvent.new(&"SecurityPulse", {"name": comp.pulse, "report": RigRules.pulse_report(job, comp)}))
 	var lost_creds: int = mini(comp.siphon, job.creds)
 	job.creds -= lost_creds
 	if comp.cache_gain > 0:
 		job.creds += comp.cache_gain
 		events.append(GameEvent.new(&"CachePaid", {"amount": comp.cache_gain}))
+	var actual_lockout := mini(level.discards_left, comp.lockout)
 	level.discards_left = maxi(0, level.discards_left - comp.lockout)
 	level.drain_pending += comp.drain
 	if lost_creds > 0 or comp.lockout > 0 or comp.drain > 0:
-		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": mini(comp.lockout, level.discards_left), "draw_penalty": comp.drain}))
+		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": actual_lockout, "draw_penalty": comp.drain}))
 	level.used_combos[comp.combo] = true
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
@@ -304,6 +318,10 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		else:
 			level.discard_pile.append(c)
 	level.runs_left -= 1
+	if job.rig:
+		_change_trace(comp.trace_gain, events)
+		if job.is_over():
+			return
 	var cleared: bool = level.score >= level.target_score
 	if cleared:
 		job.pending_run = {}
@@ -330,7 +348,7 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 func _complete_level(events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
 	level.cleared = true
-	var reward: int = level.base_reward + LevelTable.REWARD_PER_UNUSED_RUN * level.runs_left
+	var reward: int = level.base_reward + LevelTable.REWARD_PER_UNUSED_RUN * (maxi(0, level.runs_left - 2) if job.rig else level.runs_left)
 	for daemon_id in job.daemons:
 		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
 		if d["hook"] == &"level_creds":
@@ -524,5 +542,39 @@ func digest() -> int:
 				t.uid, 1 if t.consumed else 0, 1 if t.discovered else 0,
 				",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid)))),
 			])
+	if job.rig:
+		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()
+
+
+func _change_trace(amount: int, events: Array[GameEvent]) -> void:
+	job.trace = clampi(job.trace + amount, 0, RigRules.LIMIT)
+	events.append(GameEvent.new(&"TraceChanged", {"amount": amount, "trace": job.trace}))
+	if job.trace >= RigRules.LIMIT:
+		job.phase = JobState.Phase.LOST
+		job.pending_data = {}
+		job.pending_run = {}
+		events.append(GameEvent.new(&"JobLost", {"level": job.level_number, "score": job.level.score, "rep": job.rep_earned(), "reason": "Trace reached 100"}))
+
+func _buy_hardware(args: Dictionary, events: Array[GameEvent]) -> String:
+	var id := str(args.get("id", ""))
+	if not job.rig or job.phase != JobState.Phase.SHOP or not RigRules.HARDWARE.has(id):
+		return "hardware unavailable"
+	var item: Dictionary = RigRules.HARDWARE[id]
+	if job.hardware.size() >= 2 or job.hardware.has(id) or job.creds < int(item.price):
+		return "hardware needs a free slot and enough Creds"
+	job.creds -= int(item.price)
+	job.hardware.append(id)
+	if id == "ram":
+		job.ram += 1
+	events.append(GameEvent.new(&"HardwareInstalled", {"id": id}))
+	return ""
+
+func _cool_trace(events: Array[GameEvent]) -> String:
+	if not job.rig or job.phase != JobState.Phase.SHOP or job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0:
+		return "relay cooling unavailable"
+	job.creds -= 4
+	job.serviced_level = job.level_number
+	_change_trace(-15, events)
+	return ""

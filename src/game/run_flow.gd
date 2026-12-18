@@ -13,6 +13,7 @@ var _interrupts := 0
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
+var enable_rig := true
 
 @onready var _hub: HubScreen = %Hub
 @onready var _game: GameplayScreen = %Game
@@ -44,7 +45,7 @@ func _ready() -> void:
 
 
 ## seed_value < 0 rolls a clock seed. Tests pass a fixed seed.
-func start_job(seed_value: int = -1) -> void:
+func start_job(seed_value: int = -1, use_rig := true) -> void:
 	var seed := seed_value
 	if seed < 0:
 		seed = int(Time.get_unix_time_from_system())
@@ -55,6 +56,7 @@ func start_job(seed_value: int = -1) -> void:
 		"starter_deck": &"standard_issue",
 		"unlock_all": false,
 		"protocols": true,
+		"rig": use_rig and enable_rig,
 	})
 	engine.start()
 	_runs = 0
@@ -181,7 +183,7 @@ func _reset_hub() -> void:
 	_at_market = false
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
-	_hub.get_node("%Tagline").text = "Link 3 consecutive cards for a Chain. Hit Main in 4 runs or get ejected."
+	_hub.get_node("%Tagline").text = "Build Scripts. Clear Main within 6 Runs. Trace 100 ends the job."
 	_hub.get_node("%NextTarget").text = "01 / 04     CORP   ·   Corner Ledger      /      TARGET 300      /      BEST %d" % _best
 
 

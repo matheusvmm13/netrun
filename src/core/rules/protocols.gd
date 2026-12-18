@@ -51,11 +51,11 @@ static func break_count(cards: Array, combo: int) -> int:
 	return count
 
 static func pulse(level: LevelState) -> bool:
-	return level.index > 1 and level.runs_left == 2
+	return level.index > 1 and level.runs_total - level.runs_left == 2
 
 static func forecast(level: LevelState) -> String:
 	if level.index == 1:
 		return "Probe  /  Score on Main to map a node."
-	if level.runs_left < 2:
+	if level.runs_total - level.runs_left > 2:
 		return "Pulse spent"
 	return ("NOW   " if pulse(level) else "RUN 3   ") + ALERTS[level.index - 1]

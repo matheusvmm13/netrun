@@ -15,6 +15,9 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
+var _trace_label := Label.new()
+var _trace_bar := ProgressBar.new()
+var _hardware_label := Label.new()
 var _revealed_ice: Dictionary = {}
 @onready var _brief := Label.new()
 @onready var _guide := Button.new()
@@ -73,6 +76,30 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
+	_trace_bar.position = Vector2(340, 76)
+	_trace_bar.size = Vector2(650, 16)
+	_trace_bar.show_percentage = false
+	$HUD.add_child(_trace_bar)
+	_trace_label.position = Vector2(340, 96)
+	_trace_label.add_theme_font_size_override("font_size", 14)
+	$HUD.add_child(_trace_label)
+	_hardware_label.position = Vector2(1022, 382)
+	_hardware_label.size = Vector2(238, 110)
+	_hardware_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hardware_label.add_theme_font_size_override("font_size", 14)
+	$HUD.add_child(_hardware_label)
+	for i in 2:
+		var button := Button.new()
+		button.text = "RANK [Alt R]" if i == 0 else "PROTOCOL [Alt P]"
+		button.position = Vector2(340 + i * 165, 672)
+		button.size = Vector2(158, 30)
+		var key := InputEventKey.new()
+		key.keycode = KEY_R if i == 0 else KEY_P
+		key.alt_pressed = true
+		button.shortcut = Shortcut.new()
+		button.shortcut.events = [key]
+		button.pressed.connect(_sort_hand.bind(i == 1))
+		$HUD.add_child(button)
 	_guide.position = Vector2(1058, 320)
 	_guide.size = Vector2(196, 38)
 	_guide.text = "SCRIPT GUIDE"
@@ -300,6 +327,13 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
 		_terminal.show_signal(_preview.computation, maxi(remaining, 1), breach, database)
+		if _live.job.rig:
+			_trace_label.text = "TRACE %d / 100   ·   RUN +%d   ·   DISCARD +1" % [_live.job.trace, _preview.computation.trace_gain if _preview.computation != null else 3 + level.index - int(_live.job.hardware.has("filter"))]
+			_trace_bar.value = _live.job.trace
+			_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if _live.job.trace >= 75 else DemoPalette.TEAL)
+			_hardware_label.text = "HARDWARE  %d / 2" % _live.job.hardware.size()
+			for id in _live.job.hardware:
+				_hardware_label.text += "\n" + RigRules.HARDWARE[id].name + "\n" + RigRules.HARDWARE[id].text
 		var hint := "Match ranks or link three consecutive cards."
 		if selected_n > 0:
 			hint = "Run spends an attempt. Discard only redraws."
@@ -676,6 +710,9 @@ func _resolve_live_discard() -> void:
 
 
 ## Opens the GDD step-7 prompt when the Hand Score covers at least one ICE. Returns the ICE uids to pay.
+	if GameEvents.level_ended(events):
+		job_ended.emit(GameEvents.level_summary(events, level))
+
 func _prompt_scrape(events: Array, level: LevelState) -> Array:
 	var rows: Array = []
 	_scrape_uids.clear()
@@ -889,11 +926,11 @@ func _play_script(events: Array) -> void:
 				if Juice.on():
 					await get_tree().create_timer(0.19).timeout
 			&"SecurityPulse":
-				_brief.text = "SECURITY PULSE\n" + str(ev.data.name)
+				_brief.text = "SECURITY PULSE\n" + str(ev.data.get("report", ev.data.name))
 				_brief.add_theme_color_override("font_color", DemoPalette.PINK)
 				AudioManager.sfx(&"breach_hit")
 				Juice.pulse(_brief, 1.06, 0.24)
-				_terminal.push_log(str(ev.data.name), TerminalTarget.Voice.CORP)
+				_terminal.push_log(str(ev.data.get("report", ev.data.name)), TerminalTarget.Voice.CORP)
 				if Juice.on():
 					await get_tree().create_timer(0.55).timeout
 			&"HandScored":
@@ -916,3 +953,10 @@ func _play_script(events: Array) -> void:
 	_brief.add_theme_color_override("font_color", DemoPalette.GOLD)
 	if Juice.on():
 		await get_tree().create_timer(0.16).timeout
+
+
+func _sort_hand(by_protocol: bool) -> void:
+	if _busy or _pay_scrape_open:
+		return
+	_board.sort_hand(by_protocol)
+	_link_focus()

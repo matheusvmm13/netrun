@@ -4,6 +4,10 @@ extends RefCounted
 enum Phase { LEVEL, AWAITING_PAYMENT, AWAITING_DATA, SHOP, WON, LOST }
 
 var protocols := false
+var rig := false
+var trace := 0
+var hardware: Array[String] = []
+var serviced_level := -1
 var seed_value: int = 1
 var rng: SeededRng = null
 var phase: int = Phase.LEVEL
