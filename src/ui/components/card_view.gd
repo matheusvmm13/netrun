@@ -176,3 +176,18 @@ func apply_instance(card: CardInstance) -> void:
 		kind = Kind.REGULAR
 		rank_index = 0 if card.rank == 14 else card.rank - 1
 		suit_index = card.suit
+
+
+func show_protocol(card: CardInstance) -> void:
+	if has_node("Protocol"):
+		return
+	var face := preload("res://src/ui/protocol_face.gd").new()
+	face.name = "Protocol"
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.card = card
+	add_child(face)
+	face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_suit.hide()
+	_emblem.hide()
+	for mark in [_top, _bottom]:
+		mark.add_theme_color_override("font_color", DemoPalette.INK)

@@ -1,6 +1,6 @@
 # NETRUN
 
-Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, [`docs/gdd-cyberpunk-hacking-roguelite.md`](docs/gdd-cyberpunk-hacking-roguelite.md)). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
+Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards. Crack four corporate servers, turn stolen data into new cards and decide when to bank your haul. See the [NETRUN design document](docs/gdd-cyberpunk-hacking-roguelite.md#181-public-demo--kestrels-first-contract).
 
 **Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. Reach a target to bank a session haul by jacking out, or visit the market and risk it on the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
 
@@ -29,7 +29,7 @@ Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, [`docs/
 
 - **Command/event engine.** `engine.apply(command)` validates the command and returns an array of events; UI code only sends commands and renders events. Invalid commands are rejected without changing state.
 - **Determinism.** A job is fully determined by its `JobConfig` (seed, deck, unlocks). The action log replays with `JobEngine.replay(config, log)` (JSON round trips safe) and `engine.digest()` hashes the state. `tests/fixtures/golden_jobs.json` pins 36 jobs; regenerate it only on purpose with `godot --headless --path . -s res://tools/regen_golden.gd`.
-- **Preview equals resolution.** The preview shown before committing a run and the real resolution share the same pure functions (`RunResolver`, `ScrapeRules`, `PreviewBuilder`).
+- **Shared resolution.** The live preview and Run use the same resolver. The signal expresses strength against the selected target before Scrape. The final score appears on execution.
 
 ## Commands
 
@@ -85,4 +85,4 @@ Standard Issue per-level clears (competent): 98.8 / 85.1 / 84.2 / 73.4%. The Mon
 
 ## Status
 
-Core rules, content, sim and an interactive hand preview are in place. Full command/event UI integration is still pending.
+The live demo enables protocols in RunFlow. For a matching core replay set `protocols` to true in the job config. The simulation percentages above describe the earlier rules. They need a fresh tuning pass before they can guide demo balance.

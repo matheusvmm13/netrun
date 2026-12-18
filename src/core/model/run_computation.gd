@@ -3,6 +3,9 @@ extends RefCounted
 ## Everything a committed run determines before Scrape is paid (turn steps 3 to 6).
 ## Built by RunResolver.compute and shared by the preview and the engine.
 
+var cache_gain := 0
+var pulse := ""
+var breaks_available := 0
 var target_id: int = 0
 var cards: Array = []
 var combo: int = Combos.HIGH_CARD

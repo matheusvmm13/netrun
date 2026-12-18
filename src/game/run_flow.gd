@@ -7,6 +7,11 @@ var engine: JobEngine
 @onready var _extract := Button.new()
 var _at_market := false
 var _haul := 0
+var _peak := 0
+var _breaches := 0
+var _interrupts := 0
+var _runs := 0
+@onready var _recap := Label.new()
 var _best := 0
 
 @onready var _hub: HubScreen = %Hub
@@ -19,6 +24,15 @@ func _ready() -> void:
 	_relay.transaction.connect(_trade)
 	_relay.closed.connect(_resume)
 	_game.contact_requested.connect(_contact)
+	_game.resolved.connect(_track)
+	_game.guide_requested.connect(func() -> void:
+		_game.process_mode = Node.PROCESS_MODE_DISABLED
+		_game.hide()
+		_relay.guide())
+	_recap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_recap.add_theme_color_override("font_color", DemoPalette.TEAL)
+	_hub.get_node("Center/Box").add_child(_recap)
+	_recap.hide()
 	_hub.get_node("Center/Box").add_child(_extract)
 	_extract.custom_minimum_size.y = 40
 	_extract.pressed.connect(_cash_out)
@@ -40,8 +54,14 @@ func start_job(seed_value: int = -1) -> void:
 		"seed": seed,
 		"starter_deck": &"standard_issue",
 		"unlock_all": false,
+		"protocols": true,
 	})
 	engine.start()
+	_runs = 0
+	_interrupts = 0
+	_breaches = 0
+	_peak = 0
+	_recap.hide()
 	_haul = 0
 	_open_level()
 
@@ -90,6 +110,9 @@ func _finish(summary: Dictionary) -> void:
 	AudioManager.music(&"hub")
 	_hub.visible = true
 	_hub.show_result(summary)
+	_recap.text = "%d RUNS     /     %d BREACHES     /     %d INTERRUPTS     /     PEAK %d     /     SEED %d" % [
+		_runs, _breaches, _interrupts, _peak, engine.job.seed_value]
+	_recap.show()
 	_at_market = engine.job.phase == JobState.Phase.SHOP
 	_haul += int(summary.reward)
 	if _at_market:
@@ -158,7 +181,7 @@ func _reset_hub() -> void:
 	_at_market = false
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
-	_hub.get_node("%Tagline").text = "Play 1–5 cards as poker hands. Fill the Main Server in 4 runs. Databases offer cards."
+	_hub.get_node("%Tagline").text = "Link 3 consecutive cards for a Chain. Hit Main in 4 runs or get ejected."
 	_hub.get_node("%NextTarget").text = "01 / 04     CORP   ·   Corner Ledger      /      TARGET 300      /      BEST %d" % _best
 
 
@@ -171,3 +194,16 @@ func _show_hub() -> void:
 	AudioManager.music(&"hub")
 
 
+
+
+func _track(events: Array) -> void:
+	for ev in events:
+		match ev.type:
+			&"HandScored":
+				_runs += 1
+				_peak = maxi(_peak, int(ev.data.hand_score))
+			&"DatabaseBreached":
+				_breaches += 1
+			&"SubroutineFired":
+				if ev.data.broken:
+					_interrupts += 1

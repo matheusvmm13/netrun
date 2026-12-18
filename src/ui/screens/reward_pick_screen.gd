@@ -56,18 +56,19 @@ func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	view.add_child(tip)
 	holder.add_child(view)
 	view.apply_instance(card)
+	view.ready.connect(view.show_protocol.bind(card), CONNECT_ONE_SHOT)
 	view.scale = Vector2(card_scale, card_scale)
 	slot.add_child(holder)
 	var name_label := Label.new()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.custom_minimum_size = Vector2(108, 0)
-	name_label.text = _name_of(card)
+	name_label.text = TooltipContent.command_title(card)
 	var detail := Label.new()
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.custom_minimum_size = Vector2(108, 36)
-	detail.text = _detail_of(card)
+	detail.text = TooltipContent.command_effect(card)
 	slot.add_child(name_label)
 	slot.add_child(detail)
 	view.activated.connect(func(_card: CardView) -> void: _choose(index))

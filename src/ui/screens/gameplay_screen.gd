@@ -15,6 +15,10 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
+@onready var _brief := Label.new()
+@onready var _guide := Button.new()
+signal guide_requested
+signal resolved(events: Array)
 @onready var _inspect := Button.new()
 signal data_offered
 signal job_ended(summary: Dictionary)
@@ -68,8 +72,22 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
-	_inspect.position = Vector2(1080, 94)
-	_inspect.size = Vector2(174, 40)
+	_guide.position = Vector2(1058, 320)
+	_guide.size = Vector2(196, 38)
+	_guide.text = "SCRIPT GUIDE"
+	_guide.visible = not use_sample
+	_guide.pressed.connect(func() -> void:
+		if not _busy and not _pay_scrape_open:
+			guide_requested.emit())
+	$HUD.add_child(_guide)
+	_brief.position = Vector2(1022, 102)
+	_brief.size = Vector2(238, 150)
+	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brief.add_theme_font_size_override("font_size", 16)
+	_brief.mouse_filter = MOUSE_FILTER_IGNORE
+	$HUD.add_child(_brief)
+	_inspect.position = Vector2(1058, 264)
+	_inspect.size = Vector2(196, 38)
 	_inspect.text = "INSPECT ICE"
 	_inspect.hide()
 	$HUD.add_child(_inspect)
@@ -269,9 +287,21 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var remaining := level.target_score - level.score
 	_hand_name.show_preview(combo, gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
-	_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
-	_terminal.set_breach_forecast(gain, breach)
 	var t := target()
+	if _live != null and _live.job.protocols:
+		var database := t != null and not t.is_main
+		var goal := ScrapeRules.defense_of(_live.job, t) if database else remaining
+		_terminal.show_signal(_preview.computation, maxi(goal, 1), breach, database)
+		var hint := "Match ranks or link three consecutive cards."
+		if selected_n > 0:
+			hint = "Run to commit. Discard to redraw."
+			if _preview.computation != null and _preview.computation.breaks_available > 0:
+				hint = "Breaker ready   /   %d interrupt(s)" % _preview.computation.breaks_available
+		_brief.text = "%s   /   0%d\n%s\n\n%s" % [Protocols.CORPS[level.index - 1].to_upper(), level.index, Protocols.forecast(level), hint]
+		_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else DemoPalette.TEXT)
+	else:
+		_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
+		_terminal.set_breach_forecast(gain, breach)
 	var costs: Array[int] = []
 	var prompt := false
 	if t != null:
@@ -514,6 +544,8 @@ func _link_focus() -> void:
 				continue
 		chain.append(tip)
 	var menu := _main_hud.get_node("Menu") as Control
+	if _guide.visible:
+		chain.append(_guide)
 	if _inspect.visible:
 		chain.append(_inspect)
 	chain.append(menu)
@@ -561,6 +593,10 @@ func _resolve_live_run() -> void:
 	_net_log.log_run(events, level)
 	AudioManager.sfx(&"run")
 	AudioManager.sfx(&"card_play")
+	if _live.job.protocols:
+		_board.interaction_locked = true
+		await _play_script(events)
+		_board.interaction_locked = false
 	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
 	if GameEvents.has(events, &"PaymentOffered"):
 		var paid_uids := await _prompt_scrape(events, level)
@@ -578,6 +614,7 @@ func _resolve_live_run() -> void:
 			_window.dismiss()
 		_pay_scrape_open = false
 		_board.interaction_locked = false
+	resolved.emit(events)
 	_refresh_action_counters()
 	_main_hud.count_to(level.score)
 	await _sync_hand_views(HandBoard.Exit.PLAY, _target_anchor(target_uid))
@@ -772,6 +809,17 @@ func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
+	if job.protocols:
+		var ink: Color = [DemoPalette.GOLD, DemoPalette.PINK, DemoPalette.GREEN, DemoPalette.TEAL][level.index - 1]
+		var role := _main_hud.get_node("Main/Role") as Label
+		role.text = Protocols.CORPS[level.index - 1].to_upper() + "   /   MAIN"
+		role.add_theme_color_override("font_color", ink)
+		_main_hud.get_node("Main/EmblemMark").add_theme_color_override("font_color", ink)
+		_main_hud.get_node("TargetBar").color = ink
+		for view in _board.cards():
+			var inst := level.find_play_card(_board.uid_of(view))
+			if inst != null:
+				view.show_protocol(inst)
 	_system.bind_programs(job.daemons, job.ram)
 	for node in _database_nodes():
 		var db := level.target(node.target_uid)
@@ -815,3 +863,43 @@ func _database_view(uid: int) -> DatabaseNode:
 	return null
 
 
+
+
+func _play_script(events: Array) -> void:
+	var steps := 0
+	var total := 0
+	for ev in events:
+		match ev.type:
+			&"SubroutineFired":
+				var broken := bool(ev.data.broken)
+				_brief.text = ("INTERRUPTED" if broken else "ICE FIRED") + "\n" + str(ev.data.sub).replace("SUIT_LOCK", "PROTOCOL LOCK")
+				_brief.add_theme_color_override("font_color", DemoPalette.TEAL if broken else DemoPalette.PINK)
+				AudioManager.sfx(&"probe_reveal" if broken else &"ice_fire")
+				Juice.pulse(_brief)
+				if Juice.on():
+					await get_tree().create_timer(0.19).timeout
+			&"SecurityPulse":
+				_brief.text = "SECURITY PULSE\n" + str(ev.data.name)
+				_terminal.push_log(str(ev.data.name), TerminalTarget.Voice.CORP)
+				if Juice.on():
+					await get_tree().create_timer(0.2).timeout
+			&"HandScored":
+				total = int(ev.data.hand_score)
+			&"CachePaid":
+				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
+	for card in _board.selected_cards():
+		Juice.flash(card, Juice.bright())
+		steps += 1
+		AudioManager.note(steps)
+		if Juice.on():
+			await get_tree().create_timer(0.045).timeout
+	for i in _live.job.daemons.size():
+		var slot := _system.get_node("DaemonSlot%d" % (i + 1)) as Control
+		Juice.pulse(slot, 1.2)
+		AudioManager.note(steps + i + 1)
+		if Juice.on():
+			await get_tree().create_timer(0.07).timeout
+	_brief.text = "EXECUTED   /   " + _preview.combo.to_upper() + "\n%d POWER" % total
+	_brief.add_theme_color_override("font_color", DemoPalette.GOLD)
+	if Juice.on():
+		await get_tree().create_timer(0.16).timeout

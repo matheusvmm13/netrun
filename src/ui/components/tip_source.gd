@@ -45,6 +45,8 @@ func content() -> Dictionary:
 	match kind:
 		Kind.DAEMON:
 			return TooltipContent.for_daemon(entry_id)
+	if parent is CardView and parent.has_node("Protocol"):
+		return TooltipContent.command_tip(parent.get_node("Protocol").card)
 	if parent is CardView and parent.has_meta("salvage"):
 		var view := parent as CardView
 		var copy := view.to_instance(0)

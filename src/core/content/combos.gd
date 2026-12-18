@@ -32,13 +32,13 @@ const TABLE: Array = [
 ]
 
 static func combo_name(combo: int) -> String:
-	return TABLE[combo][0]
+	return Protocols.SCRIPTS[combo] if combo >= TABLE.size() else TABLE[combo][0]
 
 static func base_points(combo: int) -> int:
-	return TABLE[combo][1]
+	return 10 if combo == Protocols.CHAIN else (18 if combo == Protocols.STREAM else TABLE[combo][1])
 
 static func base_mult(combo: int) -> int:
-	return TABLE[combo][2]
+	return 2 if combo == Protocols.CHAIN else (3 if combo == Protocols.STREAM else TABLE[combo][2])
 
 ## "Contains a Pair" (GDD 4.4): every combination that includes two equal ranks.
 static func contains_pair(combo: int) -> bool:

@@ -812,7 +812,7 @@ func test_extraction_ends_the_job_and_fresh_start_keeps_only_the_record() -> voi
 
 
 func test_ice_report_resolves_seeded_parameters() -> void:
-	assert_str(TooltipContent.routine({"id": &"SUIT_LOCK", "suit": 1}, 950)).contains("Hearts")
+	assert_str(TooltipContent.routine({"id": &"SUIT_LOCK", "suit": 1}, 950)).contains("Ghost")
 	assert_str(TooltipContent.routine({"id": &"SEVER", "pct": 30}, 950)).contains("285")
 	assert_str(TooltipContent.routine({"id": &"SHRED", "x": 8}, 950)).contains("8 points")
 	assert_str(TooltipContent.routine({"id": &"SIPHON", "n": 3}, 950)).contains("3 Creds")
@@ -831,3 +831,18 @@ func test_salvage_is_visible_and_single_use() -> void:
 	await flow._game.resolve_run()
 	assert_bool(level.salvage.is_empty()).is_true()
 	assert_int(flow._game._board.cards().size()).is_equal(8)
+
+
+func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
+	var flow := await _flow()
+	flow.start_job(1780000004)
+	var game := flow._game
+	var hand := flow.engine.job.level.hand
+	_select(game, [hand[0], hand[1], hand[2], hand[4], hand[6]])
+	assert_str(game._terminal._output.text).is_equal("Critical")
+	assert_bool(game._terminal._base_chip.visible).is_false()
+	game._guide.pressed.emit()
+	assert_bool(flow._relay.visible).is_true()
+	flow._relay.closed.emit()
+	assert_int(game._board.selected_cards().size()).is_equal(5)
+	assert_str(game._terminal._output.text).is_equal("Critical")

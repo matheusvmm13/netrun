@@ -47,10 +47,15 @@ func _button(value: String, action: Callable, off := false, primary := false) ->
 		var style := StyleBoxFlat.new()
 		style.bg_color = DemoPalette.NAVY_2
 		style.content_margin_left = 16
+		style.border_width_left = 4
+		style.border_color = DemoPalette.TEXT_DIM if off else DemoPalette.TEAL
+		if value.begins_with("SELL"):
+			style.border_color = DemoPalette.PINK
 		button.add_theme_stylebox_override("normal", style)
 		button.add_theme_stylebox_override("disabled", style)
 		var hover := style.duplicate() as StyleBoxFlat
 		hover.bg_color = DemoPalette.BORDER
+		hover.border_color = DemoPalette.GOLD
 		for state in ["hover", "pressed", "focus"]:
 			button.add_theme_stylebox_override(state, hover)
 			button.add_theme_color_override("font_" + state + "_color", DemoPalette.CREAM)
@@ -65,7 +70,7 @@ func market(job: JobState) -> void:
 	var next := LevelTable.level(job.level_number + 1)
 	_line("KESTREL    /    RELAY  0%d     +     %d CREDS     /     %d CARDS     /     RAM %d of %d" % [
 		job.level_number, job.creds, job.deck.size(), job.daemons.size(), job.ram], DemoPalette.TEAL)
-	_line("Night market", DemoPalette.CREAM, 35)
+	_line("Night market    /    " + Protocols.CORPS[job.level_number], DemoPalette.CREAM, 32)
 	_line("INSTALL    /    Active for the rest of the job", DemoPalette.AMBER)
 	for i in shop.daemon_slots.size():
 		var id := shop.daemon_slots[i]
@@ -81,9 +86,9 @@ func market(job: JobState) -> void:
 			continue
 		var card := CardCatalogue.make_card(id, 0)
 		var price := Economy.card_price(id)
-		var title := TooltipContent.card_title(card.rank, card.suit)
+		var title := TooltipContent.command_title(card)
 		if card.has_effect():
-			title += "     /     " + str(CardCatalogue.EFFECTS[card.effect_id].text)
+			title += "     /     " + TooltipContent.command_effect(card)
 		_button("%d CR      %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
 	var cost := shop.reroll_price()
 	_button("%d CR      Refresh stock" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
@@ -93,7 +98,7 @@ func market(job: JobState) -> void:
 			var id := job.daemons[i]
 			_button("SELL   +%d CR      %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
 				transaction.emit.bind(Commands.sell_daemon(i)))
-	_line("Main ICE encrypted    /    Connect to reveal its subroutines.", DemoPalette.TEXT_DIM)
+	_line("Main ICE encrypted    /    Connect to reveal.    ·    " + Protocols.ALERTS[job.level_number], DemoPalette.TEXT_DIM)
 	_button("CONNECT    /    %s    ·    %d" % [next.name, next.target],
 		transaction.emit.bind(Commands.next_level()), false, true).grab_focus()
 
@@ -103,6 +108,7 @@ func contact(job: JobState, node: TargetNode) -> void:
 	var level := job.level
 	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
 		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
+	_line(Protocols.forecast(level) + "     ·     Network pulses cannot be broken.", DemoPalette.AMBER)
 	_line(node.node_name + "    /    ICE decoded", DemoPalette.CREAM, 32)
 	if level.boss:
 		_line("ADAPTIVE    /    Repeating a combination costs 1 base Mult, down to 1.", DemoPalette.PINK)
@@ -111,8 +117,30 @@ func contact(job: JobState, node: TargetNode) -> void:
 	for ice in node.ice:
 		_line("%s    /    Scrape %d before card discounts    /    %s" % [ice.ice_name,
 			ScrapeRules.ice_cost(job, ice), "Possible Salvage" if ice.may_drop else "No Salvage"], DemoPalette.AMBER, 20)
-		for sub in ice.subs:
-			_line("    " + TooltipContent.routine(sub, level.target_score))
+		for index in ice.subs.size():
+			_line("    %02d    /    " % (index + 1) + TooltipContent.routine(ice.subs[index], level.target_score))
+			if not Juice.reduced_motion:
+				var row := column.get_child(-1) as Label
+				row.modulate.a = 0.0
+				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
 	_line("ICE fires on every run here. Pay from your score afterward to remove it for future runs.", DemoPalette.TEAL)
-	_line("No run spent. You can change your hand or switch targets.", DemoPalette.TEXT_DIM)
+	_line("Try a Chain, Stream or Break card to interrupt ICE. You can still change targets.", DemoPalette.TEXT_DIM)
 	_button("RETURN TO BOARD", closed.emit, false, true).grab_focus()
+
+
+func guide() -> void:
+	_reset()
+	_line("KESTREL    /    FIELD MANUAL                                           01    SCRIPTING", DemoPalette.TEAL)
+	_line("Build a Script", DemoPalette.CREAM, 34)
+	_line("Select 1–5 cards. Run spends a turn. Discard replaces cards without spending a turn.")
+	_line("Fill Main in four runs. Breach a Database for a card and send excess power to Main.")
+	_line("Weak   /   Stable   /   Strong   /   Critical      ·      Critical reaches the selected target.", DemoPalette.GOLD)
+	_line("PATTERNS    /    Exact card counts for Chain and Stream", DemoPalette.PINK)
+	_line("Ping   High card       ·       Echo   Pair       ·       Double Echo   Two pairs       ·       Fork   Three equal")
+	_line("Chain   3 consecutive       ·       Pipeline   5 consecutive       ·       Trinity   Triple + pair")
+	_line("Stream   4 of one protocol       ·       Bandwidth   5 of one       ·       Swarm   Four equal")
+	_line("Singularity   Same-protocol Pipeline       ·       Cascade   Five equal       ·       Nexus / Supernova   Single-protocol Trinity / Cascade", DemoPalette.TEXT_DIM, 13)
+	_line("PROTOCOLS    /    Force +3 each. Two Ghosts break. Two Logic +1 Mult. Two Cache +1 Cred.", DemoPalette.TEAL)
+	_line("BREAK    /    Each Break card, Chain, Stream, two Ghosts or all four protocols blocks one routine.")
+	_line("Force, Logic and Cache must score. Breaks stack. Pay Scrape after ICE fires to remove it. Network pulses bypass breaks.")
+	_button("BACK TO THE BOARD", closed.emit, false, true).grab_focus()

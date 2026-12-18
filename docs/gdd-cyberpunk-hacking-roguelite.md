@@ -5,7 +5,11 @@ cursor:
 
 # NETRUN (working title) — Game Design Document
 
-Current spec of the game: a roguelite deckbuilder where a netrunner plays Balatro-style poker hands against corporate servers. Target engine: **Godot 4.7.2 (GDScript)**, kept compatible with Godot 4.8 (section 17.1).
+**Playable edition · Kestrel's first contract**
+
+Section 18.1 defines the live demo and takes precedence over earlier rules. The Script and security systems are enabled by the job configuration flag `protocols`. Keep that flag with a seed and action log when reproducing a job. The original tables, old replays and simulator results describe the baseline with the flag off.
+
+**Original design baseline** a roguelite deckbuilder where a netrunner plays Balatro-style poker hands against corporate servers. Target engine: **Godot 4.7.2 (GDScript)**, kept compatible with Godot 4.8 (section 17.1).
 All numbers are **defaults and tunable** (they live in data, not code) unless marked **fixed**. The numbers were run through the NETRUN headless simulator (Godot, section 17.6; three bots, 5,000 jobs per bot and deck) in two tuning passes: the values in this document are the **post-sim values of tuning pass 2**, and the sim results, remaining misses and recommended paths are in section 19. Standard Issue, Monochrome and Courier are all simulated; the level-target table (6.1) is the Standard Issue table and each deck scales it with its own level-target percentage. They are still data and still need human playtesting; the one remaining *(legacy)* figure is the opening-hand profile in 4.7, which comes from an earlier prototype and was not re-measured.
 
 > **Public demo build** — Section 18 defines the playable cut, extraction rules, ICE reveals and playtest plan. The full design remains below for reference.
@@ -828,7 +832,7 @@ A playable slice where most elements can be experienced, with limited content, b
 
 **Store pitch**
 
-Play poker against a corporate security system. A straight can open the Main Server, steal a card from a Database, or pay to tear down the ICE that keeps cutting your score. Jack out with the haul or take your rig one server deeper.
+Compile a five-card Pipeline to crack a corporate server, or split it into smaller Scripts to interrupt a guard. Steal a card from a Database or spend power to tear down ICE. Jack out with the haul or take your rig one server deeper.
 
 **Player promise.** In the first minute you can play a hand and see what it buys. By the second server, a program you chose and a countermeasure you just discovered should change which hand you want. Aim for 12–20 minutes to finish all four servers. This is a playtest target.
 
@@ -840,9 +844,56 @@ Play poker against a corporate security system. A straight can open the Main Ser
 | Helix Biolabs · 950 | Tier II ICE with two ordered subroutines | Check which cards still score. A different target may preserve the hand's value |
 | AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated combo loses 1 base Mult, minimum 1 | Sequence hands around Quarantine, Feedback and the adaptive penalty. Winning banks automatically |
 
-**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered subroutines, suit or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The score preview stays exact. Reselecting a target cannot reroll its ICE.
+**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered subroutines, protocol or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known routines and interruptions before you commit. Reselecting a target cannot reroll its ICE.
 
-**Example.** Helix reveals Barrier with SHRED 8 followed by SUIT LOCK Hearts. A heart-heavy flush can still qualify as a flush, but its locked cards lose their points and effects. Compare it with a mixed-suit straight or retarget an open Database. Paying 85 from this run destroys Barrier for later runs. Crowbar brings the displayed cost down to 50. Neither payment restores the points lost on this hand.
+#### How a Script works
+
+Select one to five of eight cards in any order. Run spends one of four attempts. A discard replaces selected cards without advancing security. Open Script Guide on the board to check a pattern without losing the selection. Each protocol has a distinct glyph and printed name.
+
+| Protocol | Trigger | Benefit |
+|---|---|---|
+| Force · bolt | Each unlocked scoring card | +3 points before multiplication |
+| Ghost · ring | At least two selected | Interrupt one ICE routine |
+| Logic · chevrons | At least two unlocked scoring cards | +1 Mult |
+| Cache · bars | At least two unlocked scoring cards | Earn 1 Cred |
+
+Selection and scoring differ. A spare Ghost can complete a defense even if only an Echo scores. An extra Cache card outside that Echo earns nothing. All four printed protocols in one play grant another interrupt.
+
+| Script | Pattern | Base × Mult |
+|---|---|---|
+| Ping | Highest card | 5 × 1 |
+| Echo | Pair | 10 × 2 |
+| Double Echo | Two pairs | 20 × 2 |
+| Fork | Three equal | 30 × 3 |
+| Chain | Exactly three consecutive ranks, ace high | 10 × 2 |
+| Stream | Exactly four of one protocol, excluding four equal | 18 × 3 |
+| Pipeline | Five consecutive | 30 × 4 |
+| Bandwidth | Five of one protocol | 35 × 4 |
+| Trinity | Triple and pair | 40 × 4 |
+| Swarm | Four equal | 60 × 7 |
+| Singularity | Pipeline of one protocol | 100 × 8 |
+| Cascade | Five equal | 120 × 12 |
+| Nexus | Trinity of one protocol | 140 × 14 |
+| Supernova | Cascade of one protocol | 160 × 16 |
+
+Chain and Stream each interrupt one routine. Standard Issue replaces its plain Cache 10 and Ghost 8 with **Zero Day** (Force 10) and **Ghost Key** (Ghost 8, self-shielding). Each BREAK card interrupts once when selected. Interrupts stack and cancel routines in order across guards on this target for this run only. Spare interrupts expire. Pay Scrape after execution to remove a guard for subsequent runs.
+
+**Example** · Helix reveals two routines. Ghost Key, Logic 9 and Zero Day form a Chain with three interrupts. Two cancel the guard and one expires. On run three, Splice still reduces the refill. Saving Zero Day for later and playing an ordinary 10 instead would also have stopped both routines.
+
+#### Corporate security
+
+The route fixes the security schedule. The revealed ICE varies by seed. The market announces the next pulse and the board flags it when due. It affects any target on the third Run and bypasses every breaker.
+
+| Corporation | Server | Countermeasure |
+|---|---|---|
+| Aurum Trust | Corner Ledger | Training link, no pulse |
+| Vigil Industries | NightMarket Core | Sweep removes one remaining discard |
+| Helix Dominion | Helix Biolabs Mainframe | Splice draws one fewer card |
+| Eidolon | AEGIS-9 | Audit takes up to three Creds |
+
+#### Reading power
+
+The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60% and Critical reaches the objective. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, pulse and power. The recap tracks runs, breaches, interrupts and peak power.
 
 **What you keep.** Haul is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add haul. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unbanked haul. Clearing AEGIS-9 is the only full win. Only the best banked haul survives a fresh job during this session. Reloading clears it. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
 
@@ -850,7 +901,7 @@ Play poker against a corporate security system. A straight can open the Main Ser
 
 | Idea | Demo decision | Reason |
 |---|---|---|
-| Numbered protocols and custom Scripts | Keep the poker ranks, suits and 12 combinations | Players can read a hand before learning the security rules |
+| Numbered protocols and custom Scripts | Four protocols and 14 Scripts | Short patterns trade peak power for protection |
 | Detection meter and scanning currency | Use four runs, limited discards and free inspection | An extra meter would charge the player twice for investigating a target |
 | Branching map | Use the existing open board and Probe | Main versus Database already creates a routing decision every turn |
 | Software and hardware | Three RAM slots, buy and sell Daemons, buy cards, refresh stock | Each purchase affects the next board. The starting unlock pool stays intact |
@@ -861,7 +912,7 @@ The demo excludes progression saves, packs, purging, manual Daemon reordering, o
 
 ### 18.2 First playtest
 
-Recruit five players who know poker hands and five who rarely play deckbuilders. Let them play without coaching. Record the seed from Menu, time to first run, first Database attempt, first paid Scrape, first purchase, extraction depth and whether they start again. Ask what the last ICE did and when the payment took effect.
+Check whether players can distinguish an ICE interrupt from a pulse and predict a breach from the signal alone. Recruit five players who know poker hands and five who rarely play deckbuilders. Let them play without coaching. Record the seed from Menu, time to first run, first Database attempt, first paid Scrape, first purchase, extraction depth and whether they start again. Ask what the last ICE did and when the payment took effect.
 
 - If three players think Scrape cancels the current hit, show “Fired already · remove for later” on the payment buttons before adding more ICE.
 - If most players never touch a Database, show the next card reward alongside the overflow preview. Do not inflate its score first.

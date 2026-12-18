@@ -123,6 +123,29 @@ static func routine(sub: Dictionary, target: int) -> String:
 	match id:
 		"SHRED": body = body.replace("X", str(sub.x))
 		"SIPHON": body = body.replace("N Creds", "%d Creds" % sub.n)
-		"SUIT_LOCK": body = body.replace("the shown suit", SUIT_NAMES[sub.suit] + "s")
+		"SUIT_LOCK": body = body.replace("the shown suit", Protocols.NAMES[sub.suit])
 		"SEVER": body = body.replace("T% of the target", str(IceCatalogue.round5(target * int(sub.pct))))
-	return id.replace("_", " ") + "    /    " + body
+	return id.replace("SUIT_LOCK", "PROTOCOL LOCK").replace("_", " ") + "    /    " + body
+
+
+static func command_title(card: CardInstance) -> String:
+	return "%s   /   %s" % [Protocols.NAMES[card.suit], CardInstance.RANK_LETTERS[card.rank].replace("T", "10")]
+
+
+static func command_effect(card: CardInstance) -> String:
+	if Protocols.BREAKERS.has(card.effect_id):
+		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
+		return "%s breaks one routine when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
+	if card.has_effect():
+		return str(CardCatalogue.EFFECTS[card.effect_id].text).replace("Flush-type", "Bandwidth")
+	return Protocols.TRAITS[card.suit]
+
+
+static func command_tip(card: CardInstance) -> Dictionary:
+	var info := empty()
+	info.name = command_title(card)
+	info.caption = "One use · Run only" if card.salvage else "Command"
+	info.body = command_effect(card)
+	if card.has_effect():
+		info.body += "\n" + Protocols.TRAITS[card.suit]
+	return info

@@ -217,3 +217,51 @@ func clear_hand_math() -> void:
 	_base.text = "0"
 	_mult.text = "1"
 	_set_output(0)
+
+
+var _segments: Array[ColorRect] = []
+var _power := -1
+
+
+func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) -> void:
+	if _segments.is_empty():
+		for item in [_base_chip, _mult_chip, $Times, _output, $OutputLabel]:
+			item.hide()
+		$HandHead.text = "SCRIPT SIGNAL"
+		for i in 12:
+			var bar := ColorRect.new()
+			bar.mouse_filter = MOUSE_FILTER_IGNORE
+			bar.size = Vector2(15, 8 + i * 2)
+			bar.position = Vector2(i * 19, 140 - bar.size.y)
+			add_child(bar)
+			_segments.append(bar)
+		_output = Label.new()
+		_output.position = Vector2(0, 148)
+		_output.add_theme_font_size_override("font_size", 15)
+		add_child(_output)
+	var strength := 0
+	var blocked := 0
+	if comp != null:
+		var score := 0 if comp.severed else comp.hand_score
+		strength = 4 if score >= goal else (3 if score * 5 >= goal * 3 else (2 if score * 4 >= goal else 1))
+		for routine in comp.fired:
+			if routine.broken:
+				blocked += 1
+	_status.text = "SELECT 1–5 CARDS" if comp == null else "SCRIPT READY"
+	var ink: Color = [DemoPalette.TEXT_DIM, DemoPalette.TEXT_DIM, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.GOLD][strength]
+	_output.text = ["Awaiting input", "Weak", "Stable", "Strong", "Critical"][strength]
+	_output.add_theme_color_override("font_color", ink)
+	_breach.text = "TARGET LOCKED" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength == 4 else "LINK ACTIVE")
+	if comp != null and comp.severed:
+		_breach.text = "CUT BY SEVER"
+	if blocked > 0:
+		_output.text += "    /    %d BLOCKED" % blocked
+	for i in _segments.size():
+		var segment := _segments[i]
+		segment.color = ink if i < strength * 3 else DemoPalette.BORDER
+		if strength > _power and i < strength * 3:
+			Juice.pulse(segment, 1.14, 0.15)
+	if strength > _power and strength > 0:
+		AudioManager.note(strength)
+		Juice.pulse(_combo, 1.0 + strength * 0.03, 0.18)
+	_power = strength
