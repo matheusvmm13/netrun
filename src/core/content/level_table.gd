@@ -1,3 +1,4 @@
+@tool  # DatabaseNode needs the static Database tier table when editing scenes.
 class_name LevelTable
 extends RefCounted
 ## Level parameters, Database tiers and generation rules (GDD 6.1, 7, 10).
