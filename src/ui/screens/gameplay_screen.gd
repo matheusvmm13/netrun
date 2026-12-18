@@ -33,6 +33,8 @@ signal job_ended(summary: Dictionary)
 
 ## Pause after a breach so the hit reads before the reward opens; skipped with reduced motion.
 const BREACH_BEAT := 0.32
+## Pause after spent cards leave and before the hand refills. Reduced motion skips it.
+const REFILL_BEAT := 0.32
 ## Very low screen shake when ICE fires.
 const ICE_SHAKE_PX := 3.0
 
@@ -43,6 +45,10 @@ var _db_views := GameplayDatabaseViews.new()
 var _chain: Array[Control] = []
 var _pay_scrape_open := false
 var _busy := false
+## Live scrape prompt: row index → ICE uid, cleared when the player confirms.
+var _scrape_uids: Array[int] = []
+var _scrape_waiting := false
+var _scrape_choice: Array[int] = []
 ## Frozen at selection / Pay Scrape commit so the prompt cannot settle a different hand.
 var _preview: HandPreview
 ## Cards committed when Pay Scrape opened (spent on confirm even if the board later changes).
@@ -155,6 +161,8 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := Han
 		level.discard_pile.append(inst)
 	await _board.remove_cards(spent, exit, _target_anchor(level.selected_target))
 	var n := draw_count if draw_count >= 0 else maxi(0, level.hand_size - level.hand.size())
+	if n > 0:
+		await _pause_before_refill()
 	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
 	if not drawn.is_empty():
 		_board.add_cards(drawn)
@@ -224,6 +232,11 @@ func _refresh_pad(selected_count: int) -> void:
 	)
 
 
+## Runs and discards left, read from the level the moment an action lands — before the refill beat.
+func _refresh_action_counters() -> void:
+	_refresh_pad(_board.selected_cards().size())
+
+
 func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var level: LevelState = sample["level"]
 	if _preview == null:
@@ -240,13 +253,17 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
 	_terminal.set_breach_forecast(gain, breach)
 	var t := target()
-	if t != null and not t.is_main:
-		var costs: Array[int] = []
+	var costs: Array[int] = []
+	var prompt := false
+	if t != null:
 		for ice: IceInstance in t.ice:
 			costs.append(ice.scrape_cost)
-		_terminal.set_scrape_costs(costs)
-	else:
-		_terminal.set_scrape_costs([])
+		if _preview != null and _preview.hand_score > 0:
+			for cost in costs:
+				if cost <= _preview.hand_score:
+					prompt = true
+					break
+	_terminal.set_scrape_costs(costs, prompt)
 	return outcome
 
 
@@ -411,18 +428,49 @@ func end_pay_scrape() -> void:
 
 
 func _on_pay_choice_changed() -> void:
+	if _scrape_waiting:
+		_pay_prompt.show_option(_settlement_for_rows(_pay_prompt.paid_rows()))
+		return
 	if not _pay_scrape_open:
 		return
 	_pay_prompt.show_option(preview_scrape(_pay_prompt.paid_rows()))
 
 
 func _on_pay_confirmed(rows: Array[int] = []) -> void:
+	if _scrape_waiting:
+		_scrape_choice = rows.duplicate()
+		_scrape_waiting = false
+		if _window.is_open():
+			_window.dismiss()
+		return
 	if not _pay_scrape_open:
 		return
 	# Hide the modal immediately; resolve_run awaits refill before end_pay_scrape clears state.
 	if _window.is_open():
 		_window.dismiss()
 	resolve_run(rows)
+
+
+func scrape_is_open() -> bool:
+	return _scrape_waiting and _window.is_open()
+
+
+func action_busy() -> bool:
+	return _busy or _scrape_waiting
+
+
+## Starts a live run without the caller awaiting it, so a test can answer the scrape prompt mid-run.
+func begin_live_run() -> void:
+	resolve_run()
+
+
+func begin_live_discard() -> void:
+	resolve_discard()
+
+
+## Tests and the prompt buttons both land here. `rows` indexes the payable ICE shown in the prompt.
+func confirm_scrape(rows: Array[int]) -> void:
+	_on_pay_confirmed(rows)
 
 
 ## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
@@ -483,22 +531,31 @@ func _resolve_live_run() -> void:
 	var events := _live.apply(Commands.run(target_uid, uids))
 	if _command_rejected(events):
 		_busy = false
-		_refresh_pad(_board.selected_cards().size())
+		_refresh_action_counters()
 		return
-	# Live Pay Scrape InteractionWindow is deferred: auto-pay nothing (same as main).
-	# Art-preview / begin_pay_scrape still exercises the modal for layout shots.
-	if GameEvents.has(events, &"PaymentOffered"):
-		var paid := _live.apply(Commands.pay_scrape([]))
-		if _command_rejected(paid):
-			_busy = false
-			_refresh_pad(_board.selected_cards().size())
-			return
-		events.append_array(paid)
-	_main_hud.count_to(level.score)
+	# ICE has already fired. The run is not spent until payment resolves (or there is nothing to pay).
 	_net_log.log_run(events, level)
 	AudioManager.sfx(&"run")
 	AudioManager.sfx(&"card_play")
 	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
+	if GameEvents.has(events, &"PaymentOffered"):
+		var paid_uids := await _prompt_scrape(events, level)
+		var paid := _live.apply(Commands.pay_scrape(paid_uids))
+		if _command_rejected(paid):
+			_busy = false
+			_scrape_waiting = false
+			end_pay_scrape()
+			return
+		events.append_array(paid)
+		_net_log.log_run(paid, level)
+		if _run_fx.play_run_feedback(paid, target_uid, _target_anchor, _database_view):
+			breached = true
+		if _window.is_open():
+			_window.dismiss()
+		_pay_scrape_open = false
+		_board.interaction_locked = false
+	_refresh_action_counters()
+	_main_hud.count_to(level.score)
 	await _sync_hand_views(HandBoard.Exit.PLAY, _target_anchor(target_uid))
 	if breached and Juice.on() and is_inside_tree():
 		await get_tree().create_timer(BREACH_BEAT).timeout
@@ -510,6 +567,7 @@ func _resolve_live_run() -> void:
 	_refresh_databases(discovered_uids)
 	_ensure_live_target()
 	_busy = false
+	_committed.clear()
 	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
@@ -533,8 +591,10 @@ func _resolve_live_discard() -> void:
 	var events := _live.apply(Commands.discard(uids))
 	if _command_rejected(events):
 		_busy = false
-		_refresh_pad(_board.selected_cards().size())
+		_refresh_action_counters()
 		return
+	# The discard is spent now. The hand waits REFILL_BEAT before the replacements appear.
+	_refresh_action_counters()
 	AudioManager.sfx(&"discard")
 	await _sync_hand_views(HandBoard.Exit.DISCARD)
 	_busy = false
@@ -542,6 +602,66 @@ func _resolve_live_discard() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+
+
+## Opens the GDD step-7 prompt when the Hand Score covers at least one ICE. Returns the ICE uids to pay.
+func _prompt_scrape(events: Array, level: LevelState) -> Array:
+	var rows: Array = []
+	_scrape_uids.clear()
+	var target := level.target(level.selected_target)
+	for event in events:
+		var ev := event as GameEvent
+		if ev.type != &"PaymentOffered":
+			continue
+		var costs: Dictionary = ev.data.get("costs", {})
+		for uid in ev.data.get("ice", []):
+			var ice: IceInstance = target.find_ice(int(uid)) if target != null else null
+			if ice == null:
+				continue
+			_scrape_uids.append(ice.uid)
+			var sub := ""
+			if not ice.subs.is_empty():
+				sub = String(ice.subs[0].get("id", ""))
+			rows.append({
+				"name": ice.ice_name,
+				"cost": int(costs.get(ice.uid, costs.get(str(ice.uid), ice.scrape_cost))),
+				"sub": sub,
+				"may_drop": ice.may_drop,
+			})
+	_pay_prompt.bind_offer(rows)
+	_pay_prompt.set_runs_left(maxi(0, level.runs_left - 1))
+	_pay_scrape_open = true
+	_committed.assign(_board.selected_cards())
+	_board.interaction_locked = true
+	_refresh_action_counters()
+	_scrape_choice.clear()
+	_scrape_waiting = true
+	if not _window.present_hosted(_pay_prompt, true):
+		_scrape_waiting = false
+		return []
+	_pay_prompt.show_option(_settlement_for_rows([]))
+	_pay_prompt.open()
+	while _scrape_waiting and is_inside_tree():
+		await get_tree().process_frame
+	var paid: Array = []
+	for row in _scrape_choice:
+		var index := int(row)
+		if index >= 0 and index < _scrape_uids.size():
+			paid.append(_scrape_uids[index])
+	return paid
+
+
+func _settlement_for_rows(rows: Array) -> Settlement:
+	var level: LevelState = sample["level"]
+	var paid: Array = []
+	for row in rows:
+		var index := int(row)
+		if index >= 0 and index < _scrape_uids.size():
+			paid.append(_scrape_uids[index])
+	var built := PreviewBuilder.build(sample["job"], level.selected_target, _selected_uids())
+	if not bool(built.get("valid", false)):
+		return null
+	return PreviewBuilder.option_for(built, paid).get("settlement")
 
 
 func _selected_uids() -> Array:
@@ -565,12 +685,31 @@ func _sync_hand_views(exit := HandBoard.Exit.NONE, toward := Vector2.ZERO) -> vo
 			remove.append(have[uid])
 	if not remove.is_empty():
 		await _board.remove_cards(remove, exit, toward)
+	# End of the turn is the spent cards leaving. Refill waits so the two beats read separately.
+	if not _needs_refill(level, have):
+		_refresh_draw_dock()
+		return
+	await _pause_before_refill()
 	var drawn: Array[CardInstance] = []
 	for inst in level.hand:
 		if not have.has(inst.uid):
 			drawn.append(inst)
 	if not drawn.is_empty():
 		_board.add_cards(drawn)
+	_refresh_draw_dock()
+
+
+func _needs_refill(level: LevelState, have: Dictionary) -> bool:
+	for inst in level.hand:
+		if not have.has(inst.uid):
+			return true
+	return false
+
+
+func _pause_before_refill() -> void:
+	if not Juice.on() or not is_inside_tree():
+		return
+	await get_tree().create_timer(REFILL_BEAT).timeout
 
 
 func _wire_databases() -> void:

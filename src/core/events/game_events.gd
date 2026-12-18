@@ -34,6 +34,8 @@ static func level_summary(events: Array, level: LevelState) -> Dictionary:
 			reward = int(ev.data.get("reward", 0))
 	return {
 		"cleared": cleared,
+		"job_won": has(events, &"JobWon"),
+		"job_lost": has(events, &"JobLost"),
 		"reward": reward,
 		"score": level.score,
 		"target": level.target_score,

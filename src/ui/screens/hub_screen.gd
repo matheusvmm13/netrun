@@ -9,6 +9,7 @@ signal new_job_pressed
 
 @onready var _status: Label = %Status
 @onready var _result_head: Label = %ResultHead
+@onready var _verdict: Label = %Verdict
 @onready var _new_job: Button = %NewJob
 @onready var _result_in: AnimationPlayer = $ResultIn
 
@@ -27,10 +28,18 @@ func _ready() -> void:
 	_new_job.grab_focus()
 
 
-## summary: cleared, name, score, target, reward (RunFlow / GameplayScreen job summary).
+## summary: cleared, job_won, job_lost, name, score, target, reward (RunFlow / GameplayScreen job summary).
 func show_result(summary: Dictionary) -> void:
 	var corp := String(summary["name"])
-	if bool(summary["cleared"]):
+	var verdict := "JOB LOST"
+	var ink := DemoPalette.AMBER
+	if bool(summary.get("job_won", false)):
+		verdict = "JOB WON"
+		ink = DemoPalette.GREEN
+	elif bool(summary.get("cleared", false)):
+		verdict = "LEVEL CLEARED"
+		ink = DemoPalette.GREEN
+	if bool(summary.get("cleared", false)):
 		var won := "%s: %s\n+%d Creds" % [copy.runner_handle, copy.access_granted_line % corp, int(summary["reward"])]
 		_show_result(copy.access_granted_head, won, DemoPalette.GREEN)
 		AudioManager.sfx(&"access_granted")
@@ -39,6 +48,9 @@ func show_result(summary: Dictionary) -> void:
 			corp.to_upper(), copy.connection_lost_line, int(summary["score"]), int(summary["target"])]
 		_show_result(copy.connection_lost_head, lost, DemoPalette.AMBER)
 		AudioManager.sfx(&"connection_lost")
+	_verdict.text = verdict
+	_verdict.visible = true
+	_verdict.add_theme_color_override(&"font_color", ink)
 	_play_result_in()
 	_new_job.grab_focus()
 
@@ -56,3 +68,5 @@ func _show_result(head: String, body: String, ink: Color) -> void:
 	_result_head.add_theme_color_override(&"font_color", ink)
 	_status.text = body
 	_status.visible = not body.is_empty()
+	if head.is_empty():
+		_verdict.visible = false

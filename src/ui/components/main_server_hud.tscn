@@ -1,12 +1,12 @@
-[gd_scene format=3 uid="uid://cmainserverhud"]
+[gd_scene format=3 uid="uid://cyc80aet3pyo2"]
 
-[ext_resource type="Script" path="res://src/ui/components/main_server_hud.gd" id="1_hud"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_normal.tres" id="2_menu_n"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_button_menu_hover.tres" id="3_menu_h"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_emblem.tres" id="4_emblem"]
-[ext_resource type="PackedScene" path="res://src/ui/components/settings_panel.tscn" id="90_settings"]
+[ext_resource type="Script" uid="uid://diead82q0w8lk" path="res://src/ui/components/main_server_hud.gd" id="1_hud"]
+[ext_resource type="StyleBox" uid="uid://flatmenunorm" path="res://src/ui/theme/styles/flat_button_menu_normal.tres" id="2_menu_n"]
+[ext_resource type="StyleBox" uid="uid://flatmenuhovr" path="res://src/ui/theme/styles/flat_button_menu_hover.tres" id="3_menu_h"]
+[ext_resource type="StyleBox" uid="uid://bpuxskectffw6" path="res://src/ui/theme/styles/flat_emblem.tres" id="4_emblem"]
+[ext_resource type="PackedScene" uid="uid://cnsettingspnl" path="res://src/ui/components/settings_panel.tscn" id="90_settings"]
 
-[node name="MainServerHUD" type="Control"]
+[node name="MainServerHUD" type="Control" unique_id=1293138876]
 custom_minimum_size = Vector2(1280, 720)
 layout_mode = 3
 anchors_preset = 0
@@ -15,29 +15,28 @@ offset_bottom = 720.0
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="NetworkLinks" type="Control" parent="."]
-layout_mode = 0
+[node name="NetworkLinks" type="Control" parent="." unique_id=1515251964]
+anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
 
-[node name="Chrome" type="Panel" parent="."]
+[node name="Chrome" type="Panel" parent="." unique_id=397048228]
 layout_mode = 0
 offset_right = 1280.0
 offset_bottom = 76.0
 mouse_filter = 2
 theme_type_variation = &"BoxPanel"
 
-[node name="Main" type="Control" parent="."]
-layout_mode = 0
+[node name="Main" type="Control" parent="." unique_id=183256109]
+anchors_preset = 0
 offset_left = 16.0
 offset_top = 8.0
 offset_right = 300.0
 offset_bottom = 64.0
 focus_mode = 2
-mouse_filter = 0
 
-[node name="Emblem" type="Panel" parent="Main"]
+[node name="Emblem" type="Panel" parent="Main" unique_id=44838752]
 layout_mode = 0
 offset_top = 4.0
 offset_right = 40.0
@@ -45,12 +44,11 @@ offset_bottom = 44.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("4_emblem")
 
-[node name="EmblemMark" type="Label" parent="Main"]
+[node name="EmblemMark" type="Label" parent="Main" unique_id=1503704429]
 layout_mode = 0
 offset_top = 4.0
 offset_right = 40.0
 offset_bottom = 44.0
-mouse_filter = 2
 theme_type_variation = &"LabelDisplay"
 theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
 theme_override_font_sizes/font_size = 16
@@ -58,34 +56,32 @@ text = "NM"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Role" type="Label" parent="Main"]
+[node name="Role" type="Label" parent="Main" unique_id=971959709]
 layout_mode = 0
 offset_left = 52.0
 offset_top = 2.0
 offset_right = 280.0
 offset_bottom = 16.0
-mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "CORP // MAIN SERVER"
 vertical_alignment = 1
 
-[node name="ServerName" type="Label" parent="Main"]
+[node name="ServerName" type="Label" parent="Main" unique_id=1324634471]
 layout_mode = 0
 offset_left = 52.0
 offset_top = 16.0
 offset_right = 280.0
 offset_bottom = 40.0
-mouse_filter = 2
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
-theme_override_font_sizes/font_size = 18
 theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 18
 text = "NightMarket Core"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Ring" type="Panel" parent="Main"]
+[node name="Ring" type="Panel" parent="Main" unique_id=701842429]
 visible = false
 z_index = 2
 layout_mode = 0
@@ -96,7 +92,7 @@ offset_bottom = 58.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingGold"
 
-[node name="FocusRing" type="Panel" parent="Main"]
+[node name="FocusRing" type="Panel" parent="Main" unique_id=867268756]
 visible = false
 z_index = 2
 layout_mode = 0
@@ -107,38 +103,36 @@ offset_bottom = 58.0
 mouse_filter = 2
 theme_type_variation = &"BoxRingFocus"
 
-[node name="StatusLine" type="Label" parent="."]
+[node name="StatusLine" type="Label" parent="." unique_id=1746734002]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 48.0
 offset_right = 300.0
 offset_bottom = 64.0
-mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.53333336, 0.627451, 0.4392157, 1)
 text = "STATUS // ONLINE"
 vertical_alignment = 1
 
-[node name="Pair" type="Control" parent="."]
+[node name="Pair" type="Control" parent="." unique_id=1889995720]
 z_index = 2
-layout_mode = 0
+anchors_preset = 0
 offset_left = 360.0
 offset_top = 8.0
 offset_right = 820.0
 offset_bottom = 70.0
 mouse_filter = 2
 
-[node name="BreachHead" type="Label" parent="Pair"]
+[node name="BreachHead" type="Label" parent="Pair" unique_id=929045939]
 layout_mode = 0
 offset_right = 200.0
 offset_bottom = 14.0
-mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "BREACH PROGRESS"
 vertical_alignment = 1
 
-[node name="ScoreValue" type="Label" parent="Pair"]
+[node name="ScoreValue" type="Label" parent="Pair" unique_id=825991719]
 layout_mode = 0
 offset_top = 14.0
 offset_right = 88.0
@@ -150,7 +144,7 @@ text = "240"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Slash" type="Label" parent="Pair"]
+[node name="Slash" type="Label" parent="Pair" unique_id=1408843121]
 layout_mode = 0
 offset_left = 88.0
 offset_top = 14.0
@@ -163,7 +157,7 @@ text = "/"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TargetValue" type="Label" parent="Pair"]
+[node name="TargetValue" type="Label" parent="Pair" unique_id=1891259089]
 layout_mode = 0
 offset_left = 112.0
 offset_top = 10.0
@@ -175,7 +169,7 @@ theme_override_font_sizes/font_size = 36
 text = "520"
 vertical_alignment = 1
 
-[node name="Bar" type="ProgressBar" parent="Pair"]
+[node name="Bar" type="ProgressBar" parent="Pair" unique_id=230211668]
 layout_mode = 0
 offset_top = 52.0
 offset_right = 280.0
@@ -186,32 +180,31 @@ max_value = 520.0
 value = 240.0
 show_percentage = false
 
-[node name="RuleHead" type="Label" parent="."]
+[node name="RuleHead" type="Label" parent="." unique_id=24423253]
 layout_mode = 0
 offset_left = 860.0
 offset_top = 12.0
 offset_right = 1100.0
 offset_bottom = 26.0
-mouse_filter = 2
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 text = "CORP RULE"
 vertical_alignment = 1
 
-[node name="RuleLine" type="Label" parent="."]
+[node name="RuleLine" type="Label" parent="." unique_id=496166582]
 layout_mode = 0
 offset_left = 860.0
 offset_top = 28.0
 offset_right = 1100.0
 offset_bottom = 52.0
-mouse_filter = 2
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
 theme_override_font_sizes/font_size = 16
 text = "RULE // RATIONED NET"
 vertical_alignment = 1
 
-[node name="Menu" type="Button" parent="."]
+[node name="Menu" type="Button" parent="." unique_id=556217775]
+z_index = 5
 custom_minimum_size = Vector2(96, 36)
 layout_mode = 0
 offset_left = 1160.0
@@ -219,29 +212,29 @@ offset_top = 18.0
 offset_right = 1256.0
 offset_bottom = 54.0
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
-theme_override_colors/font_disabled_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 theme_override_colors/font_focus_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
-theme_override_colors/font_hover_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
 theme_override_colors/font_pressed_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_hover_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_colors/font_disabled_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
 theme_override_styles/normal = ExtResource("2_menu_n")
-theme_override_styles/hover = ExtResource("3_menu_h")
 theme_override_styles/pressed = ExtResource("3_menu_h")
+theme_override_styles/hover = ExtResource("3_menu_h")
 theme_override_styles/focus = ExtResource("3_menu_h")
 text = "MENU"
 
-[node name="RunInfo" type="PopupPanel" parent="."]
+[node name="RunInfo" type="PopupPanel" parent="." unique_id=35117752]
 title = "Job Info"
 initial_position = 2
 size = Vector2i(292, 336)
 
-[node name="Box" type="VBoxContainer" parent="RunInfo"]
-offset_left = 10.0
-offset_top = 8.0
-offset_right = 282.0
-offset_bottom = 328.0
+[node name="Box" type="VBoxContainer" parent="RunInfo" unique_id=249729967]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 288.0
+offset_bottom = 332.0
 theme_override_constants/separation = 12
 
-[node name="Body" type="Label" parent="RunInfo/Box"]
+[node name="Body" type="Label" parent="RunInfo/Box" unique_id=1871499400]
 layout_mode = 2
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
@@ -252,5 +245,31 @@ Seed  1
 Rule  rationed_net
 Creds  12"
 
-[node name="Settings" parent="RunInfo/Box" instance=ExtResource("90_settings")]
+[node name="Settings" parent="RunInfo/Box" unique_id=39526728 instance=ExtResource("90_settings")]
 layout_mode = 2
+
+[node name="Hit" type="Control" parent="." unique_id=574342820]
+z_index = 3
+anchors_preset = 0
+offset_right = 1148.0
+offset_bottom = 72.0
+
+[node name="SelectCue" type="Label" parent="." unique_id=674885778]
+z_index = 4
+layout_mode = 0
+offset_left = 640.0
+offset_top = 18.0
+offset_right = 840.0
+offset_bottom = 40.0
+theme_type_variation = &"LabelCaption"
+text = "TARGETED"
+vertical_alignment = 1
+
+[node name="TargetBar" type="ColorRect" parent="." unique_id=1696978797]
+z_index = 4
+layout_mode = 0
+offset_top = 72.0
+offset_right = 1148.0
+offset_bottom = 74.0
+mouse_filter = 2
+color = Color(0.7921569, 0.65882355, 0.34117648, 1)

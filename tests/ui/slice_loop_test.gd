@@ -41,10 +41,14 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	assert_object(shown[0]).is_same(level.find_play_card(board.uid_of(board.selected_cards()[0])))
 	await screen.resolve_run()
 	assert_int(level.runs_left).is_equal(3)
+	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            3/4")
+	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           3/3")
 	assert_int(level.score).is_greater(0)
 	assert_int(level.score).is_less(level.target_score)
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(board.cards().size()).is_equal(8)
+	assert_str((screen.get_node("%TerminalTarget/Draw") as Label).text).is_equal("DRAW %d" % level.draw_pile.size())
+	assert_str((screen.get_node("%TerminalTarget/Discard") as Label).text).is_equal("DISC %d" % level.discard_pile.size())
 	assert_bool(flow.get_node("Game").visible).is_true()
 	assert_bool(flow.get_node("Hub").visible).is_false()
 
@@ -104,6 +108,7 @@ func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void
 	assert_bool(flow.get_node("Hub").visible).is_true()
 	assert_bool(flow.get_node("Game").visible).is_false()
 	assert_str(_result_head(flow)).is_equal("ACCESS GRANTED")
+	assert_str(_verdict(flow)).is_equal("LEVEL CLEARED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
 	assert_str(status).starts_with("KESTREL:")
 	assert_str(status).contains("Corner Ledger")
@@ -121,6 +126,7 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.LOST)
 	assert_bool(flow.get_node("Hub").visible).is_true()
 	assert_str(_result_head(flow)).is_equal("CONNECTION LOST")
+	assert_str(_verdict(flow)).is_equal("JOB LOST")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
 	assert_str(status).starts_with("CORNER LEDGER:")
 	assert_str(status).contains("%d / %d" % [level.score, level.target_score])
@@ -142,6 +148,8 @@ func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	await (flow.get_node("Game") as GameplayScreen).resolve_discard()
 	assert_int(spent.size()).is_equal(2)
 	assert_int(level.discards_left).is_equal(2)
+	assert_str((flow.get_node("Game").get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           2/3")
+	assert_str((flow.get_node("Game").get_node("%Actions/Run") as Button).text).is_equal(">> RUN            4/4")
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(board.cards().size()).is_equal(8)
 	assert_int(level.draw_pile.size()).is_equal(draw_before - spent.size())
@@ -300,17 +308,269 @@ func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
 			node.request_select()
 	assert_int(level.selected_target).is_equal(guarded.uid)
 	board.set_selection([0])
-	await screen.resolve_run()
 	var ice: IceInstance = guarded.ice[0]
+	var ice_name := ice.ice_name
 	var sub := String(IceCatalogue.def(ice.ice_id)["subs"][0]["id"])
+	await _finish_run(screen)
 	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
-	assert_bool(log.has("ICE // %s fires %s." % [ice.ice_name, sub])).override_failure_message(str(log)).is_true()
+	assert_bool(log.has("ICE // %s fires %s." % [ice_name, sub])).override_failure_message(str(log)).is_true()
+
+
+func test_discard_counter_moves_before_the_hand_refills_including_a_reshuffle() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var board := screen.get_node("%Board") as HandBoard
+	# Leave one card in the draw pile so the refill has to reshuffle the discard.
+	var keep: CardInstance = level.draw_pile[0]
+	for card in level.draw_pile:
+		if card != keep:
+			level.discard_pile.append(card)
+	level.draw_pile.clear()
+	level.draw_pile.append(keep)
+	screen._refresh_draw_dock()
+	board.set_selection([0, 1])
+	screen.begin_live_discard()
+	var saw_short_hand := false
+	for _i in 30:
+		await get_tree().process_frame
+		if level.discards_left == 2 and board.cards().size() < 8:
+			saw_short_hand = true
+			assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           2/3")
+			break
+	assert_bool(saw_short_hand).is_true()
+	await _wait_until_idle(screen)
+	assert_int(level.hand.size()).is_equal(8)
+	assert_int(board.cards().size()).is_equal(8)
+	assert_int(level.draw_pile.size() + level.discard_pile.size() + level.hand.size()).is_equal(18)
+	var dock := screen.get_node("%DrawDock")
+	assert_str((dock.get_node("Deck/Count") as Label).text).is_equal("[ %d ]" % level.draw_pile.size())
+	assert_str((dock.get_node("Discard/Count") as Label).text).is_equal("[ %d ]" % level.discard_pile.size())
+	assert_str((screen.get_node("%TerminalTarget/Draw") as Label).text).is_equal("DRAW %d" % level.draw_pile.size())
+	assert_str((screen.get_node("%TerminalTarget/Discard") as Label).text).is_equal("DISC %d" % level.discard_pile.size())
+
+
+func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -> void:
+	var flow := await _scrape_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var guarded := _guarded_database(level)
+	var ice_before := guarded.ice.size()
+	var runs_before := level.runs_left
+	screen.begin_live_run()
+	assert_bool(await _wait_for_scrape(screen)).override_failure_message("scrape prompt did not open").is_true()
+	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
+	assert_str((prompt.get_node("Slide/Header") as Label).text).is_equal("PAY SCRAPE?")
+	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
+	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
+	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).is_not_empty()
+	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % (runs_before - 1))
+	assert_int(level.runs_left).is_equal(runs_before)
+	screen.confirm_scrape([] as Array[int])
+	await _wait_until_idle(screen)
+	assert_bool(guarded.consumed).is_false()
+	assert_int(guarded.ice.size()).is_equal(ice_before)
+	assert_int(level.runs_left).is_equal(runs_before - 1)
+	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
+	assert_int(level.hand.size()).is_equal(8)
+
+
+func test_paying_scrape_destroys_that_ice_after_the_prompt() -> void:
+	var flow := await _scrape_flow()
+	if flow == null:
+		return
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var guarded := _guarded_database(level)
+	var paid_uid: int = guarded.ice[0].uid
+	screen.begin_live_run()
+	assert_bool(await _wait_for_scrape(screen)).is_true()
+	screen.confirm_scrape([0] as Array[int])
+	await _wait_until_idle(screen)
+	assert_object(guarded.find_ice(paid_uid)).is_null()
+	assert_int(level.runs_left).is_equal(2)
+	assert_int(level.hand.size()).is_equal(8)
+
+
+func test_clicking_the_main_server_bar_selects_it() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var open := _open_database(level)
+	if open == null:
+		# Probe first so a database can be selected, then come back to the Main Server.
+		var board := screen.get_node("%Board") as HandBoard
+		board.set_selection([0])
+		await _finish_run(screen)
+		open = _open_database(level)
+	assert_object(open).is_not_null()
+	if open == null:
+		return
+	for node_name in ["Database1", "Database2"]:
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
+		if node.target_uid == open.uid:
+			node.request_select()
+	assert_int(level.selected_target).is_equal(open.uid)
+	var hud := screen.get_node("%MainServerHUD") as MainServerHUD
+	assert_str((hud.get_node("SelectCue") as Label).text).is_equal("SELECT SERVER")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(hud.get_node("Hit") as Control).gui_input.emit(click)
+	assert_int(level.selected_target).is_equal(TargetNode.MAIN_ID)
+	assert_str((hud.get_node("SelectCue") as Label).text).is_equal("TARGETED")
+	assert_bool((hud.get_node("TargetBar") as CanvasItem).visible).is_true()
+	assert_str((hud.get_node("StatusLine") as Label).text).starts_with("STATUS // TARGETED")
+
+
+func test_reduced_motion_skips_the_refill_delay() -> void:
+	var previous := Juice.reduced_motion
+	Juice.reduced_motion = false
+	var motion_ms := await _discard_elapsed_ms()
+	Juice.reduced_motion = true
+	var reduced_ms := await _discard_elapsed_ms()
+	Juice.reduced_motion = previous
+	assert_int(motion_ms).override_failure_message("motion discard %d ms" % motion_ms).is_greater_equal(280)
+	assert_int(reduced_ms).override_failure_message("reduced discard %d ms, motion %d ms" % [reduced_ms, motion_ms]).is_less(motion_ms - 150)
+
+
+func _discard_elapsed_ms() -> int:
+	var flow := await _flow()
+	flow.start_job(1)
+	var screen := flow.get_node("Game") as GameplayScreen
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0])
+	var started := Time.get_ticks_msec()
+	await screen.resolve_discard()
+	return Time.get_ticks_msec() - started
 
 
 func _result_head(flow: RunFlow) -> String:
 	var head := flow.get_node("Hub/Center/Box/ResultHead") as Label
 	assert_bool(head.visible).is_true()
 	return head.text
+
+
+func _verdict(flow: RunFlow) -> String:
+	var verdict := flow.get_node("Hub/Center/Box/Verdict") as Label
+	assert_bool(verdict.visible).is_true()
+	return verdict.text
+
+
+func _finish_run(screen: GameplayScreen) -> void:
+	screen.begin_live_run()
+	if await _wait_for_scrape(screen):
+		screen.confirm_scrape([] as Array[int])
+	await _wait_until_idle(screen)
+
+
+func _wait_until_idle(screen: GameplayScreen) -> void:
+	# The action coroutine sets busy before its first await. Two frames is enough to observe that,
+	# and a run that already finished is idle rather than stuck.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var deadline := Time.get_ticks_msec() + 4000
+	while Time.get_ticks_msec() < deadline:
+		if not screen.action_busy():
+			return
+		await get_tree().process_frame
+	fail("run or discard did not finish")
+
+
+func _wait_for_scrape(screen: GameplayScreen) -> bool:
+	var deadline := Time.get_ticks_msec() + 3000
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		if screen.scrape_is_open():
+			return true
+		if not screen.action_busy() and not screen.scrape_is_open():
+			return false
+	return screen.scrape_is_open()
+
+
+func _guarded_database(level: LevelState) -> TargetNode:
+	for db in level.databases:
+		if db.discovered and not db.ice.is_empty() and not db.consumed:
+			return db
+	return null
+
+
+var _cached_scrape_seed := 0
+
+
+func _scrape_flow() -> RunFlow:
+	var seed := _seed_that_can_scrape()
+	if seed < 0:
+		return null
+	var flow := await _flow()
+	flow.start_job(seed)
+	var level := flow.engine.job.level
+	var screen := flow.get_node("Game") as GameplayScreen
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0])
+	await _finish_run(screen)
+	var guarded := _guarded_database(level)
+	assert_object(guarded).override_failure_message("scrape seed lost its guarded database").is_not_null()
+	if guarded == null:
+		return null
+	for node_name in ["Database1", "Database2"]:
+		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
+		if node.target_uid == guarded.uid:
+			node.request_select()
+	var cards := _cards_that_afford(flow.engine.job, guarded)
+	assert_bool(cards.is_empty()).override_failure_message("scrape seed hand cannot cover the scrape cost").is_false()
+	if cards.is_empty():
+		return null
+	_select(screen, cards)
+	return flow
+
+
+## A hand that can pay the scrape, and whose pay-nothing result does not breach or clear.
+## A breach consumes the Database and takes its ICE with it, which would hide whether paying nothing kept the ICE.
+func _cards_that_afford(job: JobState, db: TargetNode) -> Array:
+	var cost: int = db.ice[0].scrape_cost
+	for subset in PlayFinder.subsets(job.level.hand):
+		var cards: Array = subset["cards"]
+		var built := PreviewBuilder.build(job, db.uid, PlayFinder.uids(cards))
+		if not bool(built.get("valid", false)):
+			continue
+		var comp: RunComputation = built["computation"]
+		if comp.severed or comp.hand_score < cost:
+			continue
+		var held: Settlement = PreviewBuilder.option_for(built, []).get("settlement")
+		if held == null or held.breach:
+			continue
+		if job.level.score + held.main_gain >= job.level.target_score:
+			continue
+		return cards
+	return []
+
+
+func _seed_that_can_scrape() -> int:
+	if _cached_scrape_seed > 0:
+		return _cached_scrape_seed
+	for seed in range(1, 80):
+		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false})
+		engine.start()
+		var level := engine.job.level
+		var next := level.next_undiscovered()
+		if next == null or next.ice.is_empty():
+			continue
+		# Spend the probe run the same way the test does, then look for a hand that covers the scrape.
+		engine.apply(Commands.run(TargetNode.MAIN_ID, [level.hand[0].uid]))
+		if engine.job.phase == JobState.Phase.AWAITING_PAYMENT:
+			engine.apply(Commands.pay_scrape([]))
+		if engine.job.phase != JobState.Phase.LEVEL or not next.discovered:
+			continue
+		if not _cards_that_afford(engine.job, next).is_empty():
+			_cached_scrape_seed = seed
+			return seed
+	fail("no seed in 1..79 whose revealed Database can be scraped")
+	return -1
 
 
 func _select(screen: GameplayScreen, cards: Array) -> void:
