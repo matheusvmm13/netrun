@@ -1,9 +1,13 @@
 class_name RunFlow
 extends Control
-## Prototype slice: hub → one small server (Level 1) → data reward on breach → hub.
-## Shop and later levels stay out of this slice. An affordable scrape opens the pay prompt.
+## One four-server contract. The relay only dispatches commands and displays live state.
 
 var engine: JobEngine
+@onready var _relay := preload("res://src/game/relay.gd").new()
+@onready var _extract := Button.new()
+var _at_market := false
+var _haul := 0
+var _best := 0
 
 @onready var _hub: HubScreen = %Hub
 @onready var _game: GameplayScreen = %Game
@@ -11,7 +15,14 @@ var engine: JobEngine
 
 
 func _ready() -> void:
-	_hub.new_job_pressed.connect(func() -> void: start_job())
+	add_child(_relay)
+	_relay.transaction.connect(_trade)
+	_relay.closed.connect(_resume)
+	_game.contact_requested.connect(_contact)
+	_hub.get_node("Center/Box").add_child(_extract)
+	_extract.custom_minimum_size.y = 40
+	_extract.pressed.connect(_cash_out)
+	_hub.new_job_pressed.connect(_enter)
 	_game.data_offered.connect(_on_data_offered)
 	_game.job_ended.connect(_finish)
 	_reward.picked.connect(_on_picked)
@@ -31,12 +42,20 @@ func start_job(seed_value: int = -1) -> void:
 		"unlock_all": false,
 	})
 	engine.start()
+	_haul = 0
+	_open_level()
+
+
+func _open_level() -> void:
+	_relay.hide()
 	_reward.visible = false
 	_hub.visible = false
 	AudioManager.music(&"combat")
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.visible = true
 	_game.bind_live(engine)
+	if not engine.job.level.main.ice.is_empty():
+		_contact(engine.job.level.main)
 
 
 func _on_data_offered() -> void:
@@ -69,11 +88,82 @@ func _finish(summary: Dictionary) -> void:
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioManager.music(&"hub")
-	_hub.show_result(summary)
 	_hub.visible = true
+	_hub.show_result(summary)
+	_at_market = engine.job.phase == JobState.Phase.SHOP
+	_haul += int(summary.reward)
+	if _at_market:
+		var next := LevelTable.level(engine.job.level_number + 1)
+		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
+		_hub.get_node("%NewJob").text = "VISIT MARKET"
+		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your haul."
+		_extract.text = "JACK OUT    /    BANK %d" % _haul
+		_extract.show()
+	else:
+		if summary.job_won:
+			_bank()
+		else:
+			_haul = 0
+		_reset_hub()
+
+
+func _enter() -> void:
+	if _at_market:
+		_hub.hide()
+		_relay.market(engine.job)
+	else:
+		start_job()
+
+
+func _trade(command: Command) -> void:
+	var events := engine.apply(command)
+	if GameEvents.is_rejected(events):
+		return
+	AudioManager.sfx(&"ui_press")
+	if engine.job.phase == JobState.Phase.LEVEL:
+		_at_market = false
+		_open_level()
+	else:
+		_relay.market(engine.job)
+
+
+func _contact(node: TargetNode) -> void:
+	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	_game.hide()
+	_relay.contact(engine.job, node)
+	AudioManager.sfx(&"probe_reveal")
+
+
+func _resume() -> void:
+	_relay.hide()
+	_game.process_mode = Node.PROCESS_MODE_INHERIT
+	_game.show()
+	_game.resume_after_data()
+
+
+func _bank() -> void:
+	_best = maxi(_haul, _best)
+	_hub.get_node("%Status").text = "Haul banked   +%d    /    Session best   %d" % [_haul, _best]
+
+
+func _cash_out() -> void:
+	_bank()
+	_hub.get_node("%Verdict").text = "EXTRACTED"
+	_reset_hub()
+	engine = null
+	_hub.get_node("%NewJob").grab_focus()
+
+
+func _reset_hub() -> void:
+	_at_market = false
+	_extract.hide()
+	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
+	_hub.get_node("%Tagline").text = "Play 1–5 cards as poker hands. Fill the Main Server in 4 runs. Databases offer cards."
+	_hub.get_node("%NextTarget").text = "01 / 04     CORP   ·   Corner Ledger      /      TARGET 300      /      BEST %d" % _best
 
 
 func _show_hub() -> void:
+	_reset_hub()
 	_reward.visible = false
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED

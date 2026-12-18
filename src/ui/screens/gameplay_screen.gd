@@ -13,6 +13,9 @@ extends Control
 var _live: JobEngine
 @export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
+signal contact_requested(node: TargetNode)
+var _seen: Dictionary = {}
+@onready var _inspect := Button.new()
 signal data_offered
 signal job_ended(summary: Dictionary)
 
@@ -65,6 +68,14 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
+	_inspect.position = Vector2(1080, 94)
+	_inspect.size = Vector2(174, 40)
+	_inspect.text = "INSPECT ICE"
+	_inspect.hide()
+	$HUD.add_child(_inspect)
+	_inspect.pressed.connect(func() -> void:
+		if not _busy and not _pay_scrape_open and target() != null:
+			contact_requested.emit(target()))
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_home = position
 	_net_log.copy = copy
@@ -110,6 +121,7 @@ func _open_sample() -> void:
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
 func bind_live(engine: JobEngine) -> void:
 	_live = engine
+	_seen.clear()
 	var job := engine.job
 	var level := job.level
 	sample = {"job": job, "level": level}
@@ -230,6 +242,13 @@ func _refresh_pad(selected_count: int) -> void:
 		level.runs_total,
 		level.discards_total
 	)
+	if _live != null:
+		for card in _board.selected_cards():
+			var inst := level.find_play_card(_board.uid_of(card))
+			if inst != null and inst.salvage:
+				_pad.discard_button.disabled = true
+				_pad.discard_button.text = "SALVAGE   /   RUN ONLY"
+				break
 
 
 ## Runs and discards left, read from the level the moment an action lands — before the refill beat.
@@ -262,6 +281,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		# Same rule as the engine offer: Crowbar changes the cost, Lockpick can make one ICE payable.
 		if _preview != null and _preview.computation != null:
 			prompt = not ScrapeRules.payable_ice(job, _preview.computation, t).is_empty()
+	_inspect.visible = _live != null and not costs.is_empty()
 	_terminal.set_scrape_costs(costs, prompt)
 	return outcome
 
@@ -279,6 +299,9 @@ func _select_target(uid: int) -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+	if _live != null and uid != TargetNode.MAIN_ID and not _seen.has(uid) and not target().ice.is_empty():
+		_seen[uid] = true
+		contact_requested.emit(target())
 
 
 func _refresh_target_ring() -> void:
@@ -491,6 +514,8 @@ func _link_focus() -> void:
 				continue
 		chain.append(tip)
 	var menu := _main_hud.get_node("Menu") as Control
+	if _inspect.visible:
+		chain.append(_inspect)
 	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
@@ -654,15 +679,20 @@ func _prompt_scrape(events: Array, level: LevelState) -> Array:
 
 func _settlement_for_rows(rows: Array) -> Settlement:
 	var level: LevelState = sample["level"]
-	var paid: Array = []
+	# AEGIS has already recorded this combination. Recomputing now would
+	# charge the repeat penalty on its first use.
+	var job: JobState = sample["job"]
+	var comp: RunComputation = job.pending_run.get("computation")
+	if comp == null:
+		return null
+	var node := level.target(level.selected_target)
+	var paid: Array[IceInstance] = []
 	for row in rows:
 		var index := int(row)
-		if index >= 0 and index < _scrape_uids.size():
-			paid.append(_scrape_uids[index])
-	var built := PreviewBuilder.build(sample["job"], level.selected_target, _selected_uids())
-	if not bool(built.get("valid", false)):
-		return null
-	return PreviewBuilder.option_for(built, paid).get("settlement")
+		if index < 0 or index >= _scrape_uids.size():
+			return null
+		paid.append(node.find_ice(_scrape_uids[index]))
+	return ScrapeRules.settle(job, comp, node, paid)
 
 
 func _selected_uids() -> Array:
@@ -678,7 +708,7 @@ func _sync_hand_views(exit := HandBoard.Exit.NONE, toward := Vector2.ZERO) -> vo
 	for card in _board.cards():
 		have[_board.uid_of(card)] = card
 	var keep: Dictionary = {}
-	for inst in level.hand:
+	for inst: CardInstance in level.hand + level.salvage:
 		keep[inst.uid] = inst
 	var remove: Array[CardView] = []
 	for uid in have:
@@ -692,16 +722,20 @@ func _sync_hand_views(exit := HandBoard.Exit.NONE, toward := Vector2.ZERO) -> vo
 		return
 	await _pause_before_refill()
 	var drawn: Array[CardInstance] = []
-	for inst in level.hand:
+	for inst: CardInstance in level.hand + level.salvage:
 		if not have.has(inst.uid):
 			drawn.append(inst)
 	if not drawn.is_empty():
-		_board.add_cards(drawn)
+		var views := _board.add_cards(drawn)
+		for i in drawn.size():
+			if drawn[i].salvage:
+				views[i].modulate = DemoPalette.TEAL
+				views[i].set_meta("salvage", true)
 	_refresh_draw_dock()
 
 
 func _needs_refill(level: LevelState, have: Dictionary) -> bool:
-	for inst in level.hand:
+	for inst: CardInstance in level.hand + level.salvage:
 		if not have.has(inst.uid):
 			return true
 	return false
@@ -738,7 +772,15 @@ func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
-	_system.set_ram(job.daemons.size(), job.ram)
+	_system.bind_programs(job.daemons, job.ram)
+	for node in _database_nodes():
+		var db := level.target(node.target_uid)
+		if node.visible and db != null and not db.is_main:
+			node.live_defense = ScrapeRules.defense_of(job, db)
+			var costs: Array[int] = []
+			for ice in db.ice:
+				costs.append(ScrapeRules.ice_cost(job, ice))
+			node.scrape_costs = costs
 	if reset_score:
 		_main_hud.bind_level(level)
 	else:

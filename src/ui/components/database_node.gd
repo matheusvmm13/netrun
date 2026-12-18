@@ -17,6 +17,7 @@ enum ProbeState { ONLINE, OFFLINE }
 
 ## Engine target uid once the sample wires the node (0 until then).
 var target_uid := 0
+var live_defense := -1
 var probe_state: ProbeState = ProbeState.ONLINE
 var _discover_tween: Tween
 
@@ -56,7 +57,7 @@ func _ready() -> void:
 
 
 func defense() -> int:
-	return LevelTable.defense_of(tier, target)
+	return live_defense if live_defense >= 0 else LevelTable.defense_of(tier, target)
 
 
 func is_guarded() -> bool:

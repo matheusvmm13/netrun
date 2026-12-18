@@ -307,6 +307,8 @@ func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
 		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
 		if node.target_uid == guarded.uid:
 			node.request_select()
+	assert_bool(flow._relay.visible).is_true()
+	flow._relay.closed.emit()
 	assert_int(level.selected_target).is_equal(guarded.uid)
 	board.set_selection([0])
 	var ice: IceInstance = guarded.ice[0]
@@ -614,6 +616,9 @@ func _scrape_flow() -> RunFlow:
 		var node := screen.get_node("%NodeZone/" + node_name) as DatabaseNode
 		if node.target_uid == guarded.uid:
 			node.request_select()
+	assert_bool(flow._relay.visible).is_true()
+	assert_int(level.runs_left).is_equal(3)
+	flow._relay.closed.emit()
 	var cards := _cards_that_afford(flow.engine.job, guarded)
 	assert_bool(cards.is_empty()).override_failure_message("scrape seed hand cannot cover the scrape cost").is_false()
 	if cards.is_empty():
@@ -750,3 +755,79 @@ func _seed_that_breaches_now() -> int:
 			return seed
 	fail("no open-database breach seed in 1..79; refusing to fall back")
 	return -1
+
+
+func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var job := flow.engine.job
+	for index in range(1, 5):
+		var level := job.level
+		assert_int(level.index).is_equal(index)
+		if index > 1:
+			assert_bool(flow._relay.visible).is_true()
+			assert_int(level.runs_left).is_equal(4)
+			assert_bool(level.main.ice.is_empty()).is_false()
+			flow._relay.closed.emit()
+			assert_bool(flow._game.visible).is_true()
+			assert_int(job.daemons.size()).is_equal(1)
+		# Isolate scene transitions. Core tests cover unmodified thresholds.
+		level.score = level.target_score - 1
+		var plays := PlayFinder.best_plays(job, level.main, PlayFinder.subsets(level.hand))
+		_select(flow._game, plays[0].cards)
+		flow._game.begin_live_run()
+		for frame in 500:
+			if flow._game.scrape_is_open():
+				var comp: RunComputation = job.pending_run.computation
+				assert_int(flow._game._settlement_for_rows([]).net).is_equal(comp.hand_score)
+				flow._game.confirm_scrape([])
+			if flow._hub.visible:
+				break
+			await get_tree().process_frame
+		assert_bool(flow._hub.visible).is_true()
+		if index < 4:
+			flow._hub.new_job_pressed.emit()
+			if index == 1:
+				flow._relay.transaction.emit(Commands.buy_daemon(0))
+			flow._relay.transaction.emit(Commands.next_level())
+	assert_str(_verdict(flow)).is_equal("JOB WON")
+	assert_int(flow._best).is_greater(0)
+	assert_bool(flow._extract.visible).is_false()
+
+
+func test_extraction_ends_the_job_and_fresh_start_keeps_only_the_record() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	level.score = level.target_score - 1
+	_select(flow._game, [level.hand[0]])
+	await flow._game.resolve_run()
+	flow._extract.pressed.emit()
+	assert_str(_verdict(flow)).is_equal("EXTRACTED")
+	assert_int(flow._best).is_equal(10)
+	flow._hub.new_job_pressed.emit()
+	assert_int(flow.engine.job.level.index).is_equal(1)
+	assert_int(flow._haul).is_equal(0)
+	assert_int(flow._best).is_equal(10)
+
+
+func test_ice_report_resolves_seeded_parameters() -> void:
+	assert_str(TooltipContent.routine({"id": &"SUIT_LOCK", "suit": 1}, 950)).contains("Hearts")
+	assert_str(TooltipContent.routine({"id": &"SEVER", "pct": 30}, 950)).contains("285")
+	assert_str(TooltipContent.routine({"id": &"SHRED", "x": 8}, 950)).contains("8 points")
+	assert_str(TooltipContent.routine({"id": &"SIPHON", "n": 3}, 950)).contains("3 Creds")
+
+
+func test_salvage_is_visible_and_single_use() -> void:
+	var flow := await _flow()
+	flow.start_job(1)
+	var level := flow.engine.job.level
+	var card := CardInstance.parse("AS", flow.engine.job.new_uid())
+	card.salvage = true
+	level.salvage.append(card)
+	await flow._game._sync_hand_views()
+	_select(flow._game, [card])
+	assert_bool(flow._game._pad.discard_button.disabled).is_true()
+	await flow._game.resolve_run()
+	assert_bool(level.salvage.is_empty()).is_true()
+	assert_int(flow._game._board.cards().size()).is_equal(8)

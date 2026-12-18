@@ -8,6 +8,8 @@ cursor:
 Current spec of the game: a roguelite deckbuilder where a netrunner plays Balatro-style poker hands against corporate servers. Target engine: **Godot 4.7.2 (GDScript)**, kept compatible with Godot 4.8 (section 17.1).
 All numbers are **defaults and tunable** (they live in data, not code) unless marked **fixed**. The numbers were run through the NETRUN headless simulator (Godot, section 17.6; three bots, 5,000 jobs per bot and deck) in two tuning passes: the values in this document are the **post-sim values of tuning pass 2**, and the sim results, remaining misses and recommended paths are in section 19. Standard Issue, Monochrome and Courier are all simulated; the level-target table (6.1) is the Standard Issue table and each deck scales it with its own level-target percentage. They are still data and still need human playtesting; the one remaining *(legacy)* figure is the opening-hand profile in 4.7, which comes from an earlier prototype and was not re-measured.
 
+> **Public demo build** — Section 18 defines the playable cut, extraction rules, ICE reveals and playtest plan. The full design remains below for reference.
+
 ## Table of Contents
 
 1. Pitch and pillars
@@ -40,7 +42,7 @@ All numbers are **defaults and tunable** (they live in data, not code) unless ma
 
 Around the Main Server sit **Databases** that hold new cards, and **ICE** that guard Databases and sometimes the Main Server. ICE fire **subroutines** (damage to your hand, "End the Run") the moment you commit a run into what they guard; there is no dodging them. After the subroutines have resolved and your hand score is known, you may pay an ICE's **Scrape Cost** out of that score to destroy it, so it stops firing in later runs. Between levels you visit a **shop** and spend your reward on cards and **Daemons** (persistent programs, the equivalent of Balatro's Jokers). A job is a fixed sequence of levels with escalating targets and a final boss server. Lose, and you keep only meta progress.
 
-**One-sentence hook:** *Balatro's poker-hand scoring, but every hand is a hack: choose between feeding the server, cracking a Database for new cards, or paying to burn the ICE that keeps biting you.*
+**One-sentence hook** — Every hand is a hack. Steal a card, burn the ICE or hit the server, then decide how much of your haul to risk.
 
 **Inspirations:** Balatro (blind targets, hand scoring, Jokers, shop, roguelite rhythm), Cyberpunk 2077 (netrunning fiction, aesthetics), Android: Netrunner (ICE, subroutines, servers, run vocabulary).
 
@@ -579,7 +581,7 @@ A typical clear with 1 unused run on L1 pays 4 + 2 = 6 Creds; with the 4 startin
 - **Lose the job:** runs left reaches 0 and the target is not met. A losing run draws back to hand size before the job is lost. There is no other lose condition (no detection meter, no HP).
 - **Win the job:** clear the final boss level (Level 4 in the MVP, Level 8 in the full game).
 - Quitting mid-level resumes from the last checkpoint (section 12.3). Abandoning a job counts as a loss (Rep paid for levels cleared).
-- **Currently shipped demo slice:** the playable slice is Corner Ledger only. Clearing it shows **LEVEL CLEARED**. The boss level is not in this slice.
+- **Public demo.** A nonfinal clear opens a choice between extraction and market access. AEGIS-9 banks automatically. See section 18 for session scoring.
 
 ---
 
@@ -729,7 +731,7 @@ Sound cue names are placeholders for the audio pass (section 15). Details and im
 | Item | Target |
 |---|---|
 | Primary | **Steam** (Windows, Linux; macOS if cheap), **Itch.io** (same builds). |
-| Others | Web build on Itch for demos (post-MVP). Consoles and mobile out of scope for now. |
+| Others | Single-threaded Web demo for itch.io. Consoles and mobile remain out of scope. |
 | Resolution | **Demo baseline:** **1280×720** logical canvas, stretch `canvas_items`, aspect `keep`, scale **`fractional`**. **Parked:** 480×270 / 640×360 pixel canvases with integer-only scale. |
 | Steam Deck | Target "Playable"/"Verified": 60 fps, controller-first (section 14.2), readable text at 800p. |
 | Achievements, cloud saves | **Post-MVP.** Behind a `PlatformService` interface (null implementation for itch builds); Steam via GodotSteam later. |
@@ -822,7 +824,52 @@ Every random decision uses a named stream derived from the job seed: `level_gen`
 
 A playable slice where most elements can be experienced, with limited content, before adding more.
 
-**Currently shipped demo:** Standard Issue on Corner Ledger, with Probe (two Databases, one starting online), the PAY SCRAPE prompt, and a return to the hub. Clearing Corner Ledger shows LEVEL CLEARED. Shop, later levels and the boss are not in this shipped slice. The MVP table below is the fuller slice this demo is growing toward.
+### 18.1 Public demo • Kestrel's first contract
+
+**Store pitch**
+
+Play poker against a corporate security system. A straight can open the Main Server, steal a card from a Database, or pay to tear down the ICE that keeps cutting your score. Jack out with the haul or take your rig one server deeper.
+
+**Player promise.** In the first minute you can play a hand and see what it buys. By the second server, a program you chose and a countermeasure you just discovered should change which hand you want. Aim for 12–20 minutes to finish all four servers. This is a playtest target.
+
+| Beat | What the player sees | Decision |
+|---|---|---|
+| Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 4 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
+| First relay | Reward, cumulative haul, next target, encrypted Main ICE | Secure the session score or risk it. Visiting the market commits to continuing |
+| NightMarket Core · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
+| Helix Biolabs · 950 | Tier II ICE with two ordered subroutines | Check which cards still score. A different target may preserve the hand's value |
+| AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated combo loses 1 base Mult, minimum 1 | Sequence hands around Quarantine, Feedback and the adaptive penalty. Winning banks automatically |
+
+**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered subroutines, suit or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The score preview stays exact. Reselecting a target cannot reroll its ICE.
+
+**Example.** Helix reveals Barrier with SHRED 8 followed by SUIT LOCK Hearts. A heart-heavy flush can still qualify as a flush, but its locked cards lose their points and effects. Compare it with a mixed-suit straight or retarget an open Database. Paying 85 from this run destroys Barrier for later runs. Crowbar brings the displayed cost down to 50. Neither payment restores the points lost on this hand.
+
+**What you keep.** Haul is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add haul. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unbanked haul. Clearing AEGIS-9 is the only full win. Only the best banked haul survives a fresh job during this session. Reloading clears it. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
+
+**Scope compared with the larger pitch**
+
+| Idea | Demo decision | Reason |
+|---|---|---|
+| Numbered protocols and custom Scripts | Keep the poker ranks, suits and 12 combinations | Players can read a hand before learning the security rules |
+| Detection meter and scanning currency | Use four runs, limited discards and free inspection | An extra meter would charge the player twice for investigating a target |
+| Branching map | Use the existing open board and Probe | Main versus Database already creates a routing decision every turn |
+| Software and hardware | Three RAM slots, buy and sell Daemons, buy cards, refresh stock | Each purchase affects the next board. The starting unlock pool stays intact |
+| Rare loot | Teal, single-use Salvage joins the hand. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
+| CRT desktop and apartment | Preserve the flat 1280 × 720 HUD, use full-screen relay and ICE reports | Keep the board legible inside a browser embed |
+
+The demo excludes progression saves, packs, purging, manual Daemon reordering, other starter decks and online scores. The broader MVP table below describes future scope. Sections 3, 11–13 and 16 describe the larger game wherever they extend this demo.
+
+### 18.2 First playtest
+
+Recruit five players who know poker hands and five who rarely play deckbuilders. Let them play without coaching. Record the seed from Menu, time to first run, first Database attempt, first paid Scrape, first purchase, extraction depth and whether they start again. Ask what the last ICE did and when the payment took effect.
+
+- If three players think Scrape cancels the current hit, show “Fired already · remove for later” on the payment buttons before adding more ICE.
+- If most players never touch a Database, show the next card reward alongside the overflow preview. Do not inflate its score first.
+- If nobody extracts, test a best-haul comparison at the relay. If everyone leaves after L1, show one market offer before the choice.
+- If the opening feels too easy, measure second-server losses before raising 300. Section 19's bot runs are historical balance evidence and do not model voluntary extraction.
+- Release gate for public promotion: complete a real boss attempt in an itch embed, check keyboard-only Scrape and replay after loss, verify audio credits and validate resizing in Firefox and Chromium.
+
+### 18.3 Wider MVP backlog
 
 | Area | In the MVP | Out (later) |
 |---|---|---|

@@ -115,3 +115,14 @@ static func for_offline_database() -> Dictionary:
 	out["name"] = "Unmapped Corp node"
 	out["body"] = "Land a run on the Main Server or breach a Database to Probe it."
 	return out
+
+
+static func routine(sub: Dictionary, target: int) -> String:
+	var id := String(sub.id)
+	var body := String(IceCatalogue.SUBROUTINES[sub.id].text)
+	match id:
+		"SHRED": body = body.replace("X", str(sub.x))
+		"SIPHON": body = body.replace("N Creds", "%d Creds" % sub.n)
+		"SUIT_LOCK": body = body.replace("the shown suit", SUIT_NAMES[sub.suit] + "s")
+		"SEVER": body = body.replace("T% of the target", str(IceCatalogue.round5(target * int(sub.pct))))
+	return id.replace("_", " ") + "    /    " + body

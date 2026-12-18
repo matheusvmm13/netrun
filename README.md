@@ -2,7 +2,9 @@
 
 Cyberpunk hacking roguelite built on poker hands (design: NETRUN GDD v2, [`docs/gdd-cyberpunk-hacking-roguelite.md`](docs/gdd-cyberpunk-hacking-roguelite.md)). A job is four levels (L1 to L3 plus a boss). Each level is a layout of targets (the Main Server and Databases) guarded by ICE; you play poker hands as runs, score through a fixed pipeline, install Daemons and shop between levels.
 
-This repository holds the **pure-logic core, a headless balance simulation, tests and a prototype slice**. The project entry `src/game/run_flow.tscn` starts a Standard Issue job on Corner Ledger (the Open Board), offers a database card pick on breach, and returns to the hub. Shop and later levels are not in the slice.
+**Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. Reach a target to bank a session haul by jacking out, or visit the market and risk it on the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
+
+**Web** • With Python 3 and Godot 4.7.2 export templates installed, run `python3 tools/itch_demo.py` from the project root. Set GODOT to the absolute editor executable if it is outside PATH. This builds `export/NETRUN-itch.zip` from an isolated copy with editor plugins disabled and bundles the asset notices. On itch.io choose HTML, browser play, 16:9 embed and fullscreen. Locally, unpack the ZIP and use `python3 -m http.server 8000` inside the extracted folder, then open http://localhost:8000.
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
