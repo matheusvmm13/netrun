@@ -8,6 +8,8 @@ Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards
 
 Each server allows six Runs. The Trace forecast includes unblocked ICE and pulses. Cancel a lethal action to keep the selection or return to a relay after clearing the server to cool Trace.
 
+**Score playback** • Execute a Script. Watch the scoring cards and active Daemons light up, or press Space to skip. Open Run History during play or at the result screen to inspect the calculation, ICE and settlement. A new job clears history.
+
 **Web** • With Python 3 and Godot 4.7.2 export templates installed, run `python3 tools/itch_demo.py` from the project root. Set GODOT to the absolute editor executable if it is outside PATH. This builds `export/NETRUN-itch.zip` from an isolated copy with editor plugins disabled and bundles the asset notices. On itch.io choose HTML, browser play, 16:9 embed and fullscreen. Locally, unpack the ZIP and use `python3 -m http.server 8000` inside the extracted folder, then open http://localhost:8000.
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.

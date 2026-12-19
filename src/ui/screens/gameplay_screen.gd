@@ -27,6 +27,10 @@ var profile := DiscoveryProfile.new()
 var _hint_key := ""
 var _sort_buttons: Array[Button] = []
 @onready var _hint := Label.new()
+signal history_requested
+var _playing_score := false
+var _fast_forward := false
+@onready var history_button := Button.new()
 signal guide_requested
 signal resolved(events: Array)
 @onready var _inspect := Button.new()
@@ -122,6 +126,15 @@ func _ready() -> void:
 		if not _busy and not _pay_scrape_open:
 			guide_requested.emit())
 	$HUD.add_child(_guide)
+	history_button.position = Vector2(1060, 664)
+	history_button.size = Vector2(200, 36)
+	history_button.text = "RUN HISTORY"
+	history_button.visible = not use_sample
+	history_button.disabled = true
+	history_button.pressed.connect(func() -> void:
+		if not _busy and not _pay_scrape_open:
+			history_requested.emit())
+	$HUD.add_child(history_button)
 	_brief.position = Vector2(1008, 88)
 	_brief.size = Vector2(258, 172)
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -243,6 +256,11 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := Han
 
 
 func _input(event: InputEvent) -> void:
+	if _playing_score and event is InputEventKey and event.keycode == KEY_SPACE:
+		if event.pressed:
+			_fast_forward = true
+		get_viewport().set_input_as_handled()
+		return
 	if _pay_scrape_open or _window.is_open():
 		return
 	if _chain.is_empty() or get_viewport().gui_get_focus_owner() != null:
@@ -589,6 +607,8 @@ func _link_focus() -> void:
 		chain.append(_guide)
 	if _inspect.visible:
 		chain.append(_inspect)
+	if history_button.visible and not history_button.disabled:
+		chain.append(history_button)
 	chain.append_array(_sort_buttons)
 	chain.append(menu)
 	_chain = chain
@@ -954,46 +974,56 @@ func _database_view(uid: int) -> DatabaseNode:
 
 
 func _play_script(events: Array) -> void:
-	var steps := 0
+	_playing_score = true
+	_fast_forward = not Juice.on()
+	var cards := {}
+	for view in _board.selected_cards():
+		cards[_board.uid_of(view)] = view
+	var cut := GameEvents.has(events, &"RunCancelled")
 	var total := 0
+	var note := 0
 	for ev in events:
 		match ev.type:
 			&"SubroutineFired":
 				var broken := bool(ev.data.broken)
-				_brief.text = ("INTERRUPTED" if broken else "ICE FIRED") + "\n" + str(ev.data.sub).replace("SUIT_LOCK", "PROTOCOL LOCK")
-				_brief.add_theme_color_override("font_color", DemoPalette.TEAL if broken else DemoPalette.PINK)
-				AudioManager.sfx(&"probe_reveal" if broken else &"ice_fire")
-				Juice.pulse(_brief)
-				if Juice.on():
-					await get_tree().create_timer(0.19).timeout
+				var routine := ScorePlayback.routine_label(ev.data)
+				if not _fast_forward:
+					if broken:
+						AudioManager.sfx(&"probe_reveal")
+					await _beat(("INTERRUPTED" if broken else "ICE FIRED") + "\n" + routine,
+						DemoPalette.TEAL if broken else DemoPalette.PINK, 0.18)
 			&"SecurityPulse":
-				_brief.text = "SECURITY PULSE\n" + str(ev.data.get("report", ev.data.name))
-				_brief.add_theme_color_override("font_color", DemoPalette.PINK)
-				AudioManager.sfx(&"breach_hit")
-				Juice.pulse(_brief, 1.06, 0.24)
-				_terminal.push_log(str(ev.data.get("report", ev.data.name)), TerminalTarget.Voice.CORP)
-				if Juice.on():
-					await get_tree().create_timer(0.55).timeout
-			&"HandScored":
-				total = int(ev.data.hand_score)
+				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
+				if not _fast_forward:
+					AudioManager.sfx(&"breach_hit")
+					await _beat("SECURITY PULSE\n" + str(ev.data.report), DemoPalette.PINK, 0.38)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
-	for card in _board.selected_cards():
-		Juice.flash(card, Juice.bright())
-		steps += 1
-		AudioManager.note(steps)
-		if Juice.on():
-			await get_tree().create_timer(0.045).timeout
-	for i in _live.job.daemons.size():
-		var slot := _system.get_node("DaemonSlot%d" % (i + 1)) as Control
-		Juice.pulse(slot.get_node("Mark") as Control, 1.2)
-		AudioManager.note(steps + i + 1)
-		if Juice.on():
-			await get_tree().create_timer(0.07).timeout
-	_brief.text = "EXECUTED   /   " + _preview.combo.to_upper() + "\n%d POWER" % total
-	_brief.add_theme_color_override("font_color", DemoPalette.GOLD)
-	if Juice.on():
-		await get_tree().create_timer(0.16).timeout
+			&"HandScored":
+				total = int(ev.data.hand_score)
+				for step in ev.data.steps:
+					if _fast_forward:
+						break
+					if cards.has(step.card_uid):
+						Juice.flash(cards[step.card_uid], Juice.bright())
+					var slot := _live.job.daemons.find(step.daemon)
+					if slot >= 0:
+						Juice.pulse(_system.get_node("DaemonSlot%d/Mark" % (slot + 1)), 1.2)
+					note += 1
+					AudioManager.note(note)
+					await _beat(step.source + "\n" + ScorePlayback.subtotal(step),
+						DemoPalette.GOLD if slot >= 0 else DemoPalette.TEAL, 0.13 if slot >= 0 else 0.08)
+	_brief.text = _preview.combo.to_upper() + "\n%d POWER" % total + ("    /    CUT" if cut else "")
+	_brief.add_theme_color_override("font_color", DemoPalette.PINK if cut else DemoPalette.GOLD)
+	if not _fast_forward:
+		await get_tree().create_timer(0.20).timeout
+	_playing_score = false
+
+
+func _beat(message: String, ink: Color, duration: float) -> void:
+	_brief.text = message + "\n\nSpace   /   Skip"
+	_brief.add_theme_color_override("font_color", ink)
+	await get_tree().create_timer(duration).timeout
 
 
 func _sort_hand(by_protocol: bool) -> void:

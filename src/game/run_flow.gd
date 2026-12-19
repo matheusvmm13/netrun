@@ -6,6 +6,9 @@ var engine: JobEngine
 @onready var _relay := preload("res://src/game/relay.gd").new()
 @onready var _extract := Button.new()
 var _at_market := false
+var _history: Array[PackedStringArray] = []
+var _history_from_hub := false
+@onready var _hub_history := Button.new()
 var _haul := 0
 var _peak := 0
 var _breaches := 0
@@ -34,6 +37,13 @@ func _ready() -> void:
 	_relay.closed.connect(_resume)
 	_game.contact_requested.connect(_contact)
 	_game.resolved.connect(_track)
+	_game.history_requested.connect(_open_history.bind(false))
+	_hub_history.position = Vector2(1060, 24)
+	_hub_history.size = Vector2(196, 40)
+	_hub_history.text = "RUN HISTORY"
+	_hub_history.hide()
+	_hub_history.pressed.connect(_open_history.bind(true))
+	_hub.add_child(_hub_history)
 	_game.guide_requested.connect(func() -> void:
 		_game.process_mode = Node.PROCESS_MODE_DISABLED
 		_game.hide()
@@ -69,6 +79,10 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"rig": use_rig and enable_rig,
 	})
 	_notice.hide()
+	_history.clear()
+	_history_from_hub = false
+	_game.history_button.disabled = true
+	_hub_history.hide()
 	engine.start()
 	_runs = 0
 	_interrupts = 0
@@ -187,8 +201,22 @@ func _contact(node: TargetNode) -> void:
 	AudioManager.sfx(&"probe_reveal")
 
 
+func _open_history(from_hub: bool) -> void:
+	_history_from_hub = from_hub
+	_notice.hide()
+	_hub.hide()
+	_game.hide()
+	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	_relay.history(_history, _history.size() - 1)
+
+
 func _resume() -> void:
 	_relay.hide()
+	if _history_from_hub:
+		_history_from_hub = false
+		_hub.show()
+		_hub_history.grab_focus()
+		return
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.show()
 	_game.resume_after_data()
@@ -228,6 +256,11 @@ func _show_hub() -> void:
 
 
 func _track(events: Array) -> void:
+	var entry := ScorePlayback.summarize(events)
+	entry[0] = "%s    /    %s" % [engine.job.level.level_name, entry[0]]
+	_history.append(entry)
+	_hub_history.show()
+	_game.history_button.disabled = false
 	var script_id := -1
 	for ev in events:
 		match ev.type:

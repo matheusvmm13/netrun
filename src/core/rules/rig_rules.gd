@@ -21,9 +21,8 @@ static func run_trace(job: JobState, level: LevelState, comp: RunComputation) ->
 		n -= 1
 	return n
 
-static func pulse_report(job: JobState, comp: RunComputation) -> String:
-	if comp.pulse.begins_with("Sweep"):
-		return "Sweep / lost %d discard" % mini(job.level.discards_left, comp.lockout)
-	if comp.pulse.begins_with("Audit"):
-		return "Audit / lost %d Creds" % mini(job.creds, comp.siphon)
+static func pulse_report(server: int, comp: RunComputation) -> String:
+	match server:
+		2: return "Sweep / lost %d discard" % comp.pulse_loss
+		4: return "Audit / lost %d %s" % [comp.pulse_loss, "Cred" if comp.pulse_loss == 1 else "Creds"]
 	return comp.pulse
