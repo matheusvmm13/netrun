@@ -56,6 +56,14 @@ func _ready() -> void:
 	_refresh()
 
 
+## A hit must return to the current network layout, including after changing servers.
+func place_at(origin: Vector2) -> void:
+	if _hit_tween and _hit_tween.is_valid():
+		_hit_tween.kill()
+	_home = origin
+	position = origin
+
+
 func defense() -> int:
 	return live_defense if live_defense >= 0 else LevelTable.defense_of(tier, target)
 

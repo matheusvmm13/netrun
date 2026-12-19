@@ -14,7 +14,7 @@ Each server allows six Runs. The Trace forecast includes unblocked ICE and pulse
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
 - Tests: GdUnit4 6.2.3 (`addons/gdUnit4`).
-- UI: flat 1280×720 demo — Space Grotesk + JetBrains Mono; Japan Ramen gameplay HUD in `src/ui/screens/gameplay_screen.tscn`. Pixel / 480 direction is parked (see `docs/ui-demo-flat-direction.md`).
+- UI uses a 1280×720 canvas with Space Grotesk and JetBrains Mono. F5 starts the live network board. F6 from `src/ui/screens/gameplay_screen.tscn` runs the flat sample. Pixel / 480 direction is parked (see `docs/ui-demo-flat-direction.md`).
 
 ## Layout
 
@@ -57,7 +57,9 @@ tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 
 ## Art and UI
 
-**Current demo baseline:** flat 1280×720 combat UI — see [`docs/ui-demo-flat-direction.md`](docs/ui-demo-flat-direction.md). Space Grotesk (display/body/caption) and JetBrains Mono (terminal/numeric); `canvas_items` + aspect keep + fractional scale; navy `StyleBoxFlat` chrome via `DemoPalette`. Pixel art, Galmuri/m5x7 as primary UI fonts, and 480×270 / 640×360 canvases are **parked**.
+**Live network board** • Press F5 and Jack In. Select a Database to see its route, then click the central Main crystal or use the Main control in the header to retarget. A projected Trace of 75 or more turns the network warning pink. The number and lethal warning stay visible. Reduced motion stops the pulse and route animation.
+
+**Flat sample** • 1280×720 combat UI — see [`docs/ui-demo-flat-direction.md`](docs/ui-demo-flat-direction.md). Space Grotesk (display/body/caption) and JetBrains Mono (terminal/numeric); `canvas_items` + aspect keep + fractional scale; navy `StyleBoxFlat` chrome via `DemoPalette`. Pixel art, Galmuri/m5x7 as primary UI fonts, and 480×270 / 640×360 canvases are **parked**.
 
 Open `src/ui/screens/gameplay_screen.tscn` in Godot 4.7.2 and press F6. The Japan Ramen HUD has no side rails: top Main Server bar (identity, `current // target`, rule, Menu), Database towers with gold corner brackets, left terminal well (hand eval with HandWeak/Solid/Strong/Critical combo stamp, target/defense, draw/discard), programs/RAM under the terminal, hand fan center-bottom, and compact `>> RUN n/max` / `DISCARD n/max` lower right. Click cards to move them between the cropped hand and selected row, or use Tab, the arrow keys and Enter. Click NightMarket Core or a Database to retarget. Hover or focus cards, Databases and Daemons to inspect them; Escape dismisses a tooltip. After Run or Discard the hand refills from the draw pile.
 

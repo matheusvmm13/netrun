@@ -1,7 +1,7 @@
 @tool
 class_name CardView
 extends Control
-## Flat cream card face with Space Grotesk rank marks and SVG suit / modifier glyphs.
+## Live Protocol faces and the flat sample share rank marks and interaction states.
 
 enum Kind { REGULAR, SPECIAL, BACK }
 
@@ -99,6 +99,8 @@ func _apply_face_style() -> void:
 		return
 	if kind == Kind.BACK:
 		_face.add_theme_stylebox_override(&"panel", STYLE_BACK)
+	elif has_node("Protocol"):
+		_face.add_theme_stylebox_override(&"panel", $Protocol.panel_style(selected))
 	elif selected and not mini:
 		_face.add_theme_stylebox_override(&"panel", STYLE_SELECTED)
 	else:
@@ -189,5 +191,6 @@ func show_protocol(card: CardInstance) -> void:
 	face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_suit.hide()
 	_emblem.hide()
+	_apply_face_style()
 	for mark in [_top, _bottom]:
-		mark.add_theme_color_override("font_color", DemoPalette.INK)
+		mark.add_theme_color_override("font_color", DemoPalette.TEXT)

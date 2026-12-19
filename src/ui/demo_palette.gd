@@ -24,3 +24,8 @@ const MOD_SOFT := Color(1, 1, 1, 0.85)
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]
+
+
+static func with_alpha(ink: Color, opacity: float) -> Color:
+	ink.a = opacity
+	return ink
