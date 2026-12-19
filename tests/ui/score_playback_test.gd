@@ -81,3 +81,90 @@ func test_reduced_motion_preserves_result_history_until_next_job() -> void:
 	flow.start_job(12)
 	assert_array(flow._history).is_empty()
 	assert_bool(game.history_button.disabled).is_true()
+
+
+func _pulse_engine(server: int, ice_id: StringName) -> JobEngine:
+	var engine := JobEngine.create({"protocols": true, "rig": true, "seed": 1780000004})
+	engine.start()
+	var level := engine.job.level
+	level.index = server
+	level.runs_left = level.runs_total - 2
+	var ice := IceInstance.new()
+	ice.ice_id = ice_id
+	ice.subs = IceCatalogue.def(ice_id).subs.duplicate(true)
+	ice.scrape_cost = 150
+	level.main.ice.append(ice)
+	return engine
+
+
+func test_audit_and_siphon_split_losses_in_resolution_order() -> void:
+	for credits in [12, 4, 2, 0]:
+		var engine := _pulse_engine(4, &"leech")
+		var job := engine.job
+		job.creds = credits
+		var events := engine.apply(Commands.run(0, [job.level.hand[0].uid]))
+		var log_text := "\n".join(ScorePlayback.summarize(events))
+		assert_str(log_text).contains("SIPHON   /   Lost %d Cred" % mini(credits, 3))
+		assert_str(log_text).contains("Audit / lost %d Cred" % clampi(credits - 3, 0, 3))
+		assert_int(job.creds).is_equal(maxi(0, credits - 6))
+
+
+func test_interrupted_ice_does_not_consume_the_pulse_budget() -> void:
+	var engine := _pulse_engine(4, &"leech")
+	var job := engine.job
+	job.creds = 3
+	var cards := [job.level.hand[0].uid, job.level.hand[1].uid, job.level.hand[2].uid,
+		job.level.hand[4].uid, job.level.hand[6].uid]
+	var log_text := "\n".join(ScorePlayback.summarize(engine.apply(Commands.run(0, cards))))
+	assert_str(log_text).contains("Interrupted   /   SIPHON")
+	assert_str(log_text).not_contains("SIPHON   /   Lost")
+	assert_str(log_text).contains("Audit / lost 3 Creds")
+
+
+func test_sweep_and_splice_report_only_their_own_penalty() -> void:
+	var engine := _pulse_engine(2, &"tarpit")
+	var level := engine.job.level
+	level.discards_left = 1
+	var events := engine.apply(Commands.run(0, [level.hand[0].uid]))
+	var log_text := "\n".join(ScorePlayback.summarize(events))
+	assert_str(log_text).contains("LOCKOUT   /   Lost 1 discard")
+	assert_str(log_text).contains("Sweep / lost 0 discard")
+	assert_int(level.discards_left).is_equal(0)
+	engine = _pulse_engine(3, &"scrambler")
+	level = engine.job.level
+	events = engine.apply(Commands.run(0, [level.hand[0].uid]))
+	log_text = "\n".join(ScorePlayback.summarize(events))
+	assert_str(log_text).contains("DRAIN   /   Draw 1 fewer")
+	assert_str(log_text).contains("Splice  /  Draw 1 fewer")
+
+
+func test_history_explains_database_shortfall_and_overflow_after_scrape() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var db := level.databases[0]
+	game._archive.request_select()
+	game._board.set_selection([0])
+	await game.resolve_run()
+	var log_text := "\n".join(flow._history.back())
+	assert_str(log_text).contains("Database   /   " + db.node_name)
+	assert_str(log_text).contains("Defended    /    Defense 60    /    47 power short")
+	assert_int(level.score).is_equal(0)
+	assert_bool(game._chain.has(game.history_button)).is_true()
+	flow.start_job(1780000004)
+	level = flow.engine.job.level
+	db = level.databases[0]
+	var ice := IceInstance.new()
+	ice.ice_id = &"tripwire"
+	ice.scrape_cost = 25
+	ice.uid = 99
+	db.ice.append(ice)
+	var cards := [level.hand[0].uid, level.hand[1].uid, level.hand[2].uid, level.hand[4].uid, level.hand[6].uid]
+	var events := flow.engine.apply(Commands.run(db.uid, cards))
+	assert_bool(GameEvents.has(events, &"PaymentOffered")).is_true()
+	events.append_array(flow.engine.apply(Commands.pay_scrape([ice.uid])))
+	log_text = "\n".join(ScorePlayback.summarize(events))
+	assert_str(log_text).contains("Database   /   " + db.node_name)
+	assert_str(log_text).contains("Scrape 25")
+	assert_str(log_text).contains("Breached    /    Defense 60    /    Overflow to Main +%d" % level.score)
+	assert_int(level.score).is_greater(0)

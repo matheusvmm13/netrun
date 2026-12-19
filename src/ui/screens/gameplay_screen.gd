@@ -18,6 +18,7 @@ var _seen: Dictionary = {}
 @onready var _trace_label := Label.new()
 @onready var _trace_bar := ProgressBar.new()
 @onready var _hardware_label := Label.new()
+var _hardware_rows: Array[Label] = []
 var _revealed_ice: Dictionary = {}
 @onready var _brief := Label.new()
 @onready var _guide := Button.new()
@@ -587,7 +588,7 @@ func confirm_scrape(rows: Array[int]) -> void:
 	_on_pay_confirmed(rows)
 
 
-## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
+## Skip hidden slots so forward and reverse Tab visit every available control.
 func _link_focus() -> void:
 	if not is_node_ready() or _pay_scrape_open or _window.is_open():
 		return
@@ -598,12 +599,8 @@ func _link_focus() -> void:
 			chain.append(button)
 	chain.append(_main_hud.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
-		if _board.is_ancestor_of(tip):
+		if _board.is_ancestor_of(tip) or not tip.is_visible_in_tree():
 			continue
-		if _live != null:
-			var host := tip.get_parent() as CanvasItem
-			if host != null and not host.is_visible_in_tree():
-				continue
 		chain.append(tip)
 	var menu := _main_hud.get_node("Menu") as Control
 	if _guide.visible:
@@ -887,6 +884,34 @@ func _ensure_live_target() -> void:
 	_refresh_target_ring()
 
 
+func _bind_hardware(job: JobState) -> void:
+	_hardware_label.visible = job.rig
+	if not job.rig:
+		return
+	while _hardware_rows.size() < job.hardware.size():
+		var i := _hardware_rows.size()
+		var row := Label.new()
+		row.position = Vector2(0, 22 + 28 * i)
+		row.size = Vector2(240, 24)
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_theme_font_size_override("font_size", 14)
+		row.hide()
+		_hardware_label.add_child(row)
+		var tip := preload("res://src/ui/components/tip_source.tscn").instantiate() as TipSource
+		tip.name = "Tip"
+		tip.kind = TipSource.Kind.HARDWARE
+		row.add_child(tip)
+		_hardware_rows.append(row)
+	_hardware_label.text = "HARDWARE  %d / 2" % job.hardware.size()
+	for i in _hardware_rows.size():
+		var row := _hardware_rows[i]
+		row.visible = i < job.hardware.size()
+		if row.visible:
+			var id := job.hardware[i]
+			row.text = RigRules.HARDWARE[id].name
+			(row.get_node("Tip") as TipSource).entry_id = id
+
+
 func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
@@ -902,6 +927,7 @@ func _refresh_chrome(reset_score := true) -> void:
 			var inst := level.find_play_card(_board.uid_of(view))
 			if inst != null:
 				view.show_protocol(inst)
+	_bind_hardware(job)
 	_system.bind_programs(job.daemons, job.ram)
 	for node in _database_nodes():
 		var db := level.target(node.target_uid)
@@ -960,7 +986,7 @@ func _play_script(events: Array) -> void:
 		match ev.type:
 			&"SubroutineFired":
 				var broken := bool(ev.data.broken)
-				var routine := str(ev.data.sub).replace("SUIT_LOCK", "PROTOCOL LOCK")
+				var routine := ScorePlayback.routine_label(ev.data)
 				if not _fast_forward:
 					if broken:
 						AudioManager.sfx(&"probe_reveal")
@@ -1021,7 +1047,6 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	var job := _live.job
 	_trace_label.visible = job.rig
 	_trace_bar.visible = job.rig
-	_hardware_label.visible = job.rig
 	if job.rig:
 		var risk := job.trace >= 75
 		var forecast := "SELECT A SCRIPT"
@@ -1039,11 +1064,6 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		_trace_bar.value = job.trace
 		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per routine fired and +3 during a pulse. Signal Filter saves 1."
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
-		_hardware_label.text = "HARDWARE  %d / 2" % job.hardware.size()
-		_hardware_label.tooltip_text = ""
-		for id in job.hardware:
-			_hardware_label.text += "\n" + RigRules.HARDWARE[id].name
-			_hardware_label.tooltip_text += RigRules.HARDWARE[id].text + "\n"
 	var lines := PackedStringArray([Protocols.CORPS[level.index - 1].to_upper(), Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")

@@ -22,6 +22,8 @@ func _all_payloads() -> Array[Dictionary]:
 		out.append(TooltipContent.for_special_index(i))
 	for id in DaemonCatalogue.ids():
 		out.append(TooltipContent.for_daemon(id))
+	for id in RigRules.HARDWARE:
+		out.append(TooltipContent.for_hardware(id))
 	for tier in range(1, 4):
 		out.append(TooltipContent.for_database(LevelTable.defense_of(tier, 520), [40, 50]))
 	return out
@@ -228,7 +230,7 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 	assert_bool(tip.is_showing()).is_true()
 
 
-func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
+func test_sample_only_has_card_database_and_daemon_tooltips() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
 	assert_int(sources.size()).is_equal(13)
@@ -247,7 +249,7 @@ func test_only_cards_databases_and_daemons_are_tooltip_sources() -> void:
 		assert_int(source.focus_mode).is_equal(Control.FOCUS_ALL)
 		assert_str(source.content()["name"]).is_not_empty()
 	assert_dict(counts).is_equal({"card": 8, "database": 3, "daemon": 2})
-	assert_array(TipSource.Kind.keys()).is_equal(["AUTO", "DAEMON"])
+	assert_array(TipSource.Kind.keys()).is_equal(["AUTO", "DAEMON", "HARDWARE"])
 	assert_object(screen.find_child("MainServer", true, false)).is_null()
 	assert_object(screen.find_child("Deck", true, false).get_node_or_null("Tip")).is_null()
 
