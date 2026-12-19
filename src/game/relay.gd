@@ -92,6 +92,8 @@ func market(job: JobState) -> void:
 	var next := LevelTable.level(job.level_number + 1)
 	_line("KESTREL    /    RELAY  0%d     +     %d CREDS     /     %d CARDS     /     RAM %d of %d" % [
 		job.level_number, job.creds, job.deck.size(), job.daemons.size(), job.ram], DemoPalette.TEAL)
+	if not job.route_history.is_empty():
+		_line("ARRIVED VIA    /    " + NetworkRoutes.NAMES[job.route_history.back()], DemoPalette.AMBER, 15)
 	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
 	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
 	if job.rig:

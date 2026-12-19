@@ -12,6 +12,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	var j := JobState.new()
 	j.rig = bool(p_config.get("rig", false))
 	j.protocols = bool(p_config.get("protocols", false))
+	j.routes = j.rig and j.protocols and bool(p_config.get("routes", false))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
@@ -78,6 +79,8 @@ func apply(cmd: Command) -> Array[GameEvent]:
 			err = _reroll(events)
 		Commands.REORDER_DAEMONS:
 			err = _reorder(cmd.args, events)
+		Commands.CHOOSE_ROUTE:
+			err = _choose_route(cmd.args, events)
 		Commands.NEXT_LEVEL:
 			err = _next_level(events)
 		Commands.ABANDON:
@@ -362,6 +365,43 @@ func _complete_level(events: Array[GameEvent]) -> void:
 		job.phase = JobState.Phase.WON
 		events.append(GameEvent.new(&"JobWon", {"rep": job.rep_earned()}))
 		return
+	if job.routes:
+		job.phase = JobState.Phase.ROUTE
+		events.append(GameEvent.new(&"RoutesOffered", {"level": level.index,
+			"links": NetworkRoutes.FORKS[level.index - 1].duplicate()}))
+		return
+	_open_shop(events)
+
+
+func _choose_route(args: Dictionary, events: Array[GameEvent]) -> String:
+	var id := str(args.get("id", ""))
+	if not NetworkRoutes.available(job, id):
+		return "route unavailable"
+	var delta := NetworkRoutes.trace_delta(job, id)
+	var bonus := NetworkRoutes.CREDIT_BONUS if id == NetworkRoutes.MARKET else 0
+	job.route_history.append(id)
+	job.creds += bonus
+	events.append(GameEvent.new(&"RouteChosen", {"level": job.level_number, "id": id,
+		"creds": bonus, "trace_delta": delta}))
+	if delta != 0:
+		_change_trace(delta, events)
+	if id == NetworkRoutes.CACHE:
+		# Independent stream per fork. Opening a cache cannot reroll the next market or ICE.
+		var stream := StringName("route_cache_%d" % job.level_number)
+		var entries := OfferGenerator.generate(job, NetworkRoutes.OFFER_SIZE, 100,
+			Economy.SHOP_CARD_RARITY_WEIGHTS, stream)
+		var cards: Array[CardInstance] = []
+		for entry in entries:
+			cards.append(CardCatalogue.make_card(entry, job.new_uid()))
+		job.pending_data = {"source": &"cache", "cards": cards}
+		job.phase = JobState.Phase.AWAITING_DATA
+		events.append(GameEvent.new(&"DataOffered", {"cards": _uids(cards), "source": "cache"}))
+	else:
+		_open_shop(events)
+	return ""
+
+
+func _open_shop(events: Array[GameEvent]) -> void:
 	job.phase = JobState.Phase.SHOP
 	job.shop = ShopState.new()
 	ShopGenerator.fill(job, job.shop)
@@ -384,7 +424,9 @@ func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
 	else:
 		events.append(GameEvent.new(&"DataPicked", {"card": -1}))
 	job.pending_data = {}
-	if source == &"database":
+	if source == &"cache":
+		_open_shop(events)
+	elif source == &"database":
 		if job.level.score >= job.level.target_score:
 			_complete_level(events)
 		else:
@@ -546,6 +588,8 @@ func digest() -> int:
 			])
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
+	if job.routes:
+		parts.append("routes|" + ",".join(job.route_history))
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()
 

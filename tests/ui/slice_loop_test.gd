@@ -899,8 +899,23 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 				break
 		assert_int(level.score).is_greater_equal(level.target_score)
 		assert_bool(flow._hub.visible).is_true()
-		if job.phase == JobState.Phase.SHOP:
+		if index < LevelTable.FINAL_LEVEL:
+			assert_int(job.phase).is_equal(JobState.Phase.ROUTE)
 			flow._hub.new_job_pressed.emit()
+			assert_bool(flow._map.visible).is_true()
+			var trace := job.trace
+			var wallet := job.creds
+			if index == 1:
+				# Keep the original seed 15 deck and purchases by declining the cache cards.
+				flow._map._options[1].pressed.emit()
+				flow._map._confirm.pressed.emit()
+				assert_int(job.trace).is_equal(trace + 5)
+				flow._reward._skip.pressed.emit()
+			else:
+				flow._map._confirm.pressed.emit()
+				assert_int(job.trace).is_equal(maxi(trace - 15, 0))
+			assert_int(job.creds).is_equal(wallet)
+			assert_int(job.phase).is_equal(JobState.Phase.SHOP)
 			for action in 10:
 				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
 				if job.phase != JobState.Phase.SHOP:
@@ -910,3 +925,5 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 	assert_int(flow._interrupts).is_greater(0)
 	assert_int(job.trace).is_less(100)
 	assert_bool(job.hardware.has("filter")).is_true()
+	assert_array(job.route_history).contains_exactly(["cache", "ghost", "ghost"])
+	assert_int(JobEngine.replay(flow.engine.config, job.action_log).digest()).is_equal(flow.engine.digest())

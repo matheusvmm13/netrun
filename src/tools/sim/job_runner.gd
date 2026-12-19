@@ -23,7 +23,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
 	while not job.is_over() and rec["commands"] < MAX_COMMANDS:
-		if cur.is_empty() and job.level != null and job.phase != JobState.Phase.SHOP:
+		if cur.is_empty() and job.level != null and not job.level.cleared:
 			cur = _begin_level(job)
 		var cmd: Command = _next_command(engine, bot)
 		var pre: Dictionary = _snapshot(job, cmd)
@@ -35,7 +35,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 				break
 			continue
 		_observe(rec, cur, pre, cmd, events, job)
-		if job.phase == JobState.Phase.SHOP or job.is_over():
+		if job.phase in [JobState.Phase.ROUTE, JobState.Phase.SHOP] or job.is_over():
 			if not cur.is_empty():
 				_end_level(rec, cur, job)
 				cur = {}
@@ -49,6 +49,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	rec["deck_size"] = job.deck.size()
 	rec["creds_end"] = job.creds
 	rec["trace"] = job.trace
+	rec["routes"] = job.route_history.duplicate()
 	rec["hardware"] = job.hardware.duplicate()
 	rec["digest"] = engine.digest()
 	return rec
@@ -62,6 +63,9 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 			return bot.level_turn(engine)
 		JobState.Phase.AWAITING_PAYMENT:
 			return Commands.pay_scrape(bot.choose_payment(engine))
+		JobState.Phase.ROUTE:
+			# Conservative baseline for the demo. Prefer cooling once it is available.
+			return Commands.choose_route(NetworkRoutes.FORKS[job.level_number - 1][0])
 		JobState.Phase.SHOP:
 			return bot.shop_turn(engine)
 	return Commands.abandon()

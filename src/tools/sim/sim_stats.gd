@@ -21,7 +21,7 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 	_arr(stats, "trace_end").append(rec.get("trace", 0))
 	for id in rec.get("hardware", []):
 		_inc(_sub(stats, "hardware"), id)
-	for key in ["pulses", "scripts"]:
+	for key in ["pulses", "scripts", "routes"]:
 		for value in rec.get(key, []):
 			_inc(_sub(stats, key), value)
 	if rec["won"]:
