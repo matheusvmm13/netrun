@@ -186,3 +186,47 @@ func test_ram_board_exposes_fourth_daemon_and_resets_next_job() -> void:
 	assert_bool(fourth.is_visible_in_tree()).is_true()
 	flow.start_job(1)
 	assert_bool(fourth.is_visible_in_tree()).is_false()
+
+
+func test_tab_and_reverse_tab_skip_empty_daemon_slots() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	for occupied in [false, true]:
+		if occupied:
+			flow.engine.job.daemons.append(&"duo")
+			game.resume_after_data()
+		var expected := game._chain
+		assert_bool(expected.has(game._guide)).is_true()
+		assert_bool(expected.has(game._sort_buttons[1])).is_true()
+		assert_bool(expected.has(game._main_hud.get_node("Menu"))).is_true()
+		assert_bool(expected.has(game._system.get_node("DaemonSlot1/Tip"))).is_equal(occupied)
+		for i in expected.size():
+			assert_bool(expected[i].is_visible_in_tree()).is_true()
+			assert_bool(expected[i].find_next_valid_focus() == expected[(i + 1) % expected.size()]).is_true()
+			assert_bool(expected[i].find_prev_valid_focus() == expected[i - 1]).is_true()
+
+
+func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	flow.engine.job.hardware.assign(["filter", "buffer"])
+	game.resume_after_data()
+	await get_tree().process_frame
+	var tooltip := game.get_node("OverlayLayer/Tooltip") as GameTooltip
+	for i in 2:
+		var tip := game._hardware_rows[i].get_node("Tip") as TipSource
+		var item: Dictionary = RigRules.HARDWARE[flow.engine.job.hardware[i]]
+		assert_bool(game._chain.has(tip)).is_true()
+		tip.grab_focus()
+		assert_bool(tooltip.source == tip).is_true()
+		assert_str(tip.content().body).is_equal(item.text)
+		tip.release_focus()
+		var event := InputEventMouseMotion.new()
+		event.position = tip.get_global_rect().get_center()
+		get_viewport().push_input(event, true)
+		assert_bool(get_viewport().gui_get_hovered_control() == tip).is_true()
+		assert_str(tooltip._name.text).is_equal(item.name)
+	flow.start_job(12)
+	for row in game._hardware_rows:
+		assert_bool(row.visible).is_false()
+		assert_bool(game._chain.has(row.get_node("Tip"))).is_false()

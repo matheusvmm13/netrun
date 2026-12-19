@@ -192,11 +192,12 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 				&"FEEDBACK":
 					feedback += 1
 				&"SIPHON":
-					comp.siphon += int(sub["n"])
+					entry["creds_lost"] = comp.add_siphon(int(sub["n"]), job.creds)
 				&"DRAIN":
+					entry["draw_penalty"] = 1
 					comp.drain += 1
 				&"LOCKOUT":
-					comp.lockout += 1
+					entry["discards_lost"] = comp.add_lockout(level.discards_left)
 				&"SEVER":
 					sever_thresholds.append(IceCatalogue.round5(level.target_score * int(sub["pct"])))
 				&"QUARANTINE":
@@ -213,9 +214,11 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 		if Protocols.pulse(level):
 			comp.pulse = Protocols.ALERTS[level.index - 1]
 			match level.index:
-				2: comp.lockout += 1
-				3: comp.drain += 1
-				4: comp.siphon += 3
+				2: comp.pulse_loss = comp.add_lockout(level.discards_left)
+				3:
+					comp.pulse_loss = 1
+					comp.drain += comp.pulse_loss
+				4: comp.pulse_loss = comp.add_siphon(3, job.creds)
 	var folded: Array = _fold(job, level, cr.combo, cards, scoring, pts, active, locked, degrade, throttle, comp)
 	comp.points = folded[0]
 	comp.mult = folded[1]

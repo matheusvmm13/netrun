@@ -189,12 +189,14 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	level.selected_target = target.uid
 	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols)
 	events.append(GameEvent.new(&"RunCommitted", {
-		"target": target.uid, "cards": _uids(comp.cards), "combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),
+		"target": target.uid, "target_name": target.node_name, "cards": _uids(comp.cards),
+		"combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),
 		"scoring": comp.scoring.duplicate()}))
 	for f in comp.fired:
 		events.append(GameEvent.new(&"SubroutineFired", f.duplicate()))
 	if not comp.pulse.is_empty():
-		events.append(GameEvent.new(&"SecurityPulse", {"name": comp.pulse, "report": RigRules.pulse_report(job, comp)}))
+		events.append(GameEvent.new(&"SecurityPulse", {"name": comp.pulse, "loss": comp.pulse_loss,
+			"report": RigRules.pulse_report(level.index, comp)}))
 	var lost_creds: int = mini(comp.siphon, job.creds)
 	job.creds -= lost_creds
 	if comp.cache_gain > 0:

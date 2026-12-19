@@ -98,6 +98,15 @@ static func for_daemon(daemon_id: StringName) -> Dictionary:
 	return out
 
 
+static func for_hardware(id: StringName) -> Dictionary:
+	var item: Dictionary = RigRules.HARDWARE[id]
+	var out := empty()
+	out.name = item.name
+	out.caption = color("Hardware", Palette.SAGE)
+	out.body = item.text
+	return out
+
+
 ## A Database: its defense, and one "ICE Scrape" line per guarding ICE with that ICE's exact cost.
 static func for_database(defense: int, scrape_costs: Array = []) -> Dictionary:
 	var out := empty()

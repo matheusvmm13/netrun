@@ -73,3 +73,18 @@ func test_forecast_colours_and_motion_leave_engine_unchanged() -> void:
 	Juice.reduced_motion = original
 	assert_float(field._phase).is_equal(phase)
 	assert_int(flow.engine.digest()).is_equal(before)
+
+
+func test_trace_bar_stays_above_the_forecast_even_at_lethal_trace() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	for trace in [0, 75, 99]:
+		flow.engine.job.trace = trace
+		game._board.set_selection([0])
+		await get_tree().process_frame
+		var bar := game._trace_bar.get_global_rect()
+		var label := game._trace_label.get_global_rect()
+		assert_float(bar.size.y).is_equal(6.0)
+		assert_float(bar.end.y).is_less(label.position.y)
+		assert_bool(label.intersects(NetworkField.MAIN_RECT)).is_false()
+	assert_str(game._trace_label.text).contains("JOB LOST")

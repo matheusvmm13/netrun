@@ -10,6 +10,7 @@ var ghost_interrupt := false
 var full_set_interrupt := false
 var cache_gain := 0
 var pulse := ""
+var pulse_loss := 0
 var breaks_available := 0
 var target_id: int = 0
 var cards: Array = []
@@ -39,6 +40,19 @@ var extra_data: int = 0
 ## uids of scoring cards that roll for destruction after the run, with the chance.
 var glass_uids: Array[int] = []
 var glass_pct: int = 0
+
+## Resolve ICE in order, then the pulse. Keep the nominal totals for settlement,
+## but attribute only the resources still available to each source.
+func add_siphon(amount: int, available: int) -> int:
+	var loss := mini(amount, maxi(0, available - siphon))
+	siphon += amount
+	return loss
+
+
+func add_lockout(available: int) -> int:
+	lockout += 1
+	return int(lockout <= available)
+
 
 func signature() -> String:
 	return "%d|%d|%d|%d|%s" % [combo, hand_score, unguarded_score, 1 if severed else 0, str(fired.size())]
