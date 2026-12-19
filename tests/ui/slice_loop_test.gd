@@ -909,11 +909,11 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 				# Keep the original seed 15 deck and purchases by declining the cache cards.
 				flow._map._options[1].pressed.emit()
 				flow._map._confirm.pressed.emit()
-				assert_int(job.trace).is_equal(trace + 5)
+				assert_int(job.trace).is_equal(trace + 2)
 				flow._reward._skip.pressed.emit()
 			else:
 				flow._map._confirm.pressed.emit()
-				assert_int(job.trace).is_equal(maxi(trace - 15, 0))
+				assert_int(job.trace).is_equal(maxi(trace - 7, 0))
 			assert_int(job.creds).is_equal(wallet)
 			assert_int(job.phase).is_equal(JobState.Phase.SHOP)
 			for action in 10:

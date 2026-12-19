@@ -858,9 +858,9 @@ The player starts at Corner Ledger. Each of the first three clears opens the res
 
 Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The wallet and route receipt stay above the inventory. Connect stays below it while the player scrolls. The fourth clear banks the haul immediately.
 
-- **Black Market** grants 3 spendable Creds. The bankable haul stays the same.
-- **Ghost Relay** removes up to 15 Trace for free. Paid cooling remains available if Trace is still positive.
-- **Encrypted Cache** adds 5 Trace, then offers three distinct special cards from the starting unlock pool. Pick one for the deck or skip. Skipping keeps the Trace cost. The route locks at 95 Trace because 100 would end the job.
+- **Black Market** grants 1 spendable Cred. The bankable haul stays the same.
+- **Ghost Relay** removes up to 7 Trace for free. Paid cooling remains available if Trace is still positive.
+- **Encrypted Cache** adds 2 Trace, then offers three distinct special cards from the starting unlock pool. Pick one for the deck or skip. Skipping keeps the Trace cost. The route locks at 98 Trace because 100 would end the job.
 
 Only a confirmed route enters the action log. Each cache draws from a separate seeded stream for that fork. Opening a cache leaves the shop and ICE random streams untouched. Replays recorded without the routes flag still go directly to the shop.
 
@@ -872,7 +872,7 @@ The Script Library groups patterns into Attack, Intrusion, Exploitation and Over
 
 The game keeps plays, bests, encountered ICE, protocol effects, market sightings and preferences locally in `user://script_library_v1.cfg`. New jobs retain this knowledge. The engine, random number streams and replays never read the profile.
 
-Trace carries between servers. A Run adds 3 plus the server number, 1 per routine that fires and 3 for a pulse. Signal Filter saves 1 per Run. Interrupts prevent the corresponding routine cost. The forecast distinguishes blocked routines from those that fire. At 100 Trace the job ends even if the same hand cleared Main. A lethal Run or discard opens a warning with Cancel focused. Returning to the hand costs nothing. Cooling at market costs 4 Creds and removes up to 15 Trace once at each relay.
+Trace carries between servers. Base Trace per Run is 4, 5, 7 and 9 in server order. Add 1 per routine fired and 3 for a pulse. Signal Filter saves 1 per Run. Interrupts prevent the corresponding routine cost. The forecast distinguishes blocked routines from those that fire. At 100 Trace the job ends even if the same hand cleared Main. A lethal Run or discard opens a warning with Cancel focused. Returning to the hand costs nothing. Cooling at market costs 4 Creds and removes up to 15 Trace once at each relay.
 
 #### How a Script works
 
@@ -952,7 +952,29 @@ The banner and signal use the same selected objective, including Database defens
 
 Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot takes Black Market, then Ghost Relay twice when it gets that far. The JSON includes route counts, Script counts and pulses that fired.
 
-With the three forks enabled, the same 50 seeds per bot produced these results. All 150 jobs completed with zero rejected commands. The heuristic bot breached 179 Databases. These bots always continue and never take the cache. Playtest whether the extra wallet and free cooling leave enough pressure to consider extraction, especially before AEGIS-9.
+#### Route tuning pass
+
+Use `--policy safe` for Black Market / Ghost Relay / Ghost Relay, `--policy cache` for Cache / Cache / Ghost Relay or `--policy profit` for Black Market / Ghost Relay / Black Market. A lethal cache falls back to the first affordable route. Add `--balance original` to reproduce the first map rules. Older replay configs without a route version retain the original rules.
+
+All three passes used seeds 1–50 for greedy and novice and 1–20 for heuristic. Each cell gives wins / Trace losses. Each bot continues at every fork. The intermediate pass only changed the route values. The last pass also raised Helix and AEGIS base Trace by 1 and 2 respectively.
+
+| Bot | Policy | Original | Routes only | New |
+|---|---|---|---|---|
+| greedy | safe | 15 / 0 | 16 / 0 | 16 / 5 |
+| greedy | cache | 7 / 1 | 13 / 1 | 13 / 12 |
+| greedy | profit | 13 / 0 | 16 / 0 | 14 / 11 |
+| novice | safe | 32 / 0 | 20 / 0 | 19 / 10 |
+| novice | cache | 10 / 0 | 15 / 0 | 14 / 17 |
+| novice | profit | 33 / 1 | 21 / 1 | 19 / 14 |
+| heuristic | safe | 20 / 0 | 20 / 0 | 20 / 0 |
+| heuristic | cache | 19 / 0 | 19 / 0 | 19 / 1 |
+| heuristic | profit | 20 / 0 | 20 / 0 | 20 / 0 |
+
+Across 1,080 simulated jobs the engine rejected zero commands. In the novice sample the safe versus cache win gap fell from 22 to 5 jobs. The strongest bot still won 59 of 60 jobs under the new rules. Test extraction before changing targets. The bots cannot measure willingness to bank or player frustration.
+
+#### Historical benchmark
+
+With the original three forks enabled, the same 50 seeds per bot produced these results. All 150 jobs completed with zero rejected commands. The heuristic bot breached 179 Databases. These bots always continue and never take the cache. Playtest whether the extra wallet and free cooling leave enough pressure to consider extraction, especially before AEGIS-9.
 
 | Bot, seeds 1–50 with map | Reached AEGIS-9 | Won | Chain plays | Stream plays |
 |---|---:|---:|---:|---:|

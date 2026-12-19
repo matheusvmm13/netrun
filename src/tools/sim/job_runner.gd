@@ -2,6 +2,12 @@ class_name JobRunner
 extends RefCounted
 ## Plays one seeded job with a bot and returns a plain-data record for SimStats.
 
+const POLICIES := {
+	"safe": ["market", "ghost", "ghost"],
+	"cache": ["cache", "cache", "ghost"],
+	"profit": ["market", "ghost", "market"],
+}
+
 const MAX_COMMANDS: int = 600
 
 static func make_bot(bot_name: String, bot_seed: int) -> Bot:
@@ -64,8 +70,11 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 		JobState.Phase.AWAITING_PAYMENT:
 			return Commands.pay_scrape(bot.choose_payment(engine))
 		JobState.Phase.ROUTE:
-			# Conservative baseline for the demo. Prefer cooling once it is available.
-			return Commands.choose_route(NetworkRoutes.FORKS[job.level_number - 1][0])
+			var fork := job.level_number - 1
+			var id: String = POLICIES[engine.config.get("policy", "safe")][fork]
+			if not NetworkRoutes.available(job, id):
+				id = NetworkRoutes.FORKS[fork][0]
+			return Commands.choose_route(id)
 		JobState.Phase.SHOP:
 			return bot.shop_turn(engine)
 	return Commands.abandon()
@@ -142,6 +151,7 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 
 static func _end_level(rec: Dictionary, cur: Dictionary, job: JobState) -> void:
 	var level: LevelState = job.level
+	cur["trace_end"] = job.trace
 	cur["cleared"] = level.cleared
 	cur["runs_used"] = level.runs_total - level.runs_left
 	cur["final_score"] = level.score

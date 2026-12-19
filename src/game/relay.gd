@@ -130,7 +130,7 @@ func market(job: JobState, receipt := "") -> void:
 		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
 		_scroll.custom_minimum_size.y = 544
 		_receipt.show()
-	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
+	_line("Next link    /    %s    ·    Base Trace +%d per Run" % [Protocols.CORPS[job.level_number], RigRules.base_trace(job, job.level_number + 1)], ProtocolFace.corp_ink(job.level_number + 1), 30)
 	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
 	if job.rig:
 		_button("4 CR    Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)

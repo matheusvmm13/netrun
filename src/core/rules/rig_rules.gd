@@ -8,17 +8,20 @@ const HARDWARE := {
 	"ram": {"name": "RAM Board", "price": 8, "text": "One additional Daemon slot immediately."},
 }
 
+static func base_trace(job: JobState, server: int) -> int:
+	var escalation := maxi(0, server - 2) if job.routes and job.route_version >= 2 else 0
+	return 3 + server + escalation - (1 if job.hardware.has("filter") else 0)
+
+
 static func run_trace(job: JobState, level: LevelState, comp: RunComputation) -> int:
 	if not job.rig:
 		return 0
-	var n := 3 + level.index
+	var n := base_trace(job, level.index)
 	for routine in comp.fired:
 		if not routine.broken:
 			n += 1
 	if not comp.pulse.is_empty():
 		n += 3
-	if job.hardware.has("filter"):
-		n -= 1
 	return n
 
 static func pulse_report(server: int, comp: RunComputation) -> String:
