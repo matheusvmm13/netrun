@@ -30,8 +30,17 @@ func set_run_info(_seed_value: int, _rule: String, _creds: int, _level_name: Str
 
 func bind_programs(programs: Array[StringName], capacity: int) -> void:
 	set_ram(programs.size(), capacity)
-	for i in 3:
+	var fourth := get_node_or_null("DaemonSlot4") as Control
+	if capacity > 3 and fourth == null:
+		fourth = $DaemonSlot2.duplicate() as Control
+		fourth.name = "DaemonSlot4"
+		add_child(fourth)
+	if fourth != null:
+		fourth.visible = capacity > 3
+	for i in capacity:
 		var slot := get_node("DaemonSlot%d" % (i + 1)) as Control
+		slot.scale = Vector2.ONE * 0.79 if capacity > 3 else Vector2.ONE
+		slot.position.x = 4 + i * 41 if capacity > 3 else 8 + i * 56
 		var active := i < programs.size()
 		var tip := slot.get_node_or_null("Tip") as TipSource
 		if tip == null:

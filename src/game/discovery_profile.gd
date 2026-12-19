@@ -133,7 +133,7 @@ func hint_key(job: JobState, node: TargetNode, comp: RunComputation) -> String:
 	elif comp.combo == Combos.HIGH_CARD:
 		if count(Combos.PAIR) == 0:
 			candidates.append("pair")
-		if job.rig and job.level.discards_left > 0:
+		if job.rig and job.level.discards_left > 0 and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
 			candidates.append("discard")
 	for key in candidates:
 		if not data.has_section_key("tips", key):

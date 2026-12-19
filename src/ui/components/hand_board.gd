@@ -399,10 +399,13 @@ func sort_hand(by_protocol: bool) -> void:
 		return
 	var picked := selected_cards()
 	var hand := hand_cards()
-	hand.sort_custom(func(a: CardView, b: CardView) -> bool:
-		var av := a.suit_index * 100 + a.rank_index if by_protocol else a.rank_index * 10 + a.suit_index
-		var bv := b.suit_index * 100 + b.rank_index if by_protocol else b.rank_index * 10 + b.suit_index
-		return av < bv)
+	# Special views use a catalogue index, so their regular rank and suit fields are placeholders.
+	var keys := {}
+	for i in hand.size():
+		var card := hand[i].to_instance(0)
+		var primary := card.suit * 16 + card.rank if by_protocol else card.rank * 4 + card.suit
+		keys[hand[i]] = primary * hand.size() + i
+	hand.sort_custom(func(a: CardView, b: CardView) -> bool: return keys[a] < keys[b])
 	var order: Array[CardView] = []
 	order.append_array(hand)
 	order.append_array(picked)

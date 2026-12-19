@@ -960,7 +960,7 @@ func _play_script(events: Array) -> void:
 			await get_tree().create_timer(0.045).timeout
 	for i in _live.job.daemons.size():
 		var slot := _system.get_node("DaemonSlot%d" % (i + 1)) as Control
-		Juice.pulse(slot, 1.2)
+		Juice.pulse(slot.get_node("Mark") as Control, 1.2)
 		AudioManager.note(steps + i + 1)
 		if Juice.on():
 			await get_tree().create_timer(0.07).timeout
@@ -1001,9 +1001,11 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 			forecast = "RUN +%d → %d" % [comp.trace_gain, mini(projected, RigRules.LIMIT)]
 			if projected >= RigRules.LIMIT:
 				forecast += "  JOB LOST"
-		_trace_label.text = "TRACE %d / 100   ·   %s   ·   DISCARD +1" % [job.trace, forecast]
-		if job.trace == RigRules.LIMIT - 1:
-			_trace_label.text += "  JOB LOST"
+		_trace_label.text = "TRACE %d / 100   ·   %s" % [job.trace, forecast]
+		if level.discards_left > 0 and comp != null and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
+			_trace_label.text += "   ·   DISCARD +1"
+			if job.trace == RigRules.LIMIT - 1:
+				_trace_label.text += "  JOB LOST"
 		_trace_bar.value = job.trace
 		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per routine fired and +3 during a pulse. Signal Filter saves 1."
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)

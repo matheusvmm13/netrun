@@ -146,3 +146,43 @@ func test_locked_protocol_does_not_preview_its_bonus() -> void:
 	game._board.set_selection([1])
 	assert_str(game._brief.text).not_contains("Force +3")
 	assert_str(game._brief.text).contains("LOCK   /   Fires")
+
+
+func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
+	var flow := await _flow()
+	flow.engine.job.trace = 99
+	flow.engine.job.level.discards_left = 0
+	flow._game._board.set_selection([0])
+	assert_bool(flow._game._pad.discard_button.disabled).is_true()
+	assert_str(flow._game._trace_label.text).contains("JOB LOST")
+	assert_str(flow._game._trace_label.text).not_contains("DISCARD +1")
+
+
+func test_sort_reads_breaker_rank_and_protocol_from_the_actual_card() -> void:
+	var flow := await _flow()
+	var board := flow._game._board
+	board.clear_cards()
+	var hand: Array[CardInstance] = [CardCatalogue.make_card(&"shielded_chip", 1),
+		CardInstance.parse("3S", 2), CardCatalogue.make_card(&"breaker", 3)]
+	board.add_cards(hand)
+	board.sort_hand(false)
+	assert_array(board.hand_cards().map(board.uid_of)).is_equal([2, 1, 3])
+	board.sort_hand(true)
+	assert_array(board.hand_cards().map(board.uid_of)).is_equal([2, 3, 1])
+
+
+func test_ram_board_exposes_fourth_daemon_and_resets_next_job() -> void:
+	var flow := await _flow()
+	var job := flow.engine.job
+	job.ram = 4
+	job.daemons.assign([&"cache_line", &"duo", &"crowbar", &"overclock"])
+	flow._game.resume_after_data()
+	var dock := flow._game._system
+	var fourth := dock.get_node_or_null("DaemonSlot4/Tip") as TipSource
+	assert_object(fourth).is_not_null()
+	if fourth == null:
+		return
+	assert_str(fourth.content().name).is_equal("Overclock")
+	assert_bool(fourth.is_visible_in_tree()).is_true()
+	flow.start_job(1)
+	assert_bool(fourth.is_visible_in_tree()).is_false()
