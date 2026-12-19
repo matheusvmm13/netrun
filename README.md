@@ -4,7 +4,7 @@ Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards
 
 **Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. After a clear, jack out to bank your haul or plot a route to the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
 
-**Map playtest** • Press F5, Jack In and clear Corner Ledger. Select **Plot Route**. Click a lit node or its reward panel to preview a route. With the keyboard, focus a panel and press Enter. Escape or **Back to Results** still lets you Jack Out. The **Take** button commits. Black Market adds 3 spendable Creds. Encrypted Cache costs 5 Trace for a choice of three special cards. Ghost Relay cools up to 15 Trace at later forks. Every route includes the regular market.
+**Map playtest** • Press F5, Jack In and clear Corner Ledger. Select **Plot Route**. Click a lit node or its reward panel to preview a route. With the keyboard, focus a panel and press Enter. Escape or **Back to Results** still lets you Jack Out. The **Take** button commits. Black Market adds 1 spendable Cred. Encrypted Cache costs 2 Trace for a choice of three special cards. Ghost Relay cools up to 7 Trace at later forks. Every route includes the regular market.
 
 **Discovery playtest** • Press F5 and Jack In. Try matching ranks, then open Script Library while the cards are selected. Hover or focus a tile for a clue. Execute a Script to save its record. Try All patterns, Base scoring and Hints independently. Escape closes the Library. The game stores knowledge and preferences in `user://script_library_v1.cfg`.
 

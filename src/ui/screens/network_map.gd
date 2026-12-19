@@ -106,11 +106,11 @@ func _effect(id: String) -> String:
 	var after := _job.trace + NetworkRoutes.trace_delta(_job, id)
 	match id:
 		NetworkRoutes.MARKET:
-			return "+%d Creds    /    Wallet %d to %d" % [NetworkRoutes.CREDIT_BONUS, _job.creds, _job.creds + NetworkRoutes.CREDIT_BONUS]
+			return "+%d CR    /    Wallet %d to %d" % [NetworkRoutes.credit_bonus(_job), _job.creds, _job.creds + NetworkRoutes.credit_bonus(_job)]
 		NetworkRoutes.GHOST:
-			return "Cool up to %d    /    Trace %d to %d" % [NetworkRoutes.COOLING, _job.trace, after]
+			return "Cool up to %d    /    Trace %d to %d" % [NetworkRoutes.cooling(_job), _job.trace, after]
 	if after >= RigRules.LIMIT:
-		return "Locked    /    +%d Trace would end the job" % NetworkRoutes.CACHE_TRACE
+		return "Locked    /    +%d Trace would end the job" % NetworkRoutes.trace_delta(_job, id)
 	return "Pick 1 of %d special cards    /    Trace %d to %d" % [NetworkRoutes.OFFER_SIZE, _job.trace, after]
 
 
