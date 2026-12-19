@@ -46,6 +46,7 @@ func _ready() -> void:
 	_hub_history.position = Vector2(1060, 24)
 	_hub_history.size = Vector2(196, 40)
 	_hub_history.text = "RUN HISTORY"
+	DemoPalette.secondary(_hub_history)
 	_hub_history.hide()
 	_hub_history.pressed.connect(_open_history.bind(true))
 	_hub.add_child(_hub_history)
@@ -59,7 +60,13 @@ func _ready() -> void:
 	_recap.add_theme_color_override("font_color", DemoPalette.TEAL)
 	_hub.get_node("Center/Box").add_child(_recap)
 	_recap.hide()
-	_hub.get_node("Center/Box").add_child(_extract)
+	var box := _hub.get_node("Center/Box")
+	box.move_child(_recap, box.get_node("NextTarget").get_index())
+	_recap.add_theme_font_size_override("font_size", 14)
+	box.add_child(_extract)
+	_extract.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_extract.custom_minimum_size.x = 322
+	DemoPalette.secondary(_extract)
 	_extract.custom_minimum_size.y = 40
 	_extract.pressed.connect(_cash_out)
 	_hub.new_job_pressed.connect(_enter)
@@ -117,6 +124,7 @@ func _open_level() -> void:
 func _on_data_offered() -> void:
 	var cards: Array = engine.job.pending_data.get("cards", [])
 	_game.settle_score()
+	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_reward.visible = true
 	_reward.show_offer(cards, _game.last_breach_name)
@@ -169,7 +177,7 @@ func _finish(summary: Dictionary) -> void:
 		_hub.get_node("%NewJob").text = "PLOT ROUTE" if routing else "VISIT MARKET"
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your haul."
 		if routing:
-			_hub.get_node("%Tagline").text = "Preview both routes freely. Confirming puts your haul at risk."
+			_hub.get_node("%Tagline").text = "Bank your haul now or risk it on the next server. You can preview both routes."
 		_extract.text = "JACK OUT    /    BANK %d" % _haul
 		_extract.show()
 	else:
@@ -218,8 +226,6 @@ func _choose_route(id: String) -> void:
 	_map.hide()
 	AudioManager.sfx(&"ui_press")
 	if engine.job.phase == JobState.Phase.AWAITING_DATA:
-		# The disabled board hosts the reward picker’s tooltip layer.
-		_game.show()
 		_reward.show()
 		_reward.show_offer(engine.job.pending_data.cards, "", true)
 	else:
@@ -298,8 +304,8 @@ func _reset_hub() -> void:
 	_at_market = false
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
-	_hub.get_node("%Tagline").text = "Build Scripts. Clear Main within 6 Runs. Trace 100 ends the job."
-	_hub.get_node("%NextTarget").text = "01 / 04     CORP   ·   Corner Ledger      /      TARGET 300      /      BEST %d" % _best
+	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
+	_hub.get_node("%NextTarget").text = "01 / 04     Corner Ledger     ·     Target 300     ·     Best haul %d" % _best
 
 
 func _show_hub() -> void:

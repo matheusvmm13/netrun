@@ -12,15 +12,23 @@ const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 var _open := false
 
 @onready var _row: HBoxContainer = %Row
+@onready var _trait := Label.new()
 @onready var _skip: Button = %Skip
 
 
 func _ready() -> void:
-	# Opaque enough that the HUD behind does not read through the title and Skip. Root z_index 60 sits above
-	# the combat HUD (max 30) and below its tooltip layer (150), which also serves these cards.
+	_trait.position = Vector2(100, 550)
+	_trait.size = Vector2(1080, 34)
+	_trait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_trait.add_theme_color_override("font_color", DemoPalette.TEAL)
+	_trait.add_theme_font_size_override("font_size", 17)
+	add_child(_trait)
+	_skip.position.y = 610
+	_skip.focus_entered.connect(func() -> void: _trait.text = "Skip without adding a card.")
 	%Dim.color = DemoPalette.NAVY_0
-	%Dim.modulate.a = 0.95
+	%Dim.modulate.a = 1.0
 	%Title.text = copy.reward_head
+	DemoPalette.secondary(_skip)
 	_skip.pressed.connect(func() -> void: _choose(-1))
 
 
@@ -50,12 +58,15 @@ func show_offer(cards: Array, source := "", cache := false) -> void:
 func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	var slot := VBoxContainer.new()
 	slot.custom_minimum_size = Vector2(108, 0)
-	slot.alignment = BoxContainer.ALIGNMENT_CENTER
+	slot.alignment = BoxContainer.ALIGNMENT_BEGIN
 	slot.add_theme_constant_override(&"separation", 2)
 	var holder := Control.new()
 	holder.custom_minimum_size = CardView.CELL * card_scale
 	var view := CARD_SCENE.instantiate() as CardView
-	var tip := TIP_SCENE.instantiate() as Control
+	var tip := TIP_SCENE.instantiate() as TipSource
+	tip.inline_details = true
+	tip.focus_entered.connect(_describe.bind(card))
+	tip.mouse_entered.connect(_describe.bind(card))
 	tip.name = "Tip"
 	view.add_child(tip)
 	holder.add_child(view)
@@ -67,16 +78,24 @@ func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.custom_minimum_size = Vector2(108, 0)
-	name_label.text = TooltipContent.command_title(card)
+	name_label.text = CardCatalogue.entry(card.entry_id).name if card.has_effect() else TooltipContent.command_title(card)
+	name_label.add_theme_color_override("font_color", DemoPalette.CREAM)
+	name_label.add_theme_font_size_override("font_size", 17)
 	var detail := Label.new()
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.custom_minimum_size = Vector2(108, 36)
 	detail.text = TooltipContent.command_effect(card)
+	detail.add_theme_color_override("font_color", DemoPalette.TEXT)
+	detail.add_theme_font_size_override("font_size", 15)
 	slot.add_child(name_label)
 	slot.add_child(detail)
 	view.activated.connect(func(_card: CardView) -> void: _choose(index))
 	return slot
+
+
+func _describe(card: CardInstance) -> void:
+	_trait.text = "%s     /     %s" % [TooltipContent.command_title(card), Protocols.TRAITS[card.suit]] if card.has_effect() else ""
 
 
 func _choose(index: int) -> void:

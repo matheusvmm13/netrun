@@ -16,6 +16,16 @@ signal new_job_pressed
 
 func _ready() -> void:
 	%Dim.color = DemoPalette.NAVY_0
+	%Dim.draw.connect(_skyline)
+	_result_head.add_theme_font_size_override("font_size", 14)
+	_verdict.add_theme_font_size_override("font_size", 36)
+	_verdict.add_theme_font_override("font", preload("res://assets/fonts/space_grotesk_bold.ttf"))
+	_new_job.custom_minimum_size = Vector2(322, 52)
+	%Tagline.add_theme_color_override("font_color", DemoPalette.TEXT)
+	%Tagline.add_theme_font_size_override("font_size", 17)
+	%NextTarget.add_theme_font_size_override("font_size", 16)
+	$Center/Box/Title.add_theme_font_size_override("font_size", 76)
+	$Center/Box/Title.add_theme_font_override("font", preload("res://assets/fonts/space_grotesk_bold.ttf"))
 	%RunnerTag.text = "RUNNER // " + copy.runner_handle
 	%Tagline.text = copy.hub_tagline
 	var first: Dictionary = LevelTable.LEVELS[0]
@@ -54,6 +64,7 @@ func show_result(summary: Dictionary) -> void:
 		_show_result("", "", DemoPalette.TEXT)
 		_verdict.visible = false
 		return
+	$Center/Box/Title.hide()
 	_verdict.text = verdict
 	_verdict.visible = true
 	_verdict.add_theme_color_override(&"font_color", ink)
@@ -76,3 +87,26 @@ func _show_result(head: String, body: String, ink: Color) -> void:
 	_status.visible = not body.is_empty()
 	if head.is_empty():
 		_verdict.visible = false
+
+
+## A fixed skyline frames the contract. Keep the centre clear at every result height.
+func _skyline() -> void:
+	var sky := %Dim as ColorRect
+	var horizon := Vector2(640, 546)
+	for i in range(-12, 13):
+		sky.draw_line(horizon, Vector2(640 + i * 120, 720), DemoPalette.NAVY_2, 1)
+	for i in 10:
+		var y := 546 + 2 * i * i
+		sky.draw_line(Vector2(0, y), Vector2(1280, y), DemoPalette.NAVY_2, 1)
+	for side in 2:
+		var accent := DemoPalette.TEAL if side == 0 else DemoPalette.AMBER
+		for i in 8:
+			var x := 42 * i if side == 0 else 1240 - 42 * i
+			var height := (350 - i * 36) + ((i * 73 + side * 57) % 147)
+			var roof := 546 - height
+			sky.draw_rect(Rect2(x, roof, 40, height), DemoPalette.NAVY_1)
+			sky.draw_line(Vector2(x + 21, roof), Vector2(x + 21, roof - 28), DemoPalette.BORDER, 1)
+			sky.draw_circle(Vector2(x + 21, roof - 28), 2, accent)
+			for floor_index in range(roof + 8, 540, 10):
+				var bright := (floor_index + i * 13) % 17 < 3
+				sky.draw_rect(Rect2(x + 6, floor_index, 28, 2), DemoPalette.with_alpha(accent, 0.4 if bright else 0.08))

@@ -74,7 +74,8 @@ func _style(button: Button, ink: Color, active: bool) -> void:
 	button.add_theme_stylebox_override("normal", plate)
 	button.add_theme_stylebox_override("disabled", plate)
 	button.add_theme_stylebox_override("focus", focus)
-	for state in ["hover", "pressed"]:
+	button.add_theme_color_override("font_focus_color", ink if active else DemoPalette.CREAM)
+	for state in ["hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, hover)
 		button.add_theme_color_override("font_" + state + "_color", DemoPalette.CREAM)
 	button.add_theme_color_override("font_color", ink if active else DemoPalette.TEXT)
@@ -105,12 +106,12 @@ func _effect(id: String) -> String:
 	var after := _job.trace + NetworkRoutes.trace_delta(_job, id)
 	match id:
 		NetworkRoutes.MARKET:
-			return "+%d Creds    /    Wallet %d → %d" % [NetworkRoutes.CREDIT_BONUS, _job.creds, _job.creds + NetworkRoutes.CREDIT_BONUS]
+			return "+%d Creds    /    Wallet %d to %d" % [NetworkRoutes.CREDIT_BONUS, _job.creds, _job.creds + NetworkRoutes.CREDIT_BONUS]
 		NetworkRoutes.GHOST:
-			return "Cool up to %d    /    Trace %d → %d" % [NetworkRoutes.COOLING, _job.trace, after]
+			return "Cool up to %d    /    Trace %d to %d" % [NetworkRoutes.COOLING, _job.trace, after]
 	if after >= RigRules.LIMIT:
 		return "Locked    /    +%d Trace would end the job" % NetworkRoutes.CACHE_TRACE
-	return "Pick 1 of %d special cards    /    Trace %d → %d" % [NetworkRoutes.OFFER_SIZE, _job.trace, after]
+	return "Pick 1 of %d special cards    /    Trace %d to %d" % [NetworkRoutes.OFFER_SIZE, _job.trace, after]
 
 
 func _select(index: int) -> void:

@@ -106,16 +106,16 @@ func _ready() -> void:
 	_trace_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trace_label.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(_trace_label)
-	_hardware_label.position = Vector2(1008, 370)
-	_hardware_label.size = Vector2(252, 86)
+	_hardware_label.position = Vector2(1030, 370)
+	_hardware_label.size = Vector2(230, 86)
 	_hardware_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hardware_label.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(_hardware_label)
 	for i in 2:
 		var button := Button.new()
-		button.text = "RANK [Alt R]" if i == 0 else "PROTOCOL [Alt P]"
-		button.position = Vector2(340 + i * 165, 672)
-		button.size = Vector2(158, 30)
+		button.text = "Rank   Alt R" if i == 0 else "Protocol   Alt P"
+		button.position = Vector2(340 + i * 165, 667)
+		button.size = Vector2(158, 36)
 		var key := InputEventKey.new()
 		key.keycode = KEY_R if i == 0 else KEY_P
 		key.alt_pressed = true
@@ -124,11 +124,17 @@ func _ready() -> void:
 		button.pressed.connect(_sort_hand.bind(i == 1))
 		$HUD.add_child(button)
 		_sort_buttons.append(button)
-	_guide.position = Vector2(1058, 320)
-	_guide.size = Vector2(196, 38)
+	var sort_caption := Label.new()
+	sort_caption.text = "SORT"
+	sort_caption.position = Vector2(288, 675)
+	sort_caption.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
+	sort_caption.add_theme_font_size_override("font_size", 14)
+	$HUD.add_child(sort_caption)
+	_guide.position = Vector2(1030, 312)
+	_guide.size = Vector2(230, 38)
 	_guide.text = "SCRIPT LIBRARY"
-	_hint.position = Vector2(1008, 460)
-	_hint.size = Vector2(252, 90)
+	_hint.position = Vector2(1030, 460)
+	_hint.size = Vector2(230, 90)
 	_hint.add_theme_color_override("font_color", DemoPalette.AMBER)
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -148,20 +154,22 @@ func _ready() -> void:
 		if not _busy and not _pay_scrape_open:
 			history_requested.emit())
 	$HUD.add_child(history_button)
-	_brief.position = Vector2(1008, 88)
-	_brief.size = Vector2(258, 172)
+	_brief.position = Vector2(1030, 88)
+	_brief.size = Vector2(234, 172)
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_brief.add_theme_font_size_override("font_size", 15)
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
 	$HUD.add_child(_brief)
-	_inspect.position = Vector2(1058, 264)
-	_inspect.size = Vector2(196, 38)
+	_inspect.position = Vector2(1030, 264)
+	_inspect.size = Vector2(230, 38)
 	_inspect.text = "INSPECT ICE"
 	_inspect.hide()
 	$HUD.add_child(_inspect)
 	_inspect.pressed.connect(func() -> void:
 		if not _busy and not _pay_scrape_open and target() != null:
 			contact_requested.emit(target()))
+	for utility in [_guide, _inspect, history_button] + _sort_buttons:
+		DemoPalette.secondary(utility)
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_home = position
 	_net_log.copy = copy
@@ -221,6 +229,7 @@ func bind_live(engine: JobEngine) -> void:
 	if job.protocols:
 		_field.place_nodes(_database_nodes(), level.databases.size())
 		var caption := $HUD/ExecutionBuffer/BufferLabel as Label
+		caption.text = "SELECTED    0 / 5"
 		caption.position.x = 124
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wire_databases()
@@ -332,6 +341,8 @@ func _on_selection_changed(uids: Array[int]) -> void:
 
 
 func _refresh_pad(selected_count: int) -> void:
+	if not use_sample:
+		$HUD/ExecutionBuffer/BufferLabel.text = "SELECTED    %d / 5" % selected_count
 	var level: LevelState = sample["level"]
 	_pad.set_state(
 		selected_count,
@@ -1071,11 +1082,11 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	_trace_bar.visible = job.rig
 	if job.rig:
 		var risk := job.trace >= 75
-		var forecast := "SELECT A SCRIPT"
+		var forecast := "At 100 you lose the job"
 		if comp != null:
 			var projected := job.trace + comp.trace_gain
 			risk = projected >= 75
-			forecast = "RUN +%d → %d" % [comp.trace_gain, mini(projected, RigRules.LIMIT)]
+			forecast = "RUN +%d (to %d)" % [comp.trace_gain, mini(projected, RigRules.LIMIT)]
 			if projected >= RigRules.LIMIT:
 				forecast += "  JOB LOST"
 		_trace_label.text = "TRACE %d / 100   ·   %s" % [job.trace, forecast]
@@ -1089,7 +1100,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
-	var lines := PackedStringArray([Protocols.CORPS[level.index - 1].to_upper(), Protocols.forecast(level)])
+	var lines := PackedStringArray([Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")
 	_hint.visible = not _busy and not _pay_scrape_open
@@ -1110,7 +1121,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if comp.full_set_interrupt:
 			effects.append("4 protocols break")
 		if comp.breaks_available > 0 and comp.fired.is_empty():
-			effects.append("%d breaks ready" % comp.breaks_available)
+			effects.append("1 break ready" if comp.breaks_available == 1 else "%d breaks ready" % comp.breaks_available)
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)

@@ -173,3 +173,45 @@ func test_receipt_stays_above_market_after_purchase() -> void:
 	assert_str(receipt.text).contains("+3 Creds")
 	assert_bool(receipt.get_global_rect().intersects(flow._relay._scroll.get_global_rect())).is_false()
 	assert_bool(Rect2(0, 0, 1280, 720).encloses(receipt.get_global_rect())).is_true()
+
+
+func test_cache_keyboard_inspection_keeps_skip_and_details_clear() -> void:
+	var flow := await _at_fork()
+	flow._map._options[1].pressed.emit()
+	flow._map._confirm.pressed.emit()
+	var offer := flow._reward
+	var cards: Array = flow.engine.job.pending_data.cards
+	for i in cards.size():
+		var slot := offer._row.get_child(i) as Control
+		var tip := slot.find_child("Tip", true, false) as TipSource
+		tip.grab_focus()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(tip.inline_details).is_true()
+		assert_str(offer._trait.text).contains(Protocols.TRAITS[cards[i].suit])
+		assert_bool(slot.get_global_rect().intersects(offer._trait.get_global_rect())).is_false()
+	assert_bool(offer._trait.get_global_rect().intersects(offer._skip.get_global_rect())).is_false()
+	offer._skip.grab_focus()
+	assert_str(offer._trait.text).contains("Skip")
+
+
+func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var market := flow._relay
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var canvas := Rect2(0, 0, 1280, 720)
+	for item in [market._wallet, market._connect, market._receipt]:
+		assert_bool(canvas.encloses(item.get_global_rect())).is_true()
+		assert_bool(item.get_global_rect().intersects(market._scroll.get_global_rect())).is_false()
+	var wallet := flow.engine.job.creds
+	for child in market.column.get_children():
+		if child is Button and child.text.contains("Signal Filter"):
+			child.grab_focus()
+			child.pressed.emit()
+			break
+	await get_tree().process_frame
+	assert_int(flow.engine.job.creds).is_equal(wallet - 6)
+	assert_str(market._wallet.text).contains("%d Creds" % (wallet - 6))
+	assert_bool(market._connect.has_focus()).is_false()
