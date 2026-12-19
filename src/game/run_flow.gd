@@ -7,6 +7,7 @@ var engine: JobEngine
 @onready var _map := NetworkMap.new()
 @onready var _extract := Button.new()
 var _at_market := false
+var _route_receipt := ""
 var _history: Array[PackedStringArray] = []
 var _history_from_hub := false
 @onready var _hub_history := Button.new()
@@ -100,6 +101,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 
 
 func _open_level() -> void:
+	_route_receipt = ""
 	_map.hide()
 	_relay.hide()
 	_reward.visible = false
@@ -132,6 +134,12 @@ func _on_picked(index: int) -> void:
 		return
 	_reward.visible = false
 	if cache:
+		if index < 0:
+			_route_receipt += "    ·    Card skipped"
+		else:
+			var card: CardInstance = engine.job.deck.back()
+			_route_receipt += "    ·    Added %s (%s)" % [CardCatalogue.entry(card.entry_id).name,
+				TooltipContent.command_title(card)]
 		_game.hide()
 		_market()
 		return
@@ -193,8 +201,20 @@ func _back_from_map() -> void:
 
 
 func _choose_route(id: String) -> void:
-	if not _map.visible or GameEvents.is_rejected(engine.apply(Commands.choose_route(id))):
+	if not _map.visible:
 		return
+	var events := engine.apply(Commands.choose_route(id))
+	if GameEvents.is_rejected(events):
+		return
+	for event in events:
+		if event.type == &"RouteChosen":
+			if id == NetworkRoutes.MARKET:
+				_route_receipt = "+%d Creds" % event.data.creds
+			elif event.data.trace_delta == 0:
+				_route_receipt = "Trace already at zero"
+			else:
+				_route_receipt = "%+d Trace" % event.data.trace_delta
+			break
 	_map.hide()
 	AudioManager.sfx(&"ui_press")
 	if engine.job.phase == JobState.Phase.AWAITING_DATA:
@@ -213,7 +233,7 @@ func _market() -> void:
 	if engine.job.rig:
 		for id in RigRules.HARDWARE:
 			profile.remember("hardware", str(id))
-	_relay.market(engine.job)
+	_relay.market(engine.job, _route_receipt)
 
 
 func _trade(command: Command) -> void:
