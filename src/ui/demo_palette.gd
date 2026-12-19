@@ -15,7 +15,6 @@ const TEAL := Color("70b0b0") ## Progress / info
 const GREEN := Color("88a070") ## Success / projected breach / RUN
 const AMBER := Color("c2a878") ## Defense / rule / DISCARD / scrape
 const PINK := Color("d08090") ## Modifier / card selection
-const VIOLET := Color("bda2e8") ## Logic on the network board
 const GOLD := Color("caa857") ## Database selection ring
 const BORDER := Color("3a4254") ## Thin 1 px borders on navy
 ## Untinted Control modulate (not a surface color).
@@ -23,7 +22,7 @@ const MOD_ID := Color(1, 1, 1, 1)
 const MOD_SOFT := Color(1, 1, 1, 0.85)
 
 const ALL: Array[Color] = [
-	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, VIOLET, GOLD, BORDER,
+	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]
 
 

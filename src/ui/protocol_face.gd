@@ -3,7 +3,7 @@ extends Control
 ## Distinct silhouettes keep all four channels legible without colour.
 static var inks: Array[Color] = [
 	DemoPalette.PINK.lightened(0.25), DemoPalette.TEAL.lightened(0.28),
-	DemoPalette.VIOLET, DemoPalette.GOLD.lightened(0.28)
+	DemoPalette.TEXT_DIM.lightened(0.52), DemoPalette.GOLD.lightened(0.28)
 ]
 var card: CardInstance
 
