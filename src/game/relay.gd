@@ -11,6 +11,10 @@ var _options := {}
 var _back: Button
 
 
+@onready var _wallet := Label.new()
+@onready var _connect := Button.new()
+@onready var _receipt := Label.new()
+@onready var _scroll := ScrollContainer.new()
 @onready var column := VBoxContainer.new()
 
 
@@ -20,11 +24,29 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll := ScrollContainer.new()
+	var stack := VBoxContainer.new()
+	center.add_child(stack)
+	stack.add_child(_wallet)
+	_wallet.add_theme_font_size_override("font_size", 19)
+	_wallet.add_theme_color_override("font_color", DemoPalette.CREAM)
+	_wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wallet.hide()
+	stack.add_child(_receipt)
+	_receipt.custom_minimum_size.y = 42
+	_receipt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_receipt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_receipt.add_theme_font_size_override("font_size", 18)
+	_receipt.hide()
+	var scroll := _scroll
 	scroll.custom_minimum_size = Vector2(1080, 680)
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	center.add_child(scroll)
+	stack.add_child(scroll)
+	stack.add_child(_connect)
+	_connect.theme_type_variation = &"ButtonLime"
+	_connect.custom_minimum_size.y = 48
+	_connect.pressed.connect(transaction.emit.bind(Commands.next_level()))
+	_connect.hide()
 	var content := CenterContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -36,6 +58,10 @@ func _ready() -> void:
 
 
 func _reset() -> void:
+	_receipt.hide()
+	_wallet.hide()
+	_connect.hide()
+	_scroll.custom_minimum_size.y = 680
 	_back = null
 	_entries.clear()
 	_options.clear()
@@ -86,19 +112,28 @@ func _button(value: String, action: Callable, off := false, primary := false) ->
 	return button
 
 
-func market(job: JobState) -> void:
+func market(job: JobState, receipt := "") -> void:
+	var trading := _connect.is_visible_in_tree()
+	var focus := get_viewport().gui_get_focus_owner()
+	var previous := focus.get_index() if trading and focus != null and focus.get_parent() == column else -1
+	var offset := _scroll.scroll_vertical if trading else 0
 	_reset()
 	var shop := job.shop
 	var next := LevelTable.level(job.level_number + 1)
-	_line("KESTREL    /    RELAY  0%d     +     %d CREDS     /     %d CARDS     /     RAM %d of %d" % [
-		job.level_number, job.creds, job.deck.size(), job.daemons.size(), job.ram], DemoPalette.TEAL)
-	if not job.route_history.is_empty():
-		_line("ARRIVED VIA    /    " + NetworkRoutes.NAMES[job.route_history.back()], DemoPalette.AMBER, 15)
+	_wallet.text = "MARKET     /     %d Creds      ·      %d cards      ·      RAM %d of %d      ·      Trace %d / 100" % [
+		job.creds, job.deck.size(), job.daemons.size(), job.ram, job.trace]
+	_wallet.show()
+	_scroll.custom_minimum_size.y = 590
+	if not receipt.is_empty() and not job.route_history.is_empty():
+		var route := job.route_history.back() as String
+		_receipt.text = "%s     /     %s" % [NetworkRoutes.NAMES[route].to_upper(), receipt]
+		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
+		_scroll.custom_minimum_size.y = 544
+		_receipt.show()
 	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
 	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
 	if job.rig:
-		_line("TRACE %d / 100    ·    Reaching 100 forfeits your haul" % job.trace, DemoPalette.PINK)
-		_button("4 CR    Cool relay / −15 Trace / once here", transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
+		_button("4 CR    Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
 		_line("HARDWARE    /    Two permanent rig slots for this job", DemoPalette.TEAL)
 		for id in RigRules.HARDWARE:
 			var item: Dictionary = RigRules.HARDWARE[id]
@@ -133,8 +168,19 @@ func market(job: JobState) -> void:
 			var id := job.daemons[i]
 			_button("SELL   +%d CR      %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
 				transaction.emit.bind(Commands.sell_daemon(i)))
-	_button("CONNECT    /    %s    ·    %d" % [next.name, next.target],
-		transaction.emit.bind(Commands.next_level()), false, true).grab_focus()
+	_connect.text = "CONNECT    /    %s    ·    Target %d" % [next.name, next.target]
+	_connect.show()
+	_scroll.scroll_vertical = offset
+	# Keep keyboard shoppers near their purchase, away from an accidental departure.
+	if previous >= 0:
+		for distance in column.get_child_count():
+			for index in [previous + distance, previous - distance]:
+				if index >= 0 and index < column.get_child_count():
+					var option := column.get_child(index) as Button
+					if option and not option.disabled:
+						option.grab_focus()
+						return
+	_connect.grab_focus()
 
 
 func contact(job: JobState, node: TargetNode) -> void:
@@ -157,8 +203,8 @@ func contact(job: JobState, node: TargetNode) -> void:
 				var row := column.get_child(-1) as Label
 				row.modulate.a = 0.0
 				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
-	_line("ICE fires on every run here. Pay from your score afterward to remove it for future runs.", DemoPalette.TEAL)
-	_line("Try a Chain, Stream or Break card to interrupt ICE. You can still change targets.", DemoPalette.TEXT_DIM)
+	_line("Interrupt a routine for one Run, or spend score after a Run to remove the ICE.", DemoPalette.TEAL)
+	_line("Try a Chain, a Stream or a card marked BREAK. You can also switch targets.", DemoPalette.TEXT_DIM)
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
 
@@ -167,7 +213,7 @@ func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_reset()
 	_library = profile
 	_line("SCRIPT LIBRARY     /     %02d of 14 discovered" % profile.discovered(), DemoPalette.CREAM, 30)
-	_line("Focus a tile for a clue. Execute a Script to save it. Stars mark new discoveries.", DemoPalette.TEAL)
+	_line("Focus a tile for a clue. Execute a Script to save it. New discoveries are marked +.", DemoPalette.TEAL)
 	_line("Seen    /    %d protocol bonuses    ·    %d ICE types    ·    %d Daemons    ·    %d Hardware" % [
 		profile.seen("protocols"), profile.seen("ice"), profile.seen("daemons"), profile.seen("hardware")], DemoPalette.TEXT_DIM, 15)
 	for family in DiscoveryProfile.FAMILIES:
@@ -211,6 +257,7 @@ func _library_row() -> HBoxContainer:
 
 func _tile(row: HBoxContainer, action: Callable, width: int) -> Button:
 	var button := Button.new()
+	DemoPalette.secondary(button)
 	button.custom_minimum_size = Vector2(width, 44)
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(action)
@@ -238,7 +285,7 @@ func _known(id: int) -> bool:
 
 func _refresh_library() -> void:
 	for id in _entries:
-		var prefix := "★ " if _library.recent.has(id) else ""
+		var prefix := "+ " if _library.recent.has(id) else ""
 		_entries[id].text = prefix + Protocols.SCRIPTS[id] if _known(id) else "?   %02d" % (id + 1)
 	for key in _options:
 		var caption: String = {"reveal": "All patterns", "math": "Base scoring", "hints": "Hints"}[key]

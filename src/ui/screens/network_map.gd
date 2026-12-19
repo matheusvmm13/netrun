@@ -74,7 +74,8 @@ func _style(button: Button, ink: Color, active: bool) -> void:
 	button.add_theme_stylebox_override("normal", plate)
 	button.add_theme_stylebox_override("disabled", plate)
 	button.add_theme_stylebox_override("focus", focus)
-	for state in ["hover", "pressed"]:
+	button.add_theme_color_override("font_focus_color", ink if active else DemoPalette.CREAM)
+	for state in ["hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, hover)
 		button.add_theme_color_override("font_" + state + "_color", DemoPalette.CREAM)
 	button.add_theme_color_override("font_color", ink if active else DemoPalette.TEXT)
@@ -92,7 +93,6 @@ func open(job: JobState, haul: int) -> void:
 		_nodes[i].disabled = locked
 		_nodes[i].mouse_default_cursor_shape = CURSOR_ARROW if locked else CURSOR_POINTING_HAND
 		_options[i].disabled = locked
-		_options[i].text = NetworkRoutes.NAMES[id] + "\n" + _effect(id)
 		_options[i].mouse_default_cursor_shape = CURSOR_ARROW if locked else CURSOR_POINTING_HAND
 	show()
 	_select(0)
@@ -106,12 +106,12 @@ func _effect(id: String) -> String:
 	var after := _job.trace + NetworkRoutes.trace_delta(_job, id)
 	match id:
 		NetworkRoutes.MARKET:
-			return "+%d Creds    /    Wallet %d → %d" % [NetworkRoutes.CREDIT_BONUS, _job.creds, _job.creds + NetworkRoutes.CREDIT_BONUS]
+			return "+%d Creds    /    Wallet %d to %d" % [NetworkRoutes.CREDIT_BONUS, _job.creds, _job.creds + NetworkRoutes.CREDIT_BONUS]
 		NetworkRoutes.GHOST:
-			return "Cool up to %d    /    Trace %d → %d" % [NetworkRoutes.COOLING, _job.trace, after]
+			return "Cool up to %d    /    Trace %d to %d" % [NetworkRoutes.COOLING, _job.trace, after]
 	if after >= RigRules.LIMIT:
 		return "Locked    /    +%d Trace would end the job" % NetworkRoutes.CACHE_TRACE
-	return "Pick 1 of %d special cards    /    Trace %d → %d" % [NetworkRoutes.OFFER_SIZE, _job.trace, after]
+	return "Pick 1 of %d special cards    /    Trace %d to %d" % [NetworkRoutes.OFFER_SIZE, _job.trace, after]
 
 
 func _select(index: int) -> void:
@@ -120,6 +120,7 @@ func _select(index: int) -> void:
 	_selected = index
 	_progress = 0.0
 	for i in 2:
+		_options[i].text = ("SELECTED   /   " if i == index else "") + NetworkRoutes.NAMES[_id(i)] + "\n" + _effect(_id(i))
 		_style(_options[i], ACCENTS[_id(i)], i == index)
 	_style(_confirm, ACCENTS[_id(index)], true)
 	_confirm.text = "TAKE " + NetworkRoutes.NAMES[_id(index)].to_upper()
@@ -187,10 +188,20 @@ func _link(fork: int, index: int) -> void:
 	if active:
 		draw_polyline(line, DemoPalette.with_alpha(ink, 0.12), 10, true)
 	draw_polyline(line, ink, 3 if active or past else 1.5, true)
-	if active and Juice.on():
-		var packet := start.lerp(point, _progress * 2) if _progress < 0.5 else point.lerp(start + STEP, _progress * 2 - 1)
-		draw_circle(packet, 8, DemoPalette.with_alpha(ink, 0.22))
-		draw_circle(packet, 4, DemoPalette.CREAM)
+	if active:
+		# Direction remains readable even with motion disabled.
+		for side in 2:
+			var direction := (line[side + 1] - line[side]).normalized()
+			var mid := line[side].lerp(line[side + 1], 0.5)
+			var wing := direction.orthogonal() * 6
+			draw_polyline(PackedVector2Array([mid + wing, mid + direction * 7, mid - wing]), ink, 3, true)
+		if Juice.on():
+			for i in 9:
+				var t := fposmod(_progress - i * 0.012, 1.0) * 2.0
+				var packet := line[int(t)].lerp(line[int(t) + 1], t - floor(t))
+				draw_circle(packet, 5 - i * 0.4, DemoPalette.with_alpha(DemoPalette.CREAM, 1.0 - i * 0.11))
+		for i in 4:
+			draw_arc(point, 27, i * PI / 2 - 0.35, i * PI / 2 + 0.35, 10, ink, 2, true)
 	draw_circle(point, 21, DemoPalette.NAVY_0)
 	draw_arc(point, 21, 0, TAU, 48, ink, 2, true)
 	match id:
@@ -217,18 +228,46 @@ func _server(index: int) -> void:
 	elif index == _fork + 1:
 		status = "NEXT CORE" if level.boss else "NEXT"
 		ink = DemoPalette.CREAM
-	var shape := PackedVector2Array()
-	for i in 6:
-		shape.append(center + Vector2.UP.rotated(i * TAU / 6) * 44)
-	draw_colored_polygon(shape, DemoPalette.NAVY_0)
-	shape.append(shape[0])
-	draw_polyline(shape, ink, 2, true)
-	if level.boss:
-		for r in [10, 20]:
-			draw_arc(center, r, 0, TAU, 6, ink, 3, true)
-	else:
-		for i in 3:
-			var height := 18 + ((i + index) % 3) * 9
-			draw_rect(Rect2(center + Vector2(i * 12 - 10, 18 - height), Vector2(7, height)), ink)
+	var brand := ProtocolFace.corp_ink(index + 1).lightened(0.12)
+	if index > _fork + 1:
+		brand = brand.lerp(DemoPalette.BORDER, 0.55)
+	draw_circle(center, 46, DemoPalette.NAVY_0)
+	if index == _fork + 1:
+		draw_arc(center, 47, 0, TAU, 64, DemoPalette.with_alpha(brand, 0.18), 8, true)
+		draw_arc(center, 47, 0, TAU, 64, brand, 2, true)
+	_emblem(center, index, brand)
+	_text(center + Vector2(-110, -82), 220, Protocols.CORPS[index].to_upper(), brand, 14)
 	_text(center + Vector2(-108, -59), 216, "0%d  /  %s" % [index + 1, status], ink, 14)
 	_text(center + Vector2(-120, 71), 240, level.name.trim_suffix(" Mainframe"), ink, 18, TITLE)
+
+
+func _emblem(center: Vector2, index: int, ink: Color) -> void:
+	draw_set_transform(center)
+	match index:
+		0: # Aurum vault
+			for i in 3:
+				var x := (i - 1) * 19
+				draw_rect(Rect2(x - 5, -12, 10, 32), ink)
+			draw_colored_polygon(PackedVector2Array([Vector2(-32, -17), Vector2(0, -34), Vector2(32, -17)]), ink)
+			draw_line(Vector2(-28, 26), Vector2(28, 26), ink, 5)
+		1: # Vigil eye
+			draw_polyline(PackedVector2Array([Vector2.LEFT * 36, Vector2.UP * 23,
+				Vector2.RIGHT * 36, Vector2.DOWN * 23, Vector2.LEFT * 36]), ink, 4, true)
+			draw_circle(Vector2.ZERO, 12, ink)
+			draw_circle(Vector2.ZERO, 5, DemoPalette.NAVY_0)
+		2: # Helix strands
+			for side in [-1, 1]:
+				var strand := PackedVector2Array()
+				for i in 33:
+					var v := Vector2(side * 20 * cos(i * TAU / 32), i * 2 - 32)
+					strand.append(v)
+					if side == 1 and i % 4 == 0:
+						draw_line(v, Vector2(-v.x, v.y), ink, 2, true)
+				draw_polyline(strand, ink, 4, true)
+		3: # Eidolon core
+			for i in 6:
+				var axis := Vector2.UP.rotated(i * TAU / 6)
+				var edge := axis.orthogonal()
+				draw_colored_polygon(PackedVector2Array([axis * 38, axis * 15 + edge * 6, axis * 15 - edge * 6]), ink)
+			draw_circle(Vector2.ZERO, 8, ink)
+	draw_set_transform(Vector2.ZERO)

@@ -254,15 +254,16 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 	var ink: Color = [DemoPalette.TEXT_DIM, DemoPalette.TEXT_DIM, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.GOLD, DemoPalette.CREAM][strength]
 	_output.text = ["Awaiting input", "Weak", "Stable", "Strong", "Critical", "Overkill"][strength]
 	_output.add_theme_color_override("font_color", ink)
-	_breach.text = "TARGET LOCKED" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength >= 4 else "LINK ACTIVE")
+	_breach.text = "READY" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength >= 4 else "LINK ACTIVE")
 	if comp != null and comp.severed:
 		_breach.text = "CUT BY SEVER"
 	if blocked > 0:
 		_output.text += "    /    %d BLOCKED" % blocked
+	var lit: int = [0, 2, 5, 8, 10, 12][strength]
 	for i in _segments.size():
 		var segment := _segments[i]
-		segment.color = ink if i < strength * 3 else DemoPalette.BORDER
-		if strength > _power and i < strength * 3:
+		segment.color = ink if i < lit else DemoPalette.BORDER
+		if strength > _power and i < lit:
 			Juice.pulse(segment, 1.14, 0.15)
 	if strength > _power and strength > 0:
 		AudioManager.note(strength)

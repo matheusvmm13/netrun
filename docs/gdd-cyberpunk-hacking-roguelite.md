@@ -856,7 +856,7 @@ The player starts at Corner Ledger. Each of the first three clears opens the res
 | NightMarket Core | Ghost Relay | Encrypted Cache | Helix Biolabs Mainframe |
 | Helix Biolabs Mainframe | Ghost Relay | Black Market | AEGIS-9 |
 
-Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The fourth clear banks the haul immediately.
+Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The wallet and route receipt stay above the inventory. Connect stays below it while the player scrolls. The fourth clear banks the haul immediately.
 
 - **Black Market** grants 3 spendable Creds. The bankable haul stays the same.
 - **Ghost Relay** removes up to 15 Trace for free. Paid cooling remains available if Trace is still positive.
@@ -866,7 +866,7 @@ Only a confirmed route enters the action log. Each cache draws from a separate s
 
 #### Discovery and risk
 
-F5 launches the live contract with `rig`, `protocols` and `routes` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. The star marks recent discoveries when the Library opens.
+F5 launches the live contract with `rig`, `protocols` and `routes` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. A plus sign marks recent discoveries when the Library opens.
 
 The Script Library groups patterns into Attack, Intrusion, Exploitation and Overload. These categories organize the reference and grant no bonuses. Hover or focus a tile to see a clue or an example. All patterns reveals recipes without awarding discoveries. Base scoring shows the starting points and Mult only. The board offers one contextual hint at a time. Hints can be disabled or reset independently of records.
 

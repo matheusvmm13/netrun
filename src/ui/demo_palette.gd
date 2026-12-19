@@ -29,3 +29,29 @@ const ALL: Array[Color] = [
 static func with_alpha(ink: Color, opacity: float) -> Color:
 	ink.a = opacity
 	return ink
+
+
+## Keep secondary actions quieter than Run and the current screen's primary action.
+static func secondary(button: Button) -> void:
+	var plate := StyleBoxFlat.new()
+	plate.set_corner_radius_all(3)
+	plate.bg_color = NAVY_1
+	plate.set_border_width_all(1)
+	plate.border_color = BORDER
+	var hover := plate.duplicate() as StyleBoxFlat
+	hover.bg_color = NAVY_2
+	hover.border_color = TEAL
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(3)
+	ring.border_color = CREAM
+	for state in ["normal", "disabled"]:
+		button.add_theme_stylebox_override(state, plate)
+	for state in ["hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, hover)
+	button.add_theme_stylebox_override("focus", ring)
+	for state in ["hover", "pressed", "hover_pressed", "focus"]:
+		button.add_theme_color_override("font_" + state + "_color", CREAM)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_disabled_color", TEXT_DIM)

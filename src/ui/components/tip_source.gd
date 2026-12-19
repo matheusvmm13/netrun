@@ -12,6 +12,8 @@ enum Kind { AUTO, DAEMON, HARDWARE }
 
 @onready var _ring: Control = $FocusRing
 
+## Reward offers show details inline so a floating tip cannot cover another choice.
+var inline_details := false
 var _hovered := false
 var _focused := false
 
@@ -78,6 +80,8 @@ func _set_state(hovered: bool, focused: bool) -> void:
 	_ring.visible = focused or hovered
 	if card != null:
 		card.set_peek(hovered or focused)
+	if inline_details:
+		return
 	var tip := get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip
 	if tip == null:
 		return
