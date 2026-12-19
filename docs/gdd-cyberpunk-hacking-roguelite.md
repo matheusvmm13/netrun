@@ -924,6 +924,10 @@ The demo excludes progression saves, packs, purging, manual Daemon reordering, o
 
 Selection shows a strength estimate. Committing the Script reveals the calculation in order, from the Script base through scoring cards, Protocols, active Daemons and ICE adjustments. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
 
+#### Live network board
+
+The central crystal represents Main. Its shape changes by server. The crystal and the keyboard-accessible header select the same target. Routes connect discovered Databases only. Trace has a dedicated strip above the targets. At a projected 75 Trace the network picks up the warning colour, and a lethal action still has a written warning and confirmation. Each Protocol keeps its glyph and name alongside colour. Selection uses a thicker, brighter edge. Reduced motion holds the network still.
+
 #### Demo simulation and regression checks
 
 The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies a due pulse in text. The market forecasts the third Run before purchases and flags full RAM.

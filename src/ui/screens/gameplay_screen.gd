@@ -15,6 +15,8 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
+@onready var _field := NetworkField.new()
+@onready var _trace_fill := StyleBoxFlat.new()
 @onready var _trace_label := Label.new()
 @onready var _trace_bar := ProgressBar.new()
 @onready var _hardware_label := Label.new()
@@ -85,11 +87,21 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_board.set_selection(initial_selection)
 		return
-	_trace_bar.position = Vector2(340, 76)
-	_trace_bar.size = Vector2(650, 16)
+	_field.hide()
+	$Environment.add_child(_field)
+	$Environment.move_child(_field, %NodeZone.get_index())
+	_field.main_requested.connect(_select_target.bind(TargetNode.MAIN_ID))
+	_trace_bar.position = Vector2(300, 82)
+	_trace_bar.size = Vector2(690, 6)
+	var track := StyleBoxFlat.new()
+	track.bg_color = DemoPalette.BORDER
+	_trace_bar.add_theme_stylebox_override("background", track)
+	_trace_bar.add_theme_stylebox_override("fill", _trace_fill)
 	_trace_bar.show_percentage = false
 	$HUD.add_child(_trace_bar)
-	_trace_label.position = Vector2(340, 96)
+	_trace_label.position = Vector2(300, 92)
+	_trace_label.size.x = 690
+	_trace_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trace_label.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(_trace_label)
 	_hardware_label.position = Vector2(1008, 370)
@@ -202,6 +214,13 @@ func bind_live(engine: JobEngine) -> void:
 	_net_log.jack_in()
 	_board.clear_cards()
 	_board.add_cards(level.hand)
+	_field.visible = job.protocols
+	_main_hud.get_node("NetworkLinks").visible = not job.protocols
+	if job.protocols:
+		_field.place_nodes(_database_nodes(), level.databases.size())
+		var caption := $HUD/ExecutionBuffer/BufferLabel as Label
+		caption.position.x = 124
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wire_databases()
 	_main_hud.bind_level(level)
 	_refresh_chrome()
@@ -929,12 +948,14 @@ func _command_rejected(events: Array) -> bool:
 	return true
 
 
-## Global point where a run on `uid` lands: the Database's icon, or under the Main Server score.
+## Target impact point for played cards and power popups.
 func _target_anchor(uid: int) -> Vector2:
 	for node in _database_nodes():
 		if node.visible and node.target_uid == uid and uid != TargetNode.MAIN_ID:
 			var rect := node.get_global_rect()
 			return Vector2(rect.get_center().x, rect.position.y + 40.0)
+	if _field.visible:
+		return _field.global_position + NetworkField.CORE
 	return _main_hud.score_anchor()
 
 
@@ -1036,6 +1057,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 			_trace_label.text += "   ·   DISCARD +1"
 			if job.trace == RigRules.LIMIT - 1:
 				_trace_label.text += "  JOB LOST"
+		_trace_fill.bg_color = DemoPalette.PINK if risk else DemoPalette.TEAL
 		_trace_bar.value = job.trace
 		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per routine fired and +3 during a pulse. Signal Filter saves 1."
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
@@ -1044,6 +1066,8 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		for id in job.hardware:
 			_hardware_label.text += "\n" + RigRules.HARDWARE[id].name
 			_hardware_label.tooltip_text += RigRules.HARDWARE[id].text + "\n"
+	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
+		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
 	var lines := PackedStringArray([Protocols.CORPS[level.index - 1].to_upper(), Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")
