@@ -28,8 +28,15 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 	var points: int = base_pts
 	var mult: float = float(base_mult)
 	var s: int = scoring.size()
+	var capture := report != null and report.capture_steps
+	if capture:
+		report.checkpoint("Script base", points, mult)
 	for k in s:
 		points += pts[k]
+		if capture:
+			var card: CardInstance = cards[scoring[k]]
+			var rank := CardInstance.RANK_LETTERS[card.rank].replace("T", "10")
+			report.checkpoint("%s %s" % [Protocols.NAMES[card.suit], rank], points, mult, card.uid)
 	for k in s:
 		if active[k]:
 			var fx: Dictionary = effect_def(cards[scoring[k]])
@@ -38,6 +45,10 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					points += int(fx["n"])
 				&"add_mult":
 					mult += float(fx["n"])
+			if capture and fx.hook in [&"add_mult", &"add_points"]:
+				var special: CardInstance = cards[scoring[k]]
+				var name := str(CardCatalogue.entry(special.entry_id).name) if CardCatalogue.has_entry(special.entry_id) else "Card effect"
+				report.checkpoint(name, points, mult, special.uid)
 	if job.protocols:
 		var logic := 0
 		for k in s:
@@ -50,13 +61,19 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					report.force_points += 3
 			elif suit == CardInstance.DIAMONDS:
 				logic += 1
+		if capture and report.force_points > 0:
+			report.checkpoint("Force", points, mult)
 		if logic >= 2:
 			if report != null:
 				report.logic_bonus = 1
 			mult += 1.0
+			if capture:
+				report.checkpoint("Logic", points, mult)
 	var pair: bool = Combos.contains_pair(combo)
 	for daemon_id in job.daemons:
 		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var before_points := points
+		var before_mult := mult
 		match d["hook"]:
 			&"add_points":
 				points += int(d["n"])
@@ -74,22 +91,31 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					if c.suit == int(d["suit"]) or (active[k] and HandEvaluator.is_wild(c)):
 						cnt += 1
 				mult += float(d["n"]) * cnt
+		if capture and (points != before_points or mult != before_mult):
+			report.checkpoint(d.name, points, mult, -1, daemon_id)
 	if throttle > 0:
 		mult = maxf(1.0, mult - float(throttle))
+		if capture:
+			report.checkpoint("Throttle", points, mult)
 	for daemon_id in job.daemons:
 		var d2: Dictionary = DaemonCatalogue.DEFS[daemon_id]
 		if d2["hook"] == &"x_mult":
 			mult *= float(d2["n"]) / 100.0
+			if capture:
+				report.checkpoint(d2.name, points, mult, -1, daemon_id)
 	for k in s:
 		if active[k]:
 			var fx2: Dictionary = effect_def(cards[scoring[k]])
 			if fx2["hook"] == &"x_mult":
 				mult *= float(fx2["n"])
+				if capture:
+					report.checkpoint("Glass Cannon", points, mult, cards[scoring[k]].uid)
 	return [points, mult, int(floor(float(points) * mult))]
 
-static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array) -> RunComputation:
+static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array, capture_steps := false) -> RunComputation:
 	var cards: Array = normalize_play(play_cards)
 	var comp := RunComputation.new()
+	comp.capture_steps = capture_steps
 	comp.target_id = target.uid
 	comp.cards = cards
 	var cr: ComboResult = Protocols.evaluate(cards) if job.protocols else HandEvaluator.evaluate(cards)
@@ -196,6 +222,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	var hs: int = folded[2]
 	for i in feedback:
 		hs = hs * 9 / 10
+	comp.feedback_loss = int(folded[2]) - hs
 	var no_ice_pts: Array[int] = []
 	var no_ice_active: Array[bool] = []
 	var no_ice_locked: Array[bool] = []

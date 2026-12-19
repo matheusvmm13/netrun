@@ -920,6 +920,10 @@ The engine adds scoring ranks and effects to the Script base, applies Mult and r
 
 The demo excludes progression saves, packs, purging, manual Daemon reordering, other starter decks and online scores. The broader MVP table below describes future scope. Sections 3, 11–13 and 16 describe the larger game wherever they extend this demo.
 
+#### Score playback and Run History
+
+Selection shows a strength estimate. Committing the Script reveals the calculation in order, from the Script base through scoring cards, Protocols, active Daemons and ICE adjustments. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
+
 #### Demo simulation and regression checks
 
 The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies a due pulse in text. The market forecasts the third Run before purchases and flags full RAM.

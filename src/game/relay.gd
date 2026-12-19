@@ -273,3 +273,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and is_instance_valid(_back) and _back.is_inside_tree() and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
+
+
+func history(entries: Array[PackedStringArray], index: int) -> void:
+	_reset()
+	var actions := _library_row()
+	_back = _tile(actions, closed.emit, 230)
+	_back.text = "RETURN"
+	var earlier := _tile(actions, history.bind(entries, index - 1), 230)
+	earlier.text = "Earlier"
+	earlier.disabled = index == 0
+	var later := _tile(actions, history.bind(entries, index + 1), 230)
+	later.text = "Later"
+	later.disabled = index == entries.size() - 1
+	var lines := entries[index]
+	_line("RUN %02d   /   %s" % [index + 1, lines[0]], DemoPalette.CREAM, 26)
+	for i in range(1, lines.size()):
+		_line(lines[i], DemoPalette.TEAL if lines[i].contains("power") else DemoPalette.TEXT)
+	_back.grab_focus()

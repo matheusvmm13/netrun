@@ -187,7 +187,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 			return "card not playable"
 		cards.append(c)
 	level.selected_target = target.uid
-	var comp: RunComputation = RunResolver.compute(job, level, target, cards)
+	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols)
 	events.append(GameEvent.new(&"RunCommitted", {
 		"target": target.uid, "cards": _uids(comp.cards), "combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),
 		"scoring": comp.scoring.duplicate()}))
@@ -208,7 +208,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	level.used_combos[comp.combo] = true
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
-		"floor_applied": comp.floor_applied}))
+		"floor_applied": comp.floor_applied, "steps": comp.steps, "feedback_loss": comp.feedback_loss}))
 	if comp.severed:
 		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "hand_score": comp.hand_score}))
 		_finish_run(comp, target, null, events)

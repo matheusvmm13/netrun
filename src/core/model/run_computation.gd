@@ -23,6 +23,7 @@ var mult: float = 1.0
 var hand_score: int = 0
 ## Hand Score the same hand would have had with no ICE (basis of the 25% floor).
 var unguarded_score: int = 0
+var feedback_loss := 0
 var floor_applied: bool = false
 ## One entry per subroutine in firing order: {ice_uid, ice_id, sub, broken}.
 var fired: Array[Dictionary] = []
@@ -41,3 +42,15 @@ var glass_pct: int = 0
 
 func signature() -> String:
 	return "%d|%d|%d|%d|%s" % [combo, hand_score, unguarded_score, 1 if severed else 0, str(fired.size())]
+
+
+## Running totals from the actual scoring pass. Previews and the no-ICE reference skip capture.
+var capture_steps := false
+var steps: Array[Dictionary] = []
+
+
+func checkpoint(source: String, points_now: int, mult_now: float, uid := -1, daemon := &"") -> void:
+	if not capture_steps:
+		return
+	steps.append({"source": source, "points": points_now, "mult": mult_now,
+		"card_uid": uid, "daemon": daemon})
