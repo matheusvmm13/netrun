@@ -3,6 +3,14 @@ extends ColorRect
 signal transaction(command: Command)
 signal closed
 
+var _selected_id := 0
+var _library: DiscoveryProfile
+var _details: Label
+var _entries := {}
+var _options := {}
+var _back: Button
+
+
 @onready var column := VBoxContainer.new()
 
 
@@ -28,6 +36,9 @@ func _ready() -> void:
 
 
 func _reset() -> void:
+	_back = null
+	_entries.clear()
+	_options.clear()
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
@@ -146,23 +157,119 @@ func contact(job: JobState, node: TargetNode) -> void:
 				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
 	_line("ICE fires on every run here. Pay from your score afterward to remove it for future runs.", DemoPalette.TEAL)
 	_line("Try a Chain, Stream or Break card to interrupt ICE. You can still change targets.", DemoPalette.TEXT_DIM)
-	_button("RETURN TO BOARD", closed.emit, false, true).grab_focus()
+	_back = _button("RETURN TO BOARD", closed.emit, false, true)
+	_back.grab_focus()
 
 
-func guide() -> void:
+func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_reset()
-	_line("KESTREL    /    FIELD MANUAL                                           01    SCRIPTING", DemoPalette.TEAL)
-	_line("Build a Script", DemoPalette.CREAM, 34)
-	_line("Trace persists across servers. Runs add 4–7 plus fired routines and pulses. Discard adds 1. Inspection is free.")
-	_line("Select 1–5 cards. Run spends a turn. Discard replaces cards without spending a turn.")
-	_line("Fill Main in six Runs. Trace 100 ends the job. Breach a Database for a card and send excess power to Main.")
-	_line("Weak   /   Stable   /   Strong   /   Critical      ·      Critical reaches the selected target.", DemoPalette.GOLD)
-	_line("PATTERNS    /    Exact card counts for Chain and Stream", DemoPalette.PINK)
-	_line("Ping   High card       ·       Echo   Pair       ·       Double Echo   Two pairs       ·       Fork   Three equal")
-	_line("Chain   3 consecutive       ·       Pipeline   5 consecutive       ·       Trinity   Triple + pair")
-	_line("Stream   4 of one protocol       ·       Bandwidth   5 of one       ·       Swarm   Four equal")
-	_line("Singularity   Same-protocol Pipeline       ·       Cascade   Five equal       ·       Nexus / Supernova   Single-protocol Trinity / Cascade", DemoPalette.TEXT_DIM, 13)
-	_line("PROTOCOLS    /    Force +3 each. Two Ghosts break. Two Logic +1 Mult. Two Cache +1 Cred.", DemoPalette.TEAL)
-	_line("BREAK    /    Each Break card, Chain, Stream, two Ghosts or all four protocols blocks one routine.")
-	_line("Force, Logic and Cache must score. Breaks stack. Pay Scrape after ICE fires to remove it. Network pulses bypass breaks.")
-	_button("BACK TO THE BOARD", closed.emit, false, true).grab_focus()
+	_library = profile
+	_line("SCRIPT LIBRARY     /     %02d of 14 discovered" % profile.discovered(), DemoPalette.CREAM, 30)
+	_line("Focus a tile for a clue. Execute a Script to save it. Stars mark new discoveries.", DemoPalette.TEAL)
+	_line("Seen    /    %d protocol bonuses    ·    %d ICE types    ·    %d Daemons    ·    %d Hardware" % [
+		profile.seen("protocols"), profile.seen("ice"), profile.seen("daemons"), profile.seen("hardware")], DemoPalette.TEXT_DIM, 15)
+	for family in DiscoveryProfile.FAMILIES:
+		var row := _library_row()
+		var title := Label.new()
+		title.custom_minimum_size.x = 150
+		title.text = family
+		title.add_theme_color_override("font_color", DemoPalette.AMBER)
+		row.add_child(title)
+		for id in DiscoveryProfile.FAMILIES[family]:
+			var button := _tile(row, _describe.bind(id), 163)
+			_entries[id] = button
+			button.focus_entered.connect(_describe.bind(id))
+			button.mouse_entered.connect(_describe.bind(id))
+	_details = Label.new()
+	_details.custom_minimum_size.y = 105
+	_details.add_theme_font_size_override("font_size", 19)
+	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
+	column.add_child(_details)
+	_line("Force +3 each    /    Two Logic +1 Mult    /    Two Cache +1 Cred    ·    Only scoring cards earn these.")
+	_line("Each BREAK card, two Ghosts or all four protocols interrupt ICE, even on spare cards. Pulses bypass breaks.")
+	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the job.", DemoPalette.GOLD)
+	var settings := _library_row()
+	for key in ["reveal", "math", "hints"]:
+		_options[key] = _tile(settings, _toggle.bind(key), 240)
+	_tile(settings, _reset_tips, 240).text = "Reset hints"
+	if profile.save_failed:
+		_line("Library changes could not be saved to disk.", DemoPalette.PINK)
+	_back = _button("BACK TO THE BOARD", closed.emit, false, true)
+	_refresh_library()
+	_describe(selected if selected >= 0 else Combos.PAIR)
+	_back.grab_focus()
+
+
+func _library_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	return row
+
+
+func _tile(row: HBoxContainer, action: Callable, width: int) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(width, 44)
+	button.add_theme_font_size_override("font_size", 16)
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
+
+
+func _reset_tips() -> void:
+	if _library.data.has_section("tips"):
+		_library.data.erase_section("tips")
+	_library.data.set_value("options", "hints", true)
+	_library.save()
+	_refresh_library()
+
+
+func _toggle(key: String) -> void:
+	_library.toggle(key)
+	_refresh_library()
+	_describe(_selected_id)
+
+
+func _known(id: int) -> bool:
+	return _library.count(id) > 0 or _library.recognized.has(id) or _library.option("reveal")
+
+
+func _refresh_library() -> void:
+	for id in _entries:
+		var prefix := "★ " if _library.recent.has(id) else ""
+		_entries[id].text = prefix + Protocols.SCRIPTS[id] if _known(id) else "?   %02d" % (id + 1)
+	for key in _options:
+		var caption: String = {"reveal": "All patterns", "math": "Base scoring", "hints": "Hints"}[key]
+		_options[key].text = caption + ("   ON" if _library.option(key) else "   OFF")
+
+
+func _describe(id: int) -> void:
+	_selected_id = id
+	if not _known(id):
+		_details.text = "UNDISCOVERED   /   %02d\n%s\nTurn on All patterns for the full recipe." % [id + 1, DiscoveryProfile.CLUES[id]]
+		return
+	var count := _library.count(id)
+	var stats := "Ready to discover"
+	if count > 0:
+		stats = "%d plays   ·   Best %d power" % [count, _library.best(id)]
+	elif _library.recognized.has(id):
+		stats = "Recognized   ·   Run to discover"
+	_details.text = "%s    /    %s\n%s    ·    %s\n%s" % [Protocols.SCRIPTS[id].to_upper(),
+		DiscoveryProfile.PATTERNS[id], DiscoveryProfile.EXAMPLES[id], DiscoveryProfile.effect(id), stats]
+	if _library.option("math"):
+		_details.text += "     /     Base %d points × %d Mult" % [Combos.base_points(id), Combos.base_mult(id)]
+
+
+func warn_trace(current: int, gain: int, discard: bool, commit: Callable) -> void:
+	_reset()
+	_line("CONNECTION AT RISK", DemoPalette.PINK, 30)
+	_line("Trace %d + %d reaches the limit. You will lose the job and unbanked haul, even on a clear." % [current, gain])
+	_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
+	_back = _button("CANCEL    /    KEEP MY HAND", closed.emit, false, true)
+	_back.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and is_instance_valid(_back) and _back.is_inside_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		closed.emit()

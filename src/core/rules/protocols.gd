@@ -35,14 +35,18 @@ static func evaluate(cards: Array) -> ComboResult:
 		result.scoring.assign([0, 1, 2, 3])
 	return result
 
-static func break_count(cards: Array, combo: int) -> int:
+static func break_count(cards: Array, combo: int, report: RunComputation = null) -> int:
 	var types := {}
 	var count := 0
 	for c in cards:
 		types[c.suit] = int(types.get(c.suit, 0)) + 1
 		if BREAKERS.has(c.effect_id):
 			count += 1
-	if int(types.get(CardInstance.HEARTS, 0)) >= 2:
+	var ghosts := int(types.get(CardInstance.HEARTS, 0)) >= 2
+	if report != null:
+		report.ghost_interrupt = ghosts
+		report.full_set_interrupt = types.size() == 4
+	if ghosts:
 		count += 1
 	if types.size() == 4:
 		count += 1

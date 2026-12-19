@@ -243,15 +243,18 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 	var blocked := 0
 	if comp != null:
 		var score := 0 if comp.severed else comp.hand_score
-		strength = 4 if score >= goal else (3 if score * 5 >= goal * 3 else (2 if score * 4 >= goal else 1))
+		strength = 1
+		for percent in [25, 60, 100, 150]:
+			if score * 100 >= goal * percent:
+				strength += 1
 		for routine in comp.fired:
 			if routine.broken:
 				blocked += 1
 	_status.text = "SELECT 1–5 CARDS" if comp == null else "SCRIPT READY"
-	var ink: Color = [DemoPalette.TEXT_DIM, DemoPalette.TEXT_DIM, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.GOLD][strength]
-	_output.text = ["Awaiting input", "Weak", "Stable", "Strong", "Critical"][strength]
+	var ink: Color = [DemoPalette.TEXT_DIM, DemoPalette.TEXT_DIM, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.GOLD, DemoPalette.CREAM][strength]
+	_output.text = ["Awaiting input", "Weak", "Stable", "Strong", "Critical", "Overkill"][strength]
 	_output.add_theme_color_override("font_color", ink)
-	_breach.text = "TARGET LOCKED" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength == 4 else "LINK ACTIVE")
+	_breach.text = "TARGET LOCKED" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength >= 4 else "LINK ACTIVE")
 	if comp != null and comp.severed:
 		_breach.text = "CUT BY SEVER"
 	if blocked > 0:

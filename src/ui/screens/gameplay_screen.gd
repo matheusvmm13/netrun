@@ -15,12 +15,18 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
-var _trace_label := Label.new()
-var _trace_bar := ProgressBar.new()
-var _hardware_label := Label.new()
+@onready var _trace_label := Label.new()
+@onready var _trace_bar := ProgressBar.new()
+@onready var _hardware_label := Label.new()
+var _hardware_rows: Array[Label] = []
 var _revealed_ice: Dictionary = {}
 @onready var _brief := Label.new()
 @onready var _guide := Button.new()
+signal trace_warning(gain: int, discard: bool)
+var profile := DiscoveryProfile.new()
+var _hint_key := ""
+var _sort_buttons: Array[Button] = []
+@onready var _hint := Label.new()
 signal guide_requested
 signal resolved(events: Array)
 @onready var _inspect := Button.new()
@@ -83,8 +89,8 @@ func _ready() -> void:
 	_trace_label.position = Vector2(340, 96)
 	_trace_label.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(_trace_label)
-	_hardware_label.position = Vector2(1022, 382)
-	_hardware_label.size = Vector2(238, 110)
+	_hardware_label.position = Vector2(1008, 370)
+	_hardware_label.size = Vector2(252, 86)
 	_hardware_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hardware_label.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(_hardware_label)
@@ -100,18 +106,26 @@ func _ready() -> void:
 		button.shortcut.events = [key]
 		button.pressed.connect(_sort_hand.bind(i == 1))
 		$HUD.add_child(button)
+		_sort_buttons.append(button)
 	_guide.position = Vector2(1058, 320)
 	_guide.size = Vector2(196, 38)
-	_guide.text = "SCRIPT GUIDE"
+	_guide.text = "SCRIPT LIBRARY"
+	_hint.position = Vector2(1008, 460)
+	_hint.size = Vector2(252, 90)
+	_hint.add_theme_color_override("font_color", DemoPalette.AMBER)
+	_hint.add_theme_font_size_override("font_size", 15)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.mouse_filter = MOUSE_FILTER_IGNORE
+	$HUD.add_child(_hint)
 	_guide.visible = not use_sample
 	_guide.pressed.connect(func() -> void:
 		if not _busy and not _pay_scrape_open:
 			guide_requested.emit())
 	$HUD.add_child(_guide)
-	_brief.position = Vector2(1022, 102)
-	_brief.size = Vector2(238, 150)
+	_brief.position = Vector2(1008, 88)
+	_brief.size = Vector2(258, 172)
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_brief.add_theme_font_size_override("font_size", 16)
+	_brief.add_theme_font_size_override("font_size", 15)
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
 	$HUD.add_child(_brief)
 	_inspect.position = Vector2(1058, 264)
@@ -327,20 +341,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
 		_terminal.show_signal(_preview.computation, maxi(remaining, 1), breach, database)
-		if _live.job.rig:
-			_trace_label.text = "TRACE %d / 100   ·   RUN +%d   ·   DISCARD +1" % [_live.job.trace, _preview.computation.trace_gain if _preview.computation != null else 3 + level.index - int(_live.job.hardware.has("filter"))]
-			_trace_bar.value = _live.job.trace
-			_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if _live.job.trace >= 75 else DemoPalette.TEAL)
-			_hardware_label.text = "HARDWARE  %d / 2" % _live.job.hardware.size()
-			for id in _live.job.hardware:
-				_hardware_label.text += "\n" + RigRules.HARDWARE[id].name + "\n" + RigRules.HARDWARE[id].text
-		var hint := "Match ranks or link three consecutive cards."
-		if selected_n > 0:
-			hint = "Run spends an attempt. Discard only redraws."
-			if t != null and not t.ice.is_empty() and _preview.computation != null and _preview.computation.breaks_available > 0:
-				hint = "ICE interrupts ready   /   %d" % _preview.computation.breaks_available
-		_brief.text = "%s   /   0%d\n%s\n\n%s" % [Protocols.CORPS[level.index - 1].to_upper(), level.index, Protocols.forecast(level), hint]
-		_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
+		_show_forecast(level, t, _preview.computation)
 	else:
 		_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
 		_terminal.set_breach_forecast(gain, breach)
@@ -569,7 +570,7 @@ func confirm_scrape(rows: Array[int]) -> void:
 	_on_pay_confirmed(rows)
 
 
-## Tab order: hand, selected row, Run, Discard, Main, Databases, Daemons, Menu.
+## Skip hidden slots so forward and reverse Tab visit every available control.
 func _link_focus() -> void:
 	if not is_node_ready() or _pay_scrape_open or _window.is_open():
 		return
@@ -580,18 +581,15 @@ func _link_focus() -> void:
 			chain.append(button)
 	chain.append(_main_hud.get_node("Main") as Control)
 	for tip in find_children("Tip", "TipSource", true, false):
-		if _board.is_ancestor_of(tip):
+		if _board.is_ancestor_of(tip) or not tip.is_visible_in_tree():
 			continue
-		if _live != null:
-			var host := tip.get_parent() as CanvasItem
-			if host != null and not host.is_visible_in_tree():
-				continue
 		chain.append(tip)
 	var menu := _main_hud.get_node("Menu") as Control
 	if _guide.visible:
 		chain.append(_guide)
 	if _inspect.visible:
 		chain.append(_inspect)
+	chain.append_array(_sort_buttons)
 	chain.append(menu)
 	_chain = chain
 	for i in chain.size():
@@ -618,13 +616,20 @@ func _focus_after_modal() -> void:
 		tips[0].grab_focus()
 
 
-func _resolve_live_run() -> void:
+func _resolve_live_run(confirmed := false) -> void:
 	var level: LevelState = sample["level"]
 	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.runs_left == 0:
 		return
 	var uids := _selected_uids()
 	if uids.is_empty():
 		return
+	if _preview.computation == null:
+		return
+	if not confirmed and _live.job.rig and _live.job.trace + _preview.computation.trace_gain >= RigRules.LIMIT:
+		trace_warning.emit(_preview.computation.trace_gain, false)
+		return
+	_hint.hide()
+	var committed_preview := _preview.computation
 	_busy = true
 	_refresh_pad(uids.size())
 	var target_uid := level.selected_target
@@ -658,6 +663,8 @@ func _resolve_live_run() -> void:
 			_window.dismiss()
 		_pay_scrape_open = false
 		_board.interaction_locked = false
+	profile.observe_protocols(committed_preview)
+	_retire_hint()
 	resolved.emit(events)
 	_refresh_action_counters()
 	_main_hud.count_to(level.score)
@@ -684,13 +691,17 @@ func _resolve_live_run() -> void:
 		job_ended.emit(GameEvents.level_summary(events, level))
 
 
-func _resolve_live_discard() -> void:
+func _resolve_live_discard(confirmed := false) -> void:
 	var level: LevelState = sample["level"]
 	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.discards_left == 0:
 		return
 	var uids := _selected_uids()
 	if uids.is_empty():
 		return
+	if not confirmed and _live.job.rig and _live.job.trace + 1 >= RigRules.LIMIT:
+		trace_warning.emit(1, true)
+		return
+	_hint.hide()
 	_busy = true
 	_refresh_pad(uids.size())
 	var events := _live.apply(Commands.discard(uids))
@@ -698,6 +709,8 @@ func _resolve_live_discard() -> void:
 		_busy = false
 		_refresh_action_counters()
 		return
+	_retire_hint()
+	profile.remember("tips", "discard")
 	# The discard is spent now. The hand waits REFILL_BEAT before the replacements appear.
 	_refresh_action_counters()
 	AudioManager.sfx(&"discard")
@@ -707,12 +720,11 @@ func _resolve_live_discard() -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
-
-
-## Opens the GDD step-7 prompt when the Hand Score covers at least one ICE. Returns the ICE uids to pay.
 	if GameEvents.level_ended(events):
 		job_ended.emit(GameEvents.level_summary(events, level))
 
+
+## The committed hand has already encountered ICE. Payment only protects later hands.
 func _prompt_scrape(events: Array, level: LevelState) -> Array:
 	var rows: Array = []
 	_scrape_uids.clear()
@@ -852,6 +864,34 @@ func _ensure_live_target() -> void:
 	_refresh_target_ring()
 
 
+func _bind_hardware(job: JobState) -> void:
+	_hardware_label.visible = job.rig
+	if not job.rig:
+		return
+	while _hardware_rows.size() < job.hardware.size():
+		var i := _hardware_rows.size()
+		var row := Label.new()
+		row.position = Vector2(0, 22 + 28 * i)
+		row.size = Vector2(240, 24)
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_theme_font_size_override("font_size", 14)
+		row.hide()
+		_hardware_label.add_child(row)
+		var tip := preload("res://src/ui/components/tip_source.tscn").instantiate() as TipSource
+		tip.name = "Tip"
+		tip.kind = TipSource.Kind.HARDWARE
+		row.add_child(tip)
+		_hardware_rows.append(row)
+	_hardware_label.text = "HARDWARE  %d / 2" % job.hardware.size()
+	for i in _hardware_rows.size():
+		var row := _hardware_rows[i]
+		row.visible = i < job.hardware.size()
+		if row.visible:
+			var id := job.hardware[i]
+			row.text = RigRules.HARDWARE[id].name
+			(row.get_node("Tip") as TipSource).entry_id = id
+
+
 func _refresh_chrome(reset_score := true) -> void:
 	var job: JobState = sample["job"]
 	var level: LevelState = sample["level"]
@@ -867,6 +907,7 @@ func _refresh_chrome(reset_score := true) -> void:
 			var inst := level.find_play_card(_board.uid_of(view))
 			if inst != null:
 				view.show_protocol(inst)
+	_bind_hardware(job)
 	_system.bind_programs(job.daemons, job.ram)
 	for node in _database_nodes():
 		var db := level.target(node.target_uid)
@@ -945,7 +986,7 @@ func _play_script(events: Array) -> void:
 			await get_tree().create_timer(0.045).timeout
 	for i in _live.job.daemons.size():
 		var slot := _system.get_node("DaemonSlot%d" % (i + 1)) as Control
-		Juice.pulse(slot, 1.2)
+		Juice.pulse(slot.get_node("Mark") as Control, 1.2)
 		AudioManager.note(steps + i + 1)
 		if Juice.on():
 			await get_tree().create_timer(0.07).timeout
@@ -960,3 +1001,72 @@ func _sort_hand(by_protocol: bool) -> void:
 		return
 	_board.sort_hand(by_protocol)
 	_link_focus()
+
+func preview_id() -> int:
+	return _preview.computation.combo if _preview != null and _preview.computation != null else -1
+
+
+func commit_after_warning(discard: bool) -> void:
+	if discard:
+		_resolve_live_discard(true)
+	else:
+		_resolve_live_run(true)
+
+
+func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -> void:
+	var job := _live.job
+	_trace_label.visible = job.rig
+	_trace_bar.visible = job.rig
+	if job.rig:
+		var risk := job.trace >= 75
+		var forecast := "SELECT A SCRIPT"
+		if comp != null:
+			var projected := job.trace + comp.trace_gain
+			risk = projected >= 75
+			forecast = "RUN +%d → %d" % [comp.trace_gain, mini(projected, RigRules.LIMIT)]
+			if projected >= RigRules.LIMIT:
+				forecast += "  JOB LOST"
+		_trace_label.text = "TRACE %d / 100   ·   %s" % [job.trace, forecast]
+		if level.discards_left > 0 and comp != null and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
+			_trace_label.text += "   ·   DISCARD +1"
+			if job.trace == RigRules.LIMIT - 1:
+				_trace_label.text += "  JOB LOST"
+		_trace_bar.value = job.trace
+		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per routine fired and +3 during a pulse. Signal Filter saves 1."
+		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
+	var lines := PackedStringArray([Protocols.CORPS[level.index - 1].to_upper(), Protocols.forecast(level)])
+	_hint_key = profile.hint_key(job, node, comp)
+	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")
+	_hint.visible = not _busy and not _pay_scrape_open
+	if comp != null:
+		profile.recognized[comp.combo] = true
+		for row in comp.fired:
+			var routine := str(row.sub).replace("SUIT_LOCK", "LOCK")
+			lines.append(("%s   /   " % routine) + ("Blocked" if row.broken else "Fires"))
+		var effects := PackedStringArray()
+		if comp.force_points > 0:
+			effects.append("Force +%d" % comp.force_points)
+		if comp.logic_bonus > 0:
+			effects.append("Logic +1 Mult")
+		if comp.cache_gain > 0:
+			effects.append("Cache +1 CR")
+		if comp.ghost_interrupt:
+			effects.append("Ghost break")
+		if comp.full_set_interrupt:
+			effects.append("4 protocols break")
+		if comp.breaks_available > 0 and comp.fired.is_empty():
+			effects.append("%d breaks ready" % comp.breaks_available)
+		if not effects.is_empty():
+			lines.append("  ·  ".join(effects))
+	_brief.text = "\n".join(lines)
+	_brief.add_theme_font_size_override("font_size", 14 if lines.size() >= 6 else 16)
+	_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
+
+func _retire_hint() -> void:
+	if not _hint_key.is_empty():
+		profile.remember("tips", _hint_key)
+
+
+func restore_board_focus() -> void:
+	if not _board.focus_chain().is_empty():
+		_board.focus_chain()[0].grab_focus()

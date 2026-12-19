@@ -4,6 +4,10 @@ Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards
 
 **Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. Reach a target to bank a session haul by jacking out, or visit the market and risk it on the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
 
+**Discovery playtest** • Press F5 and Jack In. Try matching ranks, then open Script Library while the cards are selected. Hover or focus a tile for a clue. Execute a Script to save its record. Try All patterns, Base scoring and Hints independently. Escape closes the Library. The game stores knowledge and preferences in `user://script_library_v1.cfg`.
+
+Each server allows six Runs. The Trace forecast includes unblocked ICE and pulses. Cancel a lethal action to keep the selection or return to a relay after clearing the server to cool Trace.
+
 **Web** • With Python 3 and Godot 4.7.2 export templates installed, run `python3 tools/itch_demo.py` from the project root. Set GODOT to the absolute editor executable if it is outside PATH. This builds `export/NETRUN-itch.zip` from an isolated copy with editor plugins disabled and bundles the asset notices. On itch.io choose HTML, browser play, 16:9 embed and fullscreen. Locally, unpack the ZIP and use `python3 -m http.server 8000` inside the extracted folder, then open http://localhost:8000.
 
 - Engine: **Godot 4.7.2**, static-typed GDScript, GL Compatibility renderer. Project settings avoid anything removed in 4.8, so the project should open on 4.8 unchanged.
@@ -85,4 +89,4 @@ Standard Issue per-level clears (competent): 98.8 / 85.1 / 84.2 / 73.4%. The Mon
 
 ## Status
 
-The live demo enables protocols in RunFlow. For a matching core replay set `protocols` to true in the job config. The simulation percentages above describe the earlier rules. They need a fresh tuning pass before they can guide demo balance.
+The live demo enables protocols in RunFlow. For a matching core replay set both `protocols` and `rig` to true in the job config. The simulation percentages above describe the earlier rules. They need a fresh tuning pass before they can guide demo balance.
