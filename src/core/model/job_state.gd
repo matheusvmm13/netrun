@@ -1,10 +1,12 @@
 class_name JobState
 extends RefCounted
 
-enum Phase { LEVEL, AWAITING_PAYMENT, AWAITING_DATA, SHOP, WON, LOST }
+enum Phase { LEVEL, AWAITING_PAYMENT, AWAITING_DATA, SHOP, WON, LOST, ROUTE }
 
 var protocols := false
 var rig := false
+var routes := false
+var route_history: Array[String] = []
 var trace := 0
 var hardware: Array[String] = []
 var serviced_level := -1
@@ -29,7 +31,7 @@ var level: LevelState = null
 var levels_cleared: int = 0
 
 var shop: ShopState = null
-## Pending data choice: {"source": &"database"|&"pack", "cards": Array[CardInstance]}.
+## Pending data choice: {"source": &"database"|&"pack"|&"cache", "cards": Array[CardInstance]}.
 var pending_data: Dictionary = {}
 ## Pending Scrape payment: {"computation": RunComputation, "target_id": int, "cards": Array}.
 var pending_run: Dictionary = {}

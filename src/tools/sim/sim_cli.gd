@@ -12,7 +12,7 @@ func _init() -> void:
 	var shard_n: int = int(shard[1])
 	var config: Dictionary = {"unlock_all": String(opts.get("unlock", "all")) == "all", "starter_deck": String(opts.get("deck", "standard_issue"))}
 	if opts.get("mode", "legacy") == "demo":
-		config = {"protocols": true, "rig": true, "unlock_all": false, "starter_deck": "standard_issue"}
+		config = {"protocols": true, "rig": true, "routes": true, "unlock_all": false, "starter_deck": "standard_issue"}
 	if opts.has("set") and String(opts["set"]) != "":
 		TuningOverrides.apply(String(opts["set"]))
 	var stats: Dictionary = {}

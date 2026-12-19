@@ -25,9 +25,13 @@ func _ready() -> void:
 
 
 ## source: the breached Database's name (empty for non-Database offers).
-func show_offer(cards: Array, source := "") -> void:
+func show_offer(cards: Array, source := "", cache := false) -> void:
 	_open = true
-	%Sub.text = copy.reward_sub % (source if not source.is_empty() else "DATA")
+	%Title.text = "ENCRYPTED CACHE" if cache else copy.reward_head
+	if cache:
+		%Sub.text = "Add one card to your deck, or skip. The Trace cost is already paid."
+	else:
+		%Sub.text = copy.reward_sub % (source if not source.is_empty() else "DATA")
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.free()

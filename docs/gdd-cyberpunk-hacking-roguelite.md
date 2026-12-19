@@ -839,16 +839,34 @@ Compile a five-card Pipeline to crack a corporate server, or split it into small
 | Beat | What the player sees | Decision |
 |---|---|---|
 | Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 6 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
-| First relay | Reward, cumulative haul, next target, encrypted Main ICE | Secure the session score or risk it. Visiting the market commits to continuing |
+| First relay | Reward, cumulative haul, next target, encrypted Main ICE | Bank the haul or preview two routes. Confirming a route commits to continuing |
 | NightMarket Core · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
 | Helix Biolabs · 950 | Tier II ICE with two ordered subroutines | Check which cards still score. A different target may preserve the hand's value |
 | AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated combo loses 1 base Mult, minimum 1 | Sequence hands around Quarantine, Feedback and the adaptive penalty. Winning banks automatically |
 
 **The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered subroutines, protocol or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known routines and interruptions before you commit. Reselecting a target cannot reroll its ICE.
 
+#### Plot Route
+
+The player starts at Corner Ledger. Each of the first three clears opens the results screen with **Jack Out** and **Plot Route**. The map shows completed links, both current options and the remaining servers. Only the current fork accepts input. The next target and third-Run pulse are visible. Main ICE stays encrypted.
+
+| After clearing | First route | Second route | Next server |
+|---|---|---|---|
+| Corner Ledger | Black Market | Encrypted Cache | NightMarket Core |
+| NightMarket Core | Ghost Relay | Encrypted Cache | Helix Biolabs Mainframe |
+| Helix Biolabs Mainframe | Ghost Relay | Black Market | AEGIS-9 |
+
+Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The fourth clear banks the haul immediately.
+
+- **Black Market** grants 3 spendable Creds. The bankable haul stays the same.
+- **Ghost Relay** removes up to 15 Trace for free. Paid cooling remains available if Trace is still positive.
+- **Encrypted Cache** adds 5 Trace, then offers three distinct special cards from the starting unlock pool. Pick one for the deck or skip. Skipping keeps the Trace cost. The route locks at 95 Trace because 100 would end the job.
+
+Only a confirmed route enters the action log. Each cache draws from a separate seeded stream for that fork. Opening a cache leaves the shop and ICE random streams untouched. Replays recorded without the routes flag still go directly to the shop.
+
 #### Discovery and risk
 
-F5 launches the live contract with both `rig` and `protocols` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. The star marks recent discoveries when the Library opens.
+F5 launches the live contract with `rig`, `protocols` and `routes` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. The star marks recent discoveries when the Library opens.
 
 The Script Library groups patterns into Attack, Intrusion, Exploitation and Overload. These categories organize the reference and grant no bonuses. Hover or focus a tile to see a clue or an example. All patterns reveals recipes without awarding discoveries. Base scoring shows the starting points and Mult only. The board offers one contextual hint at a time. Hints can be disabled or reset independently of records.
 
@@ -892,7 +910,7 @@ Chain and Stream each interrupt one routine. Standard Issue replaces its plain C
 
 #### Corporate security
 
-The route fixes the security schedule. The revealed ICE varies by seed. The market announces the next pulse and the board flags it when due. It affects any target on the third Run and bypasses every breaker.
+The server order fixes the security schedule. The revealed ICE varies by seed. The market announces the next pulse and the board flags it when due. It affects any target on the third Run and bypasses every breaker.
 
 | Corporation | Server | Countermeasure |
 |---|---|---|
@@ -913,7 +931,7 @@ The engine adds scoring ranks and effects to the Script base, applies Mult and r
 |---|---|---|
 | Numbered protocols and custom Scripts | Four protocols and 14 Scripts | Short patterns trade peak power for protection |
 | Detection meter and scanning currency | Six Runs per server, global Trace and free inspection | Preview and inspection are safe ways to experiment |
-| Branching map | Use the existing open board and Probe | Main versus Database already creates a routing decision every turn |
+| Branching map | Three fixed forks between four required servers | Give each clear a choice about deck growth, money or Trace while keeping the demo short |
 | Software and hardware | Three starting RAM slots, two Hardware slots, Daemon trading, cards and stock refresh | Each purchase affects the next board. The starting unlock pool stays intact |
 | Rare loot | Teal, single-use Salvage joins the hand. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
 | CRT desktop and apartment | Preserve the flat 1280 × 720 HUD, use full-screen relay and ICE reports | Keep the board legible inside a browser embed |
@@ -932,7 +950,17 @@ The central crystal represents Main. Its shape changes by server. The crystal an
 
 The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies a due pulse in text. The market forecasts the third Run before purchases and flags full RAM.
 
-Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The JSON includes Script counts and pulses that fired.
+Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot takes Black Market, then Ghost Relay twice when it gets that far. The JSON includes route counts, Script counts and pulses that fired.
+
+With the three forks enabled, the same 50 seeds per bot produced these results. All 150 jobs completed with zero rejected commands. The heuristic bot breached 179 Databases. These bots always continue and never take the cache. Playtest whether the extra wallet and free cooling leave enough pressure to consider extraction, especially before AEGIS-9.
+
+| Bot, seeds 1–50 with map | Reached AEGIS-9 | Won | Chain plays | Stream plays |
+|---|---:|---:|---:|---:|
+| Greedy | 30 | 15 | 212 | 133 |
+| Novice | 44 | 32 | 220 | 161 |
+| Heuristic | 50 | 49 | 32 | 77 |
+
+The following benchmark predates the map.
 
 | Bot, seeds 1–50 | Reached AEGIS-9 | Won | Chain plays | Stream plays |
 |---|---:|---:|---:|---:|
@@ -942,7 +970,7 @@ Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- -
 
 All 150 jobs completed without rejected commands. The heuristic model samples redraws and evaluates shop purchases. It took 146 Database breaches across 50 jobs. The greedy model always attacks Main and never discards. These policies differ in several ways, so the results cannot isolate the value of one mechanic. Test whether new players discover redraws and Database rewards before tuning targets. Bots always continue at relays and cannot measure voluntary extraction or session length.
 
-Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
+Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The scene test skips the first cache offer, then takes both Ghost Relays and checks the replay digest. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
 
 ### 18.2 First playtest
 

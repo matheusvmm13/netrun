@@ -4,6 +4,7 @@ extends Control
 
 var engine: JobEngine
 @onready var _relay := preload("res://src/game/relay.gd").new()
+@onready var _map := NetworkMap.new()
 @onready var _extract := Button.new()
 var _at_market := false
 var _history: Array[PackedStringArray] = []
@@ -31,6 +32,9 @@ func _ready() -> void:
 		profile = DiscoveryProfile.new(DiscoveryProfile.SAVE_PATH)
 	_game.profile = profile
 	add_child(_relay)
+	add_child(_map)
+	_map.chosen.connect(_choose_route)
+	_map.back.connect(_back_from_map)
 	_setup_notice()
 	_game.trace_warning.connect(_warn_trace)
 	_relay.transaction.connect(_trade)
@@ -77,8 +81,10 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"unlock_all": false,
 		"protocols": true,
 		"rig": use_rig and enable_rig,
+		"routes": true,
 	})
 	_notice.hide()
+	_at_market = false
 	_history.clear()
 	_history_from_hub = false
 	_game.history_button.disabled = true
@@ -94,6 +100,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 
 
 func _open_level() -> void:
+	_map.hide()
 	_relay.hide()
 	_reward.visible = false
 	_hub.visible = false
@@ -109,20 +116,25 @@ func _on_data_offered() -> void:
 	var cards: Array = engine.job.pending_data.get("cards", [])
 	_game.settle_score()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
-	_reward.show_offer(cards, _game.last_breach_name)
 	_reward.visible = true
+	_reward.show_offer(cards, _game.last_breach_name)
 
 
 func _on_picked(index: int) -> void:
+	var cache: bool = engine.job.pending_data.get("source") == &"cache"
 	var events := engine.apply(Commands.pick_data(index))
 	if GameEvents.is_rejected(events):
 		var cards: Array = []
 		if not engine.job.pending_data.is_empty():
 			cards = engine.job.pending_data["cards"]
-		_reward.show_offer(cards, _game.last_breach_name)
+		_reward.show_offer(cards, _game.last_breach_name, cache)
 		_reward.visible = true
 		return
 	_reward.visible = false
+	if cache:
+		_game.hide()
+		_market()
+		return
 	if GameEvents.level_ended(events):
 		_finish(GameEvents.level_summary(events, engine.job.level))
 		return
@@ -140,13 +152,16 @@ func _finish(summary: Dictionary) -> void:
 	_recap.text = "%d RUNS     /     %d BREACHES     /     %d INTERRUPTS     /     PEAK %d     /     SEED %d" % [
 		_runs, _breaches, _interrupts, _peak, engine.job.seed_value]
 	_recap.show()
-	_at_market = engine.job.phase == JobState.Phase.SHOP
+	var routing := engine.job.phase == JobState.Phase.ROUTE
+	_at_market = routing or engine.job.phase == JobState.Phase.SHOP
 	_haul += int(summary.reward)
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
 		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
-		_hub.get_node("%NewJob").text = "VISIT MARKET"
+		_hub.get_node("%NewJob").text = "PLOT ROUTE" if routing else "VISIT MARKET"
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your haul."
+		if routing:
+			_hub.get_node("%Tagline").text = "Preview both routes freely. Confirming puts your haul at risk."
 		_extract.text = "JACK OUT    /    BANK %d" % _haul
 		_extract.show()
 	else:
@@ -163,9 +178,32 @@ func _enter() -> void:
 	if _at_market:
 		_hub.hide()
 		_notice.hide()
-		_market()
+		if engine.job.phase == JobState.Phase.ROUTE:
+			_map.open(engine.job, _haul)
+		else:
+			_market()
 	else:
 		start_job()
+
+
+func _back_from_map() -> void:
+	_map.hide()
+	_hub.show()
+	_hub.get_node("%NewJob").grab_focus()
+
+
+func _choose_route(id: String) -> void:
+	if not _map.visible or GameEvents.is_rejected(engine.apply(Commands.choose_route(id))):
+		return
+	_map.hide()
+	AudioManager.sfx(&"ui_press")
+	if engine.job.phase == JobState.Phase.AWAITING_DATA:
+		# The disabled board hosts the reward picker’s tooltip layer.
+		_game.show()
+		_reward.show()
+		_reward.show_offer(engine.job.pending_data.cards, "", true)
+	else:
+		_market()
 
 
 func _market() -> void:

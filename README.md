@@ -2,7 +2,9 @@
 
 Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards. Crack four corporate servers, turn stolen data into new cards and decide when to bank your haul. See the [NETRUN design document](docs/gdd-cyberpunk-hacking-roguelite.md#181-public-demo--kestrels-first-contract).
 
-**Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. Reach a target to bank a session haul by jacking out, or visit the market and risk it on the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
+**Public demo** • Run the project (F5) for one four-server Standard Issue contract. The F6 gameplay scene is still a static development sample. After a clear, jack out to bank your haul or plot a route to the next server. Inspect ICE reopens a decoded report. AEGIS-9 banks automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
+
+**Map playtest** • Press F5, Jack In and clear Corner Ledger. Select **Plot Route**. Click a lit node or its reward panel to preview a route. With the keyboard, focus a panel and press Enter. Escape or **Back to Results** still lets you Jack Out. The **Take** button commits. Black Market adds 3 spendable Creds. Encrypted Cache costs 5 Trace for a choice of three special cards. Ghost Relay cools up to 15 Trace at later forks. Every route includes the regular market.
 
 **Discovery playtest** • Press F5 and Jack In. Try matching ranks, then open Script Library while the cards are selected. Hover or focus a tile for a clue. Execute a Script to save its record. Try All patterns, Base scoring and Hints independently. Escape closes the Library. The game stores knowledge and preferences in `user://script_library_v1.cfg`.
 
@@ -20,7 +22,7 @@ Each server allows six Runs. The Trace forecast includes unblocked ICE and pulse
 
 | Path | Contents |
 |---|---|
-| `src/core/rng` | PCG32 with named streams (`level_gen`, `shuffle`, `data`, `shop`, `salvage`, `effects`); state serializes as decimal strings. |
+| `src/core/rng` | PCG32 with named streams (`level_gen`, `shuffle`, `data`, `shop`, `salvage`, `effects`, per-fork `route_cache_N`); state serializes as decimal strings. |
 | `src/core/content` | Data tables: cards and effects, combos, starter decks, Daemons, ICE, level table, economy, unlocks, content validator. All tunable numbers live here. |
 | `src/core/model` | Plain state objects (job, level, targets, card instances, config). |
 | `src/core/rules` | Pure rules: hand evaluator, run resolver (scoring pipeline), Scrape rules, piles, offer and shop generators, level generator, preview builder. |

@@ -1,0 +1,151 @@
+extends GdUnitTestSuite
+
+var _previous_motion: bool
+
+
+func before_test() -> void:
+	_previous_motion = Juice.reduced_motion
+	Juice.reduced_motion = true
+
+
+func after_test() -> void:
+	Juice.reduced_motion = _previous_motion
+
+
+func _at_fork() -> RunFlow:
+	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
+	add_child(flow)
+	await get_tree().process_frame
+	flow.start_job(1780000004)
+	flow._game._board.set_selection([0, 1, 2, 4, 6])
+	await flow._game.resolve_run()
+	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.ROUTE)
+	assert_str(flow._hub.get_node("%NewJob").text).is_equal("PLOT ROUTE")
+	flow._hub.new_job_pressed.emit()
+	await get_tree().process_frame
+	return flow
+
+
+func test_preview_and_cancel_preserve_extraction_and_focus() -> void:
+	var flow := await _at_fork()
+	var screen := flow._map
+	var initial := flow.engine.digest()
+	var reward := flow._haul
+	assert_bool(screen.visible).is_true()
+	assert_bool(screen._options[0].has_focus()).is_true()
+	for button in screen._options + [screen._back, screen._confirm]:
+		assert_bool(Rect2(0, 0, 1280, 720).encloses(button.get_rect())).is_true()
+	assert_bool(screen._options[0].get_rect().intersects(screen._options[1].get_rect())).is_false()
+	screen._nodes[1].pressed.emit()
+	assert_bool(screen._options[1].has_focus()).is_true()
+	assert_str(screen._confirm.text).contains("CACHE")
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	get_viewport().push_input(cancel)
+	await get_tree().process_frame
+	assert_bool(screen.visible).is_false()
+	assert_bool(flow._hub._new_job.has_focus()).is_true()
+	assert_int(flow.engine.digest()).is_equal(initial)
+	flow._hub.new_job_pressed.emit()
+	assert_str(screen._confirm.text).contains("BLACK MARKET")
+	screen._back.pressed.emit()
+	flow._extract.pressed.emit()
+	assert_int(flow._best).is_equal(reward)
+	assert_object(flow.engine).is_null()
+	flow.start_job(42)
+	assert_bool(flow.engine.job.route_history.is_empty()).is_true()
+
+
+func test_cache_commits_once_then_picks_a_special_before_market() -> void:
+	var flow := await _at_fork()
+	var job := flow.engine.job
+	var initial := job.trace
+	var count := job.deck.size()
+	var haul := flow._haul
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.next_level()))).is_true()
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("ghost")))).is_true()
+	flow._map._options[1].pressed.emit()
+	flow._map._confirm.pressed.emit()
+	assert_bool(flow._reward.visible).is_true()
+	assert_int(job.phase).is_equal(JobState.Phase.AWAITING_DATA)
+	assert_int(job.trace).is_equal(initial + 5)
+	assert_array(job.route_history).contains_exactly(["cache"])
+	assert_str(flow._reward.get_node("%Title").text).is_equal("ENCRYPTED CACHE")
+	var offers: Array = job.pending_data.cards
+	assert_int(offers.size()).is_equal(3)
+	var seen := {}
+	for card in offers:
+		assert_bool(card.has_effect()).is_true()
+		assert_bool(seen.has(card.entry_id)).is_false()
+		seen[card.entry_id] = true
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("cache")))).is_true()
+	flow._reward._choose(3)
+	assert_bool(flow._reward.visible).is_true()
+	flow._reward._choose(1)
+	assert_bool(flow._reward.visible).is_false()
+	assert_bool(flow._game.visible).is_false()
+	assert_bool(flow._relay.visible).is_true()
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+	assert_int(job.deck.size()).is_equal(count + 1)
+	assert_int(job.deck.back().uid).is_equal(offers[1].uid)
+	assert_int(flow._haul).is_equal(haul)
+	flow._relay.transaction.emit(Commands.next_level())
+	assert_int(job.level_number).is_equal(2)
+	assert_bool(flow._relay.visible).is_true()
+	assert_int(JobEngine.replay(flow.engine.config, job.action_log).digest()).is_equal(flow.engine.digest())
+
+
+func test_skip_keeps_trace_cost_and_market_stock_stable() -> void:
+	var flow := await _at_fork()
+	var job := flow.engine.job
+	var other := JobEngine.replay(flow.engine.config, job.action_log)
+	other.apply(Commands.choose_route("market"))
+	var initial := job.trace
+	var count := job.deck.size()
+	flow._map._options[1].pressed.emit()
+	flow._map._confirm.pressed.emit()
+	flow._reward._skip.pressed.emit()
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+	assert_int(job.trace).is_equal(initial + 5)
+	assert_int(job.deck.size()).is_equal(count)
+	assert_array(job.shop.card_slots).is_equal(other.job.shop.card_slots)
+	assert_array(job.shop.daemon_slots).is_equal(other.job.shop.daemon_slots)
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("market")))).is_true()
+
+
+func test_lethal_cache_is_locked_on_the_map_and_in_the_engine() -> void:
+	var flow := await _at_fork()
+	var job := flow.engine.job
+	job.trace = 94
+	assert_bool(NetworkRoutes.available(job, "cache")).is_true()
+	job.trace = 95
+	flow._map.open(job, flow._haul)
+	assert_bool(flow._map._options[1].disabled).is_true()
+	assert_bool(flow._map._nodes[1].disabled).is_true()
+	assert_str(flow._map._options[1].text).contains("end the job")
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("cache")))).is_true()
+	assert_int(job.trace).is_equal(95)
+	var wallet := job.creds
+	var haul := flow._haul
+	flow._map._confirm.pressed.emit()
+	flow._map._confirm.pressed.emit()
+	assert_int(job.creds).is_equal(wallet + 3)
+	assert_int(flow._haul).is_equal(haul)
+	assert_array(job.route_history).contains_exactly(["market"])
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+
+
+func test_later_forks_offer_only_their_links_and_ghost_cooling_is_clamped() -> void:
+	var flow := await _at_fork()
+	var job := flow.engine.job
+	job.level_number = 3
+	job.trace = 6
+	assert_bool(NetworkRoutes.available(job, "market")).is_true()
+	assert_bool(NetworkRoutes.available(job, "cache")).is_false()
+	job.level_number = 2
+	assert_bool(NetworkRoutes.available(job, "market")).is_false()
+	assert_bool(NetworkRoutes.available(job, "cache")).is_true()
+	flow.engine.apply(Commands.choose_route("ghost"))
+	assert_int(job.trace).is_equal(0)
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
