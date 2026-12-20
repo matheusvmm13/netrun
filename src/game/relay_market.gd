@@ -77,6 +77,11 @@ func _heading(y: int, value: String) -> void:
 	_label(self, Rect2(LEFT, y, WIDTH, 26), value, 16, DemoPalette.TEAL)
 
 
+func _slot(index: int, count: int, y: int, height: int) -> Rect2:
+	var step := (WIDTH + 12) / count
+	return Rect2(LEFT + index * step, y, step - 12, height)
+
+
 func build(job: JobState) -> void:
 	custom_minimum_size = Vector2(1060, 528)
 	var server := job.level_number + 1
@@ -107,16 +112,26 @@ func build(job: JobState) -> void:
 		_label(self, Rect2(20, 361, 280, 26), "Base Trace   +%d per Run" % RigRules.base_trace(job, server), 17, DemoPalette.TEXT)
 		_label(self, Rect2(20, 388, 280, 24), "100 Trace ends the Job", 15, DemoPalette.TEXT_DIM)
 		var used := job.serviced_level == job.level_number
-		var state := "Used this visit" if used else ("Trace clear" if job.trace == 0 else "")
-		_offer(Rect2(18, 445, 280, 58), "Cool relay   /   -%d Trace" % mini(15, job.trace), "", 4, job, Command.new(&"CoolTrace"), state)
-		_heading(0, "HARDWARE     %d / 2" % job.hardware.size())
-		var slot := 0
-		for id in RigRules.HARDWARE:
-			var item: Dictionary = RigRules.HARDWARE[id]
-			var status := "Installed" if job.hardware.has(id) else ("Slots full" if job.hardware.size() >= 2 else "")
-			_offer(Rect2(LEFT + slot * 244, 30, 232, 110), item.name, item.text, item.price, job,
-				Command.new(&"BuyHardware", {"id": id}), status)
-			slot += 1
+		if not used and job.trace > 0:
+			var cooling := "Reduce Trace from %d to %d" % [job.trace, maxi(0, job.trace - 15)]
+			_offer(Rect2(18, 445, 280, 58), cooling, "Once per visit", 4, job, Command.new(&"CoolTrace"))
+		elif used:
+			_label(self, Rect2(20, 445, 276, 58), "Cooling used this visit", 16, DemoPalette.TEXT_DIM)
+		var installed := PackedStringArray()
+		var available := ShopGenerator.hardware_offers(job)
+		for id in job.hardware:
+			installed.append(RigRules.HARDWARE[id].name)
+			available.erase(id)
+		_heading(0, "HARDWARE     %d / 2      %s" % [installed.size(), "   ·   ".join(installed)])
+		if installed.size() >= 2 or available.is_empty():
+			var message := "Both slots filled" if installed.size() >= 2 else "All available Hardware installed"
+			_label(self, Rect2(LEFT + 12, 30, WIDTH - 24, 110), message, 17, DemoPalette.TEXT_DIM)
+		else:
+			for i in available.size():
+				var id: String = available[i]
+				var item: Dictionary = RigRules.HARDWARE[id]
+				_offer(_slot(i, available.size(), 30, 110), item.name, item.text, item.price, job,
+					Command.new(&"BuyHardware", {"id": id}))
 	var shop := job.shop
 	var full := job.daemons.size() >= job.ram
 	_heading(150, "DAEMONS     %d / %d RAM" % [job.daemons.size(), job.ram])
@@ -126,7 +141,7 @@ func build(job: JobState) -> void:
 			_label(self, Rect2(LEFT + i * 366 + 12, 180, 328, 99), "Sold", 17, DemoPalette.TEXT_DIM)
 		else:
 			var d := DaemonCatalogue.def(id)
-			_offer(Rect2(LEFT + i * 366, 180, 354, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
+			_offer(_slot(i, shop.daemon_slots.size(), 180, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
 	_heading(289, "ADD TO DECK")
 	for i in shop.card_slots.size():
 		var id := shop.card_slots[i]
@@ -134,9 +149,12 @@ func build(job: JobState) -> void:
 			_label(self, Rect2(LEFT + i * 366 + 12, 319, 328, 110), "Added to deck", 17, DemoPalette.TEXT_DIM)
 		else:
 			var card := CardCatalogue.make_card(id, 0)
-			_offer(Rect2(LEFT + i * 366, 319, 354, 110), TooltipContent.command_title(card),
-				TooltipContent.command_effect(card), Economy.card_price(id), job, Commands.buy_card(i))
-	_offer(Rect2(LEFT + WIDTH - 202, 452, 202, 56), "Refresh offers", "", shop.reroll_price(), job, Commands.reroll())
+			var effect := TooltipContent.command_effect(card)
+			if Protocols.BREAKERS.has(card.effect_id):
+				effect = "Interrupt one ICE effect." + (" Shields itself." if card.effect_id == &"shielded" else "")
+			_offer(_slot(i, shop.card_slots.size(), 319, 110), TooltipContent.command_title(card),
+				effect, Economy.card_price(id), job, Commands.buy_card(i))
+	_offer(Rect2(LEFT + WIDTH - 206, 452, 206, 56), "Refresh stock", "Cards and Daemons", shop.reroll_price(), job, Commands.reroll())
 	if job.daemons.is_empty():
 		_label(self, Rect2(LEFT, 451, 490, 56), "Refresh replaces Daemons and cards.", 16, DemoPalette.TEXT_DIM)
 	else:

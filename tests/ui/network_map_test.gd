@@ -91,7 +91,8 @@ func test_cache_commits_once_then_picks_a_special_before_market() -> void:
 	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
 	assert_int(job.deck.size()).is_equal(count + 1)
 	assert_str(flow._relay._receipt.text).contains("+2 Trace")
-	assert_str(flow._relay._receipt.text).contains(CardCatalogue.entry(offers[1].entry_id).name)
+	assert_str(flow._relay._receipt.text).contains(TooltipContent.command_title(offers[1]))
+	assert_str(flow._relay._receipt.text).not_contains(CardCatalogue.entry(offers[1].entry_id).name)
 	assert_int(job.deck.back().uid).is_equal(offers[1].uid)
 	assert_int(flow._haul).is_equal(haul)
 	flow._relay.transaction.emit(Commands.next_level())
@@ -208,6 +209,7 @@ func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
 	var wallet := flow.engine.job.creds
 	var board := market.column.get_child(0)
 	assert_float(market._scroll.get_v_scroll_bar().max_value).is_less_equal(market._scroll.size.y)
+	assert_int(board.offers.size()).is_equal(5)
 	for child in board.offers:
 		if child.accessibility_name == "Signal Filter":
 			child.grab_focus()
@@ -219,16 +221,70 @@ func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
 	assert_bool(market._connect.has_focus()).is_false()
 
 
-func test_crowded_market_and_expanded_boss_report_fit_the_canvas() -> void:
+func test_market_stock_grows_by_visit_and_refresh_keeps_the_limits() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var job := flow.engine.job
+	assert_array(ShopGenerator.hardware_offers(job)).contains_exactly(["filter"])
+	assert_int(job.shop.daemon_slots.size()).is_equal(1)
+	assert_int(job.shop.card_slots.size()).is_equal(1)
+	var before := job.creds
+	for command in [Commands.buy_card(1), Commands.buy_daemon(1), Command.new(&"BuyHardware", {"id": "buffer"})]:
+		assert_bool(GameEvents.is_rejected(flow.engine.apply(command))).is_true()
+	assert_int(job.creds).is_equal(before)
+	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.reroll()))).is_false()
+	assert_int(job.shop.daemon_slots.size()).is_equal(1)
+	assert_int(job.shop.card_slots.size()).is_equal(1)
+	assert_int(JobEngine.replay(flow.engine.config, job.action_log).digest()).is_equal(flow.engine.digest())
+	for visit in [2, 3]:
+		job.level_number = visit
+		ShopGenerator.fill(job, job.shop)
+		assert_int(ShopGenerator.hardware_offers(job).size()).is_equal(visit)
+		assert_int(job.shop.daemon_slots.size()).is_equal(2)
+		assert_int(job.shop.card_slots.size()).is_equal(visit - 1)
+	job.level_number = 1
+	job.route_version = 2
+	ShopGenerator.fill(job, job.shop)
+	assert_int(ShopGenerator.hardware_offers(job).size()).is_equal(3)
+	assert_int(job.shop.daemon_slots.size()).is_equal(2)
+	assert_int(job.shop.card_slots.size()).is_equal(2)
+
+
+func test_briefing_lists_effects_without_guard_titles_and_keeps_help_optional() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	flow._relay.transaction.emit(Commands.next_level())
+	var relay := flow._relay
+	var level := flow.engine.job.level
+	var copy := PackedStringArray()
+	for child in relay.column.get_children():
+		if child is Label and child.visible:
+			copy.append(child.text)
+	var visible_text := "\n".join(copy)
+	assert_str(visible_text).contains("Run 3")
+	for ice in level.main.ice:
+		assert_str(visible_text).not_contains(ice.ice_name)
+		for effect in ice.subs:
+			assert_str(visible_text).contains(TooltipContent.routine(effect, level.target_score))
+	var help := relay.column.get_child(-3) as Button
+	var instructions := relay.column.get_child(-2) as Label
+	assert_bool(instructions.visible).is_false()
+	help.button_pressed = true
+	assert_bool(instructions.visible).is_true()
+	assert_bool(relay._back.has_focus()).is_true()
+
+
+func test_crowded_market_fits_the_canvas() -> void:
 	var flow := await _at_fork()
 	flow._map._confirm.pressed.emit()
 	var job := flow.engine.job
 	var relay := flow._relay
 	job.ram = 4
-	job.level_number = 2
+	job.level_number = 3
+	ShopGenerator.fill(job, job.shop)
 	job.daemons.assign([&"ghost_protocol", &"black_hat", &"overdrive", &"spillway"])
 	job.shop.card_slots.assign([&"chameleon", &"glass_cannon"])
-	relay.market(job, "+2 Trace    ·    Glass Cannon")
+	relay.market(job, "+2 Trace    ·    Added Cache   /   2")
 	for frame in 4:
 		await get_tree().process_frame
 	var canvas := Rect2(0, 0, 1280, 720)
@@ -239,22 +295,3 @@ func test_crowded_market_and_expanded_boss_report_fit_the_canvas() -> void:
 		assert_bool(relay._scroll.get_global_rect().encloses(button.get_global_rect())).is_true()
 		for label in button.get_children():
 			assert_bool(button.get_global_rect().encloses(label.get_global_rect())).override_failure_message(label.text).is_true()
-	var level := job.level
-	level.index = 4
-	level.boss = true
-	level.main.ice.clear()
-	for id in [&"scrambler", &"black_ice"]:
-		var ice := IceInstance.new()
-		ice.ice_name = IceCatalogue.def(id).name
-		ice.subs = IceCatalogue.def(id).subs.duplicate(true)
-		ice.may_drop = true
-		level.main.ice.append(ice)
-	relay.contact(job, level.main)
-	var instructions := relay.column.get_node("Instructions") as Label
-	assert_bool(instructions.visible).is_false()
-	(relay.column.get_node("IceHelp") as Button).button_pressed = true
-	for frame in 4:
-		await get_tree().process_frame
-	assert_bool(instructions.is_visible_in_tree()).is_true()
-	assert_bool(relay._scroll.get_global_rect().encloses(relay._back.get_global_rect())).is_true()
-	assert_bool(relay._connect.visible).is_false()

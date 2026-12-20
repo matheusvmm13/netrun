@@ -44,8 +44,7 @@ func _ready() -> void:
 	stack.add_child(scroll)
 	stack.add_child(_connect)
 	_connect.theme_type_variation = &"ButtonLime"
-	_connect.custom_minimum_size.y = 52
-	_connect.add_theme_font_size_override("font_size", 19)
+	_connect.custom_minimum_size.y = 48
 	_connect.pressed.connect(transaction.emit.bind(Commands.next_level()))
 	_connect.hide()
 	var content := CenterContainer.new()
@@ -59,8 +58,6 @@ func _ready() -> void:
 
 
 func _reset() -> void:
-	column.custom_minimum_size.x = 1020
-	_scroll.scroll_vertical = 0
 	_receipt.hide()
 	_wallet.hide()
 	_connect.hide()
@@ -148,63 +145,29 @@ func market(job: JobState, receipt := "") -> void:
 
 func contact(job: JobState, node: TargetNode) -> void:
 	_reset()
+	_scroll.scroll_vertical = 0
 	var level := job.level
-	column.custom_minimum_size.x = 800
-	_line("ICE REPORT     /     " + Protocols.CORPS[level.index - 1].to_upper(), DemoPalette.TEAL, 16)
-	_line(node.node_name if node == level.main else "Database", DemoPalette.CREAM, 32)
-	var warnings := PackedStringArray()
+	_line(node.node_name if node == level.main else "Database", ProtocolFace.corp_ink(level.index), 30)
 	if level.index > 1 and level.runs_total - level.runs_left <= 2:
-		warnings.append(("Next Run" if Protocols.pulse(level) else "Run 3") + "   ·   " + Protocols.ALERTS[level.index - 1])
+		var when := "Next Run" if Protocols.pulse(level) else "Run 3"
+		_line("Security    /    %s    ·    %s" % [when, Protocols.ALERTS[level.index - 1]], DemoPalette.AMBER, 19)
 	if level.boss:
-		warnings.append("Repeated Script   -1 base Mult (min 1)")
+		_line("Repeat a Script and lose 1 base Mult (minimum 1).", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
-		warnings.append("%d discards left" % level.discards_left)
-	if not warnings.is_empty():
-		_line("    /    ".join(warnings), DemoPalette.AMBER, 18)
+		_line("%d discards left" % level.discards_left, DemoPalette.TEXT)
 	for ice in node.ice:
-		var panel := PanelContainer.new()
-		var plate := StyleBoxFlat.new()
-		plate.bg_color = DemoPalette.NAVY_1
-		plate.set_content_margin_all(15)
-		plate.set_corner_radius_all(6)
-		panel.add_theme_stylebox_override("panel", plate)
-		column.add_child(panel)
-		var rows := VBoxContainer.new()
-		panel.add_child(rows)
-		var header := HBoxContainer.new()
-		rows.add_child(header)
-		var title := Label.new()
-		title.text = ice.ice_name
-		title.size_flags_horizontal = SIZE_EXPAND_FILL
-		title.add_theme_font_size_override("font_size", 22)
-		title.add_theme_color_override("font_color", DemoPalette.TEAL)
-		header.add_child(title)
-		var cost := Label.new()
-		cost.text = "Scrape   %d Power" % ScrapeRules.ice_cost(job, ice)
-		cost.add_theme_font_size_override("font_size", 17)
-		header.add_child(cost)
+		var drop := "    ·    May drop a card" if ice.may_drop else ""
+		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
 		for effect in ice.subs:
-			var row := Label.new()
-			row.text = TooltipContent.routine(effect, level.target_score)
-			row.add_theme_font_size_override("font_size", 20)
-			row.add_theme_color_override("font_color", DemoPalette.CREAM)
-			row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			rows.add_child(row)
-		if ice.may_drop:
-			var drop := Label.new()
-			drop.text = "May drop a card"
-			drop.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-			rows.add_child(drop)
+			_line("    >    " + TooltipContent.routine(effect, level.target_score), DemoPalette.CREAM, 21)
 	var help := Button.new()
-	help.name = "IceHelp"
 	help.text = "How do I stop ICE?"
 	help.toggle_mode = true
 	help.custom_minimum_size.y = 40
 	DemoPalette.secondary(help)
 	column.add_child(help)
-	_line("Play a Chain, Stream or ICE-Breaker to interrupt one effect this Run. Interrupts cannot stop Security.\nAfter a Run, pay Scrape to remove the guard. Cards can lower the cost.", DemoPalette.TEXT, 17)
+	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nAfter a Run, spend Power to remove ICE. Cards can lower the cost.")
 	var instructions := column.get_child(-1) as Label
-	instructions.name = "Instructions"
 	instructions.hide()
 	help.toggled.connect(func(open: bool):
 		instructions.visible = open
