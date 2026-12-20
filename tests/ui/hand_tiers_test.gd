@@ -75,19 +75,19 @@ func test_critical_entry_shakes_once_then_resets_even_when_interrupted() -> void
 	var banner := screen.get_node("%HandName") as HandNameBanner
 	var rest := banner.position
 	banner.show_preview("Full House", 100, 100)
-	await get_tree().process_frame
+	banner._motion.custom_step(0.02)
 	assert_bool(banner.position != rest).is_true()
 	# Pair at 100/101 is Strong: kills the shake and clamp-scales in.
 	banner.show_preview("Pair", 100, 101)
 	assert_vector(banner.position).is_equal(rest)
 	assert_float(banner.scale.x).is_greater(1.0)
-	await get_tree().create_timer(0.15).timeout
+	banner._motion.custom_step(0.15)
 	assert_vector(banner.scale).is_equal(Vector2.ONE)
 	# Clearing again is Critical: shake once, then settle; same tier does not replay.
 	banner.show_preview("Flush", 102, 101)
-	await get_tree().process_frame
+	banner._motion.custom_step(0.02)
 	assert_bool(banner.position != rest).is_true()
-	await get_tree().create_timer(0.25).timeout
+	banner._motion.custom_step(0.25)
 	assert_vector(banner.position).is_equal(rest)
 	assert_vector(banner.scale).is_equal(Vector2.ONE)
 	banner.show_preview("Flush", 102, 101)
@@ -110,12 +110,22 @@ func test_run_counts_only_resolved_gain_once() -> void:
 	assert_int(level.runs_left).is_equal(2)
 	assert_bool(run.disabled).is_true()
 	run.pressed.emit()
-	await get_tree().create_timer(0.12).timeout
+	# Sample the tween directly. A slow frame can otherwise skip the interval entirely.
+	var count := (screen.get_node("%MainServerHUD") as MainServerHUD)._count
+	count.custom_step(0.12)
 	assert_int(score.text.to_int()).is_between(241, 399)
-	await get_tree().create_timer(0.35).timeout
+	count.custom_step(0.35)
 	assert_str(score.text).is_equal("400")
 	assert_float(bar.value).is_equal(400.0)
 	assert_int(level.runs_left).is_equal(2)
+	await _wait_for_refill(screen)
+
+
+func _wait_for_refill(screen: GameplayScreen) -> void:
+	var deadline := Time.get_ticks_msec() + 4000
+	while screen.action_busy() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	assert_bool(screen.action_busy()).is_false()
 
 
 func test_scrape_changes_only_the_preview_until_confirmed() -> void:
@@ -146,7 +156,8 @@ func test_scrape_changes_only_the_preview_until_confirmed() -> void:
 		assert_bool(prompt.visible).is_false()
 		assert_int(level.runs_left).is_equal(2)
 		assert_int(level.score).is_equal(560 if skip else 510)
-		await get_tree().create_timer(0.45).timeout
+		(screen.get_node("%MainServerHUD") as MainServerHUD)._count.custom_step(0.45)
+		await _wait_for_refill(screen)
 		assert_str(score.text).is_equal(str(level.score))
 		assert_bool(board.interaction_locked).is_false()
 		assert_str(combo.text).is_equal("—")
