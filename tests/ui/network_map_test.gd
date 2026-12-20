@@ -295,3 +295,41 @@ func test_crowded_market_fits_the_canvas() -> void:
 		assert_bool(relay._scroll.get_global_rect().encloses(button.get_global_rect())).is_true()
 		for label in button.get_children():
 			assert_bool(button.get_global_rect().encloses(label.get_global_rect())).override_failure_message(label.text).is_true()
+
+
+func test_market_repeat_accept_cannot_sell_refresh_or_connect_after_card_purchase() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var job := flow.engine.job
+	var relay := flow._relay
+	job.daemons.assign([&"overclock"])
+	job.shop.daemon_slots.assign([&""])
+	job.shop.card_slots.assign([&"bonus_packet"])
+	job.trace = 22
+	var remaining := job.shop.reroll_price()
+	job.creds = Economy.card_price(&"bonus_packet") + remaining
+	relay.market(job)
+	await get_tree().process_frame
+	var board := relay.column.get_child(0)
+	var visible_text := PackedStringArray()
+	for label in board.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			visible_text.append(label.text)
+	assert_bool(visible_text.has("Cards and Daemons only")).is_true()
+	assert_bool(visible_text.has("Once per visit")).is_true()
+	var title := TooltipContent.command_title(CardCatalogue.make_card(&"bonus_packet", 0))
+	for button in board.purchases:
+		if button.accessibility_name == title:
+			button.grab_focus()
+			break
+	for press in 2:
+		for down in [true, false]:
+			var event := InputEventAction.new()
+			event.action = &"ui_accept"
+			event.pressed = down
+			get_viewport().push_input(event)
+			await get_tree().process_frame
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+	assert_int(job.creds).is_equal(remaining)
+	assert_array(job.daemons).contains_exactly([&"overclock"])
+	assert_bool(relay._wallet.has_focus()).is_true()

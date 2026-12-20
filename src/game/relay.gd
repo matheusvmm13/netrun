@@ -27,6 +27,9 @@ func _ready() -> void:
 	var stack := VBoxContainer.new()
 	center.add_child(stack)
 	stack.add_child(_wallet)
+	_wallet.focus_mode = Control.FOCUS_CLICK
+	_wallet.focus_entered.connect(func(): _wallet.add_theme_color_override("font_color", DemoPalette.TEAL))
+	_wallet.focus_exited.connect(func(): _wallet.add_theme_color_override("font_color", DemoPalette.CREAM))
 	_wallet.add_theme_font_size_override("font_size", 19)
 	_wallet.add_theme_color_override("font_color", DemoPalette.CREAM)
 	_wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -114,8 +117,9 @@ func _button(value: String, action: Callable, off := false, primary := false) ->
 
 func market(job: JobState, receipt := "") -> void:
 	var focus := get_viewport().gui_get_focus_owner()
-	var previous := Vector2.INF
-	if _connect.is_visible_in_tree() and focus and column.is_ancestor_of(focus):
+	var trading := _connect.is_visible_in_tree()
+	var previous := Vector2.ZERO
+	if trading and focus and column.is_ancestor_of(focus):
 		previous = focus.position
 	_reset()
 	var next := LevelTable.level(job.level_number + 1)
@@ -133,10 +137,14 @@ func market(job: JobState, receipt := "") -> void:
 	board.build(job)
 	_connect.text = "CONNECT     /     %s" % next.name
 	_connect.show()
-	var nearest: Button = _connect
+	if not trading:
+		_connect.grab_focus()
+		return
+	# Leave repeat Accept harmless when only Sell, Refresh or Connect remains.
+	var nearest: Control = _wallet
 	var distance := INF
 	# Keep keyboard focus near the purchase when the shop rebuilds.
-	for offer in board.offers:
+	for offer in board.purchases:
 		if not offer.disabled and offer.position.distance_squared_to(previous) < distance:
 			distance = offer.position.distance_squared_to(previous)
 			nearest = offer

@@ -5,6 +5,7 @@ signal trade(command: Command)
 const LEFT := 340
 const WIDTH := 720
 var offers: Array[Button] = []
+var purchases: Array[Button] = []
 
 
 func _label(parent: Control, rect: Rect2, value: String, px: int, ink: Color, right := false) -> Label:
@@ -58,14 +59,16 @@ func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobStat
 		button.add_theme_stylebox_override(state, active)
 	add_child(button)
 	offers.append(button)
+	if not selling and command.type != Commands.REROLL:
+		purchases.append(button)
 	var w := rect.size.x
-	var short := rect.size.y < 70
 	if selling:
 		_label(button, Rect2(9, 0, w - 96, 30), title, 15, DemoPalette.TEXT)
 		_label(button, Rect2(w - 86, 0, 78, 30), tag, 14, ink, true)
-	elif short:
+	elif rect.size.y < 90:
 		_label(button, Rect2(12, 3, w - 24, 24), title, 16, DemoPalette.TEXT)
-		_label(button, Rect2(12, 27, w - 24, 23), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
+		_label(button, Rect2(12, 27, w - 24, 22), detail, 15, DemoPalette.TEXT_DIM)
+		_label(button, Rect2(12, 50, w - 24, 23), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
 	else:
 		_label(button, Rect2(12, 5, w - 24, 25), title, 18, DemoPalette.CREAM if not button.disabled else DemoPalette.TEXT)
 		_label(button, Rect2(12, 32, w - 24, 21), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
@@ -114,7 +117,7 @@ func build(job: JobState) -> void:
 		var used := job.serviced_level == job.level_number
 		if not used and job.trace > 0:
 			var cooling := "Reduce Trace from %d to %d" % [job.trace, maxi(0, job.trace - 15)]
-			_offer(Rect2(18, 445, 280, 58), cooling, "Once per visit", 4, job, Command.new(&"CoolTrace"))
+			_offer(Rect2(18, 430, 280, 80), cooling, "Once per visit", 4, job, Command.new(&"CoolTrace"))
 		elif used:
 			_label(self, Rect2(20, 445, 276, 58), "Cooling used this visit", 16, DemoPalette.TEXT_DIM)
 		var installed := PackedStringArray()
@@ -154,10 +157,8 @@ func build(job: JobState) -> void:
 				effect = "Interrupt one ICE effect." + (" Shields itself." if card.effect_id == &"shielded" else "")
 			_offer(_slot(i, shop.card_slots.size(), 319, 110), TooltipContent.command_title(card),
 				effect, Economy.card_price(id), job, Commands.buy_card(i))
-	_offer(Rect2(LEFT + WIDTH - 206, 452, 206, 56), "Refresh stock", "Cards and Daemons", shop.reroll_price(), job, Commands.reroll())
-	if job.daemons.is_empty():
-		_label(self, Rect2(LEFT, 451, 490, 56), "Refresh replaces Daemons and cards.", 16, DemoPalette.TEXT_DIM)
-	else:
+	_offer(Rect2(LEFT + WIDTH - 206, 440, 206, 80), "Refresh stock", "Cards and Daemons only", shop.reroll_price(), job, Commands.reroll())
+	if not job.daemons.is_empty():
 		_heading(436, "SELL DAEMON")
 		for i in job.daemons.size():
 			var id := job.daemons[i]
