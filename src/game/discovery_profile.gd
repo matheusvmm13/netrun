@@ -35,10 +35,10 @@ const TIPS := {
 	"discard": "Discard to redraw without using a Run. It adds 1 Trace.",
 	"chain": "Link exactly three consecutive ranks for a Chain.",
 	"ice": "Inspect ICE for effects and removal costs.",
-	"break": "Try a Chain or an ICE-Breaker to interrupt a Subroutine.",
-	"blocked": "Interrupt stops a Subroutine for one Run. Scrape removes ICE for later Runs.",
+	"break": "Try a Chain or an ICE-Breaker to interrupt an ICE effect.",
+	"blocked": "Interrupt stops an ICE effect for one Run. Scrape removes ICE for later Runs.",
 	"database": "Breach for a card. Excess Power goes to Main.",
-	"pulse": "The third Run triggers a pulse. Interrupts cannot stop it.",
+	"pulse": "Security hits every target on Run 3. Interrupts only stop ICE.",
 	"trace": "Trace carries over. Cool it in the market.",
 }
 
@@ -103,7 +103,7 @@ func record(id: int, power: int) -> bool:
 
 static func effect(id: int) -> String:
 	if id in [Protocols.CHAIN, Protocols.STREAM]:
-		return "Interrupts one ICE Subroutine."
+		return "Interrupts one ICE effect."
 	if id == Combos.HIGH_CARD:
 		return "Only the highest card scores."
 	if id in [Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND]:

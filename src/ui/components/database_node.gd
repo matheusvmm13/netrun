@@ -167,7 +167,7 @@ func _refresh() -> void:
 	_art.texture = GUARDED if is_guarded() else OPEN
 	_art.size = ICON_SIZE
 	_art.position = Vector2((NODE_SIZE.x - ICON_SIZE.x) * 0.5, 8.0)
-	_name.text = node_name
+	_name.text = "Database"
 	_name.add_theme_color_override("font_color", DemoPalette.TEXT)
 	_defense.text = "DEF %d" % defense()
 	_defense.visible = true

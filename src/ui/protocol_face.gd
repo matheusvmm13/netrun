@@ -45,7 +45,7 @@ func _draw() -> void:
 	var font := CardView.FONT_RANK
 	draw_string(font, Vector2(0, 94), Protocols.NAMES[card.suit].to_upper(), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, ink)
 	if card.has_effect() or card.salvage:
-		var tag := "SALVAGE" if card.salvage else "MOD"
+		var tag := "1 USE" if card.salvage else "MOD"
 		if Protocols.BREAKERS.has(card.effect_id):
 			tag = "BREAKER"
 		draw_rect(Rect2(size.x - 58, 8, 48, 18), ink)

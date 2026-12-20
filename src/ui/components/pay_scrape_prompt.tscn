@@ -7,22 +7,22 @@
 [ext_resource type="AnimationLibrary" uid="uid://dqeeydpnr4cu7" path="res://src/ui/components/pay_scrape_prompt_anims.tres" id="6_oor4x"]
 
 [node name="PayScrapePrompt" type="Control" unique_id=675752748]
-custom_minimum_size = Vector2(400, 208)
+custom_minimum_size = Vector2(400, 296)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 400.0
-offset_bottom = 208.0
+offset_bottom = 296.0
 script = ExtResource("1_4mx65")
 
 [node name="Slide" type="Control" parent="." unique_id=384281842]
 anchors_preset = 0
 offset_right = 400.0
-offset_bottom = 208.0
+offset_bottom = 296.0
 
 [node name="Frame" type="Panel" parent="Slide" unique_id=1113928097]
 layout_mode = 0
 offset_right = 400.0
-offset_bottom = 208.0
+offset_bottom = 296.0
 theme_type_variation = &"BoxPlateGold"
 
 [node name="Header" type="Label" parent="Slide" unique_id=1309064726]
@@ -219,22 +219,33 @@ offset_bottom = 30.0
 theme_type_variation = &"LabelCaption"
 vertical_alignment = 1
 
+[node name="Details" type="Label" parent="Slide"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 116.0
+offset_right = 384.0
+offset_bottom = 198.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+vertical_alignment = 1
+
 [node name="NetLabel" type="Label" parent="Slide" unique_id=510347138]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 114.0
+offset_top = 202.0
 offset_right = 136.0
-offset_bottom = 134.0
+offset_bottom = 222.0
 theme_type_variation = &"LabelCaption"
-text = "NET SCORE"
+text = "POWER LEFT"
 vertical_alignment = 1
 
 [node name="NetValue" type="Label" parent="Slide" unique_id=2008242725]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 130.0
+offset_top = 218.0
 offset_right = 176.0
-offset_bottom = 160.0
+offset_bottom = 248.0
 theme_type_variation = &"LabelDisplay"
 text = "300"
 vertical_alignment = 1
@@ -253,9 +264,9 @@ vertical_alignment = 1
 [node name="Breach" type="Label" parent="Slide" unique_id=1486386016]
 layout_mode = 0
 offset_left = 216.0
-offset_top = 130.0
+offset_top = 218.0
 offset_right = 388.0
-offset_bottom = 160.0
+offset_bottom = 248.0
 theme_type_variation = &"LabelDisplayLime"
 text = "BREACH +120"
 vertical_alignment = 1
@@ -263,18 +274,18 @@ vertical_alignment = 1
 [node name="PayAndScore" type="Button" parent="Slide" unique_id=1082727668]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 164.0
+offset_top = 252.0
 offset_right = 196.0
-offset_bottom = 200.0
+offset_bottom = 288.0
 theme_type_variation = &"ButtonGold"
 text = "PAY & SCORE"
 
 [node name="PayNothing" type="Button" parent="Slide" unique_id=1610950869]
 layout_mode = 0
 offset_left = 204.0
-offset_top = 164.0
+offset_top = 252.0
 offset_right = 388.0
-offset_bottom = 200.0
+offset_bottom = 288.0
 theme_type_variation = &"ButtonSage"
 text = "PAY NOTHING"
 
@@ -292,9 +303,9 @@ stretch_mode = 5
 [node name="BreachCaption" type="Label" parent="Slide" unique_id=2016192913]
 layout_mode = 0
 offset_left = 216.0
-offset_top = 114.0
+offset_top = 202.0
 offset_right = 388.0
-offset_bottom = 134.0
+offset_bottom = 222.0
 theme_type_variation = &"LabelCaption"
 text = "DATABASE"
 vertical_alignment = 1

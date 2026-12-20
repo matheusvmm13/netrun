@@ -73,9 +73,9 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))
 
 
-func test_pay_scrape_prompt_is_200_by_104() -> void:
+func test_pay_scrape_prompt_reserves_space_for_ice_details() -> void:
 	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as Control
-	assert_vector(prompt.size).is_equal(Vector2(400, 208))
+	assert_vector(prompt.size).is_equal(Vector2(400, 296))
 	var anim := prompt.get_node("AnimationPlayer") as AnimationPlayer
 	assert_bool(anim.has_animation(&"open")).is_true()
 
@@ -345,3 +345,18 @@ func test_begin_pay_scrape_rolls_back_when_present_hosted_fails() -> void:
 	assert_bool((screen.get_node("%Board") as HandBoard).interaction_locked).is_false()
 	assert_bool((screen.get_node("%Actions") as ActionPad).run_button.disabled).is_false()
 	win.dismiss()
+
+
+func test_scrape_focus_explains_the_guard_without_selecting_it() -> void:
+	var prompt := auto_free(load("res://src/ui/components/pay_scrape_prompt.tscn").instantiate()) as PayScrapePrompt
+	prompt.auto_open = false
+	add_child(prompt)
+	prompt.bind_offer([{"name": "Leech", "details": "Lose 3 Creds."},
+		{"name": "Black Ice", "details": "Remove the last scoring card until the next Server.\nPower -10%."}])
+	var details := prompt.get_node("Slide/Details") as Label
+	assert_str(details.text).contains("Leech")
+	(prompt.get_node("Slide/Row2/Check") as CheckBox).grab_focus()
+	await get_tree().process_frame
+	assert_str(details.text).contains("Power -10%")
+	assert_float(details.position.y + details.size.y).is_less_equal(202.0)
+	assert_array(prompt.paid_rows()).is_empty()

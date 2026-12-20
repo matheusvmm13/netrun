@@ -149,7 +149,7 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), DemoPalette.NAVY_0)
 	draw_string(TITLE, Vector2(60, 73), "Plot your route", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, DemoPalette.CREAM)
-	_text(Vector2(580, 67), 160, "HAUL  %d" % _haul, DemoPalette.TEXT, 18)
+	_text(Vector2(580, 67), 160, "PAYOUT  %d" % _haul, DemoPalette.TEXT, 18)
 	_text(Vector2(750, 67), 160, "%d CREDS" % _job.creds, DemoPalette.GOLD, 18)
 	var danger := _job.trace >= 75
 	_text(Vector2(950, 56), 270, "TRACE  %d / %d" % [_job.trace, RigRules.LIMIT], DemoPalette.PINK if danger else DemoPalette.TEXT, 17)
@@ -168,7 +168,7 @@ func _draw() -> void:
 	_text(Vector2(40, 446), 1200, "NEXT    /    %s    ·    TARGET %d    /    RUN 3    %s    /    ICE ENCRYPTED" % [
 		next.name, next.target, Protocols.ALERTS[_fork + 1]], DemoPalette.TEXT, 15)
 	_text(Vector2(256, 634), 640, "Both routes visit the market.", DemoPalette.TEXT, 18, TITLE)
-	_text(Vector2(256, 658), 640, "Confirm to risk your haul on the next server.", DemoPalette.TEXT_DIM)
+	_text(Vector2(256, 658), 640, "Confirm to risk your Payout on the next server.", DemoPalette.TEXT_DIM)
 
 
 func _junction(fork: int, index: int) -> Vector2:
