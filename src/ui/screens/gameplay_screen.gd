@@ -157,7 +157,7 @@ func _ready() -> void:
 	_brief.position = Vector2(1030, 88)
 	_brief.size = Vector2(234, 172)
 	_brief.bbcode_enabled = true
-	_brief.fit_content = true
+	_brief.add_theme_constant_override("line_separation", 0)
 	_brief.scroll_active = false
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_brief.add_theme_font_size_override("normal_font_size", 15)
@@ -1032,7 +1032,7 @@ func _play_script(events: Array) -> void:
 				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
-					await _beat("SECURITY TRIGGERED\n" + str(ev.data.report), DemoPalette.PINK, 0.38)
+					await _beat(ScorePlayback.security_banner(ev.data.report), DemoPalette.PINK, 0.38)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
@@ -1112,9 +1112,9 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		for row in comp.fired:
 			var routine := TooltipContent.routine(row.effect, level.target_score)
 			if row.broken:
-				lines.append("[color=#%s]✓ Interrupted · [s]%s[/s][/color]" % [DemoPalette.GREEN.to_html(false), routine])
+				lines.append("[color=#%s]Interrupted · [s]%s[/s][/color]" % [DemoPalette.GREEN.to_html(false), routine])
 			else:
-				lines.append("↳ " + routine)
+				lines.append("> " + routine)
 		var effects := PackedStringArray()
 		if comp.force_points > 0:
 			effects.append("Force +%d" % comp.force_points)
@@ -1131,7 +1131,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)
-	_brief.add_theme_font_size_override("normal_font_size", 13 if _brief.get_parsed_text().length() > 120 else 15)
+	_brief.add_theme_font_size_override("normal_font_size", 13 if lines.size() >= 5 or _brief.get_parsed_text().length() > 120 else 15)
 	_brief.add_theme_color_override("default_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
 
 func _retire_hint() -> void:

@@ -146,7 +146,9 @@ static func command_effect(card: CardInstance) -> String:
 		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
 		return "%s interrupts one ICE effect when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
 	if card.has_effect():
-		return str(CardCatalogue.EFFECTS[card.effect_id].text).replace("Flush-type", "Bandwidth")
+		if card.effect_id == &"chameleon":
+			return "Wild for Scripts and Daemon bonuses. Stays Logic for traits and Interrupts."
+		return str(CardCatalogue.EFFECTS[card.effect_id].text)
 	return Protocols.TRAITS[card.suit]
 
 

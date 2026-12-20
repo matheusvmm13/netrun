@@ -94,9 +94,11 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 		if capture and (points != before_points or mult != before_mult):
 			report.checkpoint(d.name, points, mult, -1, daemon_id)
 	if throttle > 0:
+		var before_ice := mult
 		mult = maxf(1.0, mult - float(throttle))
 		if capture:
-			report.checkpoint("ICE · −1 Mult", points, mult)
+			var label := "ICE · Mult at minimum" if before_ice == mult else "ICE · -%s Mult" % String.num(before_ice - mult).trim_suffix(".0")
+			report.checkpoint(label, points, mult)
 	for daemon_id in job.daemons:
 		var d2: Dictionary = DaemonCatalogue.DEFS[daemon_id]
 		if d2["hook"] == &"x_mult":

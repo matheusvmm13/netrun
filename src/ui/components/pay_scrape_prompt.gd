@@ -1,7 +1,7 @@
 @tool
 class_name PayScrapePrompt
 extends Control
-## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). ~400x208 over the selected target (flat 1280×720).
+## Inline "PAY SCRAPE?" prompt (GDD 14.1, art direction 5.2). ~400x296 over the selected target (flat 1280×720).
 ## It slides down 12 px with a 2 px overshoot (AnimationPlayer "open"); PAY NOTHING owns the default focus.
 ## When parented under InteractionWindow, leave auto_open false and call open() from begin_pay_scrape.
 
@@ -25,6 +25,9 @@ func _ready() -> void:
 		return
 	for row in _rows:
 		row.focus_mode = Control.FOCUS_ALL
+		row.focus_entered.connect(_describe.bind(row))
+		row.mouse_entered.connect(_describe.bind(row))
+		(row.get_parent() as Control).mouse_entered.connect(_describe.bind(row))
 		row.toggled.connect(func(_pressed: bool): choice_changed.emit())
 	_pay.pressed.connect(func(): pay_confirmed.emit(paid_rows()))
 	_skip.pressed.connect(pay_nothing.emit)
@@ -98,7 +101,12 @@ func set_runs_left(runs_left: int) -> void:
 	_runs_left.text = "RUNS LEFT %d" % runs_left
 
 
-## Live offer rows: {name, cost, sub, may_drop}. Checks start clear (paying nothing is the default).
+func _describe(check: CheckBox) -> void:
+	var row := check.get_parent()
+	$Slide/Details.text = "%s\n%s" % [row.get_node("Name").text, row.get_meta("effects", "")]
+
+
+## Live offer rows: {name, cost, sub, details, may_drop}. Checks start clear (paying nothing is the default).
 func bind_offer(rows: Array) -> void:
 	for i in _rows.size():
 		var row := _rows[i].get_parent() as Control
@@ -114,8 +122,7 @@ func bind_offer(rows: Array) -> void:
 		if sub != null:
 			sub.text = String(spec.get("sub", ""))
 			sub.clip_text = false
-			row.tooltip_text = String(spec.get("details", ""))
-			_rows[i].tooltip_text = row.tooltip_text
+			row.set_meta("effects", String(spec.get("details", "")))
 		var leftover := row.get_node_or_null("SubA") as CanvasItem
 		if leftover != null:
 			leftover.visible = false
@@ -125,6 +132,10 @@ func bind_offer(rows: Array) -> void:
 		var hint := row.get_node_or_null("Hint") as Label
 		if hint != null:
 			hint.visible = bool(spec.get("may_drop", false))
+	if rows.is_empty():
+		$Slide/Details.text = ""
+	else:
+		_describe(_rows[0])
 
 
 func paid_rows() -> Array[int]:

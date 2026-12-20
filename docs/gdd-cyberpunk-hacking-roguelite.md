@@ -837,7 +837,7 @@ A playable slice where most elements can be experienced, with limited content, b
 | Job · Server · Run | A Job is the whole attempt. Each Server is a stage. One Run plays a Script against a target. |
 | Hand · Script | Your hand holds the available cards. The pattern you play is a Script. |
 | Power · Power remaining | Power is the result before Scrape. Spend Power to remove ICE. The rest goes to your target. |
-| Corporation · ICE | The Corporation protects individual targets with ICE. Each arrow shows one effect. |
+| Corporation · ICE | The Corporation protects individual targets with ICE. Each > marker shows one effect. |
 | Security | A penalty on Run 3 that applies whichever target you choose. Interrupts and Scrape cannot stop it. |
 | ICE-Breaker · Interrupt · Scrape | An ICE-Breaker grants an Interrupt when selected. Each Interrupt stops one ICE effect this Run. Scrape removes the guard for later Runs. |
 | Creds · Refresh | Spend Creds at the market. Refresh replaces the offers. |
@@ -848,7 +848,7 @@ Use these terms in the demo, including previews and logs. Keep the preview focus
 
 **What players see**
 
-- Keep the ICE name. Describe each effect directly and fill in its actual values. Cross out interrupted effects in green and mark them with a check. Show actual losses in Run History.
+- Keep the ICE name. Describe each effect directly and fill in its actual values. Cross out interrupted effects in green and label them Interrupted. Show actual losses in Run History.
 - A hidden Database shows **???**. Once revealed, show **Database**, Defense and ICE. Keep rewards hidden until the breach.
 - Show the Run number and Security penalty without a code name. Corner Ledger has no Security warning.
 - Say **Remove until the next Server** for temporary removal, **Remove from deck** for permanent removal and **Disable card effects this Run** for temporary suppression.

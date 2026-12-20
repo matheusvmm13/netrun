@@ -5,6 +5,10 @@ static func subtotal(step: Dictionary) -> String:
 	return "%d × %s" % [step.points, str(step.mult)]
 
 
+static func security_banner(report: String) -> String:
+	return "SECURITY TRIGGERED\n" + report.trim_prefix("Security / ")
+
+
 static func routine_label(data: Dictionary) -> String:
 	var effect := TooltipContent.routine(data.effect, data.target_score)
 	if data.has("creds_lost"):
@@ -43,7 +47,10 @@ static func summarize(events: Array) -> PackedStringArray:
 							delta = ("+" if diff > 0 else "") + str(diff) + " Mult"
 						else:
 							delta = "No change"
-					lines.append("%s    %s    /    %s" % [step.source, delta, subtotal(step)])
+					if str(step.source).begins_with("ICE · "):
+						lines.append("%s    /    %s" % [step.source, subtotal(step)])
+					else:
+						lines.append("%s    %s    /    %s" % [step.source, delta, subtotal(step)])
 					previous = step
 				if data.feedback_loss > 0:
 					lines.append("ICE    /    -%d Power" % data.feedback_loss)

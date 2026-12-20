@@ -198,7 +198,7 @@ func contact(job: JobState, node: TargetNode) -> void:
 		_line("%s    /    Scrape %d before card discounts    /    %s" % [ice.ice_name,
 			ScrapeRules.ice_cost(job, ice), "May recover a card" if ice.may_drop else "No card drop"], DemoPalette.AMBER, 20)
 		for index in ice.subs.size():
-			_line("    ↳  " + TooltipContent.routine(ice.subs[index], level.target_score))
+			_line("    >  " + TooltipContent.routine(ice.subs[index], level.target_score))
 			if not Juice.reduced_motion:
 				var row := column.get_child(-1) as Label
 				row.modulate.a = 0.0

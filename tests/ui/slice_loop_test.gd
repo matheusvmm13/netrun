@@ -371,7 +371,7 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
 	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
 	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).contains("effect")
-	assert_str((prompt.get_node("Slide/Row1") as Control).tooltip_text).contains(
+	assert_str((prompt.get_node("Slide/Details") as Label).text).contains(
 		TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
 	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % runs_before)
 	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])

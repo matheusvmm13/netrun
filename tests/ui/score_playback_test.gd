@@ -170,3 +170,20 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	assert_str(log_text).contains("Scrape 25")
 	assert_str(log_text).contains("Breached    /    Defense 60    /    Overflow to Main +%d" % level.score)
 	assert_int(level.score).is_greater(0)
+
+
+func test_ice_checkpoint_reports_actual_mult_change_and_security_has_one_heading() -> void:
+	var job := JobState.new()
+	job.protocols = true
+	var level := LevelState.new()
+	var target := TargetNode.new()
+	var ice := IceInstance.new()
+	ice.subs = [{"id": &"THROTTLE"}, {"id": &"THROTTLE"}]
+	target.ice.append(ice)
+	var cards := [CardInstance.parse("3H", 1)]
+	var ping := RunResolver.compute(job, level, target, cards, true)
+	assert_str(ping.steps.back().source).is_equal("ICE · Mult at minimum")
+	cards.append_array([CardInstance.parse("3C", 2), CardInstance.parse("3S", 3), CardInstance.parse("3S", 4)])
+	var swarm := RunResolver.compute(job, level, target, cards, true)
+	assert_str(swarm.steps.back().source).is_equal("ICE · -2 Mult")
+	assert_str(ScorePlayback.security_banner("Security / Lost 2 Creds")).is_equal("SECURITY TRIGGERED\nLost 2 Creds")

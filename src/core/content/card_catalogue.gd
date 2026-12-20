@@ -13,7 +13,7 @@ static var EFFECTS: Dictionary = {
 	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "If the Script contains a Pair, interrupt the first ICE effect this Run."},
 	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this Run breaches a Database, reveal 1 extra data card."},
 	&"surge": {"rarity": 1, "hook": &"add_mult", "n": 1, "text": "+1 Mult."},
-	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Counts as every suit for Flush-type Scripts and suit effects."},
+	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Wild for matching suits and Daemon bonuses."},
 	&"glass_cannon": {"rarity": 2, "hook": &"x_mult", "n": 2, "destroy_pct": 25, "text": "x2 Mult; 25% chance the card is destroyed after the Run."},
 }
 
