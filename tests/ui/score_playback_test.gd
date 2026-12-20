@@ -104,8 +104,8 @@ func test_audit_and_siphon_split_losses_in_resolution_order() -> void:
 		job.creds = credits
 		var events := engine.apply(Commands.run(0, [job.level.hand[0].uid]))
 		var log_text := "\n".join(ScorePlayback.summarize(events))
-		assert_str(log_text).contains("SIPHON   /   Lost %d Cred" % mini(credits, 3))
-		assert_str(log_text).contains("Audit / lost %d Cred" % clampi(credits - 3, 0, 3))
+		assert_str(log_text).contains("ICE   /   Lost %d Cred" % mini(credits, 3))
+		assert_str(log_text).contains("Security / Lost %d Cred" % clampi(credits - 3, 0, 3))
 		assert_int(job.creds).is_equal(maxi(0, credits - 6))
 
 
@@ -116,9 +116,9 @@ func test_interrupted_ice_does_not_consume_the_pulse_budget() -> void:
 	var cards := [job.level.hand[0].uid, job.level.hand[1].uid, job.level.hand[2].uid,
 		job.level.hand[4].uid, job.level.hand[6].uid]
 	var log_text := "\n".join(ScorePlayback.summarize(engine.apply(Commands.run(0, cards))))
-	assert_str(log_text).contains("Interrupted   /   SIPHON")
-	assert_str(log_text).not_contains("SIPHON   /   Lost")
-	assert_str(log_text).contains("Audit / lost 3 Creds")
+	assert_str(log_text).contains("Interrupted   /   Lose 3 Creds")
+	assert_str(log_text).not_contains("ICE   /   Lost")
+	assert_str(log_text).contains("Security / Lost 3 Creds")
 
 
 func test_sweep_and_splice_report_only_their_own_penalty() -> void:
@@ -127,15 +127,15 @@ func test_sweep_and_splice_report_only_their_own_penalty() -> void:
 	level.discards_left = 1
 	var events := engine.apply(Commands.run(0, [level.hand[0].uid]))
 	var log_text := "\n".join(ScorePlayback.summarize(events))
-	assert_str(log_text).contains("LOCKOUT   /   Lost 1 discard")
-	assert_str(log_text).contains("Sweep / lost 0 discard")
+	assert_str(log_text).contains("ICE   /   Lost 1 discard")
+	assert_str(log_text).contains("Security / Lost 0 discard")
 	assert_int(level.discards_left).is_equal(0)
 	engine = _pulse_engine(3, &"scrambler")
 	level = engine.job.level
 	events = engine.apply(Commands.run(0, [level.hand[0].uid]))
 	log_text = "\n".join(ScorePlayback.summarize(events))
-	assert_str(log_text).contains("DRAIN   /   Draw 1 fewer")
-	assert_str(log_text).contains("Splice  /  Draw 1 fewer")
+	assert_str(log_text).contains("ICE   /   Draw 1 fewer")
+	assert_str(log_text).contains("Security / Draw 1 fewer")
 
 
 func test_history_explains_database_shortfall_and_overflow_after_scrape() -> void:
@@ -147,7 +147,8 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	game._board.set_selection([0])
 	await game.resolve_run()
 	var log_text := "\n".join(flow._history.back())
-	assert_str(log_text).contains("Database   /   " + db.node_name)
+	assert_str(log_text).contains("Database")
+	assert_str(log_text).not_contains(db.node_name)
 	assert_str(log_text).contains("Defended    /    Defense 60    /    47 Power short")
 	assert_int(level.score).is_equal(0)
 	assert_bool(game._chain.has(game.history_button)).is_true()
@@ -164,7 +165,8 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	assert_bool(GameEvents.has(events, &"PaymentOffered")).is_true()
 	events.append_array(flow.engine.apply(Commands.pay_scrape([ice.uid])))
 	log_text = "\n".join(ScorePlayback.summarize(events))
-	assert_str(log_text).contains("Database   /   " + db.node_name)
+	assert_str(log_text).contains("Database")
+	assert_str(log_text).not_contains(db.node_name)
 	assert_str(log_text).contains("Scrape 25")
 	assert_str(log_text).contains("Breached    /    Defense 60    /    Overflow to Main +%d" % level.score)
 	assert_int(level.score).is_greater(0)

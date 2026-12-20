@@ -54,4 +54,4 @@ func ice_says(line: String) -> String:
 
 
 func probe_says(line: String) -> String:
-	return "PROBE // " + line
+	return "REVEAL // " + line

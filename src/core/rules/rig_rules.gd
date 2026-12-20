@@ -23,6 +23,6 @@ static func run_trace(job: JobState, level: LevelState, comp: RunComputation) ->
 
 static func pulse_report(server: int, comp: RunComputation) -> String:
 	match server:
-		2: return "Sweep / lost %d discard" % comp.pulse_loss
-		4: return "Audit / lost %d %s" % [comp.pulse_loss, "Cred" if comp.pulse_loss == 1 else "Creds"]
-	return comp.pulse
+		2: return "Security / Lost %d discard" % comp.pulse_loss
+		4: return "Security / Lost %d %s" % [comp.pulse_loss, "Cred" if comp.pulse_loss == 1 else "Creds"]
+	return "Security / " + comp.pulse

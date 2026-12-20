@@ -226,7 +226,7 @@ offset_top = 114.0
 offset_right = 136.0
 offset_bottom = 134.0
 theme_type_variation = &"LabelCaption"
-text = "NET SCORE"
+text = "POWER LEFT"
 vertical_alignment = 1
 
 [node name="NetValue" type="Label" parent="Slide" unique_id=2008242725]

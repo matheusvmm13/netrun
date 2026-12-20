@@ -114,6 +114,8 @@ func bind_offer(rows: Array) -> void:
 		if sub != null:
 			sub.text = String(spec.get("sub", ""))
 			sub.clip_text = false
+			row.tooltip_text = String(spec.get("details", ""))
+			_rows[i].tooltip_text = row.tooltip_text
 		var leftover := row.get_node_or_null("SubA") as CanvasItem
 		if leftover != null:
 			leftover.visible = false

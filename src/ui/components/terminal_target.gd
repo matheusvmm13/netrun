@@ -256,7 +256,7 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 	_output.add_theme_color_override("font_color", ink)
 	_breach.text = "READY" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength >= 4 else "LINK ACTIVE")
 	if comp != null and comp.severed:
-		_breach.text = "CUT BY SEVER"
+		_breach.text = "RUN ENDED"
 	if blocked > 0:
 		_output.text += "  /  %d INTERRUPTED" % blocked
 	var lit: int = [0, 2, 5, 8, 10, 12][strength]

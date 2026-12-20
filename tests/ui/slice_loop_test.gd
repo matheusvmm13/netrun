@@ -81,7 +81,7 @@ func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() 
 	assert_int(level.live_databases().size()).is_equal(2)
 	assert_object(level.next_undiscovered()).is_null()
 	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
-	assert_str(log[log.size() - 1]).starts_with("PROBE // ")
+	assert_str(log[log.size() - 1]).starts_with("REVEAL // ")
 	assert_str(log[log.size() - 1]).ends_with(" mapped.")
 	offline = 0
 	online = 0
@@ -314,10 +314,10 @@ func test_ice_firing_on_a_run_is_logged_in_the_corp_voice() -> void:
 	board.set_selection([0])
 	var ice: IceInstance = guarded.ice[0]
 	var ice_name := ice.ice_name
-	var sub := String(IceCatalogue.def(ice.ice_id)["subs"][0]["id"])
+	var sub := TooltipContent.routine(ice.subs[0], level.target_score)
 	await _finish_run(screen)
 	var log := (screen.get_node("%TerminalTarget") as TerminalTarget).log_text()
-	assert_bool(log.has("ICE // %s fires %s." % [ice_name, sub])).override_failure_message(str(log)).is_true()
+	assert_bool(log.has("ICE // %s / %s" % [ice_name, sub])).override_failure_message(str(log)).is_true()
 
 
 func test_discard_counter_moves_before_the_hand_refills_including_a_reshuffle() -> void:
@@ -370,12 +370,9 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	assert_str((prompt.get_node("Slide/Header") as Label).text).is_equal("PAY SCRAPE?")
 	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
 	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
-	var sub_ids: PackedStringArray = []
-	for subroutine in guarded.ice[0].subs:
-		sub_ids.append(String(subroutine.get("id", "")))
-	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).is_equal(" ".join(sub_ids))
-	assert_bool((prompt.get_node("Slide/Row1/SubA") as CanvasItem).visible).is_false()
-	assert_int((prompt.get_node("Slide/Row1/Check") as CheckBox).focus_mode).is_equal(Control.FOCUS_ALL)
+	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).contains("effect")
+	assert_str((prompt.get_node("Slide/Row1") as Control).tooltip_text).contains(
+		TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
 	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % runs_before)
 	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
 	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           %d/%d" % [level.discards_left, level.discards_total])

@@ -96,7 +96,7 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 	if throttle > 0:
 		mult = maxf(1.0, mult - float(throttle))
 		if capture:
-			report.checkpoint("Throttle", points, mult)
+			report.checkpoint("ICE · −1 Mult", points, mult)
 	for daemon_id in job.daemons:
 		var d2: Dictionary = DaemonCatalogue.DEFS[daemon_id]
 		if d2["hook"] == &"x_mult":
@@ -155,7 +155,8 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	for ice in target.ice:
 		for sub: Dictionary in ice.subs:
 			var sid: StringName = sub["id"]
-			var entry: Dictionary = {"ice_uid": ice.uid, "ice_id": ice.ice_id, "sub": sid, "broken": false}
+			var entry: Dictionary = {"ice_uid": ice.uid, "ice_id": ice.ice_id, "sub": sid, "broken": false,
+				"effect": sub.duplicate(), "target_score": level.target_score}
 			if breaks > 0:
 				breaks -= 1
 				entry["broken"] = true

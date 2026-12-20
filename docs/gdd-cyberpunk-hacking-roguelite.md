@@ -836,34 +836,42 @@ A playable slice where most elements can be experienced, with limited content, b
 |---|---|
 | Job · Server · Run | A Job is the whole attempt. Each Server is a stage. One Run plays a Script against a target. |
 | Hand · Script | Your hand holds the available cards. The pattern you play is a Script. |
-| Power · Net Score | Power is the result before Scrape. Net Score is what remains after payment. |
-| Corporation · ICE · Subroutine | The Corporation protects its targets with ICE. Each effect on an ICE guard is a Subroutine. |
-| ICE-Breaker · Interrupt · Scrape | An ICE-Breaker grants an Interrupt when selected. Each Interrupt stops one Subroutine this Run. Scrape removes the guard for later Runs. |
+| Power · Power remaining | Power is the result before Scrape. Spend Power to remove ICE. The rest goes to your target. |
+| Corporation · ICE | The Corporation protects individual targets with ICE. Each arrow shows one effect. |
+| Security | A penalty on Run 3 that applies whichever target you choose. Interrupts and Scrape cannot stop it. |
+| ICE-Breaker · Interrupt · Scrape | An ICE-Breaker grants an Interrupt when selected. Each Interrupt stops one ICE effect this Run. Scrape removes the guard for later Runs. |
 | Creds · Refresh | Spend Creds at the market. Refresh replaces the offers. |
 | Daemon · Hardware | A Daemon uses RAM and applies its effect automatically. Hardware occupies a rig slot. |
-| Jack Out · Haul · Traced | Jack Out banks your Haul. At 100 Trace you are Traced and the Job ends. |
+| Jack Out · Payout · Traced | Jack Out secures your Payout. At 100 Trace you are Traced and the Job ends. |
 
 Use these terms in the demo, including previews and logs. Keep the preview focused on strength. Show exact Power after execution.
 
+**What players see**
+
+- Keep the ICE name. Describe each effect directly and fill in its actual values. Cross out interrupted effects in green and mark them with a check. Show actual losses in Run History.
+- A hidden Database shows **???**. Once revealed, show **Database**, Defense and ICE. Keep rewards hidden until the breach.
+- Show the Run number and Security penalty without a code name. Corner Ledger has no Security warning.
+- Say **Remove until the next Server** for temporary removal, **Remove from deck** for permanent removal and **Disable card effects this Run** for temporary suppression.
+
 **Store pitch**
 
-Compile a five-card Pipeline to crack a corporate server, or split it into smaller Scripts to interrupt a guard. Steal a card from a Database or spend Power to tear down ICE. Jack out with the haul or take your rig one server deeper.
+Compile a five-card Pipeline to crack a corporate server, or split it into smaller Scripts to interrupt a guard. Steal a card from a Database or spend Power to tear down ICE. Jack out with the Payout or take your rig one server deeper.
 
 **Player promise.** In the first minute you can execute a Script and see what it buys. By the second server, a Daemon you chose and a countermeasure you just discovered should change which Script you want. Aim for 12–20 minutes to finish all four servers. This is a playtest target.
 
 | Beat | What the player sees | Decision |
 |---|---|---|
 | Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 6 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
-| First relay | Reward, cumulative haul, next target, encrypted Main ICE | Bank the haul or preview two routes. Confirming a route commits to continuing |
+| First relay | Reward, cumulative Payout, next target, encrypted Main ICE | Secure the Payout or preview two routes. Confirming a route commits to continuing |
 | NightMarket Core · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
-| Helix Biolabs · 950 | Tier II ICE with two ordered Subroutines | Check which cards still score. A different target may preserve the hand's value |
-| AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated Script loses 1 base Mult, minimum 1 | Sequence Scripts around Quarantine, Feedback and the adaptive penalty. Winning banks automatically |
+| Helix Biolabs · 950 | Tier II ICE with two ordered ICE effects | Check which cards still score. A different target may preserve the hand's value |
+| AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated Script loses 1 base Mult, minimum 1 | Plan for temporary card removal, reduced Power and the adaptive penalty. Winning secures the Payout automatically |
 
-**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered Subroutines, protocol or threshold, Scrape cost and a possible Salvage hint. The first selection of each guarded Database also opens a report. Probe still gates offline nodes. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known Subroutines and interruptions before you commit. Reselecting a target cannot reroll its ICE.
+**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered ICE effects, protocol or threshold, Scrape cost and a hint about recovering a card. The first selection of each guarded Database also opens a report. Score on Main or breach a Database to reveal a hidden node. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known ICE effects and interruptions before you commit. Reselecting a target cannot reroll its ICE.
 
 #### Plot Route
 
-The player starts at Corner Ledger. Each of the first three clears opens the results screen with **Jack Out** and **Plot Route**. The map shows completed links, both current options and the remaining servers. Only the current fork accepts input. The next target and third-Run pulse are visible. Main ICE stays encrypted.
+The player starts at Corner Ledger. Each of the first three clears opens the results screen with **Jack Out** and **Plot Route**. The map shows completed links, both current options and the remaining servers. Only the current fork accepts input. The next target and Run 3 Security penalty are visible. Main ICE stays encrypted.
 
 | After clearing | First route | Second route | Next server |
 |---|---|---|---|
@@ -871,9 +879,9 @@ The player starts at Corner Ledger. Each of the first three clears opens the res
 | NightMarket Core | Ghost Relay | Encrypted Cache | Helix Biolabs Mainframe |
 | Helix Biolabs Mainframe | Ghost Relay | Black Market | AEGIS-9 |
 
-Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The wallet and route receipt stay above the inventory. Connect stays below it while the player scrolls. The fourth clear banks the haul immediately.
+Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The wallet and route receipt stay above the inventory. Connect stays below it while the player scrolls. The fourth clear secures the Payout immediately.
 
-- **Black Market** grants 3 spendable Creds. The bankable haul stays the same.
+- **Black Market** grants 3 spendable Creds. The Payout stays the same.
 - **Ghost Relay** removes up to 15 Trace for free. Paid cooling remains available if Trace is still positive.
 - **Encrypted Cache** adds 5 Trace, then offers three distinct special cards from the starting unlock pool. Pick one for the deck or skip. Skipping keeps the Trace cost. The route locks at 95 Trace because 100 would end the job.
 
@@ -887,16 +895,16 @@ The Script Library groups patterns into Attack, Intrusion, Exploitation and Over
 
 The game keeps plays, bests, encountered ICE, protocol effects, market sightings and preferences locally in `user://script_library_v1.cfg`. New jobs retain this knowledge. The engine, random number streams and replays never read the profile.
 
-Trace carries between servers. A Run adds 3 plus the server number, 1 per Subroutine that fires and 3 for a pulse. Signal Filter saves 1 per Run. Interrupts prevent the corresponding Subroutine cost. The forecast distinguishes blocked Subroutines from those that fire. At 100 Trace the job ends even if the same hand cleared Main. A lethal Run or discard opens a warning with Cancel focused. Returning to the hand costs nothing. Cooling at market costs 4 Creds and removes up to 15 Trace once at each relay.
+Trace carries between servers. A Run adds 3 plus the server number, 1 per ICE effect that fires and 3 for a Security trigger. Signal Filter saves 1 per Run. Interrupts prevent the corresponding ICE effect cost. The forecast distinguishes interrupted ICE effects from those that fire. At 100 Trace the job ends even if the same hand cleared Main. A lethal Run or discard opens a warning with Cancel focused. Returning to the hand costs nothing. Cooling at market costs 4 Creds and removes up to 15 Trace once at each relay.
 
 #### How a Script works
 
-Select one to five of eight cards in any order. Run spends one of six attempts. A discard adds 1 Trace and replaces selected cards without advancing the pulse clock. Open Script Library to check a pattern without losing the selection. Each protocol has a distinct glyph and printed name.
+Select one to five of eight cards in any order. Run spends one of six attempts. A discard adds 1 Trace and replaces selected cards without advancing the Run count. Open Script Library to check a pattern without losing the selection. Each protocol has a distinct glyph and printed name.
 
 | Protocol | Trigger | Benefit |
 |---|---|---|
 | Force · bolt | Each unlocked scoring card | +3 points before multiplication |
-| Ghost · ring | At least two selected | Interrupt one ICE Subroutine |
+| Ghost · ring | At least two selected | Interrupt one ICE effect |
 | Logic · chevrons | At least two unlocked scoring cards | +1 Mult |
 | Cache · bars | At least two unlocked scoring cards | Earn 1 Cred |
 
@@ -919,26 +927,26 @@ Selection and scoring differ. A spare Ghost can complete a defense even if only 
 | Nexus | Trinity of one protocol | 140 × 14 |
 | Supernova | Cascade of one protocol | 160 × 16 |
 
-Chain and Stream each interrupt one Subroutine. Standard Issue replaces its plain Cache 10 and Ghost 8 with **Zero Day** (Force 10) and **Ghost Key** (Ghost 8, self-shielding). Each ICE-Breaker (marked **BREAKER**) interrupts once when selected. Interrupts stack and stop Subroutines in order across guards on this target for this run only. Spare interrupts expire. Pay Scrape after execution to remove a guard for subsequent runs.
+Chain and Stream each interrupt one ICE effect. Standard Issue replaces its plain Cache 10 and Ghost 8 with **Zero Day** (Force 10) and **Ghost Key** (Ghost 8, self-shielding). Each ICE-Breaker (marked **BREAKER**) interrupts once when selected. Interrupts stack and stop ICE effects in order across guards on this target for this run only. Spare interrupts expire. Pay Scrape after execution to remove a guard for subsequent runs.
 
-**Example** · Helix reveals two Subroutines. Ghost Key, Logic 9 and Zero Day form a Chain with three interrupts. Two stop the Subroutines and one expires. On run three, Splice still reduces the refill. Saving Zero Day for later and playing an ordinary 10 instead would also have stopped both Subroutines.
+**Example** · Helix reveals two ICE effects. Ghost Key, Logic 9 and Zero Day form a Chain with three interrupts. Two stop the ICE effects and one expires. On run three, Security still reduces the refill. Saving Zero Day for later and playing an ordinary 10 instead would also have stopped both ICE effects.
 
 #### Corporate security
 
-The server order fixes the security schedule. The revealed ICE varies by seed. The market announces the next pulse and the board flags it when due. It affects any target on the third Run and bypasses every breaker.
+The server order fixes the security schedule. The revealed ICE varies by seed. The market announces the next Security penalty and the board flags it when due. It affects any target on the third Run and bypasses every breaker.
 
-| Corporation | Server | Countermeasure |
+| Corporation | Server | Security |
 |---|---|---|
-| Aurum Trust | Corner Ledger | Training link, no pulse |
-| Vigil Industries | NightMarket Core | Sweep removes one remaining discard |
-| Helix Dominion | Helix Biolabs Mainframe | Splice draws one fewer card |
-| Eidolon | AEGIS-9 | Audit takes up to three Creds |
+| Aurum Trust | Corner Ledger | No warning |
+| Vigil Industries | NightMarket Core | Lose 1 discard |
+| Helix Dominion | Helix Biolabs Mainframe | Draw 1 fewer card |
+| Eidolon | AEGIS-9 | Lose up to 3 Creds |
 
 #### Reading Power
 
-The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, pulse and Power. The recap tracks runs, breaches, interrupts and peak Power.
+The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, Security and Power. The recap tracks runs, breaches, interrupts and peak Power.
 
-**What you keep.** Haul is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add haul. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unbanked haul. Clearing AEGIS-9 is the only full win. Best banked haul lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
+**What you keep.** Payout is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add Payout. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unsecured Payout. Clearing AEGIS-9 is the only full win. Best secured Payout lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
 
 **Scope compared with the larger pitch**
 
@@ -948,7 +956,7 @@ The engine adds scoring ranks and effects to the Script base, applies Mult and r
 | Detection meter and scanning currency | Six Runs per server, global Trace and free inspection | Preview and inspection are safe ways to experiment |
 | Branching map | Three fixed forks between four required servers | Give each clear a choice about deck growth, money or Trace while keeping the demo short |
 | Software and hardware | Three starting RAM slots, two Hardware slots, Daemon trading, cards and stock refresh | Each purchase affects the next board. The starting unlock pool stays intact |
-| Rare loot | Teal, single-use Salvage joins the hand. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
+| Rare loot | Teal, a recovered card joins the hand for one use. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
 | CRT desktop and apartment | Preserve the flat 1280 × 720 HUD, use full-screen relay and ICE reports | Keep the board legible inside a browser embed |
 
 The demo excludes progression saves, packs, purging, manual Daemon reordering, other starter decks and online scores. The broader MVP table below describes future scope. Sections 3, 11–13 and 16 describe the larger game wherever they extend this demo.
@@ -963,7 +971,7 @@ The central crystal represents Main. Its shape changes by server. The crystal an
 
 #### Demo simulation and regression checks
 
-The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies a due pulse in text. The market forecasts the third Run before purchases and flags full RAM.
+The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies an upcoming Security penalty in text. The market forecasts the third Run before purchases and flags full RAM.
 
 Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot takes Black Market, then Ghost Relay twice when it gets that far. The JSON includes route counts, Script counts and pulses that fired.
 
@@ -985,7 +993,7 @@ The following benchmark predates the map.
 
 All 150 jobs completed without rejected commands. The heuristic model samples redraws and evaluates shop purchases. It took 146 Database breaches across 50 jobs. The greedy model always attacks Main and never discards. These policies differ in several ways, so the results cannot isolate the value of one mechanic. Test whether new players discover redraws and Database rewards before tuning targets. Bots always continue at relays and cannot measure voluntary extraction or session length.
 
-Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The scene test skips the first cache offer, then takes both Ghost Relays and checks the replay digest. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and banks the full job. The scene test uses normal targets and checks the replay digest.
+Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The scene test skips the first cache offer, then takes both Ghost Relays and checks the replay digest. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and secures the full job. The scene test uses normal targets and checks the replay digest.
 
 ### 18.2 First playtest
 

@@ -22,7 +22,7 @@ var _seen: Dictionary = {}
 @onready var _hardware_label := Label.new()
 var _hardware_rows: Array[Label] = []
 var _revealed_ice: Dictionary = {}
-@onready var _brief := Label.new()
+@onready var _brief := RichTextLabel.new()
 @onready var _guide := Button.new()
 signal trace_warning(gain: int, discard: bool)
 var profile := DiscoveryProfile.new()
@@ -156,8 +156,11 @@ func _ready() -> void:
 	$HUD.add_child(history_button)
 	_brief.position = Vector2(1030, 88)
 	_brief.size = Vector2(234, 172)
+	_brief.bbcode_enabled = true
+	_brief.fit_content = true
+	_brief.scroll_active = false
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_brief.add_theme_font_size_override("font_size", 15)
+	_brief.add_theme_font_size_override("normal_font_size", 15)
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
 	$HUD.add_child(_brief)
 	_inspect.position = Vector2(1030, 264)
@@ -357,7 +360,7 @@ func _refresh_pad(selected_count: int) -> void:
 			var inst := level.find_play_card(_board.uid_of(card))
 			if inst != null and inst.salvage:
 				_pad.discard_button.disabled = true
-				_pad.discard_button.text = "SALVAGE   /   RUN ONLY"
+				_pad.discard_button.text = "ONE USE   /   RUN ONLY"
 				break
 
 
@@ -447,7 +450,7 @@ func _refresh_target_ring() -> void:
 			_terminal.set_target(t.node_name, -1, true)
 		else:
 			var defense := ScrapeRules.defense_of(sample["job"], t)
-			_terminal.set_target(t.node_name, defense, false)
+			_terminal.set_target("Database", defense, false)
 	_refresh_main_links()
 
 
@@ -790,14 +793,14 @@ func _prompt_scrape(events: Array, level: LevelState) -> Array:
 			if ice == null:
 				continue
 			_scrape_uids.append(ice.uid)
-			var sub_ids: PackedStringArray = []
-			for subroutine in ice.subs:
-				sub_ids.append(String(subroutine.get("id", "")))
-			var sub := " ".join(sub_ids)
+			var descriptions := PackedStringArray()
+			for effect in ice.subs:
+				descriptions.append(TooltipContent.routine(effect, level.target_score))
 			rows.append({
 				"name": ice.ice_name,
 				"cost": int(costs.get(ice.uid, costs.get(str(ice.uid), ice.scrape_cost))),
-				"sub": sub,
+				"sub": "1 effect" if descriptions.size() == 1 else "%d effects" % descriptions.size(),
+				"details": "\n".join(descriptions),
 				"may_drop": ice.may_drop,
 			})
 	_pay_prompt.bind_offer(rows)
@@ -1029,7 +1032,7 @@ func _play_script(events: Array) -> void:
 				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
-					await _beat("SECURITY PULSE\n" + str(ev.data.report), DemoPalette.PINK, 0.38)
+					await _beat("SECURITY TRIGGERED\n" + str(ev.data.report), DemoPalette.PINK, 0.38)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
@@ -1047,7 +1050,7 @@ func _play_script(events: Array) -> void:
 					await _beat(step.source + "\n" + ScorePlayback.subtotal(step),
 						DemoPalette.GOLD if slot >= 0 else DemoPalette.TEAL, 0.13 if slot >= 0 else 0.08)
 	_brief.text = _preview.combo.to_upper() + "\n%d POWER" % total + ("    /    CUT" if cut else "")
-	_brief.add_theme_color_override("font_color", DemoPalette.PINK if cut else DemoPalette.GOLD)
+	_brief.add_theme_color_override("default_color", DemoPalette.PINK if cut else DemoPalette.GOLD)
 	if not _fast_forward:
 		await get_tree().create_timer(0.20).timeout
 	_playing_score = false
@@ -1055,7 +1058,7 @@ func _play_script(events: Array) -> void:
 
 func _beat(message: String, ink: Color, duration: float) -> void:
 	_brief.text = message + "\n\nSpace   /   Skip"
-	_brief.add_theme_color_override("font_color", ink)
+	_brief.add_theme_color_override("default_color", ink)
 	await get_tree().create_timer(duration).timeout
 
 
@@ -1096,7 +1099,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 				_trace_label.text += "  JOB LOST"
 		_trace_fill.bg_color = DemoPalette.PINK if risk else DemoPalette.TEAL
 		_trace_bar.value = job.trace
-		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per Subroutine fired and +3 during a pulse. Signal Filter saves 1."
+		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per ICE effect fired and +3 when Security triggers. Signal Filter saves 1."
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
@@ -1107,8 +1110,11 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	if comp != null:
 		profile.recognized[comp.combo] = true
 		for row in comp.fired:
-			var routine := str(row.sub).replace("SUIT_LOCK", "LOCK")
-			lines.append(("%s   /   " % routine) + ("Interrupted" if row.broken else "Fires"))
+			var routine := TooltipContent.routine(row.effect, level.target_score)
+			if row.broken:
+				lines.append("[color=#%s]✓ Interrupted · [s]%s[/s][/color]" % [DemoPalette.GREEN.to_html(false), routine])
+			else:
+				lines.append("↳ " + routine)
 		var effects := PackedStringArray()
 		if comp.force_points > 0:
 			effects.append("Force +%d" % comp.force_points)
@@ -1125,8 +1131,8 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)
-	_brief.add_theme_font_size_override("font_size", 14 if lines.size() >= 6 else 16)
-	_brief.add_theme_color_override("font_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
+	_brief.add_theme_font_size_override("normal_font_size", 13 if _brief.get_parsed_text().length() > 120 else 15)
+	_brief.add_theme_color_override("default_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
 
 func _retire_hint() -> void:
 	if not _hint_key.is_empty():

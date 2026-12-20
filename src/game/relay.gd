@@ -131,7 +131,7 @@ func market(job: JobState, receipt := "") -> void:
 		_scroll.custom_minimum_size.y = 544
 		_receipt.show()
 	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
-	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
+	_line("SECURITY · RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
 	if job.rig:
 		_button("4 Creds   Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
 		_line("HARDWARE    /    Two rig slots for this Job", DemoPalette.TEAL)
@@ -188,22 +188,22 @@ func contact(job: JobState, node: TargetNode) -> void:
 	var level := job.level
 	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
 		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
-	_line(Protocols.forecast(level) + "     ·     You cannot interrupt network pulses.", DemoPalette.AMBER)
-	_line(Protocols.CORPS[level.index - 1] + "    /    " + node.node_name, ProtocolFace.corp_ink(level.index), 30)
+	_line(Protocols.forecast(level).replace("\n", "   /   ") + ("   ·   Cannot interrupt Security" if level.index > 1 and level.runs_total - level.runs_left <= 2 else ""), DemoPalette.AMBER)
+	_line(Protocols.CORPS[level.index - 1] + "    /    " + (node.node_name if node == level.main else "DATABASE"), ProtocolFace.corp_ink(level.index), 30)
 	if level.boss:
 		_line("ADAPTIVE    /    Repeating a Script costs 1 base Mult, down to 1.", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
 		_line("RATIONED NET    /    Only two discards on this server.", DemoPalette.PINK)
 	for ice in node.ice:
 		_line("%s    /    Scrape %d before card discounts    /    %s" % [ice.ice_name,
-			ScrapeRules.ice_cost(job, ice), "Possible Salvage" if ice.may_drop else "No Salvage"], DemoPalette.AMBER, 20)
+			ScrapeRules.ice_cost(job, ice), "May recover a card" if ice.may_drop else "No card drop"], DemoPalette.AMBER, 20)
 		for index in ice.subs.size():
-			_line("    %02d    /    " % (index + 1) + TooltipContent.routine(ice.subs[index], level.target_score))
+			_line("    ↳  " + TooltipContent.routine(ice.subs[index], level.target_score))
 			if not Juice.reduced_motion:
 				var row := column.get_child(-1) as Label
 				row.modulate.a = 0.0
 				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
-	_line("Interrupt a Subroutine for this Run. Spend Power on Scrape to remove ICE for later Runs.", DemoPalette.TEAL)
+	_line("Interrupt an ICE effect for this Run. Spend Power on Scrape to remove ICE for later Runs.", DemoPalette.TEAL)
 	_line("Try a Chain, a Stream or an ICE-Breaker. You can also switch targets.", DemoPalette.TEXT_DIM)
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
@@ -312,7 +312,7 @@ func _describe(id: int) -> void:
 func warn_trace(current: int, gain: int, discard: bool, commit: Callable) -> void:
 	_reset()
 	_line("CONNECTION AT RISK", DemoPalette.PINK, 30)
-	_line("Trace %d + %d reaches the limit. You will lose the job and unbanked haul, even on a clear." % [current, gain])
+	_line("Trace %d + %d reaches the limit. You will lose the job and Payout, even on a clear." % [current, gain])
 	_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
 	_back = _button("CANCEL    /    KEEP MY HAND", closed.emit, false, true)
 	_back.grab_focus()

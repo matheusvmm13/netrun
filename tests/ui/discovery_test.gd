@@ -95,12 +95,12 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	game._board.set_selection([0])
 	assert_str(game._trace_label.text).contains("RUN +11")
 	game._board.set_selection([0, 1, 2, 4, 6])
-	assert_str(game._brief.text).contains("LOCKOUT   /   Interrupted")
-	assert_str(game._brief.text).contains("DRAIN   /   Fires")
-	assert_str(game._brief.text).contains("Splice")
+	assert_str(game._brief.get_parsed_text()).contains("Interrupted · Lose 1 discard")
+	assert_str(game._brief.get_parsed_text()).contains("↳ Draw 1 fewer card")
+	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
 	assert_str(game._trace_label.text).contains("RUN +10")
 	game._board.set_selection([])
-	assert_str(game._brief.text).not_contains("Interrupted")
+	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
 
 
@@ -139,13 +139,13 @@ func test_locked_protocol_does_not_preview_its_bonus() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	game._board.set_selection([1])
-	assert_str(game._brief.text).contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).contains("Force +3")
 	var ice := IceInstance.new()
 	ice.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	flow.engine.job.level.main.ice.append(ice)
 	game._board.set_selection([1])
-	assert_str(game._brief.text).not_contains("Force +3")
-	assert_str(game._brief.text).contains("LOCK   /   Fires")
+	assert_str(game._brief.get_parsed_text()).not_contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).contains("Force cards score 0")
 
 
 func test_no_discard_offer_when_none_remain_at_99_trace() -> void:

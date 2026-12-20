@@ -12,7 +12,7 @@ static var DEFS: Dictionary = {
 	&"spillway": {"name": "Spillway", "rarity": 1, "price": 9, "unlock": 30, "hook": &"overflow_x", "n": 260, "text": "Database overflow to the Main Server x2.6."},
 	&"laundromat": {"name": "Laundromat", "rarity": 1, "price": 9, "unlock": 30, "hook": &"level_creds", "n": 5, "text": "+5 Creds at the end of every Server."},
 	&"overdrive": {"name": "Overdrive", "rarity": 2, "price": 11, "unlock": 60, "hook": &"x_mult", "n": 175, "text": "x1.75 Mult."},
-	&"ghost_protocol": {"name": "Ghost Protocol", "rarity": 2, "price": 10, "unlock": 60, "hook": &"ignore_first_sub", "n": 3, "text": "Interrupt the first 3 Subroutines each Run."},
+	&"ghost_protocol": {"name": "Ghost Protocol", "rarity": 2, "price": 10, "unlock": 60, "hook": &"ignore_first_sub", "n": 3, "text": "Interrupt the first 3 ICE effects each Run."},
 }
 
 ## Daemon ids in definition order (stable for seeded picks).

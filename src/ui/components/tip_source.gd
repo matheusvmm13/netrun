@@ -55,7 +55,7 @@ func content() -> Dictionary:
 		var view := parent as CardView
 		var copy := view.to_instance(0)
 		var info := TooltipContent.for_special_index(view.special_index) if copy.has_effect() else TooltipContent.for_regular(copy.rank, copy.suit)
-		info.name = "SALVAGE / " + str(info.name)
+		info.name = "RECOVERED / " + str(info.name)
 		info.body = "Single use. Cannot discard.\n" + str(info.body)
 		return info
 	if parent is CardView:
