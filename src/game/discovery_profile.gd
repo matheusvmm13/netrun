@@ -3,7 +3,7 @@ extends RefCounted
 ## Local knowledge only. Never consumed by JobEngine, bots or replays.
 const SAVE_PATH := "user://script_library_v1.cfg"
 const FAMILIES := {
-	"Power": [Combos.HIGH_CARD, Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND],
+	"Direct": [Combos.HIGH_CARD, Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND],
 	"Intrusion": [Protocols.CHAIN, Protocols.STREAM],
 	"Exploitation": [Combos.STRAIGHT, Combos.FLUSH, Combos.FULL_HOUSE],
 	"Overload": [Combos.STRAIGHT_FLUSH, Combos.FIVE_OF_A_KIND, Combos.FLUSH_HOUSE, Combos.FLUSH_FIVE],
