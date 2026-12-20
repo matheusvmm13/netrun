@@ -51,7 +51,7 @@ offset_right = 232.0
 offset_bottom = 54.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "HAND EVALUATION"
+text = "SCRIPT PREVIEW"
 vertical_alignment = 1
 
 [node name="Status" type="Label" parent="."]
@@ -61,7 +61,7 @@ offset_right = 232.0
 offset_bottom = 72.0
 theme_type_variation = &"LabelBody"
 theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
-text = "NO HAND"
+text = "NO SCRIPT"
 vertical_alignment = 1
 
 [node name="Combo" type="Label" parent="."]
@@ -130,7 +130,7 @@ offset_right = 100.0
 offset_bottom = 162.0
 theme_type_variation = &"LabelCaption"
 theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "OUTPUT"
+text = "POWER"
 vertical_alignment = 1
 
 [node name="OutputValue" type="Label" parent="."]

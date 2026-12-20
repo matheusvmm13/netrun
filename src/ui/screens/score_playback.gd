@@ -46,10 +46,10 @@ static func summarize(events: Array) -> PackedStringArray:
 					lines.append("%s    %s    /    %s" % [step.source, delta, subtotal(step)])
 					previous = step
 				if data.feedback_loss > 0:
-					lines.append("Feedback    /    -%d power" % data.feedback_loss)
-				lines.append("%d power%s" % [data.hand_score, "    /    Minimum applied" if data.floor_applied else ""])
+					lines.append("Feedback    /    -%d Power" % data.feedback_loss)
+				lines.append("%d Power%s" % [data.hand_score, "    /    Minimum applied" if data.floor_applied else ""])
 			&"RunCancelled":
-				lines.append("Sever   /   No power delivered")
+				lines.append("Sever   /   No Power delivered")
 			&"ScoreApplied":
 				var payout := "Scrape %d    /    Net %d" % [data.cost, data.net]
 				if data.target == TargetNode.MAIN_ID:
@@ -58,7 +58,7 @@ static func summarize(events: Array) -> PackedStringArray:
 			&"DatabaseBreached":
 				lines.append("Breached    /    Defense %d    /    Overflow to Main +%d" % [data.defense, data.overflow])
 			&"BreachFailed":
-				lines.append("Defended    /    Defense %d    /    %d power short    /    Main +0" % [data.defense, data.defense - data.net])
+				lines.append("Defended    /    Defense %d    /    %d Power short    /    Main +0" % [data.defense, data.defense - data.net])
 			&"TraceChanged":
 				lines.append("Trace +%d    /    %d of 100" % [data.amount, data.trace])
 	return lines

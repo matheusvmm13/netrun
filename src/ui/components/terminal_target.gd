@@ -110,13 +110,13 @@ func set_target(node_name: String, defense: int, is_main: bool) -> void:
 ## Applies Hand* theme_type_variation to the combo stamp. Strong/Critical use DemoPalette inks
 ## (theme HandStrong/Critical assume a light plate; terminal has none).
 func set_hand_status(combo: String, selected_count: int, main_gain := 0, remaining := 0) -> void:
-	if selected_count <= 0 or combo.is_empty() or combo == "No hand":
-		_status.text = "NO HAND"
+	if selected_count <= 0 or combo.is_empty() or combo == "No Script":
+		_status.text = "NO SCRIPT"
 		_combo.text = "—"
 		_combo.theme_type_variation = &"LabelCaption"
 		_combo.remove_theme_color_override(&"font_color")
 		return
-	_status.text = "HAND DETECTED"
+	_status.text = "SCRIPT READY"
 	_combo.text = combo.to_upper()
 	var style := tiers.style_for(main_gain, remaining)
 	_combo.theme_type_variation = style
@@ -204,7 +204,7 @@ func set_feedback(message: String) -> void:
 
 
 func clear_hand() -> void:
-	_status.text = "NO HAND"
+	_status.text = "NO SCRIPT"
 	_combo.text = "—"
 	_combo.theme_type_variation = &"LabelCaption"
 	_combo.remove_theme_color_override(&"font_color")
@@ -258,7 +258,7 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 	if comp != null and comp.severed:
 		_breach.text = "CUT BY SEVER"
 	if blocked > 0:
-		_output.text += "    /    %d BLOCKED" % blocked
+		_output.text += "  /  %d INTERRUPTED" % blocked
 	var lit: int = [0, 2, 5, 8, 10, 12][strength]
 	for i in _segments.size():
 		var segment := _segments[i]

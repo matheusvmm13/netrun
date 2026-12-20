@@ -20,7 +20,7 @@ func log_run(events: Array, level: LevelState) -> void:
 		match ev.type:
 			&"SubroutineFired":
 				if bool(ev.data.get("broken", false)):
-					terminal.push_log("BREAK // " + str(ev.data.sub), TerminalTarget.Voice.RUNNER)
+					terminal.push_log("INTERRUPTED // " + str(ev.data.sub), TerminalTarget.Voice.RUNNER)
 					continue
 				var ice_name := String(IceCatalogue.def(ev.data["ice_id"])["name"])
 				terminal.push_log(copy.ice_says(copy.log_ice_fired % [ice_name, String(ev.data["sub"])]), TerminalTarget.Voice.CORP)

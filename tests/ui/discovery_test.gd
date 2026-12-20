@@ -95,12 +95,12 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	game._board.set_selection([0])
 	assert_str(game._trace_label.text).contains("RUN +11")
 	game._board.set_selection([0, 1, 2, 4, 6])
-	assert_str(game._brief.text).contains("LOCKOUT   /   Blocked")
+	assert_str(game._brief.text).contains("LOCKOUT   /   Interrupted")
 	assert_str(game._brief.text).contains("DRAIN   /   Fires")
 	assert_str(game._brief.text).contains("Splice")
 	assert_str(game._trace_label.text).contains("RUN +10")
 	game._board.set_selection([])
-	assert_str(game._brief.text).not_contains("Blocked")
+	assert_str(game._brief.text).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
 
 
@@ -230,3 +230,10 @@ func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
 	for row in game._hardware_rows:
 		assert_bool(row.visible).is_false()
 		assert_bool(game._chain.has(row.get_node("Tip"))).is_false()
+
+
+func test_power_is_a_score_and_chameleon_keeps_its_printed_protocol() -> void:
+	assert_bool(DiscoveryProfile.FAMILIES.has("Power")).is_false()
+	var card := CardInstance.parse("3D", 1, &"chameleon")
+	assert_str(TooltipContent.command_effect(card)).contains("Stays Logic")
+	assert_int(Protocols.break_count([card, CardInstance.parse("5H", 2)], Combos.HIGH_CARD)).is_equal(0)
