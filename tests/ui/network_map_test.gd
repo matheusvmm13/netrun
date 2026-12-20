@@ -206,8 +206,10 @@ func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
 		assert_bool(canvas.encloses(item.get_global_rect())).is_true()
 		assert_bool(item.get_global_rect().intersects(market._scroll.get_global_rect())).is_false()
 	var wallet := flow.engine.job.creds
-	for child in market.column.get_children():
-		if child is Button and child.text.contains("Signal Filter"):
+	var board := market.column.get_child(0)
+	assert_float(market._scroll.get_v_scroll_bar().max_value).is_less_equal(market._scroll.size.y)
+	for child in board.offers:
+		if child.accessibility_name == "Signal Filter":
 			child.grab_focus()
 			child.pressed.emit()
 			break
@@ -215,3 +217,44 @@ func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
 	assert_int(flow.engine.job.creds).is_equal(wallet - 6)
 	assert_str(market._wallet.text).contains("%d Creds" % (wallet - 6))
 	assert_bool(market._connect.has_focus()).is_false()
+
+
+func test_crowded_market_and_expanded_boss_report_fit_the_canvas() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var job := flow.engine.job
+	var relay := flow._relay
+	job.ram = 4
+	job.level_number = 2
+	job.daemons.assign([&"ghost_protocol", &"black_hat", &"overdrive", &"spillway"])
+	job.shop.card_slots.assign([&"chameleon", &"glass_cannon"])
+	relay.market(job, "+2 Trace    ·    Glass Cannon")
+	for frame in 4:
+		await get_tree().process_frame
+	var canvas := Rect2(0, 0, 1280, 720)
+	assert_bool(canvas.encloses(relay._connect.get_global_rect())).is_true()
+	var board := relay.column.get_child(0)
+	assert_int(board.offers.size()).is_equal(13)
+	for button in board.offers:
+		assert_bool(relay._scroll.get_global_rect().encloses(button.get_global_rect())).is_true()
+		for label in button.get_children():
+			assert_bool(button.get_global_rect().encloses(label.get_global_rect())).override_failure_message(label.text).is_true()
+	var level := job.level
+	level.index = 4
+	level.boss = true
+	level.main.ice.clear()
+	for id in [&"scrambler", &"black_ice"]:
+		var ice := IceInstance.new()
+		ice.ice_name = IceCatalogue.def(id).name
+		ice.subs = IceCatalogue.def(id).subs.duplicate(true)
+		ice.may_drop = true
+		level.main.ice.append(ice)
+	relay.contact(job, level.main)
+	var instructions := relay.column.get_node("Instructions") as Label
+	assert_bool(instructions.visible).is_false()
+	(relay.column.get_node("IceHelp") as Button).button_pressed = true
+	for frame in 4:
+		await get_tree().process_frame
+	assert_bool(instructions.is_visible_in_tree()).is_true()
+	assert_bool(relay._scroll.get_global_rect().encloses(relay._back.get_global_rect())).is_true()
+	assert_bool(relay._connect.visible).is_false()

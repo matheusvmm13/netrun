@@ -1,0 +1,148 @@
+extends Control
+## One screen at the game's 1280 × 720 design resolution.
+signal trade(command: Command)
+
+const LEFT := 340
+const WIDTH := 720
+var offers: Array[Button] = []
+
+
+func _label(parent: Control, rect: Rect2, value: String, px: int, ink: Color, right := false) -> Label:
+	var label := Label.new()
+	label.position = rect.position
+	label.size = rect.size
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", px)
+	label.add_theme_color_override("font_color", ink)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if right:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = value
+	parent.add_child(label)
+	return label
+
+
+func _plate(ink: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = ink
+	style.set_corner_radius_all(6)
+	return style
+
+
+func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobState,
+		command: Command, reason := "", selling := false) -> void:
+	var button := Button.new()
+	button.position = rect.position
+	button.size = rect.size
+	button.name = "Offer%d" % offers.size()
+	button.accessibility_name = title
+	if price > job.creds and not selling and reason.is_empty():
+		reason = "%d Creds   ·   Need %d more" % [price, price - job.creds]
+	button.disabled = not reason.is_empty()
+	var cost := "%s%d %s" % ["+" if selling else "", price, "Cred" if price == 1 else "Creds"]
+	var tag := cost if reason.is_empty() else reason
+	if reason in ["RAM full", "Slots full"]:
+		tag = cost + "   ·   " + reason
+	button.accessibility_description = tag + ". " + detail
+	var ink := DemoPalette.PINK if selling else DemoPalette.GOLD
+	var base := _plate(DemoPalette.NAVY_2)
+	base.border_width_left = 3
+	base.border_color = DemoPalette.PINK if selling else DemoPalette.TEAL
+	var active := _plate(DemoPalette.BORDER)
+	active.set_border_width_all(2)
+	active.border_color = DemoPalette.TEAL
+	button.add_theme_stylebox_override("normal", base)
+	button.add_theme_stylebox_override("disabled", _plate(DemoPalette.NAVY_1))
+	for state in ["focus", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, active)
+	add_child(button)
+	offers.append(button)
+	var w := rect.size.x
+	var short := rect.size.y < 70
+	if selling:
+		_label(button, Rect2(9, 0, w - 96, 30), title, 15, DemoPalette.TEXT)
+		_label(button, Rect2(w - 86, 0, 78, 30), tag, 14, ink, true)
+	elif short:
+		_label(button, Rect2(12, 3, w - 24, 24), title, 16, DemoPalette.TEXT)
+		_label(button, Rect2(12, 27, w - 24, 23), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
+	else:
+		_label(button, Rect2(12, 5, w - 24, 25), title, 18, DemoPalette.CREAM if not button.disabled else DemoPalette.TEXT)
+		_label(button, Rect2(12, 32, w - 24, 21), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
+		_label(button, Rect2(12, 55, w - 24, rect.size.y - 60), detail, 15, DemoPalette.TEXT if not button.disabled else DemoPalette.TEXT_DIM)
+	button.pressed.connect(trade.emit.bind(command))
+
+
+func _heading(y: int, value: String) -> void:
+	_label(self, Rect2(LEFT, y, WIDTH, 26), value, 16, DemoPalette.TEAL)
+
+
+func build(job: JobState) -> void:
+	custom_minimum_size = Vector2(1060, 528)
+	var server := job.level_number + 1
+	var next := LevelTable.level(server)
+	var panel := Panel.new()
+	panel.size = Vector2(316, 528)
+	panel.add_theme_stylebox_override("panel", _plate(DemoPalette.NAVY_1))
+	add_child(panel)
+	_label(self, Rect2(20, 16, 280, 24), "NEXT SERVER    %02d / 04" % server, 16, DemoPalette.TEAL)
+	_label(self, Rect2(20, 42, 280, 82), next.name, 28, DemoPalette.CREAM)
+	_label(self, Rect2(20, 126, 280, 24), Protocols.CORPS[server - 1], 17, DemoPalette.TEXT_DIM)
+	_label(self, Rect2(20, 158, 280, 28), "Target   %d" % next.target, 21, DemoPalette.TEXT)
+	_label(self, Rect2(20, 190, 280, 24), "ICE revealed on connection", 16, DemoPalette.TEXT_DIM)
+	_label(self, Rect2(20, 232, 280, 24), "SECURITY    /    RUN 3", 15, DemoPalette.AMBER)
+	_label(self, Rect2(20, 258, 280, 28), Protocols.ALERTS[server - 1], 19, DemoPalette.TEXT)
+	if job.rig:
+		var tint := DemoPalette.PINK if job.trace >= 75 else DemoPalette.TEAL
+		_label(self, Rect2(20, 310, 276, 28), "Trace   %d / 100" % job.trace, 19, tint)
+		var bar := ColorRect.new()
+		bar.position = Vector2(20, 346)
+		bar.size = Vector2(276, 6)
+		bar.color = DemoPalette.BORDER
+		add_child(bar)
+		var fill := ColorRect.new()
+		fill.size = Vector2(276 * job.trace / 100.0, 6)
+		fill.color = tint
+		bar.add_child(fill)
+		_label(self, Rect2(20, 361, 280, 26), "Base Trace   +%d per Run" % RigRules.base_trace(job, server), 17, DemoPalette.TEXT)
+		_label(self, Rect2(20, 388, 280, 24), "100 Trace ends the Job", 15, DemoPalette.TEXT_DIM)
+		var used := job.serviced_level == job.level_number
+		var state := "Used this visit" if used else ("Trace clear" if job.trace == 0 else "")
+		_offer(Rect2(18, 445, 280, 58), "Cool relay   /   -%d Trace" % mini(15, job.trace), "", 4, job, Command.new(&"CoolTrace"), state)
+		_heading(0, "HARDWARE     %d / 2" % job.hardware.size())
+		var slot := 0
+		for id in RigRules.HARDWARE:
+			var item: Dictionary = RigRules.HARDWARE[id]
+			var status := "Installed" if job.hardware.has(id) else ("Slots full" if job.hardware.size() >= 2 else "")
+			_offer(Rect2(LEFT + slot * 244, 30, 232, 110), item.name, item.text, item.price, job,
+				Command.new(&"BuyHardware", {"id": id}), status)
+			slot += 1
+	var shop := job.shop
+	var full := job.daemons.size() >= job.ram
+	_heading(150, "DAEMONS     %d / %d RAM" % [job.daemons.size(), job.ram])
+	for i in shop.daemon_slots.size():
+		var id := shop.daemon_slots[i]
+		if id == &"":
+			_label(self, Rect2(LEFT + i * 366 + 12, 180, 328, 99), "Sold", 17, DemoPalette.TEXT_DIM)
+		else:
+			var d := DaemonCatalogue.def(id)
+			_offer(Rect2(LEFT + i * 366, 180, 354, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
+	_heading(289, "ADD TO DECK")
+	for i in shop.card_slots.size():
+		var id := shop.card_slots[i]
+		if id == &"":
+			_label(self, Rect2(LEFT + i * 366 + 12, 319, 328, 110), "Added to deck", 17, DemoPalette.TEXT_DIM)
+		else:
+			var card := CardCatalogue.make_card(id, 0)
+			_offer(Rect2(LEFT + i * 366, 319, 354, 110), TooltipContent.command_title(card),
+				TooltipContent.command_effect(card), Economy.card_price(id), job, Commands.buy_card(i))
+	_offer(Rect2(LEFT + WIDTH - 202, 452, 202, 56), "Refresh offers", "", shop.reroll_price(), job, Commands.reroll())
+	if job.daemons.is_empty():
+		_label(self, Rect2(LEFT, 451, 490, 56), "Refresh replaces Daemons and cards.", 16, DemoPalette.TEXT_DIM)
+	else:
+		_heading(436, "SELL DAEMON")
+		for i in job.daemons.size():
+			var id := job.daemons[i]
+			const W := 255
+			_offer(Rect2(LEFT + i % 2 * W, 464 + floori(i / 2.0) * 32, W - 8, 30), DaemonCatalogue.def(id).name,
+				"", DaemonCatalogue.sell_price(id), job, Commands.sell_daemon(i), "", true)

@@ -44,7 +44,8 @@ func _ready() -> void:
 	stack.add_child(scroll)
 	stack.add_child(_connect)
 	_connect.theme_type_variation = &"ButtonLime"
-	_connect.custom_minimum_size.y = 48
+	_connect.custom_minimum_size.y = 52
+	_connect.add_theme_font_size_override("font_size", 19)
 	_connect.pressed.connect(transaction.emit.bind(Commands.next_level()))
 	_connect.hide()
 	var content := CenterContainer.new()
@@ -58,6 +59,8 @@ func _ready() -> void:
 
 
 func _reset() -> void:
+	column.custom_minimum_size.x = 1020
+	_scroll.scroll_vertical = 0
 	_receipt.hide()
 	_wallet.hide()
 	_connect.hide()
@@ -113,98 +116,99 @@ func _button(value: String, action: Callable, off := false, primary := false) ->
 
 
 func market(job: JobState, receipt := "") -> void:
-	var trading := _connect.is_visible_in_tree()
 	var focus := get_viewport().gui_get_focus_owner()
-	var previous := focus.get_index() if trading and focus != null and focus.get_parent() == column else -1
-	var offset := _scroll.scroll_vertical if trading else 0
+	var previous := Vector2.INF
+	if _connect.is_visible_in_tree() and focus and column.is_ancestor_of(focus):
+		previous = focus.position
 	_reset()
-	var shop := job.shop
 	var next := LevelTable.level(job.level_number + 1)
-	_wallet.text = "MARKET     /     %d Creds      ·      %d cards      ·      RAM %d of %d      ·      Trace %d / 100" % [
-		job.creds, job.deck.size(), job.daemons.size(), job.ram, job.trace]
+	_wallet.text = "MARKET      /      %d Creds       ·       %d cards" % [job.creds, job.deck.size()]
 	_wallet.show()
-	_scroll.custom_minimum_size.y = 590
+	_scroll.custom_minimum_size.y = 544
 	if not receipt.is_empty() and not job.route_history.is_empty():
 		var route := job.route_history.back() as String
 		_receipt.text = "%s     /     %s" % [NetworkRoutes.NAMES[route].to_upper(), receipt]
 		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
-		_scroll.custom_minimum_size.y = 544
 		_receipt.show()
-	_line("Next link    /    %s    ·    Base Trace +%d per Run" % [Protocols.CORPS[job.level_number], RigRules.base_trace(job, job.level_number + 1)], ProtocolFace.corp_ink(job.level_number + 1), 30)
-	_line("SECURITY · RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
-	if job.rig:
-		_button("4 Creds   Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
-		_line("HARDWARE    /    Two rig slots for this Job", DemoPalette.TEAL)
-		for id in RigRules.HARDWARE:
-			var item: Dictionary = RigRules.HARDWARE[id]
-			_button("%d Creds   %s / %s%s" % [item.price, item.name, item.text, " / INSTALLED" if job.hardware.has(id) else ""], transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.hardware.has(id) or job.hardware.size() >= 2 or job.creds < int(item.price))
-	if job.daemons.size() >= job.ram:
-		_line("RAM FULL    /    Sell an installed Daemon below to free a slot", DemoPalette.PINK)
-	else:
-		_line("DAEMONS    /    Install for the rest of the Job", DemoPalette.AMBER)
-	for i in shop.daemon_slots.size():
-		var id := shop.daemon_slots[i]
-		if id == &"":
-			continue
-		var d := DaemonCatalogue.def(id)
-		_button("%d Creds   %s     /     %s" % [d.price, d.name, d.text],
-			transaction.emit.bind(Commands.buy_daemon(i)), job.creds < int(d.price) or job.daemons.size() >= job.ram)
-	_line("ADD TO DECK    /    Draw from the next Server onward", DemoPalette.AMBER)
-	for i in shop.card_slots.size():
-		var id := shop.card_slots[i]
-		if id == &"":
-			continue
-		var card := CardCatalogue.make_card(id, 0)
-		var price := Economy.card_price(id)
-		var title := TooltipContent.command_title(card)
-		if card.has_effect():
-			title += "     /     " + TooltipContent.command_effect(card)
-		_button("%d Creds   %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
-	var cost := shop.reroll_price()
-	_button("%d Creds   Refresh" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
-	if not job.daemons.is_empty():
-		_line("INSTALLED    /    Select to sell", DemoPalette.PINK)
-		for i in job.daemons.size():
-			var id := job.daemons[i]
-			_button("SELL   +%d Creds   %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
-				transaction.emit.bind(Commands.sell_daemon(i)))
-	_connect.text = "CONNECT    /    %s    ·    Target %d" % [next.name, next.target]
+	var board := preload("res://src/game/relay_market.gd").new()
+	column.add_child(board)
+	board.trade.connect(transaction.emit)
+	board.build(job)
+	_connect.text = "CONNECT     /     %s" % next.name
 	_connect.show()
-	_scroll.scroll_vertical = offset
-	# Keep keyboard shoppers near their purchase, away from an accidental departure.
-	if previous >= 0:
-		for distance in column.get_child_count():
-			for index in [previous + distance, previous - distance]:
-				if index >= 0 and index < column.get_child_count():
-					var option := column.get_child(index) as Button
-					if option and not option.disabled:
-						option.grab_focus()
-						return
-	_connect.grab_focus()
+	var nearest: Button = _connect
+	var distance := INF
+	# Keep keyboard focus near the purchase when the shop rebuilds.
+	for offer in board.offers:
+		if not offer.disabled and offer.position.distance_squared_to(previous) < distance:
+			distance = offer.position.distance_squared_to(previous)
+			nearest = offer
+	nearest.grab_focus()
 
 
 func contact(job: JobState, node: TargetNode) -> void:
 	_reset()
 	var level := job.level
-	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
-		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
-	_line(Protocols.forecast(level).replace("\n", "   /   ") + ("   ·   Cannot interrupt Security" if level.index > 1 and level.runs_total - level.runs_left <= 2 else ""), DemoPalette.AMBER)
-	_line(Protocols.CORPS[level.index - 1] + "    /    " + (node.node_name if node == level.main else "DATABASE"), ProtocolFace.corp_ink(level.index), 30)
+	column.custom_minimum_size.x = 800
+	_line("ICE REPORT     /     " + Protocols.CORPS[level.index - 1].to_upper(), DemoPalette.TEAL, 16)
+	_line(node.node_name if node == level.main else "Database", DemoPalette.CREAM, 32)
+	var warnings := PackedStringArray()
+	if level.index > 1 and level.runs_total - level.runs_left <= 2:
+		warnings.append(("Next Run" if Protocols.pulse(level) else "Run 3") + "   ·   " + Protocols.ALERTS[level.index - 1])
 	if level.boss:
-		_line("ADAPTIVE    /    Repeating a Script costs 1 base Mult, down to 1.", DemoPalette.PINK)
+		warnings.append("Repeated Script   -1 base Mult (min 1)")
 	elif level.rule == &"rationed_net":
-		_line("RATIONED NET    /    Only two discards on this server.", DemoPalette.PINK)
+		warnings.append("%d discards left" % level.discards_left)
+	if not warnings.is_empty():
+		_line("    /    ".join(warnings), DemoPalette.AMBER, 18)
 	for ice in node.ice:
-		_line("%s    /    Scrape %d before card discounts    /    %s" % [ice.ice_name,
-			ScrapeRules.ice_cost(job, ice), "May recover a card" if ice.may_drop else "No card drop"], DemoPalette.AMBER, 20)
-		for index in ice.subs.size():
-			_line("    >  " + TooltipContent.routine(ice.subs[index], level.target_score))
-			if not Juice.reduced_motion:
-				var row := column.get_child(-1) as Label
-				row.modulate.a = 0.0
-				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
-	_line("Interrupt an ICE effect for this Run. Spend Power on Scrape to remove ICE for later Runs.", DemoPalette.TEAL)
-	_line("Try a Chain, a Stream or an ICE-Breaker. You can also switch targets.", DemoPalette.TEXT_DIM)
+		var panel := PanelContainer.new()
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = DemoPalette.NAVY_1
+		plate.set_content_margin_all(15)
+		plate.set_corner_radius_all(6)
+		panel.add_theme_stylebox_override("panel", plate)
+		column.add_child(panel)
+		var rows := VBoxContainer.new()
+		panel.add_child(rows)
+		var header := HBoxContainer.new()
+		rows.add_child(header)
+		var title := Label.new()
+		title.text = ice.ice_name
+		title.size_flags_horizontal = SIZE_EXPAND_FILL
+		title.add_theme_font_size_override("font_size", 22)
+		title.add_theme_color_override("font_color", DemoPalette.TEAL)
+		header.add_child(title)
+		var cost := Label.new()
+		cost.text = "Scrape   %d Power" % ScrapeRules.ice_cost(job, ice)
+		cost.add_theme_font_size_override("font_size", 17)
+		header.add_child(cost)
+		for effect in ice.subs:
+			var row := Label.new()
+			row.text = TooltipContent.routine(effect, level.target_score)
+			row.add_theme_font_size_override("font_size", 20)
+			row.add_theme_color_override("font_color", DemoPalette.CREAM)
+			row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rows.add_child(row)
+		if ice.may_drop:
+			var drop := Label.new()
+			drop.text = "May drop a card"
+			drop.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
+			rows.add_child(drop)
+	var help := Button.new()
+	help.name = "IceHelp"
+	help.text = "How do I stop ICE?"
+	help.toggle_mode = true
+	help.custom_minimum_size.y = 40
+	DemoPalette.secondary(help)
+	column.add_child(help)
+	_line("Play a Chain, Stream or ICE-Breaker to interrupt one effect this Run. Interrupts cannot stop Security.\nAfter a Run, pay Scrape to remove the guard. Cards can lower the cost.", DemoPalette.TEXT, 17)
+	var instructions := column.get_child(-1) as Label
+	instructions.name = "Instructions"
+	instructions.hide()
+	help.toggled.connect(func(open: bool):
+		instructions.visible = open
+		help.text = "Hide help" if open else "How do I stop ICE?")
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
 
