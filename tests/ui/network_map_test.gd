@@ -164,13 +164,13 @@ func test_receipt_stays_above_market_after_purchase() -> void:
 	var flow := await _at_fork()
 	flow._map._confirm.pressed.emit()
 	var receipt := flow._relay._receipt
-	assert_str(receipt.text).contains("+1 CR")
+	assert_str(receipt.text).contains("+1 Cred")
 	flow._relay.transaction.emit(Command.new(&"BuyHardware", {"id": "filter"}))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(flow.engine.job.hardware.has("filter")).is_true()
 	assert_bool(receipt.is_visible_in_tree()).is_true()
-	assert_str(receipt.text).contains("+1 CR")
+	assert_str(receipt.text).contains("+1 Cred")
 	assert_bool(receipt.get_global_rect().intersects(flow._relay._scroll.get_global_rect())).is_false()
 	assert_bool(Rect2(0, 0, 1280, 720).encloses(receipt.get_global_rect())).is_true()
 

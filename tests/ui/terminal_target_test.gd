@@ -39,10 +39,10 @@ func test_hand_status_reacts_to_selection() -> void:
 	add_child(term)
 	await get_tree().process_frame
 	term.set_hand_status("Flush", 5)
-	assert_str((term.get_node("Status") as Label).text).is_equal("HAND DETECTED")
+	assert_str((term.get_node("Status") as Label).text).is_equal("SCRIPT READY")
 	assert_str((term.get_node("Combo") as Label).text).is_equal("FLUSH")
-	term.set_hand_status("No hand", 0)
-	assert_str((term.get_node("Status") as Label).text).is_equal("NO HAND")
+	term.set_hand_status("No Script", 0)
+	assert_str((term.get_node("Status") as Label).text).is_equal("NO SCRIPT")
 	term.set_hand_eval(65, 4.0, 260, true)
 	assert_str((term.get_node("BaseChip/BaseValue") as Label).text).is_equal("65")
 	assert_str((term.get_node("OutputValue") as Label).text).is_equal("260")

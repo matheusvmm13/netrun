@@ -121,8 +121,8 @@ static func for_database(defense: int, scrape_costs: Array = []) -> Dictionary:
 ## Probe slot that has not been discovered yet.
 static func for_offline_database() -> Dictionary:
 	var out := empty()
-	out["name"] = "Unmapped Corp node"
-	out["body"] = "Land a run on the Main Server or breach a Database to Probe it."
+	out["name"] = "Unknown connection"
+	out["body"] = "Land a Run on the Main Server or breach a Database to reveal it."
 	return out
 
 
@@ -134,7 +134,7 @@ static func routine(sub: Dictionary, target: int) -> String:
 		"SIPHON": body = body.replace("N Creds", "%d Creds" % sub.n)
 		"SUIT_LOCK": body = body.replace("the shown suit", Protocols.NAMES[sub.suit])
 		"SEVER": body = body.replace("T% of the target", str(IceCatalogue.round5(target * int(sub.pct))))
-	return id.replace("SUIT_LOCK", "PROTOCOL LOCK").replace("_", " ") + "    /    " + body
+	return body
 
 
 static func command_title(card: CardInstance) -> String:
@@ -144,9 +144,11 @@ static func command_title(card: CardInstance) -> String:
 static func command_effect(card: CardInstance) -> String:
 	if Protocols.BREAKERS.has(card.effect_id):
 		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
-		return "%s breaks one routine when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
+		return "%s interrupts one ICE effect when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
 	if card.has_effect():
-		return str(CardCatalogue.EFFECTS[card.effect_id].text).replace("Flush-type", "Bandwidth")
+		if card.effect_id == &"chameleon":
+			return "Wild for Scripts and Daemon bonuses. Stays Logic for traits and Interrupts."
+		return str(CardCatalogue.EFFECTS[card.effect_id].text)
 	return Protocols.TRAITS[card.suit]
 
 

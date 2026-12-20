@@ -76,3 +76,17 @@ func test_demo_route_policies_and_original_replay_rates() -> void:
 		assert_int(rec.rejected).is_equal(0)
 		assert_bool(rec.routes.is_empty()).is_false()
 		assert_array(rec.routes).is_equal(JobRunner.POLICIES[policy].slice(0, rec.routes.size()))
+
+
+func test_route_digest_distinguishes_balance_without_changing_original_replays() -> void:
+	var cfg := {"seed": 7, "rig": true, "protocols": true, "routes": true}
+	var original := JobEngine.create(cfg)
+	original.start()
+	cfg.route_version = 1
+	var explicit := JobEngine.create(cfg)
+	explicit.start()
+	assert_int(explicit.digest()).is_equal(original.digest())
+	cfg.route_version = NetworkRoutes.VERSION
+	var current := JobEngine.create(cfg)
+	current.start()
+	assert_int(current.digest()).is_not_equal(original.digest())

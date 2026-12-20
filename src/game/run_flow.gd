@@ -176,11 +176,11 @@ func _finish(summary: Dictionary) -> void:
 		var next := LevelTable.level(engine.job.level_number + 1)
 		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
 		_hub.get_node("%NewJob").text = "PLOT ROUTE" if routing else "VISIT MARKET"
-		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your haul."
+		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
 		if routing:
-			_hub.get_node("%Tagline").text = "Trace %d / 100    ·    Next server starts at +%d per Run before ICE and pulses." % [engine.job.trace,
+			_hub.get_node("%Tagline").text = "Trace %d / 100    ·    Next Server +%d per Run before ICE and Security. Your Payout is at risk." % [engine.job.trace,
 				RigRules.base_trace(engine.job, engine.job.level_number + 1)]
-		_extract.text = "JACK OUT    /    BANK %d" % _haul
+		_extract.text = "JACK OUT    /    PAYOUT %d" % _haul
 		_extract.show()
 	else:
 		if summary.job_won:
@@ -219,7 +219,7 @@ func _choose_route(id: String) -> void:
 	for event in events:
 		if event.type == &"RouteChosen":
 			if id == NetworkRoutes.MARKET:
-				_route_receipt = "+%d CR" % event.data.creds
+				_route_receipt = "+%d %s" % [event.data.creds, "Cred" if event.data.creds == 1 else "Creds"]
 			elif event.data.trace_delta == 0:
 				_route_receipt = "Trace already at zero"
 			else:
@@ -291,7 +291,7 @@ func _resume() -> void:
 
 func _bank() -> void:
 	_best = maxi(_haul, _best)
-	_hub.get_node("%Status").text = "Haul banked   +%d    /    Session best   %d" % [_haul, _best]
+	_hub.get_node("%Status").text = "Payout secured   +%d    /    Session best   %d" % [_haul, _best]
 
 
 func _cash_out() -> void:
@@ -307,7 +307,7 @@ func _reset_hub() -> void:
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
-	_hub.get_node("%NextTarget").text = "01 / 04     Corner Ledger     ·     Target 300     ·     Best haul %d" % _best
+	_hub.get_node("%NextTarget").text = "01 / 04     Corner Ledger     ·     Target 300     ·     Best Payout %d" % _best
 
 
 func _show_hub() -> void:

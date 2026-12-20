@@ -47,7 +47,7 @@ func show_result(summary: Dictionary) -> void:
 		verdict = "JOB WON"
 		ink = DemoPalette.GREEN
 	elif bool(summary.get("cleared", false)):
-		verdict = "LEVEL CLEARED"
+		verdict = "SERVER CLEARED"
 		ink = DemoPalette.GREEN
 	elif bool(summary.get("job_lost", false)):
 		verdict = "JOB LOST"

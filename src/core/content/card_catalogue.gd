@@ -7,14 +7,14 @@ extends RefCounted
 static var EFFECTS: Dictionary = {
 	&"bonus_points": {"rarity": 0, "hook": &"add_points", "n": 8, "text": "+8 Points."},
 	&"recycler": {"rarity": 0, "hook": &"recycle", "n": 1, "text": "When discarded, draw 1 extra card."},
-	&"lockpick": {"rarity": 0, "hook": &"scrape_discount", "n": 10, "text": "Total Scrape Cost paid this run -10 (once, min 0)."},
-	&"payload": {"rarity": 0, "hook": &"breach_creds", "n": 2, "text": "+2 Creds if the run breaches a Database."},
-	&"shielded": {"rarity": 1, "hook": &"shield", "n": 0, "text": "Subroutines cannot modify this card."},
-	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "If the combination contains a Pair, the first subroutine this run is broken."},
-	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this run breaches a Database, reveal 1 extra data card."},
+	&"lockpick": {"rarity": 0, "hook": &"scrape_discount", "n": 10, "text": "Total Scrape Cost paid this Run -10 (once, min 0)."},
+	&"payload": {"rarity": 0, "hook": &"breach_creds", "n": 2, "text": "+2 Creds if the Run breaches a Database."},
+	&"shielded": {"rarity": 1, "hook": &"shield", "n": 0, "text": "ICE cannot modify this card."},
+	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "If the Script contains a Pair, interrupt the first ICE effect this Run."},
+	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this Run breaches a Database, reveal 1 extra data card."},
 	&"surge": {"rarity": 1, "hook": &"add_mult", "n": 1, "text": "+1 Mult."},
-	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Counts as every suit for Flush-type combinations and suit effects."},
-	&"glass_cannon": {"rarity": 2, "hook": &"x_mult", "n": 2, "destroy_pct": 25, "text": "x2 Mult; 25% chance the card is destroyed after the run."},
+	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Wild for matching suits and Daemon bonuses."},
+	&"glass_cannon": {"rarity": 2, "hook": &"x_mult", "n": 2, "destroy_pct": 25, "text": "x2 Mult; 25% chance the card is destroyed after the Run."},
 }
 
 # id, name, fixed rank, fixed suit, effect, Rep unlock cost (0 = Start), optional price override.

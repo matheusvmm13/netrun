@@ -590,6 +590,8 @@ func digest() -> int:
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	if job.routes:
+		if job.route_version >= 2:
+			parts.append("route_version|%d" % job.route_version)
 		parts.append("routes|" + ",".join(job.route_history))
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()

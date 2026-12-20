@@ -3,7 +3,7 @@ extends RefCounted
 ## Local knowledge only. Never consumed by JobEngine, bots or replays.
 const SAVE_PATH := "user://script_library_v1.cfg"
 const FAMILIES := {
-	"Attack": [Combos.HIGH_CARD, Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND],
+	"Direct": [Combos.HIGH_CARD, Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND],
 	"Intrusion": [Protocols.CHAIN, Protocols.STREAM],
 	"Exploitation": [Combos.STRAIGHT, Combos.FLUSH, Combos.FULL_HOUSE],
 	"Overload": [Combos.STRAIGHT_FLUSH, Combos.FIVE_OF_A_KIND, Combos.FLUSH_HOUSE, Combos.FLUSH_FIVE],
@@ -31,14 +31,14 @@ const CLUES := [
 
 const TIPS := {
 	"opening": "Select 1–5 cards. Try matching ranks or three consecutive ranks.",
-	"pair": "Try matching ranks. Only scoring cards add power.",
+	"pair": "Try matching ranks. Only scoring cards add Power.",
 	"discard": "Discard to redraw without using a Run. It adds 1 Trace.",
 	"chain": "Link exactly three consecutive ranks for a Chain.",
 	"ice": "Inspect ICE for effects and removal costs.",
-	"break": "Try a Chain or a BREAK card to interrupt ICE.",
-	"blocked": "Blocked routines skip this Run. Scrape removes ICE for later Runs.",
-	"database": "Breach for a card. Excess power goes to Main.",
-	"pulse": "The third Run triggers a pulse. Interrupts cannot stop it.",
+	"break": "Try a Chain or an ICE-Breaker to interrupt an ICE effect.",
+	"blocked": "Interrupt stops an ICE effect for one Run. Scrape removes ICE for later Runs.",
+	"database": "Breach for a card. Excess Power goes to Main.",
+	"pulse": "Security hits every target on Run 3. Interrupts only stop ICE.",
 	"trace": "Trace carries over. Cool it in the market.",
 }
 
@@ -103,7 +103,7 @@ func record(id: int, power: int) -> bool:
 
 static func effect(id: int) -> String:
 	if id in [Protocols.CHAIN, Protocols.STREAM]:
-		return "Interrupts one ICE routine."
+		return "Interrupts one ICE effect."
 	if id == Combos.HIGH_CARD:
 		return "Only the highest card scores."
 	if id in [Combos.PAIR, Combos.TWO_PAIR, Combos.THREE_OF_A_KIND, Combos.FOUR_OF_A_KIND]:

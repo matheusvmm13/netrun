@@ -39,7 +39,7 @@ func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Arr
 
 static func apply(node: DatabaseNode, target: TargetNode, target_score: int, reveal_ice := true) -> void:
 	node.visible = true
-	node.node_name = target.node_name
+	node.node_name = "Database"
 	node.tier = target.tier
 	node.target = target_score
 	if not target.discovered:

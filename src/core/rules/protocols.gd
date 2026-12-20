@@ -2,14 +2,14 @@ class_name Protocols
 extends RefCounted
 ## Script rules are opt-in for old replays and the historical balance suite.
 const NAMES := ["Force", "Ghost", "Logic", "Cache"]
-const TRAITS := ["Each scoring Force adds 3 points.", "Two selected Ghost cards break one routine.",
+const TRAITS := ["Each scoring Force adds 3 points.", "Two selected Ghost cards interrupt one ICE effect.",
 	"Two scoring Logic cards add 1 Mult.", "Two scoring Cache cards earn 1 Cred."]
 const SCRIPTS := ["Ping", "Echo", "Double Echo", "Fork", "Pipeline", "Bandwidth",
 	"Trinity", "Swarm", "Singularity", "Cascade", "Nexus", "Supernova", "Chain", "Stream"]
 const CHAIN := 12
 const STREAM := 13
 const CORPS := ["Aurum Trust", "Vigil Industries", "Helix Dominion", "Eidolon"]
-const ALERTS := ["Training link  /  No pulse", "Sweep  /  Lose 1 discard", "Splice  /  Draw 1 fewer", "Audit  /  Lose 3 Creds"]
+const ALERTS := ["", "Lose 1 discard", "Draw 1 fewer card", "Lose up to 3 Creds"]
 const BREAKERS := {&"breaker": "Zero Day", &"shielded": "Ghost Key"}
 
 static func evaluate(cards: Array) -> ComboResult:
@@ -59,7 +59,7 @@ static func pulse(level: LevelState) -> bool:
 
 static func forecast(level: LevelState) -> String:
 	if level.index == 1:
-		return "Probe  /  Score on Main to map a node."
+		return "Score on Main to reveal a Database."
 	if level.runs_total - level.runs_left > 2:
-		return "Pulse spent"
-	return ("NOW   " if pulse(level) else "RUN 3   ") + ALERTS[level.index - 1]
+		return "Security resolved"
+	return ("SECURITY · NEXT RUN\n" if pulse(level) else "SECURITY · RUN 3\n") + ALERTS[level.index - 1]

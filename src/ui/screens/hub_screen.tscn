@@ -78,7 +78,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"LabelDisplay"
-text = "LEVEL CLEARED"
+text = "SERVER CLEARED"
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Center/Box" unique_id=1716107894]
