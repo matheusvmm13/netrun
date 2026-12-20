@@ -207,8 +207,11 @@ func test_market_keeps_wallet_and_exit_visible_while_shopping() -> void:
 		assert_bool(canvas.encloses(item.get_global_rect())).is_true()
 		assert_bool(item.get_global_rect().intersects(market._scroll.get_global_rect())).is_false()
 	var wallet := flow.engine.job.creds
-	for child in market.column.get_children():
-		if child is Button and child.text.contains("Signal Filter"):
+	var board := market.column.get_child(0)
+	assert_float(market._scroll.get_v_scroll_bar().max_value).is_less_equal(market._scroll.size.y)
+	assert_int(board.offers.size()).is_equal(5)
+	for child in board.offers:
+		if child.accessibility_name == "Signal Filter":
 			child.grab_focus()
 			child.pressed.emit()
 			break
@@ -269,3 +272,64 @@ func test_briefing_lists_effects_without_guard_titles_and_keeps_help_optional() 
 	help.button_pressed = true
 	assert_bool(instructions.visible).is_true()
 	assert_bool(relay._back.has_focus()).is_true()
+
+
+func test_crowded_market_fits_the_canvas() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var job := flow.engine.job
+	var relay := flow._relay
+	job.ram = 4
+	job.level_number = 3
+	ShopGenerator.fill(job, job.shop)
+	job.daemons.assign([&"ghost_protocol", &"black_hat", &"overdrive", &"spillway"])
+	job.shop.card_slots.assign([&"chameleon", &"glass_cannon"])
+	relay.market(job, "+2 Trace    ·    Added Cache   /   2")
+	for frame in 4:
+		await get_tree().process_frame
+	var canvas := Rect2(0, 0, 1280, 720)
+	assert_bool(canvas.encloses(relay._connect.get_global_rect())).is_true()
+	var board := relay.column.get_child(0)
+	assert_int(board.offers.size()).is_equal(13)
+	for button in board.offers:
+		assert_bool(relay._scroll.get_global_rect().encloses(button.get_global_rect())).is_true()
+		for label in button.get_children():
+			assert_bool(button.get_global_rect().encloses(label.get_global_rect())).override_failure_message(label.text).is_true()
+
+
+func test_market_repeat_accept_cannot_sell_refresh_or_connect_after_card_purchase() -> void:
+	var flow := await _at_fork()
+	flow._map._confirm.pressed.emit()
+	var job := flow.engine.job
+	var relay := flow._relay
+	job.daemons.assign([&"overclock"])
+	job.shop.daemon_slots.assign([&""])
+	job.shop.card_slots.assign([&"bonus_packet"])
+	job.trace = 22
+	var remaining := job.shop.reroll_price()
+	job.creds = Economy.card_price(&"bonus_packet") + remaining
+	relay.market(job)
+	await get_tree().process_frame
+	var board := relay.column.get_child(0)
+	var visible_text := PackedStringArray()
+	for label in board.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			visible_text.append(label.text)
+	assert_bool(visible_text.has("Cards and Daemons only")).is_true()
+	assert_bool(visible_text.has("Once per visit")).is_true()
+	var title := TooltipContent.command_title(CardCatalogue.make_card(&"bonus_packet", 0))
+	for button in board.purchases:
+		if button.accessibility_name == title:
+			button.grab_focus()
+			break
+	for press in 2:
+		for down in [true, false]:
+			var event := InputEventAction.new()
+			event.action = &"ui_accept"
+			event.pressed = down
+			get_viewport().push_input(event)
+			await get_tree().process_frame
+	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+	assert_int(job.creds).is_equal(remaining)
+	assert_array(job.daemons).contains_exactly([&"overclock"])
+	assert_bool(relay._wallet.has_focus()).is_true()

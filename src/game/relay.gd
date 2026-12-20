@@ -27,6 +27,9 @@ func _ready() -> void:
 	var stack := VBoxContainer.new()
 	center.add_child(stack)
 	stack.add_child(_wallet)
+	_wallet.focus_mode = Control.FOCUS_CLICK
+	_wallet.focus_entered.connect(func(): _wallet.add_theme_color_override("font_color", DemoPalette.TEAL))
+	_wallet.focus_exited.connect(func(): _wallet.add_theme_color_override("font_color", DemoPalette.CREAM))
 	_wallet.add_theme_font_size_override("font_size", 19)
 	_wallet.add_theme_color_override("font_color", DemoPalette.CREAM)
 	_wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -113,88 +116,39 @@ func _button(value: String, action: Callable, off := false, primary := false) ->
 
 
 func market(job: JobState, receipt := "") -> void:
-	var trading := _connect.is_visible_in_tree()
 	var focus := get_viewport().gui_get_focus_owner()
-	var previous := focus.get_index() if trading and focus != null and focus.get_parent() == column else -1
-	var offset := _scroll.scroll_vertical if trading else 0
+	var trading := _connect.is_visible_in_tree()
+	var previous := Vector2.ZERO
+	if trading and focus and column.is_ancestor_of(focus):
+		previous = focus.position
 	_reset()
-	var shop := job.shop
 	var next := LevelTable.level(job.level_number + 1)
-	_wallet.text = "MARKET     /     %d Creds      ·      %d cards      ·      RAM %d of %d      ·      Trace %d / 100" % [
-		job.creds, job.deck.size(), job.daemons.size(), job.ram, job.trace]
+	_wallet.text = "MARKET      /      %d Creds       ·       %d cards" % [job.creds, job.deck.size()]
 	_wallet.show()
-	_scroll.custom_minimum_size.y = 590
+	_scroll.custom_minimum_size.y = 544
 	if not receipt.is_empty() and not job.route_history.is_empty():
 		var route := job.route_history.back() as String
 		_receipt.text = "%s     /     %s" % [NetworkRoutes.NAMES[route].to_upper(), receipt]
 		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
-		_scroll.custom_minimum_size.y = 544
 		_receipt.show()
-	_line("Next Server    /    %s    ·    Target %d" % [next.name, next.target], ProtocolFace.corp_ink(job.level_number + 1), 26)
-	var forecast: String = "Run 3   ·   " + Protocols.ALERTS[job.level_number]
-	if job.rig:
-		forecast = "Base Trace +%d per Run     /     " % RigRules.base_trace(job, job.level_number + 1) + forecast
-	_line(forecast, DemoPalette.AMBER, 18)
-	if job.rig:
-		if job.trace > 0 and job.serviced_level != job.level_number:
-			_button("4 Creds    Reduce Trace from %d to %d    ·    Once per visit" % [job.trace, maxi(0, job.trace - 15)],
-				transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4)
-		var installed := PackedStringArray()
-		for id in job.hardware:
-			installed.append(RigRules.HARDWARE[id].name)
-		_line("HARDWARE    %d / 2     %s" % [job.hardware.size(), "   ·   ".join(installed)], DemoPalette.TEAL)
-		if job.hardware.size() < 2:
-			for id in ShopGenerator.hardware_offers(job):
-				if job.hardware.has(id):
-					continue
-				var item: Dictionary = RigRules.HARDWARE[id]
-				_button("%d Creds    %s    ·    %s" % [item.price, item.name, item.text],
-					transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.creds < int(item.price))
-	var ram_full := job.daemons.size() >= job.ram
-	if shop.daemon_slots.count(&"") < shop.daemon_slots.size():
-		_line("RAM FULL    ·    Sell a Daemon to free a slot" if ram_full else "DAEMONS", DemoPalette.PINK if ram_full else DemoPalette.AMBER)
-	for i in shop.daemon_slots.size():
-		var id := shop.daemon_slots[i]
-		if id == &"":
-			continue
-		var d := DaemonCatalogue.def(id)
-		_button("%d Creds   %s     /     %s" % [d.price, d.name, d.text],
-			transaction.emit.bind(Commands.buy_daemon(i)), job.creds < int(d.price) or ram_full)
-	if shop.card_slots.count(&"") < shop.card_slots.size():
-		_line("ADD TO DECK", DemoPalette.AMBER)
-	for i in shop.card_slots.size():
-		var id := shop.card_slots[i]
-		if id == &"":
-			continue
-		var card := CardCatalogue.make_card(id, 0)
-		var price := Economy.card_price(id)
-		var title := TooltipContent.command_title(card)
-		var effect := TooltipContent.command_effect(card)
-		if Protocols.BREAKERS.has(card.effect_id):
-			effect = "Interrupt one ICE effect." + (" Shields itself." if card.effect_id == &"shielded" else "")
-		title += "    ·    " + effect
-		_button("%d Creds   %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
-	var cost := shop.reroll_price()
-	_button("%d Creds   Refresh cards and Daemons" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
-	if not job.daemons.is_empty():
-		_line("SELL DAEMONS", DemoPalette.PINK)
-		for i in job.daemons.size():
-			var id := job.daemons[i]
-			_button("SELL   +%d Creds   %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
-				transaction.emit.bind(Commands.sell_daemon(i)))
-	_connect.text = "CONNECT    /    %s" % next.name
+	var board := preload("res://src/game/relay_market.gd").new()
+	column.add_child(board)
+	board.trade.connect(transaction.emit)
+	board.build(job)
+	_connect.text = "CONNECT     /     %s" % next.name
 	_connect.show()
-	_scroll.scroll_vertical = offset
-	# Keep keyboard shoppers near their purchase, away from an accidental departure.
-	if previous >= 0:
-		for distance in column.get_child_count():
-			for index in [previous + distance, previous - distance]:
-				if index >= 0 and index < column.get_child_count():
-					var option := column.get_child(index) as Button
-					if option and not option.disabled:
-						option.grab_focus()
-						return
-	_connect.grab_focus()
+	if not trading:
+		_connect.grab_focus()
+		return
+	# Leave repeat Accept harmless when only Sell, Refresh or Connect remains.
+	var nearest: Control = _wallet
+	var distance := INF
+	# Keep keyboard focus near the purchase when the shop rebuilds.
+	for offer in board.purchases:
+		if not offer.disabled and offer.position.distance_squared_to(previous) < distance:
+			distance = offer.position.distance_squared_to(previous)
+			nearest = offer
+	nearest.grab_focus()
 
 
 func contact(job: JobState, node: TargetNode) -> void:
