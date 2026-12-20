@@ -49,7 +49,7 @@ func _hand_text(screen: Control) -> String:
 	# Player-facing combo stamp lives on the terminal; banner stays for tier unit tests.
 	var combo := (screen.get_node("%TerminalTarget/Combo") as Label).text
 	if combo == "—":
-		return "No hand"
+		return "No Script"
 	return combo.capitalize() if combo != combo.to_lower() else combo
 
 
@@ -282,7 +282,7 @@ func test_the_hand_name_previews_the_selection_with_the_engine() -> void:
 	assert_str(combo.theme_type_variation).is_equal("HandWeak")
 	assert_str(_hand_text(screen)).is_equal("High Card")
 	(screen.get_node("%Board") as HandBoard).clear_selection()
-	assert_str(_hand_text(screen)).is_equal("No hand")
+	assert_str(_hand_text(screen)).is_equal("No Script")
 
 
 func test_tab_with_nothing_focused_starts_on_the_hand_and_shift_tab_on_the_last_stop() -> void:

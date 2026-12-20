@@ -375,7 +375,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var breach := outcome != null and outcome.breach
 	var combo := _preview.combo if _preview != null else ""
 	var selected_n := _board.selected_cards().size()
-	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No hand"
+	var has_hand := selected_n > 0 and not combo.is_empty() and combo != "No Script"
 	var remaining := level.target_score - level.score
 	var t := target()
 	var protocols := _live != null and _live.job.protocols
@@ -1096,7 +1096,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 				_trace_label.text += "  JOB LOST"
 		_trace_fill.bg_color = DemoPalette.PINK if risk else DemoPalette.TEAL
 		_trace_bar.value = job.trace
-		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per routine fired and +3 during a pulse. Signal Filter saves 1."
+		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per Subroutine fired and +3 during a pulse. Signal Filter saves 1."
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
@@ -1108,20 +1108,20 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		profile.recognized[comp.combo] = true
 		for row in comp.fired:
 			var routine := str(row.sub).replace("SUIT_LOCK", "LOCK")
-			lines.append(("%s   /   " % routine) + ("Blocked" if row.broken else "Fires"))
+			lines.append(("%s   /   " % routine) + ("Interrupted" if row.broken else "Fires"))
 		var effects := PackedStringArray()
 		if comp.force_points > 0:
 			effects.append("Force +%d" % comp.force_points)
 		if comp.logic_bonus > 0:
 			effects.append("Logic +1 Mult")
 		if comp.cache_gain > 0:
-			effects.append("Cache +1 CR")
+			effects.append("Cache +1 Cred")
 		if comp.ghost_interrupt:
-			effects.append("Ghost break")
+			effects.append("Ghost Interrupt")
 		if comp.full_set_interrupt:
-			effects.append("4 protocols break")
+			effects.append("Full set Interrupt")
 		if comp.breaks_available > 0 and comp.fired.is_empty():
-			effects.append("1 break ready" if comp.breaks_available == 1 else "%d breaks ready" % comp.breaks_available)
+			effects.append("1 Interrupt ready" if comp.breaks_available == 1 else "%d Interrupts ready" % comp.breaks_available)
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)

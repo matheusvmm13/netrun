@@ -3,7 +3,7 @@ extends RefCounted
 ## Freeze the engine's options when committing the sample. Row numbers in the prompt
 ## refer to the original ICE order, whereas PreviewBuilder takes ICE identifiers.
 
-var combo := "No hand"
+var combo := "No Script"
 var points := 0
 var mult := 1.0
 var hand_score := 0

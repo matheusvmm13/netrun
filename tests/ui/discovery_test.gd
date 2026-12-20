@@ -95,12 +95,12 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	game._board.set_selection([0])
 	assert_str(game._trace_label.text).contains("RUN +11")
 	game._board.set_selection([0, 1, 2, 4, 6])
-	assert_str(game._brief.text).contains("LOCKOUT   /   Blocked")
+	assert_str(game._brief.text).contains("LOCKOUT   /   Interrupted")
 	assert_str(game._brief.text).contains("DRAIN   /   Fires")
 	assert_str(game._brief.text).contains("Splice")
 	assert_str(game._trace_label.text).contains("RUN +10")
 	game._board.set_selection([])
-	assert_str(game._brief.text).not_contains("Blocked")
+	assert_str(game._brief.text).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
 
 

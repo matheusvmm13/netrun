@@ -133,23 +133,23 @@ func market(job: JobState, receipt := "") -> void:
 	_line("Next link    /    " + Protocols.CORPS[job.level_number], ProtocolFace.corp_ink(job.level_number + 1), 30)
 	_line("RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
 	if job.rig:
-		_button("4 CR    Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
-		_line("HARDWARE    /    Two permanent rig slots for this job", DemoPalette.TEAL)
+		_button("4 Creds   Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
+		_line("HARDWARE    /    Two rig slots for this Job", DemoPalette.TEAL)
 		for id in RigRules.HARDWARE:
 			var item: Dictionary = RigRules.HARDWARE[id]
-			_button("%d CR    %s / %s%s" % [item.price, item.name, item.text, " / INSTALLED" if job.hardware.has(id) else ""], transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.hardware.has(id) or job.hardware.size() >= 2 or job.creds < int(item.price))
+			_button("%d Creds   %s / %s%s" % [item.price, item.name, item.text, " / INSTALLED" if job.hardware.has(id) else ""], transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.hardware.has(id) or job.hardware.size() >= 2 or job.creds < int(item.price))
 	if job.daemons.size() >= job.ram:
 		_line("RAM FULL    /    Sell an installed Daemon below to free a slot", DemoPalette.PINK)
 	else:
-		_line("INSTALL    /    Active for the rest of the job", DemoPalette.AMBER)
+		_line("DAEMONS    /    Install for the rest of the Job", DemoPalette.AMBER)
 	for i in shop.daemon_slots.size():
 		var id := shop.daemon_slots[i]
 		if id == &"":
 			continue
 		var d := DaemonCatalogue.def(id)
-		_button("%d CR      %s     /     %s" % [d.price, d.name, d.text],
+		_button("%d Creds   %s     /     %s" % [d.price, d.name, d.text],
 			transaction.emit.bind(Commands.buy_daemon(i)), job.creds < int(d.price) or job.daemons.size() >= job.ram)
-	_line("ADD TO DECK    /    Draw from the next server onward", DemoPalette.AMBER)
+	_line("ADD TO DECK    /    Draw from the next Server onward", DemoPalette.AMBER)
 	for i in shop.card_slots.size():
 		var id := shop.card_slots[i]
 		if id == &"":
@@ -159,14 +159,14 @@ func market(job: JobState, receipt := "") -> void:
 		var title := TooltipContent.command_title(card)
 		if card.has_effect():
 			title += "     /     " + TooltipContent.command_effect(card)
-		_button("%d CR      %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
+		_button("%d Creds   %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
 	var cost := shop.reroll_price()
-	_button("%d CR      Refresh stock" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
+	_button("%d Creds   Refresh" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
 	if not job.daemons.is_empty():
 		_line("INSTALLED    /    Select to sell", DemoPalette.PINK)
 		for i in job.daemons.size():
 			var id := job.daemons[i]
-			_button("SELL   +%d CR      %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
+			_button("SELL   +%d Creds   %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
 				transaction.emit.bind(Commands.sell_daemon(i)))
 	_connect.text = "CONNECT    /    %s    ·    Target %d" % [next.name, next.target]
 	_connect.show()
@@ -188,10 +188,10 @@ func contact(job: JobState, node: TargetNode) -> void:
 	var level := job.level
 	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
 		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
-	_line(Protocols.forecast(level) + "     ·     Network pulses cannot be broken.", DemoPalette.AMBER)
+	_line(Protocols.forecast(level) + "     ·     You cannot interrupt network pulses.", DemoPalette.AMBER)
 	_line(Protocols.CORPS[level.index - 1] + "    /    " + node.node_name, ProtocolFace.corp_ink(level.index), 30)
 	if level.boss:
-		_line("ADAPTIVE    /    Repeating a combination costs 1 base Mult, down to 1.", DemoPalette.PINK)
+		_line("ADAPTIVE    /    Repeating a Script costs 1 base Mult, down to 1.", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
 		_line("RATIONED NET    /    Only two discards on this server.", DemoPalette.PINK)
 	for ice in node.ice:
@@ -203,8 +203,8 @@ func contact(job: JobState, node: TargetNode) -> void:
 				var row := column.get_child(-1) as Label
 				row.modulate.a = 0.0
 				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
-	_line("Interrupt a routine for one Run, or spend score after a Run to remove the ICE.", DemoPalette.TEAL)
-	_line("Try a Chain, a Stream or a card marked BREAK. You can also switch targets.", DemoPalette.TEXT_DIM)
+	_line("Interrupt a Subroutine for this Run. Spend Power on Scrape to remove ICE for later Runs.", DemoPalette.TEAL)
+	_line("Try a Chain, a Stream or an ICE-Breaker. You can also switch targets.", DemoPalette.TEXT_DIM)
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
 
@@ -234,8 +234,8 @@ func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
 	_line("Force +3 each    /    Two Logic +1 Mult    /    Two Cache +1 Cred    ·    Only scoring cards earn these.")
-	_line("Each BREAK card, two Ghosts or all four protocols interrupt ICE, even on spare cards. Pulses bypass breaks.")
-	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the job.", DemoPalette.GOLD)
+	_line("Each ICE-Breaker, two Ghosts or all four protocols grant an Interrupt. Spare cards count too.")
+	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the Job.", DemoPalette.GOLD)
 	var settings := _library_row()
 	for key in ["reveal", "math", "hints"]:
 		_options[key] = _tile(settings, _toggle.bind(key), 240)
@@ -300,7 +300,7 @@ func _describe(id: int) -> void:
 	var count := _library.count(id)
 	var stats := "Ready to discover"
 	if count > 0:
-		stats = "%d plays   ·   Best %d power" % [count, _library.best(id)]
+		stats = "%d plays   ·   Best %d Power" % [count, _library.best(id)]
 	elif _library.recognized.has(id):
 		stats = "Recognized   ·   Run to discover"
 	_details.text = "%s    /    %s\n%s    ·    %s\n%s" % [Protocols.SCRIPTS[id].to_upper(),
@@ -338,5 +338,5 @@ func history(entries: Array[PackedStringArray], index: int) -> void:
 	var lines := entries[index]
 	_line("RUN %02d   /   %s" % [index + 1, lines[0]], DemoPalette.CREAM, 26)
 	for i in range(1, lines.size()):
-		_line(lines[i], DemoPalette.TEAL if lines[i].contains("power") else DemoPalette.TEXT)
+		_line(lines[i], DemoPalette.TEAL if lines[i].contains("Power") else DemoPalette.TEXT)
 	_back.grab_focus()

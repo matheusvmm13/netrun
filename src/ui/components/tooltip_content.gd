@@ -122,7 +122,7 @@ static func for_database(defense: int, scrape_costs: Array = []) -> Dictionary:
 static func for_offline_database() -> Dictionary:
 	var out := empty()
 	out["name"] = "Unmapped Corp node"
-	out["body"] = "Land a run on the Main Server or breach a Database to Probe it."
+	out["body"] = "Land a Run on the Main Server or breach a Database to Probe it."
 	return out
 
 
@@ -144,7 +144,7 @@ static func command_title(card: CardInstance) -> String:
 static func command_effect(card: CardInstance) -> String:
 	if Protocols.BREAKERS.has(card.effect_id):
 		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
-		return "%s breaks one routine when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
+		return "%s interrupts one Subroutine when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
 	if card.has_effect():
 		return str(CardCatalogue.EFFECTS[card.effect_id].text).replace("Flush-type", "Bandwidth")
 	return Protocols.TRAITS[card.suit]

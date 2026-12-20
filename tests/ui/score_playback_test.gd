@@ -148,7 +148,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	await game.resolve_run()
 	var log_text := "\n".join(flow._history.back())
 	assert_str(log_text).contains("Database   /   " + db.node_name)
-	assert_str(log_text).contains("Defended    /    Defense 60    /    47 power short")
+	assert_str(log_text).contains("Defended    /    Defense 60    /    47 Power short")
 	assert_int(level.score).is_equal(0)
 	assert_bool(game._chain.has(game.history_button)).is_true()
 	flow.start_job(1780000004)

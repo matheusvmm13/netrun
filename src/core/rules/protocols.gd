@@ -2,7 +2,7 @@ class_name Protocols
 extends RefCounted
 ## Script rules are opt-in for old replays and the historical balance suite.
 const NAMES := ["Force", "Ghost", "Logic", "Cache"]
-const TRAITS := ["Each scoring Force adds 3 points.", "Two selected Ghost cards break one routine.",
+const TRAITS := ["Each scoring Force adds 3 points.", "Two selected Ghost cards interrupt one Subroutine.",
 	"Two scoring Logic cards add 1 Mult.", "Two scoring Cache cards earn 1 Cred."]
 const SCRIPTS := ["Ping", "Echo", "Double Echo", "Fork", "Pipeline", "Bandwidth",
 	"Trinity", "Swarm", "Singularity", "Cascade", "Nexus", "Supernova", "Chain", "Stream"]

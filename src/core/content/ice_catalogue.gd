@@ -20,15 +20,15 @@ const SUBROUTINES: Dictionary = {
 	&"SHRED": {"code": "SR-01", "text": "The last scoring card loses X points."},
 	&"SCRAMBLE": {"code": "SR-02", "text": "The highest-points scoring card scores 0 points."},
 	&"SUIT_LOCK": {"code": "SR-03", "text": "Scoring cards of the shown suit score 0 and trigger no effect."},
-	&"PURGE": {"code": "SR-04", "text": "Card effects are disabled for this run."},
-	&"DEGRADE": {"code": "SR-05", "text": "The combination's Base Points are halved."},
+	&"PURGE": {"code": "SR-04", "text": "Card effects are disabled for this Run."},
+	&"DEGRADE": {"code": "SR-05", "text": "The Script's Base Points are halved."},
 	&"THROTTLE": {"code": "SR-06", "text": "Mult -1 (min 1)."},
-	&"FEEDBACK": {"code": "SR-07", "text": "Hand Score -10%."},
+	&"FEEDBACK": {"code": "SR-07", "text": "Power -10%."},
 	&"SIPHON": {"code": "SR-08", "text": "Lose N Creds."},
-	&"DRAIN": {"code": "SR-09", "text": "Draw 1 fewer card after this run."},
-	&"LOCKOUT": {"code": "SR-10", "text": "-1 discard this level."},
-	&"SEVER": {"code": "SR-11", "text": "End the Run if the Hand Score is below T% of the target."},
-	&"QUARANTINE": {"code": "SR-12", "text": "The last scoring card is exiled until the end of the level."},
+	&"DRAIN": {"code": "SR-09", "text": "Draw 1 fewer card after this Run."},
+	&"LOCKOUT": {"code": "SR-10", "text": "-1 discard this Server."},
+	&"SEVER": {"code": "SR-11", "text": "End the Run if Power is below T% of the target."},
+	&"QUARANTINE": {"code": "SR-12", "text": "The last scoring card is exiled until the end of the Server."},
 }
 
 # Salvage pool kinds: "regular" (rank band, any suit) or "special" (catalogue rarity band).

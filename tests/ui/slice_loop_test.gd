@@ -109,7 +109,7 @@ func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void
 	assert_bool(flow.get_node("Hub").visible).is_true()
 	assert_bool(flow.get_node("Game").visible).is_false()
 	assert_str(_result_head(flow)).is_equal("ACCESS GRANTED")
-	assert_str(_verdict(flow)).is_equal("LEVEL CLEARED")
+	assert_str(_verdict(flow)).is_equal("SERVER CLEARED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
 	assert_str(status).starts_with("KESTREL:")
 	assert_str(status).contains("Corner Ledger")
