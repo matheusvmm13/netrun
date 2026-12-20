@@ -32,13 +32,29 @@ static func _pool(job: JobState, rarity: int, taken: Array) -> Array:
 static func card_offers(job: JobState, count: int) -> Array[StringName]:
 	return OfferGenerator.generate(job, count, Economy.SHOP_CARD_SPECIAL_PCT, Economy.SHOP_CARD_RARITY_WEIGHTS, &"shop", true)
 
+## Version 3 unlocks one Hardware choice per visit. Older Jobs keep all offers.
+static func hardware_offers(job: JobState) -> Array:
+	if not job.rig:
+		return []
+	if not job.routes or job.route_version < 3:
+		return RigRules.HARDWARE.keys()
+	return ["filter", "buffer", "ram"].slice(0, job.level_number)
+
+
 static func fill(job: JobState, shop: ShopState) -> void:
+	# Draw the same stock as v2 so subsequent seeded visits stay comparable.
 	shop.daemon_slots = daemon_offers(job, Economy.DAEMON_SLOTS)
 	shop.card_slots = card_offers(job, Economy.CARD_SLOTS)
+	if job.routes and job.route_version >= 3:
+		if job.level_number == 1:
+			shop.daemon_slots = shop.daemon_slots.slice(0, 1)
+		if job.level_number <= 2:
+			shop.card_slots = shop.card_slots.slice(0, 1)
+
 
 static func reroll(job: JobState, shop: ShopState) -> void:
-	shop.daemon_slots = daemon_offers(job, Economy.DAEMON_SLOTS)
-	shop.card_slots = card_offers(job, Economy.CARD_SLOTS)
+	fill(job, shop)
+
 
 static func purge_price(job: JobState) -> int:
 	return Economy.PURGE_PRICE + Economy.PURGE_PRICE_STEP * job.purge_count
