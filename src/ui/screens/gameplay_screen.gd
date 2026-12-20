@@ -1099,7 +1099,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 				_trace_label.text += "  JOB LOST"
 		_trace_fill.bg_color = DemoPalette.PINK if risk else DemoPalette.TEAL
 		_trace_bar.value = job.trace
-		_trace_bar.tooltip_text = "Each Run costs 3 plus the server number, +1 per ICE effect fired and +3 when Security triggers. Signal Filter saves 1."
+		_trace_bar.tooltip_text = "Base Trace +%d per Run, +1 per ICE effect fired and +3 when Security triggers. Includes installed Hardware." % RigRules.base_trace(job, level.index)
 		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)

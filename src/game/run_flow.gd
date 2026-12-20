@@ -90,6 +90,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"protocols": true,
 		"rig": use_rig and enable_rig,
 		"routes": true,
+		"route_version": NetworkRoutes.VERSION,
 	})
 	_notice.hide()
 	_at_market = false
@@ -177,7 +178,8 @@ func _finish(summary: Dictionary) -> void:
 		_hub.get_node("%NewJob").text = "PLOT ROUTE" if routing else "VISIT MARKET"
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
 		if routing:
-			_hub.get_node("%Tagline").text = "Secure your Payout now or risk it on the next server. You can preview both routes."
+			_hub.get_node("%Tagline").text = "Trace %d / 100    ·    Next Server +%d per Run before ICE and Security. Your Payout is at risk." % [engine.job.trace,
+				RigRules.base_trace(engine.job, engine.job.level_number + 1)]
 		_extract.text = "JACK OUT    /    PAYOUT %d" % _haul
 		_extract.show()
 	else:
@@ -217,7 +219,7 @@ func _choose_route(id: String) -> void:
 	for event in events:
 		if event.type == &"RouteChosen":
 			if id == NetworkRoutes.MARKET:
-				_route_receipt = "+%d Creds" % event.data.creds
+				_route_receipt = "+%d %s" % [event.data.creds, "Cred" if event.data.creds == 1 else "Creds"]
 			elif event.data.trace_delta == 0:
 				_route_receipt = "Trace already at zero"
 			else:

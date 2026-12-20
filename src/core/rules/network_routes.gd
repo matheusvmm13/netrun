@@ -6,16 +6,23 @@ const GHOST := "ghost"
 const CACHE := "cache"
 const FORKS := [[MARKET, CACHE], [GHOST, CACHE], [GHOST, MARKET]]
 const NAMES := {MARKET: "Black Market", GHOST: "Ghost Relay", CACHE: "Encrypted Cache"}
-const CREDIT_BONUS := 3
-const COOLING := 15
-const CACHE_TRACE := 5
+const VERSION := 2
 const OFFER_SIZE := 3
+
+
+## Original route logs have no version field. Preserve their rewards and Trace costs.
+static func credit_bonus(job: JobState) -> int:
+	return 1 if job.route_version >= 2 else 3
+
+
+static func cooling(job: JobState) -> int:
+	return 7 if job.route_version >= 2 else 15
 
 
 static func trace_delta(job: JobState, id: String) -> int:
 	match id:
-		GHOST: return -mini(job.trace, COOLING)
-		CACHE: return CACHE_TRACE
+		GHOST: return -mini(job.trace, cooling(job))
+		CACHE: return 2 if job.route_version >= 2 else 5
 	return 0
 
 

@@ -13,6 +13,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.rig = bool(p_config.get("rig", false))
 	j.protocols = bool(p_config.get("protocols", false))
 	j.routes = j.rig and j.protocols and bool(p_config.get("routes", false))
+	j.route_version = int(p_config.get("route_version", 1))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
@@ -378,7 +379,7 @@ func _choose_route(args: Dictionary, events: Array[GameEvent]) -> String:
 	if not NetworkRoutes.available(job, id):
 		return "route unavailable"
 	var delta := NetworkRoutes.trace_delta(job, id)
-	var bonus := NetworkRoutes.CREDIT_BONUS if id == NetworkRoutes.MARKET else 0
+	var bonus := NetworkRoutes.credit_bonus(job) if id == NetworkRoutes.MARKET else 0
 	job.route_history.append(id)
 	job.creds += bonus
 	events.append(GameEvent.new(&"RouteChosen", {"level": job.level_number, "id": id,
@@ -589,6 +590,8 @@ func digest() -> int:
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	if job.routes:
+		if job.route_version >= 2:
+			parts.append("route_version|%d" % job.route_version)
 		parts.append("routes|" + ",".join(job.route_history))
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()

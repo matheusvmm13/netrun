@@ -71,7 +71,7 @@ func test_cache_commits_once_then_picks_a_special_before_market() -> void:
 	flow._map._confirm.pressed.emit()
 	assert_bool(flow._reward.visible).is_true()
 	assert_int(job.phase).is_equal(JobState.Phase.AWAITING_DATA)
-	assert_int(job.trace).is_equal(initial + 5)
+	assert_int(job.trace).is_equal(initial + 2)
 	assert_array(job.route_history).contains_exactly(["cache"])
 	assert_str(flow._reward.get_node("%Title").text).is_equal("ENCRYPTED CACHE")
 	var offers: Array = job.pending_data.cards
@@ -90,7 +90,7 @@ func test_cache_commits_once_then_picks_a_special_before_market() -> void:
 	assert_bool(flow._relay.visible).is_true()
 	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
 	assert_int(job.deck.size()).is_equal(count + 1)
-	assert_str(flow._relay._receipt.text).contains("+5 Trace")
+	assert_str(flow._relay._receipt.text).contains("+2 Trace")
 	assert_str(flow._relay._receipt.text).contains(CardCatalogue.entry(offers[1].entry_id).name)
 	assert_int(job.deck.back().uid).is_equal(offers[1].uid)
 	assert_int(flow._haul).is_equal(haul)
@@ -112,9 +112,9 @@ func test_skip_keeps_trace_cost_and_market_stock_stable() -> void:
 	flow._map._confirm.pressed.emit()
 	flow._reward._skip.pressed.emit()
 	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
-	assert_int(job.trace).is_equal(initial + 5)
+	assert_int(job.trace).is_equal(initial + 2)
 	assert_int(job.deck.size()).is_equal(count)
-	assert_str(flow._relay._receipt.text).contains("+5 Trace    ·    Card skipped")
+	assert_str(flow._relay._receipt.text).contains("+2 Trace    ·    Card skipped")
 	assert_array(job.shop.card_slots).is_equal(other.job.shop.card_slots)
 	assert_array(job.shop.daemon_slots).is_equal(other.job.shop.daemon_slots)
 	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("market")))).is_true()
@@ -123,20 +123,20 @@ func test_skip_keeps_trace_cost_and_market_stock_stable() -> void:
 func test_lethal_cache_is_locked_on_the_map_and_in_the_engine() -> void:
 	var flow := await _at_fork()
 	var job := flow.engine.job
-	job.trace = 94
+	job.trace = 97
 	assert_bool(NetworkRoutes.available(job, "cache")).is_true()
-	job.trace = 95
+	job.trace = 98
 	flow._map.open(job, flow._haul)
 	assert_bool(flow._map._options[1].disabled).is_true()
 	assert_bool(flow._map._nodes[1].disabled).is_true()
 	assert_str(flow._map._options[1].text).contains("end the job")
 	assert_bool(GameEvents.is_rejected(flow.engine.apply(Commands.choose_route("cache")))).is_true()
-	assert_int(job.trace).is_equal(95)
+	assert_int(job.trace).is_equal(98)
 	var wallet := job.creds
 	var haul := flow._haul
 	flow._map._confirm.pressed.emit()
 	flow._map._confirm.pressed.emit()
-	assert_int(job.creds).is_equal(wallet + 3)
+	assert_int(job.creds).is_equal(wallet + 1)
 	assert_int(flow._haul).is_equal(haul)
 	assert_array(job.route_history).contains_exactly(["market"])
 	assert_int(job.phase).is_equal(JobState.Phase.SHOP)
@@ -164,13 +164,13 @@ func test_receipt_stays_above_market_after_purchase() -> void:
 	var flow := await _at_fork()
 	flow._map._confirm.pressed.emit()
 	var receipt := flow._relay._receipt
-	assert_str(receipt.text).contains("+3 Creds")
+	assert_str(receipt.text).contains("+1 Cred")
 	flow._relay.transaction.emit(Command.new(&"BuyHardware", {"id": "filter"}))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(flow.engine.job.hardware.has("filter")).is_true()
 	assert_bool(receipt.is_visible_in_tree()).is_true()
-	assert_str(receipt.text).contains("+3 Creds")
+	assert_str(receipt.text).contains("+1 Cred")
 	assert_bool(receipt.get_global_rect().intersects(flow._relay._scroll.get_global_rect())).is_false()
 	assert_bool(Rect2(0, 0, 1280, 720).encloses(receipt.get_global_rect())).is_true()
 

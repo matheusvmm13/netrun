@@ -13,6 +13,17 @@ func _init() -> void:
 	var config: Dictionary = {"unlock_all": String(opts.get("unlock", "all")) == "all", "starter_deck": String(opts.get("deck", "standard_issue"))}
 	if opts.get("mode", "legacy") == "demo":
 		config = {"protocols": true, "rig": true, "routes": true, "unlock_all": false, "starter_deck": "standard_issue"}
+		var balance := str(opts.get("balance", "current"))
+		if balance not in ["original", "current"]:
+			printerr("Unknown demo balance. Choose original or current.")
+			quit(1)
+			return
+		config.route_version = 1 if balance == "original" else NetworkRoutes.VERSION
+		config.policy = opts.get("policy", "safe")
+		if not JobRunner.POLICIES.has(config.policy):
+			printerr("Unknown demo policy. Choose safe, cache or profit.")
+			quit(1)
+			return
 	if opts.has("set") and String(opts["set"]) != "":
 		TuningOverrides.apply(String(opts["set"]))
 	var stats: Dictionary = {}

@@ -18,6 +18,8 @@ static func _arr(d: Dictionary, key: String) -> Array:
 
 static func add(stats: Dictionary, rec: Dictionary) -> void:
 	_inc(stats, "jobs")
+	if rec.get("trace", 0) >= RigRules.LIMIT:
+		_inc(stats, "traced")
 	_arr(stats, "trace_end").append(rec.get("trace", 0))
 	for id in rec.get("hardware", []):
 		_inc(_sub(stats, "hardware"), id)
@@ -33,6 +35,7 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 	var all_scores: Array = []
 	for lv: Dictionary in rec["levels"]:
 		var li: String = str(lv["index"])
+		_arr(_sub(stats, "trace_by_server"), li).append(lv.get("trace_end", 0))
 		_inc(_sub(stats, "reached"), li)
 		if lv["cleared"]:
 			_inc(_sub(stats, "cleared"), li)
