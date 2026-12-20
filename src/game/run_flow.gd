@@ -147,8 +147,7 @@ func _on_picked(index: int) -> void:
 			_route_receipt += "    ·    Card skipped"
 		else:
 			var card: CardInstance = engine.job.deck.back()
-			_route_receipt += "    ·    Added %s (%s)" % [CardCatalogue.entry(card.entry_id).name,
-				TooltipContent.command_title(card)]
+			_route_receipt += "    ·    Added " + TooltipContent.command_title(card)
 		_game.hide()
 		_market()
 		return
@@ -239,7 +238,7 @@ func _market() -> void:
 		if id != &"":
 			profile.remember("daemons", str(id))
 	if engine.job.rig:
-		for id in RigRules.HARDWARE:
+		for id in ShopGenerator.hardware_offers(engine.job):
 			profile.remember("hardware", str(id))
 	_relay.market(engine.job, _route_receipt)
 

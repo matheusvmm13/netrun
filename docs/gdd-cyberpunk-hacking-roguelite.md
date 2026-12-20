@@ -887,6 +887,18 @@ Click an active node or select a reward panel to preview the change. A keyboard 
 
 Only a confirmed route enters the action log. Each cache draws from a separate seeded stream for that fork. Opening a cache leaves the shop and ICE random streams untouched. Replays recorded without the routes flag still go directly to the shop.
 
+#### Market progression
+
+| Visit | Hardware available | Daemon offers | Card offers |
+|---|---|---:|---:|
+| Before NightMarket Core | Signal Filter | 1 | 1 |
+| Before Helix Biolabs | Add Packet Buffer | 2 | 1 |
+| Before AEGIS-9 | Add RAM Board | 2 | 2 |
+
+Owned Hardware is listed separately. Two installed pieces fill the rig. Refresh replaces the current visit’s Daemons and cards at the same offer counts. Cooling is optional and available once per visit with positive Trace. No prices change. Version 3 keeps the same seeded draws and limits stock after generation. Older replays keep the full Market.
+
+The briefing shows the target, upcoming Security and each guard’s effects and Scrape cost. Open **How do I stop ICE?** for the longer instructions.
+
 #### Discovery and risk
 
 F5 launches the live contract with `rig`, `protocols` and `routes` enabled. All 14 patterns work immediately. During selection, the current Script is recognized for this session. A resolved Run records the Script, increments its play count and updates its best rolled power before Scrape. A first execution shows a three-second notice without stopping input. Discards and canceled warnings never count. A plus sign marks recent discoveries when the Library opens.
@@ -975,7 +987,7 @@ The banner and signal use the same selected objective, including Database defens
 
 Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot takes Black Market, then Ghost Relay twice when it gets that far. The JSON includes route counts, Script counts and pulses that fired.
 
-#### Route tuning pass
+#### Route tuning pass (version 2, before Market progression)
 
 Use `--policy safe` for Black Market / Ghost Relay / Ghost Relay, `--policy cache` for Cache / Cache / Ghost Relay or `--policy profit` for Black Market / Ghost Relay / Black Market. A lethal cache falls back to the first affordable route. Add `--balance original` to reproduce the first map rules. Older replay configs without a route version retain the original rules.
 

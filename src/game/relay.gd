@@ -130,26 +130,38 @@ func market(job: JobState, receipt := "") -> void:
 		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
 		_scroll.custom_minimum_size.y = 544
 		_receipt.show()
-	_line("Next link    /    %s    ·    Base Trace +%d per Run" % [Protocols.CORPS[job.level_number], RigRules.base_trace(job, job.level_number + 1)], ProtocolFace.corp_ink(job.level_number + 1), 30)
-	_line("SECURITY · RUN 3    /    " + Protocols.ALERTS[job.level_number] + "    ·    Main ICE encrypted until connection", DemoPalette.TEXT_DIM)
+	_line("Next Server    /    %s    ·    Target %d" % [next.name, next.target], ProtocolFace.corp_ink(job.level_number + 1), 26)
+	var forecast: String = "Run 3   ·   " + Protocols.ALERTS[job.level_number]
 	if job.rig:
-		_button("4 Creds   Cool relay    /    Remove %d Trace    /    %s" % [mini(15, job.trace), "Used" if job.serviced_level == job.level_number else "Once here"], transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4 or job.serviced_level == job.level_number or job.trace == 0)
-		_line("HARDWARE    /    Two rig slots for this Job", DemoPalette.TEAL)
-		for id in RigRules.HARDWARE:
-			var item: Dictionary = RigRules.HARDWARE[id]
-			_button("%d Creds   %s / %s%s" % [item.price, item.name, item.text, " / INSTALLED" if job.hardware.has(id) else ""], transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.hardware.has(id) or job.hardware.size() >= 2 or job.creds < int(item.price))
-	if job.daemons.size() >= job.ram:
-		_line("RAM FULL    /    Sell an installed Daemon below to free a slot", DemoPalette.PINK)
-	else:
-		_line("DAEMONS    /    Install for the rest of the Job", DemoPalette.AMBER)
+		forecast = "Base Trace +%d per Run     /     " % RigRules.base_trace(job, job.level_number + 1) + forecast
+	_line(forecast, DemoPalette.AMBER, 18)
+	if job.rig:
+		if job.trace > 0 and job.serviced_level != job.level_number:
+			_button("4 Creds    Reduce Trace from %d to %d    ·    Once per visit" % [job.trace, maxi(0, job.trace - 15)],
+				transaction.emit.bind(Command.new(&"CoolTrace")), job.creds < 4)
+		var installed := PackedStringArray()
+		for id in job.hardware:
+			installed.append(RigRules.HARDWARE[id].name)
+		_line("HARDWARE    %d / 2     %s" % [job.hardware.size(), "   ·   ".join(installed)], DemoPalette.TEAL)
+		if job.hardware.size() < 2:
+			for id in ShopGenerator.hardware_offers(job):
+				if job.hardware.has(id):
+					continue
+				var item: Dictionary = RigRules.HARDWARE[id]
+				_button("%d Creds    %s    ·    %s" % [item.price, item.name, item.text],
+					transaction.emit.bind(Command.new(&"BuyHardware", {"id": id})), job.creds < int(item.price))
+	var ram_full := job.daemons.size() >= job.ram
+	if shop.daemon_slots.count(&"") < shop.daemon_slots.size():
+		_line("RAM FULL    ·    Sell a Daemon to free a slot" if ram_full else "DAEMONS", DemoPalette.PINK if ram_full else DemoPalette.AMBER)
 	for i in shop.daemon_slots.size():
 		var id := shop.daemon_slots[i]
 		if id == &"":
 			continue
 		var d := DaemonCatalogue.def(id)
 		_button("%d Creds   %s     /     %s" % [d.price, d.name, d.text],
-			transaction.emit.bind(Commands.buy_daemon(i)), job.creds < int(d.price) or job.daemons.size() >= job.ram)
-	_line("ADD TO DECK    /    Draw from the next Server onward", DemoPalette.AMBER)
+			transaction.emit.bind(Commands.buy_daemon(i)), job.creds < int(d.price) or ram_full)
+	if shop.card_slots.count(&"") < shop.card_slots.size():
+		_line("ADD TO DECK", DemoPalette.AMBER)
 	for i in shop.card_slots.size():
 		var id := shop.card_slots[i]
 		if id == &"":
@@ -157,18 +169,20 @@ func market(job: JobState, receipt := "") -> void:
 		var card := CardCatalogue.make_card(id, 0)
 		var price := Economy.card_price(id)
 		var title := TooltipContent.command_title(card)
-		if card.has_effect():
-			title += "     /     " + TooltipContent.command_effect(card)
+		var effect := TooltipContent.command_effect(card)
+		if Protocols.BREAKERS.has(card.effect_id):
+			effect = "Interrupt one ICE effect." + (" Shields itself." if card.effect_id == &"shielded" else "")
+		title += "    ·    " + effect
 		_button("%d Creds   %s" % [price, title], transaction.emit.bind(Commands.buy_card(i)), job.creds < price)
 	var cost := shop.reroll_price()
-	_button("%d Creds   Refresh" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
+	_button("%d Creds   Refresh cards and Daemons" % cost, transaction.emit.bind(Commands.reroll()), job.creds < cost)
 	if not job.daemons.is_empty():
-		_line("INSTALLED    /    Select to sell", DemoPalette.PINK)
+		_line("SELL DAEMONS", DemoPalette.PINK)
 		for i in job.daemons.size():
 			var id := job.daemons[i]
 			_button("SELL   +%d Creds   %s" % [DaemonCatalogue.sell_price(id), DaemonCatalogue.def(id).name],
 				transaction.emit.bind(Commands.sell_daemon(i)))
-	_connect.text = "CONNECT    /    %s    ·    Target %d" % [next.name, next.target]
+	_connect.text = "CONNECT    /    %s" % next.name
 	_connect.show()
 	_scroll.scroll_vertical = offset
 	# Keep keyboard shoppers near their purchase, away from an accidental departure.
@@ -185,26 +199,33 @@ func market(job: JobState, receipt := "") -> void:
 
 func contact(job: JobState, node: TargetNode) -> void:
 	_reset()
+	_scroll.scroll_vertical = 0
 	var level := job.level
-	_line("KESTREL    /    0%d OF 04     +     %d CREDS     /     %d RUNS LEFT" % [
-		level.index, job.creds, level.runs_left], DemoPalette.TEAL)
-	_line(Protocols.forecast(level).replace("\n", "   /   ") + ("   ·   Cannot interrupt Security" if level.index > 1 and level.runs_total - level.runs_left <= 2 else ""), DemoPalette.AMBER)
-	_line(Protocols.CORPS[level.index - 1] + "    /    " + (node.node_name if node == level.main else "DATABASE"), ProtocolFace.corp_ink(level.index), 30)
+	_line(node.node_name if node == level.main else "Database", ProtocolFace.corp_ink(level.index), 30)
+	if level.index > 1 and level.runs_total - level.runs_left <= 2:
+		var when := "Next Run" if Protocols.pulse(level) else "Run 3"
+		_line("Security    /    %s    ·    %s" % [when, Protocols.ALERTS[level.index - 1]], DemoPalette.AMBER, 19)
 	if level.boss:
-		_line("ADAPTIVE    /    Repeating a Script costs 1 base Mult, down to 1.", DemoPalette.PINK)
+		_line("Repeat a Script and lose 1 base Mult (minimum 1).", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
-		_line("RATIONED NET    /    Only two discards on this server.", DemoPalette.PINK)
+		_line("%d discards left" % level.discards_left, DemoPalette.TEXT)
 	for ice in node.ice:
-		_line("%s    /    Scrape %d before card discounts    /    %s" % [ice.ice_name,
-			ScrapeRules.ice_cost(job, ice), "May recover a card" if ice.may_drop else "No card drop"], DemoPalette.AMBER, 20)
-		for index in ice.subs.size():
-			_line("    >  " + TooltipContent.routine(ice.subs[index], level.target_score))
-			if not Juice.reduced_motion:
-				var row := column.get_child(-1) as Label
-				row.modulate.a = 0.0
-				row.create_tween().tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.1 * (index + 1))
-	_line("Interrupt an ICE effect for this Run. Spend Power on Scrape to remove ICE for later Runs.", DemoPalette.TEAL)
-	_line("Try a Chain, a Stream or an ICE-Breaker. You can also switch targets.", DemoPalette.TEXT_DIM)
+		var drop := "    ·    May drop a card" if ice.may_drop else ""
+		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
+		for effect in ice.subs:
+			_line("    >    " + TooltipContent.routine(effect, level.target_score), DemoPalette.CREAM, 21)
+	var help := Button.new()
+	help.text = "How do I stop ICE?"
+	help.toggle_mode = true
+	help.custom_minimum_size.y = 40
+	DemoPalette.secondary(help)
+	column.add_child(help)
+	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nAfter a Run, spend Power to remove ICE. Cards can lower the cost.")
+	var instructions := column.get_child(-1) as Label
+	instructions.hide()
+	help.toggled.connect(func(open: bool):
+		instructions.visible = open
+		help.text = "Hide help" if open else "How do I stop ICE?")
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
 

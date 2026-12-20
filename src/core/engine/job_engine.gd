@@ -608,7 +608,7 @@ func _change_trace(amount: int, events: Array[GameEvent]) -> void:
 
 func _buy_hardware(args: Dictionary, events: Array[GameEvent]) -> String:
 	var id := str(args.get("id", ""))
-	if not job.rig or job.phase != JobState.Phase.SHOP or not RigRules.HARDWARE.has(id):
+	if not job.rig or job.phase != JobState.Phase.SHOP or not ShopGenerator.hardware_offers(job).has(id):
 		return "hardware unavailable"
 	var item: Dictionary = RigRules.HARDWARE[id]
 	if job.hardware.size() >= 2 or job.hardware.has(id) or job.creds < int(item.price):
