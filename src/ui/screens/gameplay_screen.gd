@@ -351,21 +351,22 @@ func _refresh_pad(selected_count: int) -> void:
 	if not use_sample:
 		$HUD/ExecutionBuffer/BufferLabel.text = "SELECTED    %d / 5" % selected_count
 	var level: LevelState = sample["level"]
+	var run_only := false
+	if _live != null:
+		for card in _board.selected_cards():
+			var inst := level.find_play_card(_board.uid_of(card))
+			if inst != null and inst.salvage:
+				run_only = true
+				break
 	_pad.set_state(
 		selected_count,
 		level.runs_left,
 		level.discards_left,
 		_pay_scrape_open or _busy,
 		level.runs_total,
-		level.discards_total
+		level.discards_total,
+		run_only
 	)
-	if _live != null:
-		for card in _board.selected_cards():
-			var inst := level.find_play_card(_board.uid_of(card))
-			if inst != null and inst.salvage:
-				_pad.discard_button.disabled = true
-				_pad.discard_button.text = "ONE USE   /   RUN ONLY"
-				break
 
 
 ## Runs and discards left, read from the level the moment an action lands — before the refill beat.
