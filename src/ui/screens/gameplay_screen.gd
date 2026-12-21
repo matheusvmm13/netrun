@@ -5,6 +5,8 @@ extends Control
 ## EncounterBar, TerminalWindow stack, targets, Daemon slots, ExecutionBuffer + hand, compact Run/Discard,
 ## and InteractionWindow for Pay Scrape. Preview uses the engine; banking fills the bar.
 
+const TerminalMeter = preload("res://src/ui/components/terminal_meter.gd")
+
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
 ## The NightMarket sample. The slice sets this false and calls bind_live with a JobEngine.
@@ -16,11 +18,11 @@ var _live: JobEngine
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
 @onready var _field := NetworkField.new()
-@onready var _trace_fill := StyleBoxFlat.new()
+@onready var _trace_meter := TerminalMeter.new()
 @onready var _trace_label := Label.new()
 @onready var _trace_bar := ProgressBar.new()
-@onready var _hardware_label := Label.new()
-var _hardware_rows: Array[Label] = []
+@onready var _hardware_dock := Control.new()
+
 var _revealed_ice: Dictionary = {}
 @onready var _brief := RichTextLabel.new()
 @onready var _guide := Button.new()
@@ -92,25 +94,27 @@ func _ready() -> void:
 	$Environment.add_child(_field)
 	$Environment.move_child(_field, %NodeZone.get_index())
 	_field.main_requested.connect(_select_target.bind(TargetNode.MAIN_ID))
-	_trace_bar.position = Vector2(300, 82)
-	var track := StyleBoxFlat.new()
-	track.bg_color = DemoPalette.BORDER
-	_trace_bar.add_theme_stylebox_override("background", track)
-	_trace_bar.add_theme_stylebox_override("fill", _trace_fill)
+	_trace_bar.position = Vector2(300, 100)
 	_trace_bar.show_percentage = false
+	_trace_bar.max_value = RigRules.LIMIT
 	$HUD.add_child(_trace_bar)
-	# Size after hiding the percentage so the default text height cannot expand the bar.
+	_trace_meter.attach(_trace_bar, true)
 	_trace_bar.size = Vector2(690, 6)
-	_trace_label.position = Vector2(300, 92)
-	_trace_label.size.x = 690
-	_trace_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_trace_label.add_theme_font_size_override("font_size", 14)
+	_trace_label.position = Vector2(314, 75)
+	_trace_label.add_theme_font_override("font", TerminalMeter.FONT)
+	_trace_label.add_theme_font_size_override("font_size", 15)
 	$HUD.add_child(_trace_label)
-	_hardware_label.position = Vector2(1030, 370)
-	_hardware_label.size = Vector2(230, 86)
-	_hardware_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hardware_label.add_theme_font_size_override("font_size", 14)
-	$HUD.add_child(_hardware_label)
+	_hardware_dock.position = Vector2(1030, 370)
+	_hardware_dock.size = Vector2(230, 86)
+	_hardware_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hardware_dock.hide()
+	$HUD.add_child(_hardware_dock)
+	for i in 2:
+		var socket := Control.new()
+		socket.name = "HardwareSlot%d" % (i + 1)
+		socket.position = Vector2(56 + i * 70, 16)
+		socket.size = Vector2(48, 48)
+		_hardware_dock.add_child(socket)
 	for i in 2:
 		var button := Button.new()
 		button.text = "Rank   Alt R" if i == 0 else "Protocol   Alt P"
@@ -200,7 +204,7 @@ func _open_sample() -> void:
 	var job: JobState = sample["job"]
 	_main_hud.bind_level(level)
 	_main_hud.set_run_info(job.seed_value, String(level.rule), job.creds, level.level_name)
-	_system.set_ram(2, 3)
+	_system.bind_programs([&"overclock", &"cache_line"], 3)
 	InPcSample.seed_mid_run_piles(_board, job, level)
 	_refresh_draw_dock()
 	for pair in [[_archive, sample["archive"]], [_vault, sample["vault"]], [_cache, sample["cache"]]]:
@@ -919,31 +923,10 @@ func _ensure_live_target() -> void:
 
 
 func _bind_hardware(job: JobState) -> void:
-	_hardware_label.visible = job.rig
-	if not job.rig:
-		return
-	while _hardware_rows.size() < job.hardware.size():
-		var i := _hardware_rows.size()
-		var row := Label.new()
-		row.position = Vector2(0, 22 + 28 * i)
-		row.size = Vector2(240, 24)
-		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_theme_font_size_override("font_size", 14)
-		row.hide()
-		_hardware_label.add_child(row)
-		var tip := preload("res://src/ui/components/tip_source.tscn").instantiate() as TipSource
-		tip.name = "Tip"
-		tip.kind = TipSource.Kind.HARDWARE
-		row.add_child(tip)
-		_hardware_rows.append(row)
-	_hardware_label.text = "HARDWARE  %d / 2" % job.hardware.size()
-	for i in _hardware_rows.size():
-		var row := _hardware_rows[i]
-		row.visible = i < job.hardware.size()
-		if row.visible:
-			var id := job.hardware[i]
-			row.text = RigRules.HARDWARE[id].name
-			(row.get_node("Tip") as TipSource).entry_id = id
+	_hardware_dock.visible = job.rig
+	for i in 2:
+		var id := StringName(job.hardware[i]) if i < job.hardware.size() else &""
+		SystemDock.bind_slot(_hardware_dock.get_child(i) as Control, id, true)
 
 
 func _refresh_chrome(reset_score := true) -> void:
@@ -953,10 +936,11 @@ func _refresh_chrome(reset_score := true) -> void:
 	if job.protocols:
 		var ink: Color = ProtocolFace.corp_ink(level.index)
 		var role := _main_hud.get_node("Main/Role") as Label
-		role.text = Protocols.CORPS[level.index - 1].to_upper() + "   /   MAIN"
+		role.text = Protocols.CORPS[level.index - 1].to_upper()
 		role.add_theme_color_override("font_color", ink)
 		_main_hud.get_node("Main/EmblemMark").add_theme_color_override("font_color", ink)
 		_main_hud.get_node("TargetBar").color = ink
+		_main_hud.set_corporation(level.index, ink)
 		for view in _board.cards():
 			var inst := level.find_play_card(_board.uid_of(view))
 			if inst != null:
@@ -1084,23 +1068,16 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	_trace_label.visible = job.rig
 	_trace_bar.visible = job.rig
 	if job.rig:
-		var risk := job.trace >= 75
-		var forecast := "At 100 you lose the job"
+		var gain := comp.trace_gain if comp != null else 0
+		_trace_meter.preview(job.trace, gain)
+		_trace_label.text = "TRACE  %d/100" % job.trace
+		var hint := "Base Trace +%d per Run, +1 per ICE effect fired and +3 when Security triggers. Includes installed Hardware." % RigRules.base_trace(job, level.index)
 		if comp != null:
-			var projected := job.trace + comp.trace_gain
-			risk = projected >= 75
-			forecast = "RUN +%d (to %d)" % [comp.trace_gain, mini(projected, RigRules.LIMIT)]
-			if projected >= RigRules.LIMIT:
-				forecast += "  JOB LOST"
-		_trace_label.text = "TRACE %d / 100   ·   %s" % [job.trace, forecast]
-		if level.discards_left > 0 and comp != null and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
-			_trace_label.text += "   ·   DISCARD +1"
-			if job.trace == RigRules.LIMIT - 1:
-				_trace_label.text += "  JOB LOST"
-		_trace_fill.bg_color = DemoPalette.PINK if risk else DemoPalette.TEAL
-		_trace_bar.value = job.trace
-		_trace_bar.tooltip_text = "Base Trace +%d per Run, +1 per ICE effect fired and +3 when Security triggers. Includes installed Hardware." % RigRules.base_trace(job, level.index)
-		_trace_label.add_theme_color_override("font_color", DemoPalette.PINK if risk else DemoPalette.TEAL)
+			hint += "\nRun +%d → %d" % [gain, mini(job.trace + gain, RigRules.LIMIT)]
+			if level.discards_left > 0 and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
+				hint += "   ·   Discard +1"
+		_trace_bar.tooltip_text = hint
+		_trace_label.tooltip_text = hint
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
 	var lines := PackedStringArray([Protocols.forecast(level)])

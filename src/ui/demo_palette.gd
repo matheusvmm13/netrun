@@ -21,6 +21,16 @@ const BORDER := Color("3a4254") ## Thin 1 px borders on navy
 const MOD_ID := Color(1, 1, 1, 1)
 const MOD_SOFT := Color(1, 1, 1, 0.85)
 
+# ENDESGA 32 terminal HUD
+const TRACE := Color("e43b44")
+const TRACE_DARK := Color("a22633")
+const TRACE_STRIPE := Color("f6757a")
+const TRACE_LIMIT := Color("ff0044")
+const TRACK := Color("3a4466")
+const TERMINAL_GOLD := Color("feae34")
+const TERMINAL_CYAN := Color("2ce8f5")
+const TERMINAL_GREEN := Color("63c74d")
+
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

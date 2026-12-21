@@ -4,7 +4,7 @@
 usage: palette_check.py [--fix] [--code] [paths...]
 
 Without paths it checks every PNG under assets/ and art/ (art/concepts is exempt: raw concept output).
-Image rules: every opaque pixel is one of the 17 palette colors, alpha is only 0 or 255, transparent pixels
+Image rules: every opaque pixel is in the 17-color palette (ENDESGA 32 for equipment and corporation icons), alpha is only 0 or 255, transparent pixels
 are 0,0,0,0, the file is 8-bit non-interlaced RGBA without gAMA/iCCP/sRGB chunks, the name is snake_case and
 the file is not over the weight cap. --fix normalizes transparent pixels and strips the color chunks.
 --code also scans src/, art_preview/ and assets/ text resources for color literals that are not palette colors.
@@ -63,7 +63,18 @@ def edge_record(x, y, r, g, b):
     return struct.pack(">IIBBB", x, y, r, g, b)
 
 
+# ENDESGA 32, https://lospec.com/palette-list/endesga-32
+HUD_RGB = {tuple(bytes.fromhex(value)) for value in """
+be4a2f d77643 ead4aa e4a672 b86f50 733e39 3e2731 a22633
+e43b44 f77622 feae34 fee761 63c74d 3e8948 265c42 193c3e
+124e89 0099db 2ce8f5 ffffff c0cbdc 8b9bb4 5a6988 3a4466
+262b44 181425 ff0044 68386c b55088 f6757a e8b796 c28569
+""".split()}
+
+
 def check_png(path, fix=False):
+    hud_icon = Path(path).resolve().parent in (ROOT / "assets/ui/equipment", ROOT / "assets/ui/corporations")
+    allowed = HUD_RGB if hud_icon else pal.RGB_SET
     errors = []
     name = Path(path).name
     if not NAME_RE.match(name):
@@ -88,6 +99,8 @@ def check_png(path, fix=False):
     im = Image.open(path).convert("RGBA")
     px = im.load()
     w, h = im.size
+    if hud_icon and (w, h) != (24, 24):
+        errors.append("HUD icons must be 24x24")
     # No rectangle masks or color tolerance. Only exact coordinates AND RGB values
     # measured by the four-pass renderer in this specific preview can match.
     expected = None
@@ -104,7 +117,7 @@ def check_png(path, fix=False):
                     px[x, y] = (0, 0, 0, 0)
             elif a != 255:
                 alpha_bad += 1
-            elif (r, g, b) not in pal.RGB_SET:
+            elif (r, g, b) not in allowed:
                 if expected:
                     edges.update(edge_record(x, y, r, g, b))
                 key = "%02x%02x%02x" % (r, g, b)

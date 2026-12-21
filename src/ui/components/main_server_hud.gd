@@ -11,6 +11,14 @@ enum Status { ONLINE, TARGETED, GUARDED, CLEARED, LOCKED }
 
 @export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
+const TerminalMeter = preload("res://src/ui/components/terminal_meter.gd")
+const EMBLEMS := [
+	preload("res://assets/ui/corporations/aurum.png"),
+	preload("res://assets/ui/corporations/vigil.png"),
+	preload("res://assets/ui/corporations/helix.png"),
+	preload("res://assets/ui/corporations/eidolon.png"),
+]
+
 ## Fraction of the target left at which the required score starts to pulse.
 const CLOSE_FRACTION := 0.3
 
@@ -34,6 +42,9 @@ const RULE_LABELS := {
 @onready var _info: PopupPanel = $RunInfo
 @onready var _links: Control = $NetworkLinks
 
+var _meter := TerminalMeter.new()
+var _emblem := TextureRect.new()
+var _corp_index := 0
 var _count: Tween
 var _target_score := 520
 var _score_value := 240
@@ -45,6 +56,24 @@ var _close_pulse: Tween
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	_meter.attach(_bar)
+	$Pair/BreachHead.hide()
+	$Pair.position = Vector2(348, 4)
+	_bar.size.x = 456
+	_score.position = Vector2(128, 4)
+	_slash.position = Vector2(216, 4)
+	_target.position = Vector2(240, 2)
+	_score.add_theme_font_size_override("font_size", 32)
+	_target.add_theme_font_size_override("font_size", 23)
+	_score.add_theme_color_override("font_color", DemoPalette.CREAM)
+	_target.add_theme_color_override("font_color", DemoPalette.TEXT)
+	for label: Control in [_score, _target, _slash, _server, _status, _rule, _rule_head, _menu]:
+		label.add_theme_font_override("font", TerminalMeter.FONT)
+	_emblem.size = Vector2(48, 48)
+	_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_emblem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Main.add_child(_emblem)
 	$Main.gui_input.connect(_on_main_gui_input)
 	if has_node("Hit"):
 		$Hit.gui_input.connect(_on_main_gui_input)
@@ -59,6 +88,26 @@ func _ready() -> void:
 	_slash.text = "/"
 	_links.draw.connect(_draw_links)
 	_links.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func set_corporation(index: int, ink: Color) -> void:
+	_meter.ink = ink
+	_meter.queue_redraw()
+	if index == _corp_index or index < 1 or index > EMBLEMS.size():
+		return
+	_corp_index = index
+	$Main/Emblem.hide()
+	_emblem_mark.hide()
+	_emblem.texture = EMBLEMS[index - 1]
+	var wordmark := FontVariation.new()
+	wordmark.base_font = TerminalMeter.FONT
+	wordmark.spacing_glyph = [2, 0, 1, 4][index - 1]
+	if index == 2:
+		wordmark.variation_transform = Transform2D(Vector2(0.94, 0), Vector2(-0.2, 1), Vector2.ZERO)
+	$Main/Role.add_theme_font_override("font", wordmark)
+	$Main/Role.add_theme_font_size_override("font_size", 15)
+	$Main/Role.position.y = -4
+	_server.add_theme_font_size_override("font_size", 16)
 
 
 ## Identity + objective from LevelState / Main TargetNode. Emblem mark is a placeholder from the name.
@@ -127,7 +176,7 @@ func set_status(kind: Status, ice_count: int = 0) -> void:
 		Status.LOCKED:
 			_status.text = "STATUS // LOCKED"
 		Status.TARGETED:
-			_status.text = "STATUS // TARGETED" if ice_count == 0 else "STATUS // TARGETED · ICE×%d" % ice_count
+			_status.text = "" if ice_count == 0 else "ICE×%d" % ice_count
 		Status.GUARDED:
 			_status.text = "STATUS // GUARDED · ICE×%d" % maxi(ice_count, 1)
 		_:
@@ -150,9 +199,7 @@ func set_main_targeted(on: bool) -> void:
 	if has_node("TargetBar"):
 		$TargetBar.visible = on
 	if has_node("SelectCue"):
-		var cue := $SelectCue as Label
-		cue.text = "TARGETED" if on else "SELECT SERVER"
-		cue.add_theme_color_override(&"font_color", DemoPalette.GOLD if on else DemoPalette.TEXT_DIM)
+		$SelectCue.hide()
 
 
 ## Database global centers for subtle network stubs from under the HUD chrome.

@@ -1,13 +1,6 @@
 [gd_scene format=3 uid="uid://csystemdock01"]
 
 [ext_resource type="Script" path="res://src/ui/components/system_dock.gd" id="1_dock"]
-[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_ram_on.svg" id="2_filled"]
-[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_ram_off.svg" id="3_empty"]
-[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_program_a.svg" id="4_chip_a"]
-[ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="6_tip"]
-[ext_resource type="Texture2D" path="res://assets/ui/flat/icon_program_b.svg" id="7_chip_b"]
-[ext_resource type="StyleBox" uid="uid://flatplate0001" path="res://src/ui/theme/styles/flat_plate.tres" id="8_plate"]
-[ext_resource type="StyleBox" uid="uid://flatwell00001" path="res://src/ui/theme/styles/flat_well.tres" id="9_well"]
 
 [node name="SystemDock" type="Control"]
 custom_minimum_size = Vector2(240, 72)
@@ -17,138 +10,31 @@ offset_right = 240.0
 offset_bottom = 72.0
 script = ExtResource("1_dock")
 
-[node name="Amount" type="Label" parent="."]
-layout_mode = 0
-offset_left = 168.0
-offset_top = 12.0
-offset_right = 232.0
-offset_bottom = 30.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.53333336, 0.627451, 0.4392157, 1)
-text = "RAM 2/3"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Pips" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 168.0
-offset_top = 36.0
-offset_right = 232.0
-offset_bottom = 52.0
-alignment = 2
-theme_override_constants/separation = 4
-
-[node name="Pip1" type="TextureRect" parent="Pips"]
-custom_minimum_size = Vector2(12, 12)
-texture_filter = 2
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("2_filled")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Pip2" type="TextureRect" parent="Pips"]
-custom_minimum_size = Vector2(12, 12)
-texture_filter = 2
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("2_filled")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Pip3" type="TextureRect" parent="Pips"]
-custom_minimum_size = Vector2(12, 12)
-texture_filter = 2
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("3_empty")
-expand_mode = 1
-stretch_mode = 5
-
 [node name="DaemonSlot1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 10.0
-offset_right = 56.0
-offset_bottom = 58.0
-
-[node name="Frame" type="Panel" parent="DaemonSlot1"]
-layout_mode = 0
-offset_right = 48.0
-offset_bottom = 48.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("8_plate")
-
-[node name="Art" type="TextureRect" parent="DaemonSlot1"]
-texture_filter = 2
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-texture = ExtResource("4_chip_a")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Tip" parent="DaemonSlot1" instance=ExtResource("6_tip")]
-layout_mode = 1
-kind = 1
-entry_id = &"cache_line"
+offset_left = 6.0
+offset_top = 12.0
+offset_right = 54.0
+offset_bottom = 60.0
 
 [node name="DaemonSlot2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 10.0
-offset_right = 112.0
-offset_bottom = 58.0
-
-[node name="Frame" type="Panel" parent="DaemonSlot2"]
-layout_mode = 0
-offset_right = 48.0
-offset_bottom = 48.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("8_plate")
-
-[node name="Art" type="TextureRect" parent="DaemonSlot2"]
-texture_filter = 2
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-texture = ExtResource("7_chip_b")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Tip" parent="DaemonSlot2" instance=ExtResource("6_tip")]
-layout_mode = 1
-kind = 1
-entry_id = &"laundromat"
+offset_left = 66.0
+offset_top = 12.0
+offset_right = 114.0
+offset_bottom = 60.0
 
 [node name="DaemonSlot3" type="Control" parent="."]
 layout_mode = 0
-offset_left = 120.0
-offset_top = 10.0
-offset_right = 168.0
-offset_bottom = 58.0
+offset_left = 126.0
+offset_top = 12.0
+offset_right = 174.0
+offset_bottom = 60.0
 
-[node name="Frame" type="Panel" parent="DaemonSlot3"]
+[node name="DaemonSlot4" type="Control" parent="."]
+visible = false
 layout_mode = 0
-offset_right = 48.0
-offset_bottom = 48.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("9_well")
-
-[node name="Plus" type="Label" parent="DaemonSlot3"]
-layout_mode = 0
-offset_right = 48.0
-offset_bottom = 48.0
-mouse_filter = 2
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-theme_override_font_sizes/font_size = 22
-text = "+"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = 186.0
+offset_top = 12.0
+offset_right = 234.0
+offset_bottom = 60.0
