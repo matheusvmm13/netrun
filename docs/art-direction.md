@@ -20,3 +20,15 @@ Use the HUD's Chakra Petch SemiBold for every rank. At the 1280 × 720 reference
 - [ ] 17–24 · Server room, targets, ICE and reactions
 
 Review the provisional protocol symbols separately. Keep the existing hand layout until the interaction pass.
+
+## Editing the indexed card in LibreSprite
+
+Open [indexed_card.ase](../art/cards/indexed_card.ase) in LibreSprite and export the entire 48 × 74 canvas at 1× to [indexed_card.png](../assets/ui/cards/indexed_card.png). Keep white pixels fully opaque and the background transparent. Godot supplies the colors, the selection outline and the live type.
+
+| Region | Origin | Size |
+| --- | --- | --- |
+| Force, Ghost, Logic, Cache | (0, 0), (12, 0), (24, 0), (36, 0) | 12 × 12 each |
+| Gold contacts | (0, 12) | 40 × 6 |
+| Ivory body | (0, 18) | 40 × 56 |
+
+The corner and central marks share one source per protocol. At 1280 × 720, nearest sampling renders each source pixel as a 2 × 2 block in the corner and a 4 × 4 block in the center. Check the exported mask with `python3 tools/art/palette_check.py assets/ui/cards/indexed_card.png`.

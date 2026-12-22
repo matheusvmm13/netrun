@@ -15,3 +15,17 @@ func test_indexed_card_uses_hud_font_and_fits_two_digit_rank() -> void:
 	view.kind = CardView.Kind.BACK
 	assert_bool(view.get_node("Protocol").visible).is_false()
 	assert_bool(view.get_node("Face").visible).is_true()
+
+
+func test_indexed_atlas_is_pixel_aligned() -> void:
+	var sheet := ProtocolFace.ATLAS.get_image()
+	assert_vector(sheet.get_size()).is_equal(Vector2i(48, 74))
+	for suit in 4:
+		var glyph := sheet.get_region(Rect2i(suit * 12, 0, 12, 12))
+		assert_bool(glyph.is_invisible()).is_false()
+	for y in sheet.get_height():
+		for x in sheet.get_width():
+			var alpha := sheet.get_pixel(x, y).a
+			if alpha != 0.0 and alpha != 1.0:
+				fail("Partial alpha at (%d, %d)" % [x, y])
+				return

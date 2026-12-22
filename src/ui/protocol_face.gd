@@ -2,8 +2,13 @@ class_name ProtocolFace
 extends Control
 ## Indexed cartridge. Artwork uses a 40 x 56 grid, type uses display pixels.
 static var inks: Array[Color] = [DemoPalette.TRACE, Palette.TEAL.darkened(0.25), Palette.VIOLET, Palette.AMBER]
+const ATLAS := preload("res://assets/ui/cards/indexed_card.png")
 const RANK_SIZE := 26
 var card: CardInstance
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _draw() -> void:
@@ -13,11 +18,11 @@ func _draw() -> void:
 	if (get_parent() as CardView).selected:
 		_plate(-2, DemoPalette.TERMINAL_CYAN)
 		_plate(-1, DemoPalette.INK)
-	for x in [13, 17, 21, 25]:
-		draw_rect(Rect2(x, -6, 2, 6), DemoPalette.TERMINAL_GOLD)
-	_plate(0, DemoPalette.CREAM)
-	_symbol(Vector2(30, 10), 1, scale_px, origin)
-	_symbol(Vector2(20, 32), 2, scale_px, origin)
+	draw_texture_rect_region(ATLAS, Rect2(0, -6, 40, 6), Rect2(0, 12, 40, 6), DemoPalette.TERMINAL_GOLD)
+	draw_texture_rect_region(ATLAS, Rect2(0, 0, 40, 56), Rect2(0, 18, 40, 56), DemoPalette.CREAM)
+	var glyph := Rect2(12 * card.suit, 0, 12, 12)
+	draw_texture_rect_region(ATLAS, Rect2(24, 4, 12, 12), glyph, inks[card.suit])
+	draw_texture_rect_region(ATLAS, Rect2(8, 20, 24, 24), glyph, inks[card.suit])
 	draw_set_transform(Vector2.ZERO)
 	var rank: String = CardView.RANKS[(card.rank - 1) % 13]
 	draw_string(CardView.FONT_RANK, origin + Vector2(4, 15) * scale_px, rank,
@@ -36,23 +41,6 @@ func _plate(inset: int, color: Color) -> void:
 	draw_rect(bounds.grow_individual(-3, 0, -3, 0), color)
 	draw_rect(bounds.grow_individual(-1, -1, -1, -1), color)
 	draw_rect(bounds.grow_individual(0, -3, 0, -3), color)
-
-
-func _symbol(center: Vector2, factor: int, unit: float, origin: Vector2) -> void:
-	draw_set_transform(origin + center * unit, 0, Vector2.ONE * unit * factor)
-	var ink: Color = inks[card.suit]
-	match card.suit:
-		0:
-			draw_colored_polygon(PackedVector2Array([Vector2(0,-6), Vector2(5,-6),
-				Vector2(1,-1), Vector2(5,-1), Vector2(-4,6), Vector2(-1,1), Vector2(-5,1)]), ink)
-		1:
-			draw_arc(Vector2.ZERO, 4, 0, TAU, 12, ink, 2)
-		2:
-			for y in [-4, 1]:
-				draw_polyline(PackedVector2Array([Vector2(-5,y+4), Vector2(0,y), Vector2(5,y+4)]), ink, 2)
-		3:
-			for y in [-5, -1, 3]:
-				draw_rect(Rect2(-5, y, 10, 2), ink)
 
 
 static func corp_ink(server: int) -> Color:
