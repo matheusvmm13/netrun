@@ -1,8 +1,7 @@
 extends Control
 ## Protocol HUD. Only settled Main damage feeds the bar. No writes to the job.
 
-const FACE = CardView.FONT_RANK
-const MONO = preload("res://assets/fonts/jetbrains_mono_bold.ttf")
+const PIXEL = preload("res://assets/fonts/m5x7.ttf")
 const TRACE_AREA := Rect2(16, 368, 216, 64)
 const END := 103.0
 const GLYPHS := {
@@ -20,14 +19,14 @@ const GLYPHS := {
 	"9":"3e63633f03033e"
 }
 
-@export var ivory := Color("f7f0dd")
-@export var gold := Color("ffbc4c")
-@export var cyan := Color("54efd7")
-@export var grey := Color("a7a5bf")
-@export var low := Color("393451")
+@export var ivory := DemoPalette.CREAM
+@export var gold := DemoPalette.TERMINAL_GOLD
+@export var cyan := DemoPalette.RIG_SIGNAL
+@export var grey := Color("beb5d6")
+@export var low := DemoPalette.RIG_UNLIT
 @export var dark := Color("100e1e")
 @export var red := Color("ff5f74")
-@export var title_color := Color("282341")
+@export var title_color := DemoPalette.SOCKET_BG
 
 var handle := ""
 var combo := ""
@@ -104,24 +103,55 @@ func _dots(word: String) -> Array[Vector2]:
 	return result
 
 
-func _text(x: int, y: int, value: String, px: int, color: Color, font: Font = FACE, align := 0, limit := 216) -> void:
-	while px > 11 and font.get_string_size(value, 0, -1, px).x > limit:
-		px -= 1
-	var w := font.get_string_size(value, 0, -1, px).x
-	draw_string(font, Vector2(x - roundi(w * align * .5), y), value, HORIZONTAL_ALIGNMENT_LEFT, limit, px, color)
+func _text(x: int, y: int, value: String, color: Color, limit := 216, right := false) -> void:
+	# Two screen pixels per font pixel. Fit longer server names horizontally.
+	var width := PIXEL.get_string_size(value, 0, -1, 32).x
+	var stretch := minf(1., limit / maxf(width, 1.))
+	var left := x - roundi(width * stretch) if right else x
+	draw_set_transform(Vector2(left, y), 0, Vector2(stretch, 1))
+	draw_string(PIXEL, Vector2.ZERO, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, color)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _box(x, y, w, h, color: Color) -> void:
 	draw_rect(Rect2(x, y, w, h), color)
 
 
+# Three tiers of square corners, following the indexed card silhouette.
+func _plate(bounds: Rect2, color: Color, step_px := 2) -> void:
+	var cut := 3 * step_px
+	draw_rect(bounds.grow_individual(-cut, 0, -cut, 0), color)
+	draw_rect(bounds.grow(-step_px), color)
+	draw_rect(bounds.grow_individual(0, -cut, 0, -cut), color)
+
+
+func _frame() -> void:
+	_plate(Rect2(0, 0, 248, 500), DemoPalette.INK, 4)
+	_plate(Rect2(2, 2, 244, 496), DemoPalette.SOCKET_EDGE, 4)
+	_plate(Rect2(6, 6, 236, 488), title_color)
+	_plate(Rect2(6, 6, 236, 36), ivory)
+	_box(10, 36, 228, 4, DemoPalette.CREAM_EDGE)
+	_text(18, 30, ">_ " + handle, DemoPalette.INK, 182)
+	for x in [206, 214, 222]:
+		_box(x, 16, 4, 12, DemoPalette.INK)
+	_plate(Rect2(10, 176, 228, 180), DemoPalette.SOCKET_EDGE)
+	_plate(Rect2(12, 178, 224, 176), dark)
+	for y in range(184, 352, 4):
+		_box(16, y, 216, 2, Color("161329"))
+	_plate(Rect2(10, 440, 228, 50), dark)
+	_box(116, 452, 2, 26, low)
+
+
 func _meter(y: int, amount: int, total: int, color: Color) -> void:
-	_box(22, y, 204, 8, low)
-	_box(22, y, roundi(204. * clampi(amount, 0, total) / total), 8, color)
-	for x in [16, 230]:
-		_box(x, y - 2, 2, 12, grey)
-		for dy in [-2, 8]:
-			_box(x if x == 16 else x - 2, y + dy, 4, 2, grey)
+	_plate(Rect2(16, y - 10, 216, 28), dark)
+	var fill := roundi(204. * clampi(amount, 0, total) / total)
+	for offset in range(0, 204, 12):
+		_box(22 + offset, y - 4, 10, 16, low)
+		var lit := clampi(fill - offset, 0, 10)
+		if lit > 0:
+			_box(22 + offset, y - 4, lit, 16, color)
+			_box(22 + offset, y - 4, lit, 2, color.lightened(.42))
+			_box(22 + offset, y + 8, lit, 4, color.darkened(.24))
 
 
 func _draw() -> void:
@@ -130,36 +160,36 @@ func _draw() -> void:
 	var level := _job.level
 	var corp := clampi(level.index - 1, 0, Protocols.CORPS.size() - 1)
 	var target := maxi(1, level.target_score)
-	_box(0, 0, 248, 500, dark)
-	draw_rect(Rect2(1, 1, 246, 498), low, false, 2)
-	_box(1, 1, 246, 34, title_color)
-	_text(14, 24, ">_ " + handle, 15, cyan, MONO)
-	draw_texture_rect(MainServerHUD.EMBLEMS[corp], Rect2(13, 50, 48, 48), false)
-	_text(70, 71, Protocols.CORPS[corp].to_upper(), 20, gold, FACE, 0, 165)
-	_text(70, 92, level.level_name, 15, grey, FACE, 0, 165)
+	_frame()
+	draw_texture_rect(MainServerHUD.EMBLEMS[corp], Rect2(14, 50, 48, 48), false)
+	_text(68, 70, Protocols.CORPS[corp].to_upper(), gold, 164)
+	if level.level_name.length() > 18 and level.level_name.contains(" "):
+		var split := level.level_name.rfind(" ")
+		_text(68, 88, level.level_name.left(split), grey, 164)
+		_text(68, 106, level.level_name.substr(split + 1), grey, 164)
+	else:
+		_text(68, 94, level.level_name, grey, 164)
 	if _focus:
-		draw_rect(Rect2(7, 41, 234, 123), cyan, false, 2)
-	_text(16, 129, "BREACH", 15, gold)
-	_text(232, 130, "%d / %d" % [score, target], 20, gold if _clock >= 72 else ivory, FACE, 2, 145)
+		_box(8, 52, 4, 106, cyan)
+	_text(20, 126, "BREACH", gold)
+	_text(228, 126, "%d / %d" % [score, target], gold if _clock >= 72 else ivory, 134, true)
 	_meter(144, score, target, gold)
-	for y in [175, 359, 445]:
-		_box(16, y, 216, 1, low)
 	if _source.is_empty() or _clock >= END:
-		_text(16, 202, "> ready", 15, grey, MONO)
-		_box(16, 222, 10, 19, cyan)
+		_text(22, 208, "> ready", grey)
+		_box(22, 222, 10, 18, cyan)
 	else:
 		_draw_script(target)
 	if _job.rig:
-		_text(16, 391, "TRACE", 16, red)
+		_text(20, 388, "TRACE", red)
 		_meter(407, trace, RigRules.LIMIT, red)
-	_text(16, 479, "DECK [%d]" % level.draw_pile.size(), 15, grey, MONO)
-	_text(232, 479, "DISCARD [%d]" % level.discard_pile.size(), 15, grey, MONO, 2)
+	_text(20, 474, "DECK [%d]" % level.draw_pile.size(), ivory, 90)
+	_text(228, 474, "DISCARD [%d]" % level.discard_pile.size(), ivory, 104, true)
 
 
 func _draw_script(target: int) -> void:
 	var t := _clock
 	if t < 54:
-		_text(16, 202, "> script" if t < 29 else "> run", 15, grey, MONO)
+		_text(22, 208, "> script" if t < 29 else "> run", grey)
 	var morph := smoothstep(29., 41., t)
 	var ink := cyan.lerp(gold, morph).lerp(ivory, .65 * maxf(0., 1. - absf(t - 41.) / 5.))
 	var width := mini(4, 225 / (combo.length() * 8 + 3))
@@ -185,7 +215,7 @@ func _draw_script(target: int) -> void:
 			_box(a.x, a.y + layer * 4, w, h, ink.darkened(.65) if layer else ink)
 	if t < 29 and combo.length() <= 6:
 		for j in [1, 3, 5]:
-			_box(12, 250 + 6 * j, 21 - j * 2, 3, cyan)
+			_box(16, 250 + 6 * j, 17 - j * 2, 3, cyan)
 	if t >= 72:
 		var edge := 22 + roundi(204. * mini(score, target) / target)
 		_box(edge - 4, 144, 4, 8, ivory)
