@@ -4,9 +4,9 @@
 usage: palette_check.py [--fix] [--code] [paths...]
 
 Without paths it checks every PNG under assets/ and art/ (art/concepts is exempt: raw concept output).
-Image rules: every opaque pixel is in the 17-color palette (ENDESGA 32 for equipment and corporation icons), alpha is only 0 or 255, transparent pixels
-are 0,0,0,0, the file is 8-bit non-interlaced RGBA without gAMA/iCCP/sRGB chunks, the name is snake_case and
-the file is not over the weight cap. --fix normalizes transparent pixels and strips the color chunks.
+Default sprites use the 17-color palette and binary alpha. HUD icons use ENDESGA 32.
+See docs/art-direction.md for the combat sheets, node palettes and approved full-color layers.
+--fix normalizes transparent pixels and strips unsupported color chunks on ordinary sprites.
 --code also scans src/, art_preview/ and assets/ text resources for color literals that are not palette colors.
 """
 import argparse
@@ -45,7 +45,14 @@ def rel(p):
         return str(p)
 
 
-def png_chunks(path):
+# Only the standard sRGB intent and matching chromaticities are supported on combat exports.
+COMBAT_CHUNKS = {
+    b"sRGB": b"\x00",
+    b"cHRM": struct.pack(">8I", 31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000),
+}
+
+
+def png_chunks(path, combat=False):
     data = Path(path).read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         return None, None
@@ -54,7 +61,9 @@ def png_chunks(path):
         length, kind = struct.unpack(">I4s", data[pos:pos + 8])
         if kind == b"IHDR":
             ihdr = struct.unpack(">IIBBBBB", data[pos + 8:pos + 8 + 13])
-        chunks.append(kind)
+        payload = data[pos + 8:pos + 8 + length]
+        if not combat or COMBAT_CHUNKS.get(kind) != payload:
+            chunks.append(kind)
         pos += 12 + length
     return chunks, ihdr
 
@@ -72,9 +81,43 @@ e43b44 f77622 feae34 fee761 63c74d 3e8948 265c42 193c3e
 """.split()}
 
 
+# Exact project paths keep character sheets separate from the 24x24 logo icons.
+# Each character has four 80x68 Trace states, ordered left to right.
+SHEET_PALETTES = {
+    "assets/ui/corporations/culture.png":
+        "090918 0b292a 123b31 193754 1b1730 207451 383050 50efc7 635583 8bec56 a1fdb1 b39b90 ece2ca ff405e",
+    "assets/ui/corporations/mirror.png":
+        "090918 1b1730 383050 611d52 635583 9685af b39b90 bd8054 c82a71 ece2ca ff405e ff69ac ffb5d8 fff7e2",
+    "assets/ui/corporations/night_auditor.png":
+        "090918 1b1730 383050 635583 763241 9685af ad5a27 b39b90 e18a28 ece2ca ff364f ff7580 ffac31 ffec90 fff6d5",
+    "assets/ui/corporations/prism.png":
+        "090918 0c1929 193754 1b1730 247488 383050 50efc7 635583 763241 9685af b39b90 bcfff0 ece2ca ff405e",
+}
+NODE_PALETTES = {
+    "assets/nodes/database_guarded.png": "090918 100e21 393051 551d42 eee5d9 ff5984 ffcb77 fff0d5",
+    "assets/nodes/database_offline.png": "111222 1a1b30 313052 373752 414362",
+    "assets/nodes/database_open.png": "090918 393051 52eacc 9e91ba eee5d9 ffb33d",
+}
+
+# SHA-256 of decoded row-major samples, including every alpha byte on the room layers.
+# No color tolerance, arbitrary gradients or directory-wide opt-outs.
+APPROVED_RASTERS = {
+    "assets/bg/network_fan.png": ((384, 32), "RGBA", "ac3be6629f13d557b58e5547b6b0d692dc235025b69eb0d904d4848d7af8acd0"),
+    "assets/bg/network_frame.png": ((640, 142), "RGBA", "14481d5bd917065ac65367afa05b3007a66e238a521038ca0bce8b1add6c78a6"),
+    "assets/bg/network_grid.png": ((410, 90), "RGBA", "5dadfbd3cd9cff188eaed1d35efda27dc35c7af8212ba30cfec869f4424257b0"),
+    "assets/ice/barrier.png": ((96, 96), "RGB", "297671f728ef6b9b383b14d00d5083eaa8881e76125d020a6587df3c9a241d91"),
+    "assets/ice/wraith.png": ((96, 96), "RGB", "e1b173460bda1d3728f3271d6656df269118f5ad725339f3cb04895edafbff7b"),
+}
+
+
 def check_png(path, fix=False):
-    hud_icon = Path(path).resolve().parent in (ROOT / "assets/ui/equipment", ROOT / "assets/ui/corporations")
+    key = rel(path)
+    raster = APPROVED_RASTERS.get(key)
+    colors = SHEET_PALETTES.get(key) or NODE_PALETTES.get(key)
+    hud_icon = not colors and Path(path).resolve().parent in (ROOT / "assets/ui/equipment", ROOT / "assets/ui/corporations")
     allowed = HUD_RGB if hud_icon else pal.RGB_SET
+    if colors:
+        allowed = {tuple(bytes.fromhex(value)) for value in colors.split()}
     # Tint-only atlas. RGB is supplied by ProtocolFace at runtime.
     if Path(path).resolve() in (ROOT / "assets/ui/cards/indexed_card.png", ROOT / "assets/ui/cards/badges.png"):
         allowed = {(255, 255, 255)}
@@ -87,19 +130,42 @@ def check_png(path, fix=False):
     cap = SHEET_MAX if sheet else SPRITE_MAX
     if size > cap:
         errors.append(f"file is {size} bytes, over the {cap} byte cap")
-    chunks, ihdr = png_chunks(path)
-    if chunks is None:
+    chunks, ihdr = png_chunks(path, combat=bool(colors or raster))
+    if chunks is None or ihdr is None:
         return errors + ["not a PNG file"]
     bad = sorted({c.decode() for c in chunks if c in BAD_CHUNKS})
     needs_fix = bool(bad)
     if bad:
         errors.append("has color chunks " + ",".join(bad))
     _, _, depth, ctype, _, _, interlace = ihdr
-    if depth != 8 or ctype != 6:
-        errors.append(f"not 8-bit RGBA (depth {depth}, color type {ctype})")
+    mode = raster[1] if raster else "RGBA"
+    if depth != 8 or ctype != (2 if mode == "RGB" else 6):
+        errors.append(f"not 8-bit {mode} (depth {depth}, color type {ctype})")
     if interlace:
         errors.append("is interlaced")
-    im = Image.open(path).convert("RGBA")
+    if raster or colors:
+        if b"tRNS" in chunks or b"acTL" in chunks:
+            errors.append("unexpected transparency key or embedded animation")
+        if raster:
+            expected_size = raster[0]
+        else:
+            expected_size = (320, 68) if key in SHEET_PALETTES else (32, 31)
+        if ihdr[:2] != expected_size:
+            return errors + ["expected %dx%d" % expected_size]
+        if errors:
+            return errors
+    with Image.open(path) as source:
+        if raster:
+            if hashlib.sha256(source.tobytes()).hexdigest() != raster[2]:
+                errors.append("approved pixels changed: review the combat export before updating its digest")
+            return errors
+        im = source.convert("RGBA")
+    if colors:
+        alpha = im.getchannel("A")
+        width = 80 if key in SHEET_PALETTES else im.width
+        for x in range(0, im.width, width):
+            if not alpha.crop((x, 0, x + width, im.height)).getbbox():
+                errors.append(f"empty combat frame {x // width + 1}")
     px = im.load()
     w, h = im.size
     if hud_icon and (w, h) != (24, 24):
@@ -276,6 +342,10 @@ def main(argv=None):
         files.extend(sorted(p.rglob("*.png")) if p.is_dir() else [p])
     if not args.paths:
         files = default_images()
+        for key in sorted(SHEET_PALETTES.keys() | NODE_PALETTES.keys() | APPROVED_RASTERS.keys()):
+            if not (ROOT / key).is_file():
+                failed += 1
+                print(f"FAIL {key}: missing combat asset")
     for p in files:
         errs = check_png(p, fix=args.fix)
         if errs:

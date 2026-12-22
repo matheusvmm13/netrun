@@ -49,6 +49,25 @@ Render the 300 × 26 rail at 2×. Space the five sockets 104 display pixels apar
 
 Keep Daemons in the right column above Hardware. Allow a fourth slot when RAM expands. Script Library and Inspect ICE sit below the terminal.
 
+## Combat art export rules
+
+Use the 1280 × 720 game view to check legibility. Export each sprite at its native resolution. The server room uses nearest sampling at 2×. Keep each Trace state in the same position within its frame so the character stays still as it becomes more alert.
+
+| Artwork | Native PNG size | Validation |
+| --- | --- | --- |
+| Night Auditor, Prism, Culture and Mirror | 320 × 68 | Four occupied 80 × 68 frames from idle to maximum alert, with a separate palette for each character |
+| Open, guarded and offline databases | 32 × 31 | One occupied sprite with its state’s exact palette |
+| Corporation logos and equipment icons | 24 × 24 | ENDESGA 32 |
+| Barrier and Wraith | 96 × 96 | Opaque RGB portraits with approved shading |
+| Network frame and grid | 640 × 142 and 410 × 90 | RGBA layers with approved transparency |
+| Network fan | 384 × 32 | Twelve horizontal 32 × 32 frames with approved transparency |
+
+Character sheets, database sprites and icons use RGBA with binary alpha. Clear the RGB channels of transparent pixels. The two portraits and three network layers use SHA-256 checks on the decoded samples, including hidden RGB and alpha where present. Lossless recompression is safe within the file size limit. Review a new render in Godot before updating a digest.
+
+Use non-interlaced, 8-bit channels. The twelve combat exports listed in [the validator](../tools/art/palette_check.py) accept untagged PNGs, sRGB intent 0 and standard sRGB chromaticities. Keep ICC profiles, gamma overrides and embedded animations out of the exports. Keep these files under 64 KiB each.
+
+Run `python3 tools/art/palette_check.py --code` from the project root. Add new combat artwork by its exact project path with its native size and palette or approved sample digest. Other sprites retain the existing 17-color rules, with separate checks for icons, tint masks and measured preview edges.
+
 ## Asset checklist
 
 - [x] 01 · Indexed body and contacts
