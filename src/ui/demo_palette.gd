@@ -38,6 +38,13 @@ const BADGE_SINGLE_USE := Color("ffcc54")
 const BADGE_STRIP := Color("19182c")
 const BADGE_DIVIDER := Color("595676")
 
+# Cartridge rail and equipment wells
+const RIG_SIGNAL := Color("49edc7")
+const RIG_LIGHT := Color("a3ffdf")
+const RIG_UNLIT := Color("42385c")
+const SOCKET_EDGE := Color("655588")
+const SOCKET_BG := Color("201c35")
+
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

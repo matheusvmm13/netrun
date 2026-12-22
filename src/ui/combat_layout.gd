@@ -28,16 +28,16 @@ const HAND_STEP_PREFERRED := 92
 # Region bounds (x, y, w, h) — flat demo composition (Japan Ramen hierarchy)
 const HUD := Rect2i(0, 0, 1280, 72)
 const TERMINAL := Rect2i(16, 88, 248, 500)
-const PROGRAMS := Rect2i(16, 604, 240, 72)
+const PROGRAMS := Rect2i(1024, 281, 240, 72)
 const TARGET_AREA := Rect2i(300, 88, 680, 180)
 const BOARD := Rect2i(300, 300, 720, 420)
-const BUFFER := Rect2i(360, 308, 560, 148)
+const BUFFER := Rect2i(360, 292, 600, 184)
 const HAND := Rect2i(300, 540, 720, 180)
 const ACTIONS := Rect2i(1060, 560, 200, 88)
 const OVERLAY := Rect2i(0, 0, 1280, 720)
 
 # HandBoard local Y (relative to BOARD).
-const SELECT_Y := 8.0
+const SELECT_Y := 40.0
 const SORT_Y := 486
 const RACK_HEIGHT := 24
 const RACK_Y := BOARD.size.y - RACK_HEIGHT

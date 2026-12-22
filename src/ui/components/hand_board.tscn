@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dohve48anv4as" path="res://src/ui/components/hand_board.gd" id="1_x8anu"]
 [ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_y3scr"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_iblx8"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_well.tres" id="4_slot"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/cards/cartridge_rack.png" id="5_rack"]
 
@@ -37,50 +36,45 @@ offset_right = 720.0
 offset_bottom = 420.0
 mouse_filter = 2
 
-[node name="Slot1" type="Panel" parent="Slots"]
+[node name="Slot1" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 104.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 200.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot2" type="Panel" parent="Slots"]
+[node name="Slot2" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 208.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 304.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot3" type="Panel" parent="Slots"]
+[node name="Slot3" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 312.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 408.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot4" type="Panel" parent="Slots"]
+[node name="Slot4" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 416.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 512.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot5" type="Panel" parent="Slots"]
+[node name="Slot5" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 520.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 616.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Cards" type="Control" parent="."]
 anchors_preset = 0

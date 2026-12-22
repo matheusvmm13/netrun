@@ -105,15 +105,15 @@ func _ready() -> void:
 	_trace_label.add_theme_font_override("font", TerminalMeter.FONT)
 	_trace_label.add_theme_font_size_override("font_size", 15)
 	$HUD.add_child(_trace_label)
-	_hardware_dock.position = Vector2(1030, 370)
-	_hardware_dock.size = Vector2(230, 86)
+	_hardware_dock.position = Vector2(1030, 389)
+	_hardware_dock.size = Vector2(230, 54)
 	_hardware_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hardware_dock.hide()
 	$HUD.add_child(_hardware_dock)
 	for i in 2:
 		var socket := Control.new()
 		socket.name = "HardwareSlot%d" % (i + 1)
-		socket.position = Vector2(56 + i * 70, 16)
+		socket.position = Vector2(i * 68, 4)
 		socket.size = Vector2(48, 48)
 		_hardware_dock.add_child(socket)
 	for i in 2:
@@ -135,8 +135,8 @@ func _ready() -> void:
 	sort_caption.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
 	sort_caption.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(sort_caption)
-	_guide.position = Vector2(1030, 312)
-	_guide.size = Vector2(230, 38)
+	_guide.position = Vector2(16, 604)
+	_guide.size = Vector2(248, 38)
 	_guide.text = "SCRIPT LIBRARY"
 	_hint.position = Vector2(1030, 460)
 	_hint.size = Vector2(230, 90)
@@ -168,8 +168,8 @@ func _ready() -> void:
 	_brief.add_theme_font_size_override("normal_font_size", 15)
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
 	$HUD.add_child(_brief)
-	_inspect.position = Vector2(1030, 264)
-	_inspect.size = Vector2(230, 38)
+	_inspect.position = Vector2(16, 652)
+	_inspect.size = Vector2(248, 38)
 	_inspect.text = "INSPECT ICE"
 	_inspect.hide()
 	$HUD.add_child(_inspect)
@@ -236,10 +236,6 @@ func bind_live(engine: JobEngine) -> void:
 	_main_hud.get_node("NetworkLinks").visible = not job.protocols
 	if job.protocols:
 		_field.place_nodes(_database_nodes(), level.databases.size())
-		var caption := $HUD/ExecutionBuffer/BufferLabel as Label
-		caption.text = "SELECTED    0 / 5"
-		caption.position.x = 124
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wire_databases()
 	_main_hud.bind_level(level)
 	_refresh_chrome()
@@ -354,8 +350,6 @@ func _on_selection_changed(uids: Array[int]) -> void:
 
 
 func _refresh_pad(selected_count: int) -> void:
-	if not use_sample:
-		$HUD/ExecutionBuffer/BufferLabel.text = "SELECTED    %d / 5" % selected_count
 	var level: LevelState = sample["level"]
 	var run_only := false
 	if _live != null:
@@ -400,6 +394,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 			remaining = ScrapeRules.defense_of(_live.job, t)
 		var comp := _preview.computation
 		gain = comp.hand_score if comp != null and not comp.severed else 0
+	_board.set_signal_strength(TerminalTarget.signal_tier(_preview.computation, remaining) if selected_n else 0)
 	_hand_name.show_preview(combo, gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
@@ -931,6 +926,7 @@ func _ensure_live_target() -> void:
 
 func _bind_hardware(job: JobState) -> void:
 	_hardware_dock.visible = job.rig
+	$HUD/HardwareTitle.visible = job.rig
 	for i in 2:
 		var id := StringName(job.hardware[i]) if i < job.hardware.size() else &""
 		SystemDock.bind_slot(_hardware_dock.get_child(i) as Control, id, true)

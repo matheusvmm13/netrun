@@ -41,6 +41,14 @@ The 360 × 12 rail renders at 2× along the bottom of the board. It covers the l
 
 Press S to alternate rank and protocol sorting. Alt+R and Alt+P select either order directly. Sorting preserves the selected script.
 
+## 06–08 · Rig B and separate equipment — locked
+
+[LibreSprite source](../art/cards/rig_rail.ase) · [Runtime sprite](../assets/ui/cards/rig_rail.png)
+
+Render the 300 × 26 rail at 2×. Space the five sockets 104 display pixels apart and align their gold contacts with the cartridge pins. Keep empty sockets visible with open corners. The 30-cell meter and the terminal share the same five strength tiers relative to the selected objective.
+
+Keep Daemons in the right column above Hardware. Allow a fourth slot when RAM expands. Script Library and Inspect ICE sit below the terminal.
+
 ## Asset checklist
 
 - [x] 01 · Indexed body and contacts
@@ -48,7 +56,7 @@ Press S to alternate rank and protocol sorting. Alt+R and Alt+P select either or
 - [x] 03 · Shared rank typography
 - [x] 04 · Special and single-use badges C
 - [x] 05 · Half-hidden hand, focus, hover and sorting
-- [ ] 06–08 · Rig sockets, signal meter and integrated Daemons
+- [x] 06–08 · Rig sockets, signal meter and separate Daemon panel
 - [ ] 09–16 · Terminal, existing HUD components, hardware and actions
 - [ ] 17–24 · Server room, targets, ICE and reactions
 

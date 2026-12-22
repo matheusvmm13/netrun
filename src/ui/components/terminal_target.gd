@@ -239,14 +239,9 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 		_output.position = Vector2(0, 148)
 		_output.add_theme_font_size_override("font_size", 15)
 		add_child(_output)
-	var strength := 0
+	var strength := signal_tier(comp, goal)
 	var blocked := 0
 	if comp != null:
-		var score := 0 if comp.severed else comp.hand_score
-		strength = 1
-		for percent in [25, 60, 100, 150]:
-			if score * 100 >= goal * percent:
-				strength += 1
 		for routine in comp.fired:
 			if routine.broken:
 				blocked += 1
@@ -259,7 +254,7 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 		_breach.text = "RUN ENDED"
 	if blocked > 0:
 		_output.text += "  /  %d INTERRUPTED" % blocked
-	var lit: int = [0, 2, 5, 8, 10, 12][strength]
+	var lit := lit_segments(strength, _segments.size())
 	for i in _segments.size():
 		var segment := _segments[i]
 		segment.color = ink if i < lit else DemoPalette.BORDER
@@ -269,3 +264,19 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 		AudioManager.note(strength)
 		Juice.pulse(_combo, 1.0 + strength * 0.03, 0.18)
 	_power = strength
+
+
+static func signal_tier(comp: RunComputation, goal: int) -> int:
+	if comp == null:
+		return 0
+	var score := 0 if comp.severed else comp.hand_score
+	var tier := 1
+	for percent in [25, 60, 100, 150]:
+		if score * 100 >= maxi(goal, 1) * percent:
+			tier += 1
+	return tier
+
+
+static func lit_segments(tier: int, count: int) -> int:
+	var steps: int = [0, 2, 5, 8, 10, 12][clampi(tier, 0, 5)]
+	return roundi(count * steps / 12.0)

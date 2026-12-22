@@ -1,6 +1,6 @@
 @tool
 extends Control
-## A 24-pixel sprite at 2x. Keep the light behind it so text and edges stay sharp.
+## Shared right-panel sockets for Daemons and Hardware at 2x.
 
 const ICONS := {
 	&"overclock": preload("res://assets/ui/equipment/overclock.png"),
@@ -18,9 +18,7 @@ const ICONS := {
 	&"ram": preload("res://assets/ui/equipment/ram_board.png"),
 }
 
-var hardware := false
 var icon: Texture2D
-var light := DemoPalette.TERMINAL_CYAN
 
 
 func _init() -> void:
@@ -30,49 +28,18 @@ func _init() -> void:
 	pivot_offset = size * 0.5
 
 
-func display(id: StringName, is_hardware: bool) -> void:
-	hardware = is_hardware
+func display(id: StringName, _is_hardware: bool) -> void:
 	icon = ICONS.get(id)
-	match id:
-		&"overclock", &"laundromat":
-			light = DemoPalette.TERMINAL_GOLD
-		&"filter", &"ram", &"backdoor":
-			light = DemoPalette.TERMINAL_GREEN
-		&"black_hat", &"overdrive", &"crowbar":
-			light = DemoPalette.PINK
-		_:
-			light = DemoPalette.TERMINAL_CYAN
-	light.a = 0.055
 	queue_redraw()
 
 
 func _draw() -> void:
-	if hardware:
-		_socket()
-	else:
-		_corners(26, 8, 3, DemoPalette.CREAM if icon else DemoPalette.BORDER)
+	draw_rect(Rect2(-5, -1, 58, 50), DemoPalette.SOCKET_EDGE)
+	draw_rect(Rect2(-1, -5, 50, 58), DemoPalette.SOCKET_EDGE)
+	draw_rect(Rect2(-3, 0, 54, 48), DemoPalette.SOCKET_BG)
+	draw_rect(Rect2(0, -3, 48, 54), DemoPalette.SOCKET_BG)
 	if icon == null:
-		_corners(7, 5, 2, DemoPalette.TEXT_DIM)
+		draw_rect(Rect2(17, 23, 14, 2), DemoPalette.SOCKET_EDGE)
+		draw_rect(Rect2(23, 17, 2, 14), DemoPalette.SOCKET_EDGE)
 		return
-	for radius in range(24, 5, -2):
-		draw_circle(Vector2(24, 24), radius, light)
 	draw_texture_rect(icon, Rect2(0, 0, 48, 48), false)
-
-
-func _corners(radius: int, length: int, width: int, ink: Color) -> void:
-	for x in [-1, 1]:
-		for y in [-1, 1]:
-			var corner := Vector2(24 + x * radius, 24 + y * radius)
-			draw_rect(Rect2(corner, Vector2(-x * length, -y * width)).abs(), ink)
-			draw_rect(Rect2(corner, Vector2(-x * width, -y * length)).abs(), ink)
-
-
-func _socket() -> void:
-	draw_rect(Rect2(-4, 0, 56, 48), DemoPalette.BORDER)
-	draw_rect(Rect2(0, -4, 48, 56), DemoPalette.BORDER)
-	draw_rect(Rect2(0, -4, 48, 2), DemoPalette.TEXT_DIM)
-	draw_rect(Rect2(-2, 0, 2, 46), DemoPalette.TEXT_DIM)
-	draw_rect(Rect2(0, 0, 48, 48), DemoPalette.NAVY_0)
-	for x in range(10, 40, 6):
-		draw_rect(Rect2(x, 52, 4, 6), DemoPalette.AMBER)
-		draw_rect(Rect2(x, 52, 2, 4), DemoPalette.GOLD)

@@ -390,3 +390,30 @@ func test_sort_shortcut_alternates_and_keeps_the_rig_order() -> void:
 			assert_int(value).is_greater_equal(prev)
 			prev = value
 		assert_array(board.selected_uids()).is_equal(selected)
+
+
+func test_rig_meter_tracks_preview_and_clears_with_the_hand() -> void:
+	var screen := await _open()
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0, 2])
+	assert_int(board.signal_cells).is_greater(0)
+	board.clear_selection()
+	assert_int(board.signal_cells).is_equal(0)
+	var comp := RunComputation.new()
+	for i in 5:
+		comp.hand_score = [1, 25, 60, 100, 150][i]
+		var tier := TerminalTarget.signal_tier(comp, 100)
+		assert_int(tier).is_equal(i + 1)
+		board.set_signal_strength(tier)
+		assert_int(board.signal_cells).is_equal([5, 13, 20, 25, 30][i])
+
+
+func test_side_dock_fits_four_daemons_clear_of_the_rig() -> void:
+	var screen := await _open()
+	var dock := screen.get_node("%SystemDock") as SystemDock
+	dock.bind_programs([&"crowbar", &"ghost_protocol"], 4)
+	assert_bool(dock.get_global_rect().intersects(screen.get_node("%Board").get_global_rect())).is_false()
+	for i in 4:
+		var slot := dock.get_node("DaemonSlot%d" % (i + 1)) as Control
+		assert_bool(slot.visible).is_true()
+		assert_bool(dock.get_global_rect().encloses(slot.get_global_rect().grow(5))).is_true()

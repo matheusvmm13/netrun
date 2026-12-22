@@ -10,6 +10,7 @@ func bind_programs(programs: Array[StringName], capacity: int) -> void:
 	for i in 4:
 		var slot := get_node("DaemonSlot%d" % (i + 1)) as Control
 		slot.visible = i < capacity
+		slot.position.x = 6 + i * (60 if capacity >= 4 else 68)
 		var id: StringName = programs[i] if i < programs.size() else &""
 		bind_slot(slot, id, false)
 

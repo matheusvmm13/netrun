@@ -93,12 +93,12 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	ice.subs = [{"id": &"LOCKOUT"}, {"id": &"DRAIN"}]
 	level.main.ice.append(ice)
 	game._board.set_selection([0])
-	assert_str(game._trace_label.text).contains("RUN +12")
+	assert_int(game._trace_meter.forecast).is_equal(12)
 	game._board.set_selection([0, 1, 2, 4, 6])
 	assert_str(game._brief.get_parsed_text()).contains("Interrupted · Lose 1 discard")
 	assert_str(game._brief.get_parsed_text()).contains("> Draw 1 fewer card")
 	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
-	assert_str(game._trace_label.text).contains("RUN +11")
+	assert_int(game._trace_meter.forecast).is_equal(11)
 	game._board.set_selection([])
 	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
@@ -129,9 +129,11 @@ func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 	level.score = level.target_score - score
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Critical")
+	assert_int(game._board.signal_cells).is_equal(25)
 	level.score = level.target_score - 1
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Overkill")
+	assert_int(game._board.signal_cells).is_equal(30)
 	assert_bool(game._terminal._base_chip.visible).is_false()
 
 
@@ -154,8 +156,8 @@ func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
 	flow.engine.job.level.discards_left = 0
 	flow._game._board.set_selection([0])
 	assert_bool(flow._game._pad.discard_button.disabled).is_true()
-	assert_str(flow._game._trace_label.text).contains("JOB LOST")
-	assert_str(flow._game._trace_label.text).not_contains("DISCARD +1")
+	assert_bool(flow._game._trace_meter.lethal).is_true()
+	assert_str(flow._game._trace_label.tooltip_text).not_contains("Discard +1")
 
 
 func test_sort_reads_breaker_rank_and_protocol_from_the_actual_card() -> void:
@@ -206,7 +208,7 @@ func test_tab_and_reverse_tab_skip_empty_daemon_slots() -> void:
 			assert_bool(expected[i].find_prev_valid_focus() == expected[i - 1]).is_true()
 
 
-func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
+func test_each_hardware_socket_can_be_inspected_by_pointer_and_keyboard() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	flow.engine.job.hardware.assign(["filter", "buffer"])
@@ -214,7 +216,7 @@ func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
 	await get_tree().process_frame
 	var tooltip := game.get_node("OverlayLayer/Tooltip") as GameTooltip
 	for i in 2:
-		var tip := game._hardware_rows[i].get_node("Tip") as TipSource
+		var tip := game._hardware_dock.get_child(i).get_node("Tip") as TipSource
 		var item: Dictionary = RigRules.HARDWARE[flow.engine.job.hardware[i]]
 		assert_bool(game._chain.has(tip)).is_true()
 		tip.grab_focus()
@@ -227,8 +229,8 @@ func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
 		assert_bool(get_viewport().gui_get_hovered_control() == tip).is_true()
 		assert_str(tooltip._name.text).is_equal(item.name)
 	flow.start_job(12)
-	for row in game._hardware_rows:
-		assert_bool(row.visible).is_false()
+	for row in game._hardware_dock.get_children():
+		assert_bool(row.get_node("Tip").visible).is_false()
 		assert_bool(game._chain.has(row.get_node("Tip"))).is_false()
 
 

@@ -124,10 +124,28 @@ offset_bottom = 580.0
 [node name="SystemDock" parent="HUD" instance=ExtResource("14_sys")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 16.0
-offset_top = 604.0
-offset_right = 256.0
-offset_bottom = 676.0
+offset_left = 1024.0
+offset_top = 281.0
+offset_right = 1264.0
+offset_bottom = 353.0
+mouse_filter = 2
+
+[node name="DaemonTitle" type="Label" parent="HUD"]
+offset_left = 1026.0
+offset_top = 260.0
+offset_right = 1256.0
+offset_bottom = 280.0
+theme_override_font_sizes/font_size = 15
+text = "DAEMONS"
+
+[node name="HardwareTitle" type="Label" parent="HUD"]
+visible = false
+offset_left = 1026.0
+offset_top = 360.0
+offset_right = 1256.0
+offset_bottom = 380.0
+theme_override_font_sizes/font_size = 15
+text = "HARDWARE"
 
 [node name="HandName" parent="HUD" instance=ExtResource("13_hand")]
 unique_name_in_owner = true
@@ -151,21 +169,10 @@ offset_bottom = 560.0
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 360.0
-offset_top = 308.0
-offset_right = 920.0
-offset_bottom = 456.0
+offset_top = 292.0
+offset_right = 960.0
+offset_bottom = 476.0
 mouse_filter = 2
-
-[node name="BufferLabel" type="Label" parent="HUD/ExecutionBuffer"]
-layout_mode = 0
-offset_left = 104.0
-offset_top = -28.0
-offset_right = 456.0
-offset_bottom = -8.0
-theme_type_variation = &"LabelCaption"
-theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
-text = "EXECUTION BUFFER"
-vertical_alignment = 1
 
 [node name="Board" parent="HUD" instance=ExtResource("11_rj8n6")]
 unique_name_in_owner = true

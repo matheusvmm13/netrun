@@ -30,6 +30,10 @@ const SETTLE_TILT := 0.07
 const Z_HAND := 0
 const Z_SELECTED := 5
 const Z_PEEK := 20
+const RAIL := preload("res://assets/ui/cards/rig_rail.png")
+const SIGNAL_CELLS := 30
+var signal_cells := 0
+
 const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 
@@ -44,6 +48,7 @@ var interaction_locked := false
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_NEAREST
 	for card in cards():
 		# Stable uids survive removals so multi-run mock previews stay consistent.
 		if not card.has_meta(&"uid"):
@@ -253,6 +258,7 @@ func slot_x(slot: int) -> float:
 
 func layout(animate: bool) -> void:
 	_place(animate)
+	queue_redraw()
 	for i in MAX_SELECTED:
 		$Slots.get_child(i).visible = i >= _selected.size()
 	_rebuild_focus()
@@ -414,3 +420,28 @@ func sort_hand(by_protocol: bool) -> void:
 	for i in order.size():
 		_cards_root.move_child(order[i], i)
 	layout(Juice.on())
+
+
+func set_signal_strength(tier: int) -> void:
+	signal_cells = TerminalTarget.lit_segments(tier, SIGNAL_CELLS)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var rail := Vector2(slot_x(2) + CARD_SIZE.x / 2.0 - 300, SELECT_Y - 48)
+	draw_texture_rect(RAIL, Rect2(rail, Vector2(600, 52)), false)
+	for i in SIGNAL_CELLS:
+		var pos := rail + Vector2(61 + i * 16, 12)
+		var lit := i < signal_cells
+		draw_rect(Rect2(pos, Vector2(14, 10)), DemoPalette.RIG_SIGNAL if lit else DemoPalette.RIG_UNLIT)
+		if lit:
+			draw_rect(Rect2(pos, Vector2(14, 2)), DemoPalette.RIG_LIGHT)
+	for i in range(_selected.size(), MAX_SELECTED):
+		var center := Vector2(slot_x(i) + CARD_SIZE.x / 2.0, SELECT_Y + CARD_SIZE.y / 2.0)
+		for dx in [-1, 1]:
+			for dy in [-1, 1]:
+				var corner := center + Vector2(dx * 40, dy * 56)
+				draw_rect(Rect2(corner, Vector2(-dx * 16, -dy * 2)).abs(), DemoPalette.SOCKET_EDGE)
+				draw_rect(Rect2(corner, Vector2(-dx * 2, -dy * 16)).abs(), DemoPalette.SOCKET_EDGE)
+		draw_rect(Rect2(center - Vector2(7, 1), Vector2(14, 2)), DemoPalette.SOCKET_EDGE)
+		draw_rect(Rect2(center - Vector2(1, 7), Vector2(2, 14)), DemoPalette.SOCKET_EDGE)
