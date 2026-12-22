@@ -25,6 +25,10 @@ static func select_target(target_id: int) -> Command:
 static func run(target_id: int, card_uids: Array) -> Command:
 	return Command.new(RUN, {"target": target_id, "cards": card_uids.duplicate()})
 
+## An explicit empty list means Skip all. Older replays omit this key and pay after the run.
+static func run_with_scrape(target_id: int, card_uids: Array, ice_uids: Array) -> Command:
+	return Command.new(RUN, {"target": target_id, "cards": card_uids.duplicate(), "pre_scrape": ice_uids.duplicate()})
+
 static func pay_scrape(ice_uids: Array) -> Command:
 	return Command.new(PAY_SCRAPE, {"ice": ice_uids.duplicate()})
 

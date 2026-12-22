@@ -190,12 +190,31 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 		if c == null or cards.has(c):
 			return "card not playable"
 		cards.append(c)
+	var upfront := args.has("pre_scrape")
+	var removed: Array[IceInstance] = []
+	var prepaid := 0
+	if upfront:
+		for uid in args["pre_scrape"]:
+			var guard := target.find_ice(int(uid))
+			if guard == null or removed.has(guard):
+				return "unknown ICE"
+			removed.append(guard)
+		if not removed.is_empty():
+			var budget := ScrapeRules.budget(job, target, cards)
+			prepaid = ScrapeRules.total_cost(job, budget, removed)
+			if prepaid > budget.hand_score:
+				return "payment exceeds the Hand Score"
+	# Validate the entire purchase before changing any state. Removed guards consume no interrupts.
 	level.selected_target = target.uid
+	for guard in removed:
+		target.ice.erase(guard)
 	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols)
 	events.append(GameEvent.new(&"RunCommitted", {
 		"target": target.uid, "target_name": target.node_name, "cards": _uids(comp.cards),
 		"combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),
 		"scoring": comp.scoring.duplicate()}))
+	for guard in removed:
+		_destroyed_ice(guard, target, events)
 	for f in comp.fired:
 		events.append(GameEvent.new(&"SubroutineFired", f.duplicate()))
 	if not comp.pulse.is_empty():
@@ -218,6 +237,11 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	if comp.severed:
 		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "hand_score": comp.hand_score}))
 		_finish_run(comp, target, null, events)
+		return ""
+	if upfront:
+		var result := ScrapeRules.settle(job, comp, target, [], prepaid)
+		_apply_settlement(comp, target, result, events)
+		_finish_run(comp, target, result, events)
 		return ""
 	var payable: Array[IceInstance] = ScrapeRules.payable_ice(job, comp, target)
 	if payable.is_empty():
@@ -255,17 +279,21 @@ func _pay_scrape(args: Dictionary, events: Array[GameEvent]) -> String:
 	_finish_run(comp, target, st, events)
 	return ""
 
+func _destroyed_ice(ice: IceInstance, target: TargetNode, events: Array[GameEvent]) -> void:
+	var level := job.level
+	events.append(GameEvent.new(&"IceDestroyed", {"ice": ice.uid, "ice_id": ice.ice_id, "target": target.uid}))
+	if ice.salvage_card != null:
+		if level.salvage.size() >= LevelTable.SALVAGE_SLOTS:
+			level.salvage.remove_at(0)
+		level.salvage.append(ice.salvage_card)
+		events.append(GameEvent.new(&"SalvageDropped", {"ice": ice.uid, "card": ice.salvage_card.uid, "label": ice.salvage_card.label()}))
+
 func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement, events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
 	for uid in st.paid_uids:
 		var ice: IceInstance = target.find_ice(uid)
 		target.ice.erase(ice)
-		events.append(GameEvent.new(&"IceDestroyed", {"ice": ice.uid, "ice_id": ice.ice_id, "target": target.uid}))
-		if ice.salvage_card != null:
-			if level.salvage.size() >= LevelTable.SALVAGE_SLOTS:
-				level.salvage.remove_at(0)
-			level.salvage.append(ice.salvage_card)
-			events.append(GameEvent.new(&"SalvageDropped", {"ice": ice.uid, "card": ice.salvage_card.uid, "label": ice.salvage_card.label()}))
+		_destroyed_ice(ice, target, events)
 	events.append(GameEvent.new(&"ScoreApplied", {"cost": st.cost, "net": st.net, "main_gain": st.main_gain, "target": target.uid}))
 	level.score += st.main_gain
 	if st.is_database:

@@ -36,7 +36,7 @@ const TIPS := {
 	"chain": "Link exactly three consecutive ranks for a Chain.",
 	"ice": "Inspect ICE for removal costs. Run to reveal subroutines.",
 	"break": "Try a Chain or an ICE-Breaker to interrupt an ICE effect.",
-	"blocked": "Interrupt stops an ICE effect for one Run. Scrape removes ICE for later Runs.",
+	"blocked": "Interrupt stops an ICE effect for one Run. Scrape destroys ICE before it fires.",
 	"database": "Breach for a card. Excess Power goes to Main.",
 	"pulse": "Security hits every target on Run 3. Interrupts only stop ICE.",
 	"trace": "Trace carries over. Cool it in the market.",

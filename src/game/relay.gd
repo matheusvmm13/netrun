@@ -174,7 +174,7 @@ func contact(job: JobState, node: TargetNode) -> void:
 	help.custom_minimum_size.y = 40
 	DemoPalette.secondary(help)
 	column.add_child(help)
-	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nAfter a Run, spend Power to remove ICE. Cards can lower the cost.")
+	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nScrape destroys ICE before it fires. Cards can lower the cost.")
 	var instructions := column.get_child(-1) as Label
 	instructions.hide()
 	help.toggled.connect(func(open: bool):

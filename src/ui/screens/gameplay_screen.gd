@@ -22,6 +22,7 @@ var _seen: Dictionary = {}
 @onready var _hardware_dock := Control.new()
 
 var _revealed_ice: Dictionary = {}
+@onready var _encounter := preload("res://src/ui/components/ice_encounter.gd").new()
 @onready var _security := preload("res://src/ui/components/security_overlay.gd").new()
 @onready var _brief := RichTextLabel.new()
 @onready var _guide := Button.new()
@@ -167,6 +168,7 @@ func _ready() -> void:
 	_brief.hide()
 	$HUD.add_child(_brief)
 	$HUD.add_child(_security)
+	$OverlayLayer.add_child(_encounter)
 	for button in [_pad.run_button, _inspect]:
 		button.mouse_entered.connect(_update_details)
 		button.mouse_exited.connect(_update_details)
@@ -414,10 +416,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 			remaining = ScrapeRules.defense_of(_live.job, t)
 		# The rig reads the hand before ICE. Keep the actual preview for settlement and lethal Trace warnings.
 		if signal_comp != null and t != null and not t.ice.is_empty():
-			var unguarded := TargetNode.new()
-			unguarded.uid = t.uid
-			unguarded.is_main = t.is_main
-			signal_comp = RunResolver.compute(_live.job, level, unguarded, signal_comp.cards)
+			signal_comp = ScrapeRules.budget(_live.job, t, signal_comp.cards)
 		gain = signal_comp.hand_score if signal_comp != null else 0
 	_board.set_signal_strength(TerminalTarget.signal_tier(signal_comp, remaining) if selected_n else 0)
 	_hand_name.show_preview(combo, gain, remaining)
@@ -633,7 +632,7 @@ func _on_pay_confirmed(rows: Array[int] = []) -> void:
 
 
 func scrape_is_open() -> bool:
-	return _scrape_waiting and _window.is_open()
+	return _encounter.visible or (_scrape_waiting and _window.is_open())
 
 
 func action_busy() -> bool:
@@ -721,12 +720,23 @@ func _resolve_live_run(confirmed := false) -> void:
 	_busy = true
 	_refresh_pad(uids.size())
 	var target_uid := level.selected_target
-	var events := _live.apply(Commands.run(target_uid, uids))
+	var command := Commands.run(target_uid, uids)
+	var guarded := level.target(target_uid)
+	if _live.job.protocols and guarded != null and not guarded.ice.is_empty():
+		_pay_scrape_open = true
+		_board.interaction_locked = true
+		_brief.hide()
+		_security.reset()
+		var purchases := await _encounter.choose(_live.job, guarded, committed_preview.cards)
+		_pay_scrape_open = false
+		_board.interaction_locked = false
+		command = Commands.run_with_scrape(target_uid, uids, purchases)
+	var events := _live.apply(command)
 	if _command_rejected(events):
 		_busy = false
 		_refresh_action_counters()
 		return
-	# ICE has already fired. The run is not spent until payment resolves (or there is nothing to pay).
+	# Older jobs without protocols still use the post-run payment offer.
 	_net_log.log_run(events, level)
 	AudioManager.sfx(&"run")
 	AudioManager.sfx(&"card_play")

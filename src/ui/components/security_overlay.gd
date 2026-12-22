@@ -63,7 +63,7 @@ func resolve(events: Array) -> void:
 			&"SubroutineFired":
 				var data: Dictionary = event.data
 				var broken := bool(data.broken)
-				var title := "ICE  /  " + str(data.effect.id).replace("_", " ")
+				var title := "ICE"
 				var body := TooltipContent.routine(data.effect, data.target_score) if broken else ScorePlayback.routine_label(data)
 				if data.effect.id == &"QUARANTINE":
 					body = "Last scoring card out until next Server."

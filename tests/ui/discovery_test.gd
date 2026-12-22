@@ -285,15 +285,90 @@ func test_compact_ice_appears_only_on_committed_run_then_clears() -> void:
 	flow._relay.closed.emit()
 	var original := Juice.reduced_motion
 	Juice.reduced_motion = true
-	await game.resolve_run()
+	var runs := level.runs_left
+	game.begin_live_run()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_true()
+	assert_int(level.runs_left).is_equal(runs)
+	game._encounter.skip.pressed.emit()
+	await get_tree().process_frame
 	Juice.reduced_motion = original
 	assert_bool(overlay.visible).is_true()
 	assert_int(overlay._strips.size()).is_equal(2)
-	assert_str(overlay._strips[0][0]).contains("SCRAMBLE")
+	assert_str(overlay._strips[0][2]).contains("Top scoring card")
 	assert_str(overlay._strips[0][1]).is_equal("BLOCKED")
-	assert_str(overlay._strips[1][0]).contains("DRAIN")
+	assert_str(overlay._strips[1][2]).contains("Draw 1 fewer card")
 	assert_str(overlay._strips[1][1]).is_equal("FIRED")
 	overlay._advance()
 	assert_str(str(overlay._strips)).not_contains("DRAIN")
 	overlay._advance()
 	assert_bool(overlay.visible).is_false()
+
+
+func test_upfront_scrape_skips_destroyed_guard_and_charges_once() -> void:
+	var flow := await _flow()
+	var engine := flow.engine
+	var level := engine.job.level
+	var main := level.main
+	var ice := IceInstance.new()
+	ice.uid = 351
+	ice.ice_id = &"tarpit"
+	ice.subs = IceCatalogue.def(ice.ice_id).subs.duplicate(true)
+	ice.scrape_cost = 1
+	main.ice.append(ice)
+	var cards := [level.hand[0].uid]
+	var before := engine.digest()
+	var duplicate := engine.apply(Commands.run_with_scrape(main.uid, cards, [351, 351]))
+	assert_bool(GameEvents.has(duplicate, &"CommandRejected")).is_true()
+	assert_int(engine.digest()).is_equal(before)
+	ice.scrape_cost = 9999
+	assert_bool(GameEvents.has(engine.apply(Commands.run_with_scrape(main.uid, cards, [351])), &"CommandRejected")).is_true()
+	assert_int(main.ice.size()).is_equal(1)
+	ice.scrape_cost = 1
+	var discards := level.discards_left
+	var runs := level.runs_left
+	var power := ScrapeRules.budget(engine.job, main, [level.hand[0]]).hand_score
+	var events := engine.apply(Commands.run_with_scrape(main.uid, cards, [351]))
+	assert_bool(GameEvents.has(events, &"IceDestroyed")).is_true()
+	assert_bool(GameEvents.has(events, &"SubroutineFired")).is_false()
+	assert_bool(GameEvents.has(events, &"PaymentOffered")).is_false()
+	assert_int(level.score).is_equal(power - 1)
+	assert_int(level.discards_left).is_equal(discards)
+	assert_int(level.runs_left).is_equal(runs - 1)
+	assert_array(main.ice).is_empty()
+
+
+func test_multi_layer_encounter_spends_one_budget_and_preserves_interrupt() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var level := job.level
+	var main := level.main
+	game._board.set_selection([0, 1, 2, 4, 6])
+	var power := ScrapeRules.budget(job, main, game.selected_instances()).hand_score
+	for i in 2:
+		var guard := IceInstance.new()
+		guard.ice_id = &"tarpit"
+		guard.uid = 700 + i
+		guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+		guard.scrape_cost = power
+		main.ice.append(guard)
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	var discards := level.discards_left
+	game.begin_live_run()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_false()
+	game._encounter.scrape.pressed.emit()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_true()
+	game._encounter.skip.pressed.emit()
+	await get_tree().process_frame
+	Juice.reduced_motion = original
+	assert_bool(game._encounter.visible).is_false()
+	assert_int(level.discards_left).is_equal(discards)
+	assert_int(main.ice.size()).is_equal(1)
+	assert_int(main.ice[0].uid).is_equal(701)
+	assert_int(level.score).is_equal(0)
+	assert_int(game._security._strips.size()).is_equal(1)
+	assert_str(game._security._strips[0][1]).is_equal("BLOCKED")

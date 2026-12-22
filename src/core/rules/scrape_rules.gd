@@ -37,6 +37,13 @@ static func total_cost(job: JobState, comp: RunComputation, paid: Array) -> int:
 		return 0
 	return maxi(0, sum - comp.lockpick_discount)
 
+## Budget before any subroutine can alter the hand or disable a discount.
+static func budget(job: JobState, target: TargetNode, cards: Array) -> RunComputation:
+	var open := TargetNode.new()
+	open.uid = target.uid
+	open.is_main = target.is_main
+	return RunResolver.compute(job, job.level, open, cards)
+
 ## ICE of the target that the Hand Score covers individually (the prompt condition).
 static func payable_ice(job: JobState, comp: RunComputation, target: TargetNode) -> Array[IceInstance]:
 	var out: Array[IceInstance] = []
@@ -58,7 +65,7 @@ static func all_subsets(items: Array) -> Array:
 		result.append(subset)
 	return result
 
-static func settle(job: JobState, comp: RunComputation, target: TargetNode, paid: Array) -> Settlement:
+static func settle(job: JobState, comp: RunComputation, target: TargetNode, paid: Array, prepaid := 0) -> Settlement:
 	var st := Settlement.new()
 	for ice: IceInstance in paid:
 		st.paid_uids.append(ice.uid)
@@ -69,7 +76,9 @@ static func settle(job: JobState, comp: RunComputation, target: TargetNode, paid
 	if st.cost > comp.hand_score:
 		st.valid = false
 		return st
-	st.net = comp.hand_score - st.cost
+	# Earlier purchases stand even if an unremoved guard reduces the remaining score.
+	st.cost += prepaid
+	st.net = maxi(0, comp.hand_score - st.cost)
 	st.is_database = not target.is_main
 	if not st.is_database:
 		st.main_gain = st.net
