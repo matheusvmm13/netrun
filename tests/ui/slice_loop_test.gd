@@ -69,7 +69,9 @@ func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() 
 			continue
 		if node.is_offline():
 			offline += 1
-			assert_str(node.get_node("Name").text).is_equal("???")
+			assert_str(node.get_node("Name").text).is_equal("?")
+			assert_object(node.get_node("Art").texture).is_same(DatabaseNode.OFFLINE)
+			assert_bool(node.get_node("Ice").visible).is_false()
 			assert_str(node.get_node("Defense").text).is_equal("OFFLINE")
 		else:
 			online += 1

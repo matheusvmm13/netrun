@@ -458,8 +458,8 @@ func _refresh_target_ring() -> void:
 			break
 	_target_ring.visible = db != null
 	if db != null:
-		_target_ring.position = db.position - Vector2(4, 4)
-		_target_ring.size = db.size + Vector2(8, 8)
+		_target_ring.position = db.position + DatabaseNode.TARGET_RECT.position
+		_target_ring.size = DatabaseNode.TARGET_RECT.size
 		_target_ring.queue_redraw()
 	var t := target()
 	if t != null:

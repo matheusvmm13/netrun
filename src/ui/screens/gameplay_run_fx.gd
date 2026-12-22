@@ -40,6 +40,8 @@ func play_run_feedback(events: Array, target_uid: int, anchor_at: Callable, db_v
 				if int(ev.data.get("discards_lost", 0)) > 0:
 					Juice.flicker(pad.discard_button)
 			&"IceDestroyed":
+				if view != null:
+					view.play_ice_break()
 				popup(anchor_at.call(target_uid) + Vector2(0, 72), "ICE SHATTERED", DemoPalette.TEAL)
 				AudioManager.sfx(&"breach_hit")
 			&"RunCancelled":
