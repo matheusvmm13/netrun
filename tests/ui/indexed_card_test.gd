@@ -29,3 +29,24 @@ func test_indexed_atlas_is_pixel_aligned() -> void:
 			if alpha != 0.0 and alpha != 1.0:
 				fail("Partial alpha at (%d, %d)" % [x, y])
 				return
+
+
+func test_badges_preserve_single_use_alongside_effects() -> void:
+	var plain := CardInstance.make(1, 6, 2)
+	assert_array(ProtocolFace.badges_for(plain)).is_empty()
+	plain.salvage = true
+	assert_array(ProtocolFace.badges_for(plain)).contains_exactly([ProtocolFace.Badge.SINGLE_USE])
+	for entry in CardCatalogue.SPECIALS:
+		var card := CardCatalogue.make_card(entry["id"], 2)
+		var breaker := card.entry_id in [&"breaker", &"shielded_chip"]
+		var mark := ProtocolFace.Badge.BREAKER if breaker else ProtocolFace.Badge.MODIFIER
+		assert_array(ProtocolFace.badges_for(card)).contains_exactly([mark])
+		card.salvage = true
+		assert_array(ProtocolFace.badges_for(card)).contains_exactly([mark, ProtocolFace.Badge.SINGLE_USE])
+
+
+func test_badge_sheet_has_three_icons() -> void:
+	var sheet := ProtocolFace.BADGES.get_image()
+	assert_vector(sheet.get_size()).is_equal(Vector2i(27, 9))
+	for index in 3:
+		assert_bool(sheet.get_region(Rect2i(index * 9, 0, 9, 9)).is_invisible()).is_false()

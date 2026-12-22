@@ -76,7 +76,7 @@ def check_png(path, fix=False):
     hud_icon = Path(path).resolve().parent in (ROOT / "assets/ui/equipment", ROOT / "assets/ui/corporations")
     allowed = HUD_RGB if hud_icon else pal.RGB_SET
     # Tint-only atlas. RGB is supplied by ProtocolFace at runtime.
-    if Path(path).resolve() == ROOT / "assets/ui/cards/indexed_card.png":
+    if Path(path).resolve() in (ROOT / "assets/ui/cards/indexed_card.png", ROOT / "assets/ui/cards/badges.png"):
         allowed = {(255, 255, 255)}
     errors = []
     name = Path(path).name

@@ -31,6 +31,13 @@ const TERMINAL_GOLD := Color("feae34")
 const TERMINAL_CYAN := Color("2ce8f5")
 const TERMINAL_GREEN := Color("63c74d")
 
+# Special card strip
+const BADGE_BREAKER := Color("5af4e1")
+const BADGE_MODIFIER := Color("d7acff")
+const BADGE_SINGLE_USE := Color("ffcc54")
+const BADGE_STRIP := Color("19182c")
+const BADGE_DIVIDER := Color("595676")
+
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

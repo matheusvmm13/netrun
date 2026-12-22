@@ -19,12 +19,26 @@ Use set A on the indexed B card. Keep the lighter strokes and the same silhouett
 | Logic | Two upward chevrons | Purple |
 | Cache | Three horizontal bars | Amber |
 
+## 04 · Special cards C — locked
+
+The icon strip occupies rows 18–27 of the 40 × 56 body. Keep it directly under the rank and protocol so all icons remain visible at half height. Standard cards have no strip.
+
+| Symbol | Meaning |
+| --- | --- |
+| Cyan key | Breaker, including Ghost Key |
+| Purple plus | Other modifier |
+| Gold hourglass | Single use |
+
+A salvaged special card keeps its effect icon on the left and gains the hourglass on the right. Hover or focus to read the effect and use restrictions.
+
+Edit [badges.ase](../art/cards/badges.ase) in LibreSprite. Export [badges.png](../assets/ui/cards/badges.png) at 1× as three 9 × 9 white masks on transparent pixels, in the order above. Godot applies the colors.
+
 ## Asset checklist
 
 - [x] 01 · Indexed body and contacts
 - [x] 02 · Protocol symbols A and colors at hand size
 - [x] 03 · Shared rank typography
-- [ ] 04 · Special and single-use badges
+- [x] 04 · Special and single-use badges C
 - [ ] 05 · Half-hidden hand, focus, hover and sorting
 - [ ] 06–08 · Rig sockets, signal meter and integrated Daemons
 - [ ] 09–16 · Terminal, existing HUD components, hardware and actions
