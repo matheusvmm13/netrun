@@ -368,29 +368,23 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	var runs_before := level.runs_left
 	screen.begin_live_run()
 	assert_bool(await _wait_for_scrape(screen)).override_failure_message("scrape prompt did not open").is_true()
-	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
-	assert_str((prompt.get_node("Slide/Header") as Label).text).is_equal("PAY SCRAPE?")
-	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
-	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
-	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).contains("effect")
-	assert_str((prompt.get_node("Slide/Details") as Label).text).contains(
-		TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
-	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % runs_before)
-	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
-	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           %d/%d" % [level.discards_left, level.discards_total])
-	assert_str((screen.get_node("%TerminalTarget/Draw") as Label).text).is_equal("DRAW %d" % level.draw_pile.size())
-	assert_str((screen.get_node("%TerminalTarget/Discard") as Label).text).is_equal("DISC %d" % level.discard_pile.size())
+	var prompt := screen._encounter
+	assert_str(prompt._title).is_equal(guarded.ice[0].ice_name)
+	assert_bool(prompt.scrape.disabled).is_false()
+	assert_str(prompt.scrape.text).contains("-%d POWER" % guarded.ice[0].scrape_cost)
+	assert_str(prompt._effects[0]).is_equal(TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
+	assert_bool(prompt.skip.has_focus()).is_true()
 	assert_int(level.runs_left).is_equal(runs_before)
 	screen.confirm_scrape([] as Array[int])
 	await _wait_until_idle(screen)
 	assert_bool(guarded.consumed).is_false()
 	assert_int(guarded.ice.size()).is_equal(ice_before)
 	assert_int(level.runs_left).is_equal(runs_before - 1)
-	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
+	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN %d/%d" % [level.runs_left, level.runs_total])
 	assert_int(level.hand.size()).is_equal(8)
 
 
-func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void:
+func test_scrape_focus_moves_to_payment_and_escape_skips() -> void:
 	var flow := await _scrape_flow()
 	if flow == null:
 		return
@@ -400,18 +394,9 @@ func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void
 	var ice_before := guarded.ice.size()
 	screen.begin_live_run()
 	assert_bool(await _wait_for_scrape(screen)).is_true()
-	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
-	var right := InputEventAction.new()
-	right.action = &"ui_right"
-	right.pressed = true
-	prompt._input(right)
-	var check := prompt.get_node("Slide/Row1/Check") as CheckBox
-	assert_bool(check.has_focus()).is_true()
-	var space := InputEventKey.new()
-	space.pressed = true
-	space.keycode = KEY_SPACE
-	prompt._input(space)
-	assert_bool(check.button_pressed).is_true()
+	var prompt := screen._encounter
+	assert_object(prompt.skip.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(prompt.scrape)
+	prompt.scrape.grab_focus()
 	var cancel := InputEventAction.new()
 	cancel.action = &"ui_cancel"
 	cancel.pressed = true
@@ -488,6 +473,8 @@ func test_paying_scrape_destroys_that_ice_after_the_prompt() -> void:
 	assert_object(guarded.find_ice(paid_uid)).is_null()
 	assert_int(level.runs_left).is_equal(2)
 	assert_int(level.hand.size()).is_equal(8)
+	var log: Array = JSON.parse_string(JSON.stringify(flow.engine.job.action_log))
+	assert_int(JobEngine.replay(flow.engine.config, log).digest()).is_equal(flow.engine.digest())
 
 
 func test_clicking_the_main_server_bar_selects_it() -> void:
@@ -652,7 +639,7 @@ func _seed_that_can_scrape() -> int:
 	if _cached_scrape_seed > 0:
 		return _cached_scrape_seed
 	for seed in range(1, 80):
-		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false})
+		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false, "protocols": true})
 		engine.start()
 		var level := engine.job.level
 		var next := level.next_undiscovered()
@@ -778,8 +765,7 @@ func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
 		flow._game.begin_live_run()
 		for frame in 500:
 			if flow._game.scrape_is_open():
-				var comp: RunComputation = job.pending_run.computation
-				assert_int(flow._game._settlement_for_rows([]).net).is_equal(comp.hand_score)
+				assert_bool(flow._game._encounter.visible).is_true()
 				flow._game.confirm_scrape([])
 			if flow._hub.visible:
 				break

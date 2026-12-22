@@ -2,10 +2,10 @@ extends Control
 ## Only committed events can reveal subroutines. Forecast accepts no hand or ICE data.
 
 const PIXEL := preload("res://assets/fonts/m5x7.ttf")
-const AMBER := Color("ffbc4c")
-const PINK := Color("ff647e")
-const MINT := Color("50eac8")
-const TEXT := Color("f6ecd9")
+const AMBER := DemoPalette.ICE_GOLD
+const PINK := DemoPalette.ICE_PINK
+const MINT := DemoPalette.ICE_MINT
+const TEXT := DemoPalette.ICE_IVORY
 const PAGE_SIZE := 4
 
 var _timer := Timer.new()
@@ -106,7 +106,7 @@ func _draw() -> void:
 		var x := start + (i % 2) * (width + 12)
 		var y := (4 if _strips.size() > 2 else 42) + (i / 2) * 54
 		var ink: Color = strip[3]
-		var bg := Color("101e27") if ink == MINT else Color("251c28")
+		var bg := DemoPalette.ICE_BLOCKED if ink == MINT else DemoPalette.ICE_FIRED
 		draw_rect(Rect2(x + 6, y, width - 12, 50), bg)
 		draw_rect(Rect2(x + 2, y + 2, width - 4, 46), bg)
 		draw_rect(Rect2(x, y + 6, width, 38), bg)

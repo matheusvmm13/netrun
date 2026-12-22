@@ -141,7 +141,7 @@ func hint_key(job: JobState, node: TargetNode, comp: RunComputation) -> String:
 	return ""
 
 
-func observe_protocols(comp: RunComputation) -> void:
+func observe_protocols(comp: Dictionary) -> void:
 	if comp.force_points:
 		remember("protocols", "Force")
 	if comp.ghost_interrupt:

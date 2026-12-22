@@ -318,6 +318,11 @@ func test_upfront_scrape_skips_destroyed_guard_and_charges_once() -> void:
 	main.ice.append(ice)
 	var cards := [level.hand[0].uid]
 	var before := engine.digest()
+	for invalid in ["351", [351.5], ["351"]]:
+		var malformed := Commands.run_with_scrape(main.uid, cards, [])
+		malformed.args["pre_scrape"] = invalid
+		assert_bool(GameEvents.is_rejected(engine.apply(malformed))).is_true()
+		assert_int(engine.digest()).is_equal(before)
 	var duplicate := engine.apply(Commands.run_with_scrape(main.uid, cards, [351, 351]))
 	assert_bool(GameEvents.has(duplicate, &"CommandRejected")).is_true()
 	assert_int(engine.digest()).is_equal(before)
@@ -372,3 +377,45 @@ func test_multi_layer_encounter_spends_one_budget_and_preserves_interrupt() -> v
 	assert_int(level.score).is_equal(0)
 	assert_int(game._security._strips.size()).is_equal(1)
 	assert_str(game._security._strips[0][1]).is_equal("BLOCKED")
+
+
+func test_rebinding_during_ice_does_not_commit_a_stale_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var engine := flow.engine
+	var guard := IceInstance.new()
+	guard.ice_id = &"tarpit"
+	guard.uid = 351
+	engine.job.level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var before := engine.digest()
+	game.begin_live_run()
+	assert_bool(game.scrape_is_open()).is_true()
+	flow.start_job(15)
+	assert_bool(game.scrape_is_open()).is_false()
+	assert_bool(game.action_busy()).is_false()
+	assert_bool(game._board.interaction_locked).is_false()
+	assert_int(engine.digest()).is_equal(before)
+	assert_array(flow.engine.job.action_log).is_empty()
+
+
+func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var guard := IceInstance.new()
+	guard.ice_id = &"barrier"
+	guard.uid = 351
+	guard.scrape_cost = 1
+	guard.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
+	job.level.main.ice.append(guard)
+	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
+	game._board.set_selection([1])
+	assert_bool(game.trace_depends_on_ice()).is_true()
+	game.begin_live_run()
+	assert_bool(flow._relay.visible).is_true()
+	flow._confirm_trace(false)
+	assert_bool(game.scrape_is_open()).is_true()
+	game.confirm_scrape([0])
+	assert_int(job.trace).is_equal(RigRules.LIMIT - 1)
+	assert_array(job.level.main.ice).is_empty()

@@ -284,11 +284,15 @@ func _describe(id: int) -> void:
 		_details.text += "     /     Base %d points × %d Mult" % [Combos.base_points(id), Combos.base_mult(id)]
 
 
-func warn_trace(current: int, gain: int, discard: bool, commit: Callable) -> void:
+func warn_trace(current: int, gain: int, discard: bool, commit: Callable, guarded := false) -> void:
 	_reset()
 	_line("CONNECTION AT RISK", DemoPalette.PINK, 30)
-	_line("Trace %d + %d reaches the limit. You will lose the job and Payout, even on a clear." % [current, gain])
-	_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
+	if guarded:
+		_line("Without Scrape, Trace %d + %d reaches the limit. You risk losing the job and Payout." % [current, gain])
+		_button("CONTINUE TO ICE", commit)
+	else:
+		_line("Trace %d + %d reaches the limit. You will lose the job and Payout, even on a clear." % [current, gain])
+		_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
 	_back = _button("CANCEL    /    KEEP MY HAND", closed.emit, false, true)
 	_back.grab_focus()
 

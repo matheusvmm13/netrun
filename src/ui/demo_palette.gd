@@ -45,6 +45,25 @@ const RIG_UNLIT := Color("42385c")
 const SOCKET_EDGE := Color("655588")
 const SOCKET_BG := Color("201c35")
 
+# ICE encounter and security overlay
+const ICE_INK := Color("100f1c")
+const ICE_IVORY := Color("f6ecd9")
+const ICE_GOLD := Color("ffbc4c")
+const ICE_LILAC := Color("b2aacb")
+const ICE_PINK := Color("ff647e")
+const ICE_BUTTON := Color("18162b")
+const ICE_DISABLED := Color("3b334e")
+const ICE_HOVER := Color("443660")
+const ICE_SHADE := Color("08051cd4")
+const ICE_BARRIER := Color("b25576")
+const ICE_WRAITH := Color("8467bf")
+const ICE_PANEL := Color("19142b")
+const ICE_ART := Color("080612")
+const ICE_DIVIDER := Color("524566")
+const ICE_MINT := Color("50eac8")
+const ICE_BLOCKED := Color("101e27")
+const ICE_FIRED := Color("251c28")
+
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

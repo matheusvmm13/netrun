@@ -228,6 +228,11 @@ func _open_sample() -> void:
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
 func bind_live(engine: JobEngine) -> void:
+	if _encounter.visible:
+		_pay_scrape_open = false
+		_board.interaction_locked = false
+		_busy = false
+		_encounter.cancel()
 	_security.reset()
 	_brief.hide()
 	_live = engine
@@ -650,7 +655,10 @@ func begin_live_discard() -> void:
 
 ## Tests and the prompt buttons both land here. `rows` indexes the payable ICE shown in the prompt.
 func confirm_scrape(rows: Array[int]) -> void:
-	_on_pay_confirmed(rows)
+	if _encounter.visible:
+		_encounter.confirm_rows(rows)
+	elif _scrape_waiting:
+		_on_pay_confirmed(rows)
 
 
 ## Skip hidden slots so forward and reverse Tab visit every available control.
@@ -701,6 +709,20 @@ func _focus_after_modal() -> void:
 		tips[0].grab_focus()
 
 
+func trace_depends_on_ice() -> bool:
+	var job := _live.job
+	var node := target()
+	if not job.protocols or node == null or node.ice.is_empty():
+		return false
+	var budget := ScrapeRules.budget(job, node, selected_instances())
+	if job.trace + budget.trace_gain >= RigRules.LIMIT:
+		return false
+	for guard in node.ice:
+		if ScrapeRules.total_cost(job, budget, [guard]) <= budget.hand_score:
+			return true
+	return false
+
+
 func _resolve_live_run(confirmed := false) -> void:
 	var level: LevelState = sample["level"]
 	if _busy or _live.job.phase != JobState.Phase.LEVEL or level.runs_left == 0:
@@ -728,6 +750,8 @@ func _resolve_live_run(confirmed := false) -> void:
 		_brief.hide()
 		_security.reset()
 		var purchases := await _encounter.choose(_live.job, guarded, committed_preview.cards)
+		if not _pay_scrape_open:
+			return
 		_pay_scrape_open = false
 		_board.interaction_locked = false
 		command = Commands.run_with_scrape(target_uid, uids, purchases)
@@ -767,7 +791,10 @@ func _resolve_live_run(confirmed := false) -> void:
 		if level.index == 4 and GameEvents.has(events, &"JobWon"):
 			await _break_mirror()
 		_board.interaction_locked = false
-	profile.observe_protocols(committed_preview)
+	for event in events:
+		if event.type == &"HandScored":
+			profile.observe_protocols(event.data)
+			break
 	_retire_hint()
 	resolved.emit(events)
 	_refresh_action_counters()
@@ -788,6 +815,8 @@ func _resolve_live_run(confirmed := false) -> void:
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+	if command.args.has("pre_scrape") and is_visible_in_tree():
+		_focus_after_modal()
 	if GameEvents.has(events, &"DataOffered"):
 		data_offered.emit()
 		return
@@ -1148,7 +1177,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if level.discards_left > 0 and (comp == null or not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage)):
 			_shell.trace_hint += " Discarding also raises Trace."
 		if job.trace + gain >= RigRules.LIMIT:
-			_shell.trace_hint = "JOB LOST if this run executes."
+			_shell.trace_hint = "JOB LOST without Scrape." if trace_depends_on_ice() else "JOB LOST if this run executes."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and _shell.trace_forecast >= 75, job.trace if job.rig else 0,
 		comp.combo if comp != null else -1)

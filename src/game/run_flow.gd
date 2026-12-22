@@ -374,7 +374,8 @@ func _warn_trace(gain: int, discard: bool) -> void:
 	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_game.hide()
-	_relay.warn_trace(engine.job.trace, gain, discard, _confirm_trace.bind(discard))
+	_relay.warn_trace(engine.job.trace, gain, discard, _confirm_trace.bind(discard),
+		not discard and _game.trace_depends_on_ice())
 
 
 func _confirm_trace(discard: bool) -> void:

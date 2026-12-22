@@ -194,7 +194,12 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	var removed: Array[IceInstance] = []
 	var prepaid := 0
 	if upfront:
+		if not args["pre_scrape"] is Array:
+			return "invalid ICE selection"
 		for uid in args["pre_scrape"]:
+			# JSON decodes numeric IDs as floats.
+			if not (uid is int or (uid is float and is_finite(uid) and uid == floor(uid))):
+				return "invalid ICE id"
 			var guard := target.find_ice(int(uid))
 			if guard == null or removed.has(guard):
 				return "unknown ICE"
@@ -233,9 +238,11 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	level.used_combos[comp.combo] = true
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
+		"force_points": comp.force_points, "ghost_interrupt": comp.ghost_interrupt,
+		"logic_bonus": comp.logic_bonus, "cache_gain": comp.cache_gain,
 		"floor_applied": comp.floor_applied, "steps": comp.steps, "feedback_loss": comp.feedback_loss}))
 	if comp.severed:
-		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "hand_score": comp.hand_score}))
+		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "cost": prepaid, "hand_score": comp.hand_score}))
 		_finish_run(comp, target, null, events)
 		return ""
 	if upfront:
