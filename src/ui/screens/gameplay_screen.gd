@@ -739,6 +739,8 @@ func _resolve_live_run(confirmed := false) -> void:
 	if _live.job.protocols:
 		_board.interaction_locked = true
 		await _transfer_damage(script_name, previous_score)
+		if level.index == 4 and GameEvents.has(events, &"JobWon"):
+			await _break_mirror()
 		_board.interaction_locked = false
 	profile.observe_protocols(committed_preview)
 	_retire_hint()
@@ -1013,6 +1015,17 @@ func _database_view(uid: int) -> DatabaseNode:
 
 
 
+func _break_mirror() -> void:
+	_playing_score = true
+	var elapsed := 0.0
+	while elapsed < 0.75 and not _fast_forward and Juice.on():
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+		_field.break_mirror(elapsed / 0.75)
+	_field.break_mirror(1.0)
+	_playing_score = false
+
+
 func _transfer_damage(script_name: String, previous_score: int) -> void:
 	var job := _live.job
 	if job.level.score > previous_score and not _fast_forward and Juice.on():
@@ -1112,7 +1125,8 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if job.trace + gain >= RigRules.LIMIT:
 			_shell.trace_hint = "JOB LOST if this run executes."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
-		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75, job.trace if job.rig else 0)
+		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75, job.trace if job.rig else 0,
+		comp.combo if comp != null else -1)
 	var lines := PackedStringArray([Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")

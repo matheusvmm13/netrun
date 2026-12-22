@@ -186,3 +186,36 @@ func test_culture_tracks_trace_and_shows_helix_refill_loss() -> void:
 	assert_float(phase).is_greater(0.0)
 	assert_float(field._culture_phase).is_equal(phase)
 	assert_int(flow.engine.digest()).is_equal(before)
+
+
+func test_mirror_distinguishes_adaptation_from_trace() -> void:
+	var flow := await _flow()
+	flow.engine._start_level(4, [] as Array[GameEvent])
+	flow._game.bind_live(flow.engine)
+	var job := flow.engine.job
+	var game := flow._game
+	var field := game._field
+	assert_bool(field.MIRROR.get_size() == Vector2(320, 68)).is_true()
+	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_empty()
+	job.level.used_combos[Combos.HIGH_CARD] = true
+	assert_str(NetworkField._adaptive_cue(job.level, Combos.HIGH_CARD)).is_empty()
+	job.level.used_combos[Combos.PAIR] = true
+	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 2 -> 1")
+	for pair in [[0, 0], [15, 1], [40, 2], [75, 3]]:
+		job.trace = pair[0]
+		game.preview_scrape()
+		assert_int(field.awareness).is_equal(pair[1])
+		assert_str(field.repeat_cue).is_empty()
+	var before := flow.engine.digest()
+	field.show_security_loss(2)
+	assert_int(field._security_loss).is_equal(2)
+	field.show_security_loss(0)
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	var time := field._mirror_time
+	field._process(0.25)
+	await game._break_mirror()
+	Juice.reduced_motion = original
+	assert_float(field._mirror_time).is_equal(time)
+	assert_float(field._break_progress).is_equal(1.0)
+	assert_int(flow.engine.digest()).is_equal(before)

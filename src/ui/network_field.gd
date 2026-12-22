@@ -11,12 +11,16 @@ const SIDES := [4, 6, 3, 8]
 const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
 const PRISM = preload("res://assets/ui/corporations/prism.png")
 const CULTURE = preload("res://assets/ui/corporations/culture.png")
+const MIRROR = preload("res://assets/ui/corporations/mirror.png")
 const PIXEL_FONT = preload("res://assets/fonts/m5x7.ttf")
 const SPRITE_ORIGIN := Vector2(580, 112)
 const TARGET_INK := Color("50efc7")
 enum Awareness { IDLE, CURIOUS, HUNTING, LOCKING_ON }
 
 var awareness := Awareness.IDLE
+var repeat_cue := ""
+var _mirror_time := 0.0
+var _break_progress := 0.0
 var _culture_phase := 0.0
 var _prism_time := 0.0
 var _gaze := Vector2.ZERO
@@ -57,7 +61,7 @@ func place_nodes(nodes: Array[DatabaseNode], count: int) -> void:
 		nodes[i].place_at(Vector2(centers[i] - nodes[i].size.x * 0.5, 122))
 
 
-func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0) -> void:
+func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0, combo := -1) -> void:
 	# Target preview can warn of danger, but only actual Trace changes server awareness.
 	if trace >= 75:
 		awareness = Awareness.LOCKING_ON
@@ -68,10 +72,14 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 	else:
 		awareness = Awareness.IDLE
 	if server != level.index:
+		_mirror_time = 0.0
 		_culture_phase = 0.0
 		_prism_time = 0.0
 		_security_loss = 0
 	server = level.index
+	repeat_cue = _adaptive_cue(level, combo)
+	if not level.cleared:
+		_break_progress = 0.0
 	main_selected = level.selected_target == TargetNode.MAIN_ID
 	danger = high_trace
 	packets = selected
@@ -106,6 +114,11 @@ func _process(delta: float) -> void:
 		var old_row := int(_culture_phase)
 		_culture_phase = fmod(_culture_phase + delta * (8.0 + awareness * 4.0), 36.0)
 		if int(_culture_phase) != old_row:
+			queue_redraw()
+	if server == 4:
+		var step := int(_mirror_time * 12)
+		_mirror_time = fmod(_mirror_time + delta, 3.0)
+		if step != int(_mirror_time * 12):
 			queue_redraw()
 	if packets == 0:
 		return
@@ -150,6 +163,10 @@ func _draw() -> void:
 	elif server == 3:
 		_draw_culture()
 		_draw_target()
+	elif server == 4:
+		_draw_mirror()
+		if _break_progress == 0.0:
+			_draw_target()
 	else:
 		_draw_core(corp, accent)
 
@@ -191,9 +208,75 @@ func _prism_step() -> int:
 
 
 func show_security_loss(loss: int) -> void:
-	if server == 2 or server == 3:
+	if server in [2, 3, 4]:
 		_security_loss = loss
 		queue_redraw()
+
+
+# The adaptive rule reduces the base multiplier once, even on subsequent repeats.
+static func _adaptive_cue(level: LevelState, combo: int) -> String:
+	if level.rule != &"aegis_adaptive" or combo < 0 or not level.used_combos.has(combo):
+		return ""
+	var base := Combos.base_mult(combo)
+	if base <= 1:
+		return ""
+	return "%s   /   BASE MULT %d -> %d" % [Protocols.SCRIPTS[combo].to_upper(), base, base - 1]
+
+
+func break_mirror(progress: float) -> void:
+	_break_progress = clampf(progress, 0.0, 1.0)
+	queue_redraw()
+
+
+func _draw_mirror() -> void:
+	var frame := Rect2(80 * awareness, 0, 80, 68)
+	var center := SPRITE_ORIGIN + Vector2(80, 66)
+	if _break_progress > 0.0:
+		_draw_shards(frame, center)
+		return
+	var moving := Juice.on()
+	var tick := int(_mirror_time * 12) if moving else 0
+	if awareness == Awareness.IDLE and tick in [30, 31]:
+		frame.position.x = 80
+	var tilt := 0.0
+	if awareness == Awareness.CURIOUS and moving:
+		tilt = roundf(sin(_mirror_time * TAU / 3.0) * 2.0) * 0.035
+	draw_set_transform(center, tilt)
+	draw_texture_rect_region(MIRROR, Rect2(-80, -66, 160, 136), frame)
+	if awareness == Awareness.LOCKING_ON and tick % 9 == 4:
+		var row := 15 + tick
+		draw_texture_rect_region(MIRROR, Rect2(-72, row * 2 - 66, 160, 6), Rect2(240, row, 80, 3))
+	if not repeat_cue.is_empty():
+		var mouth_y: int = [48, 46, 44, 43][awareness] * 2 - 66
+		for side in [-1, 1]:
+			for j in 4:
+				draw_rect(Rect2(side * (2 + 4 * j) - 2, mouth_y - j * 2, 4, 2), DemoPalette.INK)
+	draw_set_transform(Vector2.ZERO)
+	if _security_loss > 0:
+		draw_string(PIXEL_FONT, Vector2(450, 82), "-%d CRED" % _security_loss + ("S" if _security_loss > 1 else ""),
+			HORIZONTAL_ALIGNMENT_CENTER, 420, 32, DemoPalette.TRACE_STRIPE)
+		if moving:
+			for i in _security_loss:
+				var pos := center + Vector2((i - 1) * 26, 55 - int(_mirror_time * 160 + i * 17) % 54)
+				draw_rect(Rect2(pos, Vector2(6, 8)), DemoPalette.TERMINAL_GOLD)
+	elif not repeat_cue.is_empty():
+		draw_string(PIXEL_FONT, Vector2(450, 84), repeat_cue, HORIZONTAL_ALIGNMENT_CENTER,
+			420, 32, DemoPalette.TERMINAL_GOLD)
+
+
+func _draw_shards(frame: Rect2, center: Vector2) -> void:
+	var t := minf(1.0, _break_progress * 1.65)
+	if t < 1.0 and Juice.on():
+		for y in range(0, 68, 8):
+			for x in range(0, 80, 8):
+				var tile := Rect2(x, y, 8, mini(8, 68 - y))
+				var offset := tile.position * 2 - Vector2(80, 66)
+				var drift := offset * 0.65 + Vector2(sin(x + y), cos(x - y)) * 14
+				var pos := center + offset + (drift * t + Vector2(0, 30 * t * t)).round()
+				tile.position += frame.position
+				draw_texture_rect_region(MIRROR, Rect2(pos, tile.size * 2), tile, Color(1, 1, 1, 1 - t))
+	if t >= 1.0 and (_break_progress < 0.8 or _break_progress > 0.94):
+		draw_rect(Rect2(center - Vector2(5, 9), Vector2(10, 18)), TARGET_INK)
 
 
 func _draw_culture() -> void:
