@@ -10,12 +10,14 @@ const SIDES := [4, 6, 3, 8]
 
 const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
 const PRISM = preload("res://assets/ui/corporations/prism.png")
+const CULTURE = preload("res://assets/ui/corporations/culture.png")
 const PIXEL_FONT = preload("res://assets/fonts/m5x7.ttf")
 const SPRITE_ORIGIN := Vector2(580, 112)
 const TARGET_INK := Color("50efc7")
 enum Awareness { IDLE, CURIOUS, HUNTING, LOCKING_ON }
 
 var awareness := Awareness.IDLE
+var _culture_phase := 0.0
 var _prism_time := 0.0
 var _gaze := Vector2.ZERO
 var _security_loss := 0
@@ -66,6 +68,7 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 	else:
 		awareness = Awareness.IDLE
 	if server != level.index:
+		_culture_phase = 0.0
 		_prism_time = 0.0
 		_security_loss = 0
 	server = level.index
@@ -97,6 +100,12 @@ func _process(delta: float) -> void:
 		_prism_time = fmod(_prism_time + delta, 2.4)
 		_gaze = _pupil_offset(get_local_mouse_position())
 		if old_step != _prism_step() or old_gaze != _gaze:
+			queue_redraw()
+	if server == 3:
+		# Fluid moves in whole source pixels. The chamber and glass stay fixed.
+		var old_row := int(_culture_phase)
+		_culture_phase = fmod(_culture_phase + delta * (8.0 + awareness * 4.0), 36.0)
+		if int(_culture_phase) != old_row:
 			queue_redraw()
 	if packets == 0:
 		return
@@ -137,6 +146,9 @@ func _draw() -> void:
 		_draw_target()
 	elif server == 2:
 		_draw_prism()
+		_draw_target()
+	elif server == 3:
+		_draw_culture()
 		_draw_target()
 	else:
 		_draw_core(corp, accent)
@@ -179,9 +191,31 @@ func _prism_step() -> int:
 
 
 func show_security_loss(loss: int) -> void:
-	if server == 2:
+	if server == 2 or server == 3:
 		_security_loss = loss
 		queue_redraw()
+
+
+func _draw_culture() -> void:
+	var frame := Rect2(80 * awareness, 0, 80, 68)
+	draw_texture_rect_region(CULTURE, Rect2(SPRITE_ORIGIN, Vector2(160, 136)), frame)
+	if not Juice.on():
+		return
+	if _security_loss > 0:
+		# Security affects the upcoming refill, not a card already in hand.
+		var banner := SPRITE_ORIGIN + Vector2(32, 50)
+		draw_rect(Rect2(banner, Vector2(96, 34)), DemoPalette.BADGE_STRIP)
+		draw_string(PIXEL_FONT, banner + Vector2(0, 24), "DRAW -%d" % _security_loss,
+			HORIZONTAL_ALIGNMENT_CENTER, 96, 32, DemoPalette.TRACE_STRIPE)
+		return
+	for i in range(3 + awareness):
+		var row := 50 - (int(_culture_phase) + i * 13) % 36
+		var x := 29 if i % 2 == 0 else 49
+		var drift := (row / 4 + i) % 3
+		var pos := SPRITE_ORIGIN + 2 * Vector2(x + drift, row)
+		draw_rect(Rect2(pos, Vector2(2, 2)), DemoPalette.RIG_LIGHT)
+		if i % 3 == 0:
+			draw_rect(Rect2(pos + Vector2(2, 2), Vector2(2, 2)), DemoPalette.TEAL)
 
 
 func _draw_prism() -> void:

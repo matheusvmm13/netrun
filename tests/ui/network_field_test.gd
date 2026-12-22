@@ -151,3 +151,38 @@ func test_prism_tracks_only_while_hunting_and_respects_reduced_motion() -> void:
 		Juice.reduced_motion = false
 		assert_int(flow.engine.digest()).is_equal(before)
 	Juice.reduced_motion = original
+
+
+func test_culture_tracks_trace_and_shows_helix_refill_loss() -> void:
+	var flow := await _flow()
+	flow.engine._start_level(3, [] as Array[GameEvent])
+	flow._game.bind_live(flow.engine)
+	var job := flow.engine.job
+	var game := flow._game
+	var field := game._field
+	assert_int(field.server).is_equal(3)
+	assert_bool(field.CULTURE.get_size() == Vector2(320, 68)).is_true()
+	for pair in [[14, 0], [15, 1], [40, 2], [75, 3], [39, 1]]:
+		job.trace = pair[0]
+		game.preview_scrape()
+		assert_int(field.awareness).is_equal(pair[1])
+	job.level.runs_left = job.level.runs_total - 2
+	game._board.set_selection([0])
+	var before := flow.engine.digest()
+	var comp := game._preview.computation
+	assert_int(comp.pulse_loss).is_equal(1)
+	field.show_security_loss(comp.pulse_loss)
+	assert_int(field._security_loss).is_equal(1)
+	assert_int(field.awareness).is_equal(NetworkField.Awareness.CURIOUS)
+	field.show_security_loss(0)
+	assert_int(field._security_loss).is_equal(0)
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = false
+	field._process(0.25)
+	var phase := field._culture_phase
+	Juice.reduced_motion = true
+	field._process(0.25)
+	Juice.reduced_motion = original
+	assert_float(phase).is_greater(0.0)
+	assert_float(field._culture_phase).is_equal(phase)
+	assert_int(flow.engine.digest()).is_equal(before)
