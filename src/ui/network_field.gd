@@ -4,6 +4,15 @@ extends Control
 signal main_requested
 
 const CORE := Vector2(660, 190)
+const FRAME := preload("res://assets/bg/network_frame.png")
+const GRID := preload("res://assets/bg/network_grid.png")
+const FAN := preload("res://assets/bg/network_fan.png")
+const CABLE := [
+	Vector2(248, 23), Vector2(246, 26), Vector2(243, 29), Vector2(240, 32),
+	Vector2(236, 34), Vector2(232, 36), Vector2(228, 37), Vector2(224, 38),
+	Vector2(220, 38), Vector2(216, 38), Vector2(212, 37), Vector2(208, 36),
+	Vector2(204, 34), Vector2(201, 32),
+]
 const MAIN_RECT := Rect2(582, 120, 156, 156)
 const NODE_CENTERS := [[410, 900], [346, 500, 900]]
 const SIDES := [4, 6, 3, 8]
@@ -33,6 +42,8 @@ var packets := 0
 var links: Array[Vector2] = []
 var destination := CORE
 var _phase := 0.0
+var _environment_time := 0.0
+var _trace_heat := 0.0
 var _three_nodes := false
 
 
@@ -82,6 +93,7 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 		_break_progress = 0.0
 	main_selected = level.selected_target == TargetNode.MAIN_ID
 	danger = high_trace
+	_trace_heat = smoothstep(40.0, float(RigRules.LIMIT), float(trace))
 	packets = selected
 	destination = CORE
 	links.clear()
@@ -97,6 +109,10 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not Juice.on():
 		return
+	var old_tick := int(_environment_time * 12.0)
+	_environment_time = fmod(_environment_time + delta, 6.0)
+	if int(_environment_time * 12.0) != old_tick:
+		queue_redraw()
 	if server == 1 and awareness == Awareness.IDLE:
 		var old_step := _sleep_step()
 		_sleep_time = fmod(_sleep_time + delta, 2.4)
@@ -133,6 +149,7 @@ func _draw() -> void:
 	var corp := ProtocolFace.corp_ink(server).lightened(0.18)
 	# Receding lanes behind the cards. Leave the side panels and Trace text clear.
 	draw_rect(Rect2(Vector2.ZERO, size), DemoPalette.NAVY_0.darkened(0.34))
+	_draw_environment()
 	var horizon := Vector2(CORE.x, 244)
 	for i in range(-10, 11):
 		var ray := Vector2(i * 125, 480)
@@ -376,3 +393,27 @@ func _draw_core(corp: Color, accent: Color) -> void:
 			draw_circle(CORE + Vector2((i - (packets - 1) * 0.5) * 10, 0), 2.6, accent)
 	draw_string(CardView.FONT_RANK, Vector2(MAIN_RECT.position.x, 272),
 		"MAIN   /   TARGETED" if main_selected else "MAIN", HORIZONTAL_ALIGNMENT_CENTER, MAIN_RECT.size.x, 13, edge)
+
+
+# The frame and its two cutouts share a 640 x 142 source grid, drawn at 2x.
+func _draw_environment() -> void:
+	draw_texture_rect(FRAME, Rect2(0, 0, 1280, 284), false)
+	var ink := Color("09eddf").lerp(Color("ff344c"), _trace_heat)
+	draw_texture_rect(GRID, Rect2(230, 104, 820, 180), false, ink)
+	var tick := int(_environment_time * 12.0) if Juice.on() else 0
+	var rotor := Rect2((tick % 12) * 32, 0, 32, 32)
+	draw_texture_rect_region(FAN, Rect2(98, 12, 64, 64), rotor)
+	draw_texture_rect_region(FAN, Rect2(1118, 12, 64, 64), rotor, Color(1, 1, 1, 0.21))
+	if Juice.on():
+		# Alternate the two upper cable runs, leaving a quiet beat between pulses.
+		var step := tick % 36
+		for tail in 3:
+			var index := step - tail
+			if index < 0 or index >= CABLE.size():
+				continue
+			var point: Vector2 = CABLE[index]
+			if tick >= 36:
+				point.x = 640 - point.x
+			var light := Color("ff78b6") if tick >= 36 else Color("69fff1")
+			light.a = 0.78 - tail * 0.24
+			draw_rect(Rect2(point * 2 - Vector2(2, 2), Vector2(4, 4)), light)
