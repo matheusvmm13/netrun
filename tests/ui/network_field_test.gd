@@ -19,8 +19,8 @@ func test_main_and_database_hit_areas_clear_trace_and_cards() -> void:
 	var main := field.get_node("MainTarget") as Button
 	for count in [2, 3]:
 		field.place_nodes(nodes, count)
-		var bounds := [main.get_global_rect(), game._trace_bar.get_global_rect(),
-			game._trace_label.get_global_rect(), game._board.get_global_rect()]
+		var bounds := [main.get_global_rect(), game._shell.get_global_rect(),
+			game._board.get_global_rect()]
 		for i in count:
 			var origin := nodes[i].position
 			nodes[i].play_hit(false)
@@ -29,7 +29,7 @@ func test_main_and_database_hit_areas_clear_trace_and_cards() -> void:
 			for other in bounds:
 				assert_bool(rect.intersects(other)).is_false()
 			bounds.append(rect)
-		assert_bool(main.get_global_rect().intersects(game._trace_label.get_global_rect())).is_false()
+		assert_bool(main.get_global_rect().intersects(game._shell.get_global_rect())).is_false()
 
 
 func test_network_tracks_target_without_revealing_hidden_nodes() -> void:
@@ -56,16 +56,16 @@ func test_forecast_colours_and_motion_leave_engine_unchanged() -> void:
 	var game := flow._game
 	var field := game._field
 	var view := game._board.cards()[0]
-	var panel := view.get_node("Face") as Panel
-	var normal := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_bool(view.get_node("Protocol").is_visible_in_tree()).is_true()
+	assert_bool(view.selected).is_false()
 	flow.engine.job.trace = 72
 	game.preview_scrape()
 	assert_bool(field.danger).is_false()
 	var before := flow.engine.digest()
 	game._board.set_selection([0])
 	assert_bool(field.danger).is_true()
-	var selected := panel.get_theme_stylebox("panel") as StyleBoxFlat
-	assert_int(selected.border_width_left).is_greater(normal.border_width_left)
+	assert_bool(view.selected).is_true()
+	assert_bool(game._shell.combo.is_empty()).is_false()
 	var original := Juice.reduced_motion
 	Juice.reduced_motion = true
 	var phase := field._phase
@@ -75,16 +75,32 @@ func test_forecast_colours_and_motion_leave_engine_unchanged() -> void:
 	assert_int(flow.engine.digest()).is_equal(before)
 
 
-func test_trace_bar_stays_above_the_forecast_even_at_lethal_trace() -> void:
+func test_terminal_shows_current_trace_and_warns_on_lethal_run() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	for trace in [0, 75, 99]:
 		flow.engine.job.trace = trace
 		game._board.set_selection([0])
 		await get_tree().process_frame
-		var bar := game._trace_bar.get_global_rect()
-		var label := game._trace_label.get_global_rect()
-		assert_float(bar.size.y).is_equal(6.0)
-		assert_float(bar.end.y).is_less(label.position.y)
-		assert_bool(label.intersects(NetworkField.MAIN_RECT)).is_false()
-	assert_str(game._trace_label.text).contains("JOB LOST")
+		game.preview_scrape()
+		assert_int(game._shell.trace).is_equal(trace)
+		assert_bool(game._shell.visible).is_true()
+		assert_bool(game._shell.get_global_rect().intersects(NetworkField.MAIN_RECT)).is_false()
+	assert_str(game._shell.trace_hint).contains("JOB LOST")
+
+
+func test_transfer_animates_only_settled_damage_without_changing_the_job() -> void:
+	var flow := await _flow()
+	var shell := flow._game._shell
+	var job := flow.engine.job
+	job.level.score = 293
+	var before := flow.engine.digest()
+	for combo in Protocols.SCRIPTS:
+		shell.begin_transfer(job, combo, 110)
+		assert_int(shell.score).is_equal(110)
+		assert_bool(shell._source.is_empty()).is_false()
+		shell.advance(87)
+		assert_int(shell.score).is_between(111, 292)
+		shell.advance(103)
+		assert_int(shell.score).is_equal(293)
+	assert_int(flow.engine.digest()).is_equal(before)

@@ -5,7 +5,7 @@ extends Control
 ## EncounterBar, TerminalWindow stack, targets, Daemon slots, ExecutionBuffer + hand, compact Run/Discard,
 ## and InteractionWindow for Pay Scrape. Preview uses the engine; banking fills the bar.
 
-const TerminalMeter = preload("res://src/ui/components/terminal_meter.gd")
+const RunnerTerminal = preload("res://src/ui/components/runner_terminal.gd")
 
 ## Indices of the hand cards that start in the selected row.
 @export var initial_selection: Array[int] = [1, 2, 4, 5, 6]
@@ -18,9 +18,7 @@ var _live: JobEngine
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
 @onready var _field := NetworkField.new()
-@onready var _trace_meter := TerminalMeter.new()
-@onready var _trace_label := Label.new()
-@onready var _trace_bar := ProgressBar.new()
+@onready var _shell := RunnerTerminal.new()
 @onready var _hardware_dock := Control.new()
 
 var _revealed_ice: Dictionary = {}
@@ -95,16 +93,14 @@ func _ready() -> void:
 	$Environment.add_child(_field)
 	$Environment.move_child(_field, %NodeZone.get_index())
 	_field.main_requested.connect(_select_target.bind(TargetNode.MAIN_ID))
-	_trace_bar.position = Vector2(300, 100)
-	_trace_bar.show_percentage = false
-	_trace_bar.max_value = RigRules.LIMIT
-	$HUD.add_child(_trace_bar)
-	_trace_meter.attach(_trace_bar, true)
-	_trace_bar.size = Vector2(690, 6)
-	_trace_label.position = Vector2(314, 75)
-	_trace_label.add_theme_font_override("font", TerminalMeter.FONT)
-	_trace_label.add_theme_font_size_override("font_size", 15)
-	$HUD.add_child(_trace_label)
+	_shell.position = %TerminalWell.position
+	_shell.size = %TerminalWell.size
+	_shell.handle = copy.runner_handle.to_lower() + "@netrun"
+	_shell.hide()
+	$HUD.add_child(_shell)
+	var main := _main_hud.get_node("Main") as Control
+	main.focus_entered.connect(_shell.show_focus.bind(true))
+	main.focus_exited.connect(_shell.show_focus.bind(false))
 	_hardware_dock.position = Vector2(1030, 389)
 	_hardware_dock.size = Vector2(230, 54)
 	_hardware_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -232,6 +228,17 @@ func bind_live(engine: JobEngine) -> void:
 	_net_log.jack_in()
 	_board.clear_cards()
 	_board.add_cards(level.hand)
+	_shell.visible = job.protocols
+	%TerminalWell.visible = not job.protocols
+	_terminal.visible = not job.protocols
+	# Keep the menu and the keyboard Main target, with its focus cue on the shell.
+	for child in _main_hud.get_children():
+		if child is CanvasItem and child.name != "Menu":
+			child.modulate.a = 0.0 if job.protocols else 1.0
+	var main := _main_hud.get_node("Main") as Control
+	main.position = _shell.position + Vector2(7, 41) if job.protocols else Vector2(16, 8)
+	main.size = Vector2(234, 123) if job.protocols else Vector2(284, 56)
+	_main_hud.get_node("Hit").visible = not job.protocols
 	_field.visible = job.protocols
 	_main_hud.get_node("NetworkLinks").visible = not job.protocols
 	if job.protocols:
@@ -248,6 +255,9 @@ func bind_live(engine: JobEngine) -> void:
 ## Snaps the Main Server count-up to the banked score, so a paused screen never shows a half-counted value.
 func settle_score() -> void:
 	_main_hud.finish_count()
+	if _playing_score and _shell.visible:
+		_fast_forward = true
+		_shell.sync(_live.job, "")
 
 
 ## After a data pick, the hand is unchanged; piles, Creds and the target ring may have moved.
@@ -398,6 +408,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	_hand_name.show_preview(combo, gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
+		_shell.sync(_live.job, combo if has_hand else "")
 		_terminal.show_signal(_preview.computation, maxi(remaining, 1), breach, database)
 		_show_forecast(level, t, _preview.computation)
 	else:
@@ -690,6 +701,8 @@ func _resolve_live_run(confirmed := false) -> void:
 		return
 	_hint.hide()
 	var committed_preview := _preview.computation
+	var script_name := _preview.combo
+	var previous_score := level.score
 	_busy = true
 	_refresh_pad(uids.size())
 	var target_uid := level.selected_target
@@ -722,6 +735,10 @@ func _resolve_live_run(confirmed := false) -> void:
 		if _window.is_open():
 			_window.dismiss()
 		_pay_scrape_open = false
+		_board.interaction_locked = false
+	if _live.job.protocols:
+		_board.interaction_locked = true
+		await _transfer_damage(script_name, previous_score)
 		_board.interaction_locked = false
 	profile.observe_protocols(committed_preview)
 	_retire_hint()
@@ -996,6 +1013,23 @@ func _database_view(uid: int) -> DatabaseNode:
 
 
 
+func _transfer_damage(script_name: String, previous_score: int) -> void:
+	var job := _live.job
+	if job.level.score > previous_score and not _fast_forward and Juice.on():
+		_playing_score = true
+		_brief.text = ""
+		_shell.begin_transfer(job, script_name, previous_score)
+		var tick := 29.0
+		while tick < RunnerTerminal.END and not _fast_forward and Juice.on():
+			await get_tree().process_frame
+			if _fast_forward:
+				break
+			tick += get_process_delta_time() * 30.0
+			_shell.advance(tick)
+		_playing_score = false
+	_shell.sync(job, "")
+
+
 func _play_script(events: Array) -> void:
 	_playing_score = true
 	_fast_forward = not Juice.on()
@@ -1003,7 +1037,6 @@ func _play_script(events: Array) -> void:
 	for view in _board.selected_cards():
 		cards[_board.uid_of(view)] = view
 	var cut := GameEvents.has(events, &"RunCancelled")
-	var total := 0
 	var note := 0
 	for ev in events:
 		match ev.type:
@@ -1023,7 +1056,6 @@ func _play_script(events: Array) -> void:
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
-				total = int(ev.data.hand_score)
 				for step in ev.data.steps:
 					if _fast_forward:
 						break
@@ -1036,9 +1068,8 @@ func _play_script(events: Array) -> void:
 					AudioManager.note(note)
 					await _beat(step.source + "\n" + ScorePlayback.subtotal(step),
 						DemoPalette.GOLD if slot >= 0 else DemoPalette.TEAL, 0.13 if slot >= 0 else 0.08)
-	_brief.text = _preview.combo.to_upper() + "\n%d POWER" % total + ("    /    CUT" if cut else "")
-	_brief.add_theme_color_override("default_color", DemoPalette.PINK if cut else DemoPalette.GOLD)
-	if not _fast_forward:
+	_brief.text = "CUT" if cut else ""
+	if cut and not _fast_forward:
 		await get_tree().create_timer(0.20).timeout
 	_playing_score = false
 
@@ -1069,19 +1100,15 @@ func commit_after_warning(discard: bool) -> void:
 
 func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -> void:
 	var job := _live.job
-	_trace_label.visible = job.rig
-	_trace_bar.visible = job.rig
+	_shell.trace_hint = ""
 	if job.rig:
 		var gain := comp.trace_gain if comp != null else 0
-		_trace_meter.preview(job.trace, gain)
-		_trace_label.text = "TRACE  %d/100" % job.trace
-		var hint := "Base Trace +%d per Run, +1 per ICE effect fired and +3 when Security triggers. Includes installed Hardware." % RigRules.base_trace(job, level.index)
-		if comp != null:
-			hint += "\nRun +%d → %d" % [gain, mini(job.trace + gain, RigRules.LIMIT)]
-			if level.discards_left > 0 and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
-				hint += "   ·   Discard +1"
-		_trace_bar.tooltip_text = hint
-		_trace_label.tooltip_text = hint
+		_shell.trace_forecast = mini(job.trace + gain, RigRules.LIMIT)
+		_shell.trace_hint = "Trace rises on runs. A full bar ends the job."
+		if level.discards_left > 0 and (comp == null or not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage)):
+			_shell.trace_hint += " Discarding also raises Trace."
+		if job.trace + gain >= RigRules.LIMIT:
+			_shell.trace_hint = "JOB LOST if this run executes."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
 	var lines := PackedStringArray([Protocols.forecast(level)])

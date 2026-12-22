@@ -93,12 +93,12 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	ice.subs = [{"id": &"LOCKOUT"}, {"id": &"DRAIN"}]
 	level.main.ice.append(ice)
 	game._board.set_selection([0])
-	assert_int(game._trace_meter.forecast).is_equal(12)
+	assert_int(game._shell.trace_forecast).is_equal(12)
 	game._board.set_selection([0, 1, 2, 4, 6])
 	assert_str(game._brief.get_parsed_text()).contains("Interrupted · Lose 1 discard")
 	assert_str(game._brief.get_parsed_text()).contains("> Draw 1 fewer card")
 	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
-	assert_int(game._trace_meter.forecast).is_equal(11)
+	assert_int(game._shell.trace_forecast).is_equal(11)
 	game._board.set_selection([])
 	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
@@ -156,8 +156,8 @@ func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
 	flow.engine.job.level.discards_left = 0
 	flow._game._board.set_selection([0])
 	assert_bool(flow._game._pad.discard_button.disabled).is_true()
-	assert_bool(flow._game._trace_meter.lethal).is_true()
-	assert_str(flow._game._trace_label.tooltip_text).not_contains("Discard +1")
+	assert_int(flow._game._shell.trace_forecast).is_equal(RigRules.LIMIT)
+	assert_str(flow._game._shell.trace_hint).not_contains("Discard")
 
 
 func test_sort_reads_breaker_rank_and_protocol_from_the_actual_card() -> void:
