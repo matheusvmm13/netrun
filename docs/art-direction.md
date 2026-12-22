@@ -8,10 +8,21 @@ The ivory body occupies 40 × 56 artwork units inside the existing 96 × 136 int
 
 Use the HUD's Chakra Petch SemiBold for every rank. At the 1280 × 720 reference viewport, draw ranks at 26 px on a common baseline, including 10, J, Q, K and A. Keep rank text independent of the artwork. The live board and reward choice both use ProtocolFace.
 
+## 02 · Protocol symbols A — locked
+
+Use set A on the indexed B card. Keep the lighter strokes and the same silhouette in the corner and center. The rank and small symbol must remain fully visible when the bottom half of the card is concealed.
+
+| Protocol | Symbol | Color |
+| --- | --- | --- |
+| Force | Lightning bolt | Red |
+| Ghost | Open ring | Teal |
+| Logic | Two upward chevrons | Purple |
+| Cache | Three horizontal bars | Amber |
+
 ## Asset checklist
 
 - [x] 01 · Indexed body and contacts
-- [ ] 02 · Review four protocol silhouettes and colors at hand size
+- [x] 02 · Protocol symbols A and colors at hand size
 - [x] 03 · Shared rank typography
 - [ ] 04 · Special and single-use badges
 - [ ] 05 · Half-hidden hand, focus, hover and sorting
@@ -19,7 +30,7 @@ Use the HUD's Chakra Petch SemiBold for every rank. At the 1280 × 720 reference
 - [ ] 09–16 · Terminal, existing HUD components, hardware and actions
 - [ ] 17–24 · Server room, targets, ICE and reactions
 
-Review the provisional protocol symbols separately. Keep the existing hand layout until the interaction pass.
+Keep the existing hand layout until the interaction pass.
 
 ## Editing the indexed card in LibreSprite
 
