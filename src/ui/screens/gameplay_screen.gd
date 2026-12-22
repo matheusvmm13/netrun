@@ -22,6 +22,7 @@ var _seen: Dictionary = {}
 @onready var _hardware_dock := Control.new()
 
 var _revealed_ice: Dictionary = {}
+@onready var _security := preload("res://src/ui/components/security_overlay.gd").new()
 @onready var _brief := RichTextLabel.new()
 @onready var _guide := Button.new()
 signal trace_warning(gain: int, discard: bool)
@@ -163,7 +164,14 @@ func _ready() -> void:
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_brief.add_theme_font_size_override("normal_font_size", 15)
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
+	_brief.hide()
 	$HUD.add_child(_brief)
+	$HUD.add_child(_security)
+	for button in [_pad.run_button, _inspect]:
+		button.mouse_entered.connect(_update_details)
+		button.mouse_exited.connect(_update_details)
+		button.focus_entered.connect(_update_details)
+		button.focus_exited.connect(_update_details)
 	_inspect.position = Vector2(16, 652)
 	_inspect.size = Vector2(248, 38)
 	_inspect.text = "INSPECT ICE"
@@ -218,6 +226,8 @@ func _open_sample() -> void:
 
 ## Binds the Open Board to a live job (Level 1 from JobEngine.start). Commands replace the sample's local score edits.
 func bind_live(engine: JobEngine) -> void:
+	_security.reset()
+	_brief.hide()
 	_live = engine
 	_seen.clear()
 	_revealed_ice.clear()
@@ -398,19 +408,24 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	var t := target()
 	var protocols := _live != null and _live.job.protocols
 	var database := t != null and not t.is_main
+	var signal_comp := _preview.computation
 	if protocols:
-		# The signal describes the selected objective before optional Scrape.
 		if database:
 			remaining = ScrapeRules.defense_of(_live.job, t)
-		var comp := _preview.computation
-		gain = comp.hand_score if comp != null and not comp.severed else 0
-	_board.set_signal_strength(TerminalTarget.signal_tier(_preview.computation, remaining) if selected_n else 0)
+		# The rig reads the hand before ICE. Keep the actual preview for settlement and lethal Trace warnings.
+		if signal_comp != null and t != null and not t.ice.is_empty():
+			var unguarded := TargetNode.new()
+			unguarded.uid = t.uid
+			unguarded.is_main = t.is_main
+			signal_comp = RunResolver.compute(_live.job, level, unguarded, signal_comp.cards)
+		gain = signal_comp.hand_score if signal_comp != null else 0
+	_board.set_signal_strength(TerminalTarget.signal_tier(signal_comp, remaining) if selected_n else 0)
 	_hand_name.show_preview(combo, gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
 		_shell.sync(_live.job, combo if has_hand else "")
-		_terminal.show_signal(_preview.computation, maxi(remaining, 1), breach, database)
-		_show_forecast(level, t, _preview.computation)
+		_terminal.show_signal(signal_comp, maxi(remaining, 1), breach, database)
+		_show_forecast(level, t, signal_comp)
 	else:
 		_terminal.set_hand_eval(_preview.points, _preview.mult, _preview.hand_score, has_hand)
 		_terminal.set_breach_forecast(gain, breach)
@@ -1045,6 +1060,8 @@ func _transfer_damage(script_name: String, previous_score: int) -> void:
 
 func _play_script(events: Array) -> void:
 	_playing_score = true
+	_brief.hide()
+	_security.resolve(events)
 	_fast_forward = not Juice.on()
 	var cards := {}
 	for view in _board.selected_cards():
@@ -1054,19 +1071,14 @@ func _play_script(events: Array) -> void:
 	for ev in events:
 		match ev.type:
 			&"SubroutineFired":
-				var broken := bool(ev.data.broken)
-				var routine := ScorePlayback.routine_label(ev.data)
-				if not _fast_forward:
-					if broken:
-						AudioManager.sfx(&"probe_reveal")
-					await _beat(("INTERRUPTED" if broken else "ICE FIRED") + "\n" + routine,
-						DemoPalette.TEAL if broken else DemoPalette.PINK, 0.18)
+				if not _fast_forward and ev.data.broken:
+					AudioManager.sfx(&"probe_reveal")
 			&"SecurityPulse":
 				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
 					_field.show_security_loss(int(ev.data.get("loss", 0)))
-					await _beat(ScorePlayback.security_banner(ev.data.report), DemoPalette.PINK, 0.38)
+					await get_tree().create_timer(0.38).timeout
 					_field.show_security_loss(0)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
@@ -1083,13 +1095,16 @@ func _play_script(events: Array) -> void:
 					AudioManager.note(note)
 					await _beat(step.source + "\n" + ScorePlayback.subtotal(step),
 						DemoPalette.GOLD if slot >= 0 else DemoPalette.TEAL, 0.13 if slot >= 0 else 0.08)
+	_brief.visible = cut and not _fast_forward
 	_brief.text = "CUT" if cut else ""
 	if cut and not _fast_forward:
 		await get_tree().create_timer(0.20).timeout
+	_brief.hide()
 	_playing_score = false
 
 
 func _beat(message: String, ink: Color, duration: float) -> void:
+	_brief.show()
 	_brief.text = message + "\n\nSpace   /   Skip"
 	_brief.add_theme_color_override("default_color", ink)
 	await get_tree().create_timer(duration).timeout
@@ -1117,7 +1132,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	var job := _live.job
 	_shell.trace_hint = ""
 	if job.rig:
-		var gain := comp.trace_gain if comp != null else 0
+		var gain := _preview.computation.trace_gain if _preview != null and _preview.computation != null else 0
 		_shell.trace_forecast = mini(job.trace + gain, RigRules.LIMIT)
 		_shell.trace_hint = "Trace rises on runs. A full bar ends the job."
 		if level.discards_left > 0 and (comp == null or not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage)):
@@ -1125,7 +1140,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if job.trace + gain >= RigRules.LIMIT:
 			_shell.trace_hint = "JOB LOST if this run executes."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
-		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75, job.trace if job.rig else 0,
+		job.rig and _shell.trace_forecast >= 75, job.trace if job.rig else 0,
 		comp.combo if comp != null else -1)
 	var lines := PackedStringArray([Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
@@ -1133,12 +1148,6 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	_hint.visible = not _busy and not _pay_scrape_open
 	if comp != null:
 		profile.recognized[comp.combo] = true
-		for row in comp.fired:
-			var routine := TooltipContent.routine(row.effect, level.target_score)
-			if row.broken:
-				lines.append("[color=#%s]Interrupted · [s]%s[/s][/color]" % [DemoPalette.GREEN.to_html(false), routine])
-			else:
-				lines.append("> " + routine)
 		var effects := PackedStringArray()
 		if comp.force_points > 0:
 			effects.append("Force +%d" % comp.force_points)
@@ -1150,13 +1159,25 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 			effects.append("Ghost Interrupt")
 		if comp.full_set_interrupt:
 			effects.append("Full set Interrupt")
-		if comp.breaks_available > 0 and comp.fired.is_empty():
+		if comp.breaks_available > 0:
 			effects.append("1 Interrupt ready" if comp.breaks_available == 1 else "%d Interrupts ready" % comp.breaks_available)
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)
 	_brief.add_theme_font_size_override("normal_font_size", 13 if lines.size() >= 5 or _brief.get_parsed_text().length() > 120 else 15)
 	_brief.add_theme_color_override("default_color", DemoPalette.PINK if Protocols.pulse(level) else ProtocolFace.corp_ink(level.index))
+
+	_security.forecast(level)
+	_update_details()
+
+
+func _update_details() -> void:
+	if _playing_score:
+		return
+	_brief.visible = _live != null and _live.job.protocols and not _busy and (
+		_pad.run_button.is_hovered() or _pad.run_button.has_focus()
+		or (_inspect.visible and (_inspect.is_hovered() or _inspect.has_focus())))
+
 
 func _retire_hint() -> void:
 	if not _hint_key.is_empty():

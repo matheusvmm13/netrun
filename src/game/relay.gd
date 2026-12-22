@@ -166,8 +166,8 @@ func contact(job: JobState, node: TargetNode) -> void:
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
 		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
-		for effect in ice.subs:
-			_line("    >    " + TooltipContent.routine(effect, level.target_score), DemoPalette.CREAM, 21)
+	if not node.ice.is_empty():
+		_line("Subroutines hidden until you Run.", DemoPalette.CREAM, 21)
 	var help := Button.new()
 	help.text = "How do I stop ICE?"
 	help.toggle_mode = true

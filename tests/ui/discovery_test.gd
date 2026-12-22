@@ -83,7 +83,7 @@ func test_warning_cancels_without_spending_then_confirms_discard_loss() -> void:
 	assert_int(flow.profile.discovered()).is_equal(0)
 
 
-func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> void:
+func test_hidden_ice_preserves_security_and_trace_warning() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -95,9 +95,11 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	game._board.set_selection([0])
 	assert_int(game._shell.trace_forecast).is_equal(12)
 	game._board.set_selection([0, 1, 2, 4, 6])
-	assert_str(game._brief.get_parsed_text()).contains("Interrupted · Lose 1 discard")
-	assert_str(game._brief.get_parsed_text()).contains("> Draw 1 fewer card")
+	assert_str(game._brief.get_parsed_text()).not_contains("Lose 1 discard")
+	assert_str(game._brief.get_parsed_text()).not_contains("> Draw 1 fewer card")
 	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
+	assert_int(game._security._strips.size()).is_equal(1)
+	assert_str(game._security._strips[0][0]).is_equal("SECURITY")
 	assert_int(game._shell.trace_forecast).is_equal(11)
 	game._board.set_selection([])
 	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
@@ -137,7 +139,7 @@ func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 	assert_bool(game._terminal._base_chip.visible).is_false()
 
 
-func test_locked_protocol_does_not_preview_its_bonus() -> void:
+func test_guarded_rig_previews_the_players_hand_before_hidden_penalties() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	game._board.set_selection([1])
@@ -146,8 +148,8 @@ func test_locked_protocol_does_not_preview_its_bonus() -> void:
 	ice.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	flow.engine.job.level.main.ice.append(ice)
 	game._board.set_selection([1])
-	assert_str(game._brief.get_parsed_text()).not_contains("Force +3")
-	assert_str(game._brief.get_parsed_text()).contains("Force cards score 0")
+	assert_str(game._brief.get_parsed_text()).contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).not_contains("Force cards score 0")
 
 
 func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
@@ -241,7 +243,7 @@ func test_power_is_a_score_and_chameleon_keeps_its_printed_protocol() -> void:
 	assert_int(Protocols.break_count([card, CardInstance.parse("5H", 2)], Combos.HIGH_CARD)).is_equal(0)
 
 
-func test_boss_forecast_fits_above_inspect_ice() -> void:
+func test_boss_forecast_does_not_reveal_quarantine() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -257,5 +259,41 @@ func test_boss_forecast_fits_above_inspect_ice() -> void:
 	var comp := RunResolver.compute(flow.engine.job, level, level.main, cards)
 	game._show_forecast(level, level.main, comp)
 	await get_tree().process_frame
-	assert_str(game._brief.get_parsed_text()).contains("next Server")
+	assert_str(game._brief.get_parsed_text()).not_contains("next Server")
 	assert_int(game._brief.get_content_height()).is_less_equal(int(game._brief.size.y))
+
+
+func test_compact_ice_appears_only_on_committed_run_then_clears() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var overlay := game._security
+	var level := flow.engine.job.level
+	var ice := IceInstance.new()
+	ice.ice_id = &"scrambler"
+	ice.subs = IceCatalogue.def(ice.ice_id).subs.duplicate(true)
+	ice.scrape_cost = 9999
+	level.main.ice.append(ice)
+	game._board.set_selection([0, 1, 2, 4, 6])
+	assert_int(overlay.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	assert_bool(overlay.position.y + overlay.size.y <= NetworkField.SPRITE_ORIGIN.y).is_true()
+	assert_str(str(overlay._strips)).not_contains("SCRAMBLE")
+	game._inspect.pressed.emit()
+	for child in flow._relay.column.get_children():
+		if child is Label:
+			assert_str(child.text).not_contains("Top scoring card scores 0")
+			assert_str(child.text).not_contains("Draw 1 fewer card")
+	flow._relay.closed.emit()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	await game.resolve_run()
+	Juice.reduced_motion = original
+	assert_bool(overlay.visible).is_true()
+	assert_int(overlay._strips.size()).is_equal(2)
+	assert_str(overlay._strips[0][0]).contains("SCRAMBLE")
+	assert_str(overlay._strips[0][1]).is_equal("BLOCKED")
+	assert_str(overlay._strips[1][0]).contains("DRAIN")
+	assert_str(overlay._strips[1][1]).is_equal("FIRED")
+	overlay._advance()
+	assert_str(str(overlay._strips)).not_contains("DRAIN")
+	overlay._advance()
+	assert_bool(overlay.visible).is_false()

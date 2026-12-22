@@ -34,7 +34,7 @@ const TIPS := {
 	"pair": "Try matching ranks. Only scoring cards add Power.",
 	"discard": "Discard to redraw without using a Run. It adds 1 Trace.",
 	"chain": "Link exactly three consecutive ranks for a Chain.",
-	"ice": "Inspect ICE for effects and removal costs.",
+	"ice": "Inspect ICE for removal costs. Run to reveal subroutines.",
 	"break": "Try a Chain or an ICE-Breaker to interrupt an ICE effect.",
 	"blocked": "Interrupt stops an ICE effect for one Run. Scrape removes ICE for later Runs.",
 	"database": "Breach for a card. Excess Power goes to Main.",
