@@ -9,12 +9,16 @@ const NODE_CENTERS := [[410, 900], [346, 500, 900]]
 const SIDES := [4, 6, 3, 8]
 
 const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
+const PRISM = preload("res://assets/ui/corporations/prism.png")
 const PIXEL_FONT = preload("res://assets/fonts/m5x7.ttf")
-const AUDITOR_ORIGIN := Vector2(580, 112)
+const SPRITE_ORIGIN := Vector2(580, 112)
 const TARGET_INK := Color("50efc7")
 enum Awareness { IDLE, CURIOUS, HUNTING, LOCKING_ON }
 
 var awareness := Awareness.IDLE
+var _prism_time := 0.0
+var _gaze := Vector2.ZERO
+var _security_loss := 0
 var _sleep_time := 0.0
 var server := 1
 var main_selected := true
@@ -52,7 +56,7 @@ func place_nodes(nodes: Array[DatabaseNode], count: int) -> void:
 
 
 func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0) -> void:
-	# Target preview can warn of danger, but only banked Trace wakes the auditor.
+	# Target preview can warn of danger, but only actual Trace changes server awareness.
 	if trace >= 75:
 		awareness = Awareness.LOCKING_ON
 	elif trace >= 40:
@@ -61,6 +65,9 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 		awareness = Awareness.CURIOUS
 	else:
 		awareness = Awareness.IDLE
+	if server != level.index:
+		_prism_time = 0.0
+		_security_loss = 0
 	server = level.index
 	main_selected = level.selected_target == TargetNode.MAIN_ID
 	danger = high_trace
@@ -83,6 +90,13 @@ func _process(delta: float) -> void:
 		var old_step := _sleep_step()
 		_sleep_time = fmod(_sleep_time + delta, 2.4)
 		if _sleep_step() != old_step:
+			queue_redraw()
+	if server == 2:
+		var old_step := _prism_step()
+		var old_gaze := _gaze
+		_prism_time = fmod(_prism_time + delta, 2.4)
+		_gaze = _pupil_offset(get_local_mouse_position())
+		if old_step != _prism_step() or old_gaze != _gaze:
 			queue_redraw()
 	if packets == 0:
 		return
@@ -120,6 +134,10 @@ func _draw() -> void:
 			draw_circle(path[segment].lerp(path[segment + 1], t - segment), 3, ink)
 	if server == 1:
 		_draw_auditor()
+		_draw_target()
+	elif server == 2:
+		_draw_prism()
+		_draw_target()
 	else:
 		_draw_core(corp, accent)
 
@@ -129,7 +147,7 @@ func _sleep_step() -> int:
 
 
 func _draw_auditor() -> void:
-	var home := AUDITOR_ORIGIN
+	var home := SPRITE_ORIGIN
 	var frame := Rect2(80 * awareness, 0, 80, 68)
 	# Move the sleeping head on whole source pixels. The ledger stays planted.
 	var lift := _sleep_step() if awareness == Awareness.IDLE else 0
@@ -138,6 +156,69 @@ func _draw_auditor() -> void:
 		draw_texture_rect_region(AUDITOR, Rect2(home - Vector2(0, 2 * lift), Vector2(160, 84 + 2 * lift)), Rect2(0, 0, 80, 42 + lift))
 	else:
 		draw_texture_rect_region(AUDITOR, Rect2(home, Vector2(160, 136)), frame)
+
+
+func _pupil_offset(pointer: Vector2) -> Vector2:
+	if awareness != Awareness.HUNTING or not Juice.on():
+		return Vector2.ZERO
+	var delta := pointer - (SPRITE_ORIGIN + Vector2(80, 66))
+	return (delta / 72.0).limit_length(3.0).round() * 2.0
+
+
+func _prism_step() -> int:
+	if not Juice.on():
+		return 0
+	match awareness:
+		Awareness.IDLE:
+			return roundi(2.0 - 2.0 * cos(TAU * _prism_time / 2.4))
+		Awareness.CURIOUS:
+			return int(_prism_time >= 1.2)
+		Awareness.LOCKING_ON:
+			return 5 - int(fmod(_prism_time, 1.2) * 5.0)
+	return 0
+
+
+func show_security_loss(loss: int) -> void:
+	if server == 2:
+		_security_loss = loss
+		queue_redraw()
+
+
+func _draw_prism() -> void:
+	var center := SPRITE_ORIGIN + Vector2(80, 66)
+	var step := _prism_step()
+	var frame := Rect2(80 * awareness, 0, 80, 68)
+	draw_texture_rect_region(PRISM, Rect2(SPRITE_ORIGIN, Vector2(160, 136)), frame)
+	if _security_loss > 0 and Juice.on():
+		draw_rect(Rect2(center - Vector2(32, 16), Vector2(64, 32)), DemoPalette.BADGE_STRIP)
+		draw_rect(Rect2(center - Vector2(24, 10), Vector2(14, 20)), DemoPalette.CREAM)
+		draw_rect(Rect2(center - Vector2(22, 8), Vector2(10, 4)), DemoPalette.TRACE)
+		draw_string(PIXEL_FONT, center + Vector2(-4, 8), "-%d" % _security_loss,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DemoPalette.TRACE_STRIPE)
+		return
+	if not Juice.on():
+		return
+	match awareness:
+		Awareness.IDLE:
+			draw_rect(Rect2(center - Vector2(32, 0), Vector2(66, 2)),
+				TARGET_INK.lerp(DemoPalette.RIG_LIGHT, step * 0.25))
+		Awareness.CURIOUS:
+			if step == 1:
+				# Slide the nine-pixel lens within the open slit.
+				draw_rect(Rect2(center + Vector2(-24, -8), Vector2(18, 18)), TARGET_INK)
+				draw_texture_rect_region(PRISM, Rect2(center + Vector2(8, -8), Vector2(18, 18)),
+					Rect2(108, 29, 9, 9))
+		Awareness.HUNTING:
+			draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), Color("090918"))
+			draw_rect(Rect2(center - Vector2(4, 4) + _gaze, Vector2(8, 8)), Color("bcfff0"))
+		Awareness.LOCKING_ON:
+			for axis in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				var dot: Vector2 = center + axis * (14 + step * 2)
+				draw_rect(Rect2(dot - Vector2.ONE, Vector2(4, 4)), DemoPalette.CREAM)
+
+
+func _draw_target() -> void:
+	var home := SPRITE_ORIGIN
 	if main_selected:
 		for x in [0, 156]:
 			for y in [0, 132]:

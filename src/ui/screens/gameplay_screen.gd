@@ -1052,7 +1052,9 @@ func _play_script(events: Array) -> void:
 				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
+					_field.show_security_loss(int(ev.data.get("loss", 0)))
 					await _beat(ScorePlayback.security_banner(ev.data.report), DemoPalette.PINK, 0.38)
+					_field.show_security_loss(0)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":

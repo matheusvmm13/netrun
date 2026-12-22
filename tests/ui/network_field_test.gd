@@ -121,3 +121,33 @@ func test_auditor_responds_to_actual_trace_in_both_directions() -> void:
 	assert_int(field.awareness).is_equal(NetworkField.Awareness.IDLE)
 	field.main_requested.emit()
 	assert_int(field.awareness).is_equal(NetworkField.Awareness.IDLE)
+
+
+func test_prism_tracks_only_while_hunting_and_respects_reduced_motion() -> void:
+	var flow := await _flow()
+	flow.engine._start_level(2, [] as Array[GameEvent])
+	flow._game.bind_live(flow.engine)
+	var field := flow._game._field
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = false
+	for trace in [0, 15, 40, 74, 75, 99]:
+		flow.engine.job.trace = trace
+		flow._game.preview_scrape()
+		var before := flow.engine.digest()
+		var right := field._pupil_offset(Vector2(1200, 178))
+		var left := field._pupil_offset(Vector2(0, 178))
+		assert_int(field.server).is_equal(2)
+		if trace >= 40 and trace < 75:
+			assert_float(right.x).is_equal(6.0)
+			assert_float(left.x).is_equal(-6.0)
+		else:
+			assert_bool(right == Vector2.ZERO and left == Vector2.ZERO).is_true()
+		field.show_security_loss(1)
+		assert_int(field._security_loss).is_equal(1)
+		field.show_security_loss(0)
+		Juice.reduced_motion = true
+		assert_bool(field._pupil_offset(Vector2.ZERO) == Vector2.ZERO).is_true()
+		assert_int(field._prism_step()).is_equal(0)
+		Juice.reduced_motion = false
+		assert_int(flow.engine.digest()).is_equal(before)
+	Juice.reduced_motion = original
