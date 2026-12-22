@@ -30,6 +30,7 @@ signal trace_warning(gain: int, discard: bool)
 var profile := DiscoveryProfile.new()
 var _hint_key := ""
 var _sort_buttons: Array[Button] = []
+var _next_sort_by_protocol := false
 @onready var _hint := Label.new()
 signal history_requested
 var _playing_score := false
@@ -118,7 +119,7 @@ func _ready() -> void:
 	for i in 2:
 		var button := Button.new()
 		button.text = "Rank   Alt R" if i == 0 else "Protocol   Alt P"
-		button.position = Vector2(340 + i * 165, 667)
+		button.position = Vector2(694 + i * 165, CombatLayout.SORT_Y)
 		button.size = Vector2(158, 36)
 		var key := InputEventKey.new()
 		key.keycode = KEY_R if i == 0 else KEY_P
@@ -129,8 +130,8 @@ func _ready() -> void:
 		$HUD.add_child(button)
 		_sort_buttons.append(button)
 	var sort_caption := Label.new()
-	sort_caption.text = "SORT"
-	sort_caption.position = Vector2(288, 675)
+	sort_caption.text = "[S] SORT"
+	sort_caption.position = Vector2(616, CombatLayout.SORT_Y + 8)
 	sort_caption.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
 	sort_caption.add_theme_font_size_override("font_size", 14)
 	$HUD.add_child(sort_caption)
@@ -298,6 +299,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _pay_scrape_open or _window.is_open():
+		return
+	if is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_S and event.get_modifiers_mask() == 0:
+		_sort_hand(_next_sort_by_protocol)
+		get_viewport().set_input_as_handled()
 		return
 	if _chain.is_empty() or get_viewport().gui_get_focus_owner() != null:
 		return
@@ -1048,9 +1054,10 @@ func _beat(message: String, ink: Color, duration: float) -> void:
 
 
 func _sort_hand(by_protocol: bool) -> void:
-	if _busy or _pay_scrape_open:
+	if _busy or _pay_scrape_open or _window.is_open() or _board.interaction_locked:
 		return
 	_board.sort_hand(by_protocol)
+	_next_sort_by_protocol = not by_protocol
 	_link_focus()
 
 func preview_id() -> int:

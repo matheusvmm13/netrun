@@ -2,7 +2,7 @@
 class_name HandBoard
 extends Control
 ## The card area of the gameplay screen: a selected row (up to LevelTable.MAX_PLAY_CARDS, centered, fully visible) over a
-## hand row that is cropped by the bottom of the viewport. Hover or keyboard focus raises a hand card so it can be read;
+## hand row tucked halfway behind the cartridge rack. Hover or keyboard focus raises a hand card so it can be read;
 ## activating a card moves it between the rows. Every CardView lives under `Cards` exactly once and only its position
 ## changes, so a card can never be duplicated. This is layout and input only: it adds no rules.
 
@@ -18,6 +18,8 @@ const CARD_SIZE := Vector2(CombatLayout.CARD)
 const SELECT_Y := CombatLayout.SELECT_Y
 const HAND_REST_Y := CombatLayout.HAND_REST_Y
 const PEEK_RAISE := CombatLayout.PEEK_RAISE
+## Only extend the raised hit target as far as the bottom of the viewport.
+const PEEK_OVERHANG := CombatLayout.BOARD.size.y - (HAND_REST_Y - PEEK_RAISE + CARD_SIZE.y)
 const MOVE_SECONDS := 0.12
 const PEEK_SECONDS := 0.1
 const DEAL_SECONDS := 0.2
@@ -262,7 +264,7 @@ func _place(animate: bool) -> void:
 		card.selected = card in _selected
 		# A fully raised card must still catch the pointer at the bottom of its old slot.
 		var tip := tip_of(card) as TipSource
-		tip.set_overhang(PEEK_RAISE if card == _peeked and not card.selected else 0.0)
+		tip.set_overhang(PEEK_OVERHANG if card == _peeked and not card.selected else 0.0)
 		card.z_index = Z_PEEK if card == _peeked and card not in _selected else (Z_SELECTED if card in _selected else Z_HAND)
 		_move(card, target_position(card), animate and not Engine.is_editor_hint())
 
@@ -331,14 +333,14 @@ func _on_peek_changed(card: CardView, peeking: bool) -> void:
 		_peeked = null
 	for c in cards():
 		var tip := tip_of(c) as TipSource
-		tip.set_overhang(PEEK_RAISE if c == _peeked and c not in _selected else 0.0)
+		tip.set_overhang(PEEK_OVERHANG if c == _peeked and c not in _selected else 0.0)
 		c.z_index = Z_PEEK if c == _peeked and c not in _selected else (Z_SELECTED if c in _selected else Z_HAND)
 		_move(c, target_position(c), Juice.on(), PEEK_SECONDS)
 
 
 func _reject(card: CardView) -> void:
 	selection_rejected.emit(card)
-	var home := rest_position(card)
+	var home := target_position(card)
 	if not Juice.on():
 		card.position = home
 		return

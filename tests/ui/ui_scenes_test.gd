@@ -66,8 +66,8 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	var actions := screen.get_node("%Actions") as Control
 	var buffer := screen.get_node("%ExecutionBuffer") as Control
 	assert_float(buffer.position.x).is_equal(float(CombatLayout.BUFFER.position.x))
-	# Hand stays on-canvas; actions sit in the right column beside the board (Variant B).
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	# The resting card is half concealed. The entire focused card clears the rail.
+	assert_float(HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y - HandBoard.PEEK_RAISE).is_less(float(CombatLayout.RACK_Y))
 	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
 	assert_float(actions.position.x).is_greater_equal(board.position.x + board.size.x - 8.0)
 	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))

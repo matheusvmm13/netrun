@@ -33,18 +33,25 @@ A salvaged special card keeps its effect icon on the left and gains the hourglas
 
 Edit [badges.ase](../art/cards/badges.ase) in LibreSprite. Export [badges.png](../assets/ui/cards/badges.png) at 1× as three 9 × 9 white masks on transparent pixels, in the order above. Godot applies the colors.
 
+## 05 · Cartridge rack B — locked
+
+[LibreSprite source](../art/cards/cartridge_rack.ase) · [Runtime sprite](../assets/ui/cards/cartridge_rack.png)
+
+The 360 × 12 rail renders at 2× along the bottom of the board. It covers the lower half of resting cards. Focus or hover raises a card by 76 display pixels in 100 ms. Reduced motion skips the transition. Activating a card moves it into the selected row or back into the hand.
+
+Press S to alternate rank and protocol sorting. Alt+R and Alt+P select either order directly. Sorting preserves the selected script.
+
 ## Asset checklist
 
 - [x] 01 · Indexed body and contacts
 - [x] 02 · Protocol symbols A and colors at hand size
 - [x] 03 · Shared rank typography
 - [x] 04 · Special and single-use badges C
-- [ ] 05 · Half-hidden hand, focus, hover and sorting
+- [x] 05 · Half-hidden hand, focus, hover and sorting
 - [ ] 06–08 · Rig sockets, signal meter and integrated Daemons
 - [ ] 09–16 · Terminal, existing HUD components, hardware and actions
 - [ ] 17–24 · Server room, targets, ICE and reactions
 
-Keep the existing hand layout until the interaction pass.
 
 ## Editing the indexed card in LibreSprite
 
