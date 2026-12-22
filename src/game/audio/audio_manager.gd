@@ -12,6 +12,7 @@ const SILENT_DB := -60.0
 @onready var _music_a: AudioStreamPlayer = $MusicA
 @onready var _music_b: AudioStreamPlayer = $MusicB
 
+var _session: Node
 var _music_now: StringName = &""
 var _active: AudioStreamPlayer
 var _fade: Tween
@@ -39,10 +40,22 @@ static func sfx(sound: StringName, pitch_jitter := 0.0) -> void:
 		a.play_sfx(sound, pitch_jitter)
 
 
-static func music(track: StringName) -> void:
+static func music(track: StringName, session: Node = null) -> void:
 	var a := instance()
 	if a != null:
+		a._bind_session(session)
 		a.play_music(track)
+
+
+## A replacement scene can claim the same track before the previous scene exits.
+func _bind_session(session: Node) -> void:
+	if _session == session:
+		return
+	if is_instance_valid(_session):
+		_session.tree_exiting.disconnect(stop_all)
+	_session = session
+	if session != null:
+		session.tree_exiting.connect(stop_all)
 
 
 func play_sfx(sound: StringName, pitch_jitter := 0.0, pitch := 1.0) -> void:
@@ -78,6 +91,23 @@ func play_music(track: StringName) -> void:
 	if from.playing:
 		_fade.tween_property(from, "volume_db", SILENT_DB, CROSSFADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		_fade.chain().tween_callback(from.stop)
+
+
+## Release both sides of an interrupted crossfade and all pooled effects.
+func stop_all() -> void:
+	_bind_session(null)
+	if _fade:
+		_fade.kill()
+		_fade = null
+	for player: AudioStreamPlayer in [_music_a, _music_b]:
+		player.stop()
+		player.stream = null
+	for voice in _pool:
+		voice.stop()
+		voice.stream = null
+	_music_now = &""
+	_active = _music_a
+	_next_voice = 0
 
 
 func current_music() -> StringName:

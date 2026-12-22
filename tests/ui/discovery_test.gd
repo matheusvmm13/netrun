@@ -428,3 +428,26 @@ func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
 	assert_bool(game.action_busy()).is_false()
 	Juice.reduced_motion = original
 	assert_bool(flow.profile.data.has_section_key("protocols", "Force")).is_true()
+
+
+func test_audio_follows_the_current_session_and_releases_both_tracks_on_exit() -> void:
+	var flow := await _flow()
+	var audio := AudioManager.instance()
+	assert_str(str(audio.current_music())).is_equal("combat")
+	var replacement := auto_free(Node.new()) as Node
+	add_child(replacement)
+	AudioManager.music(&"hub", replacement)
+	remove_child(flow)
+	assert_str(str(audio.current_music())).is_equal("hub")
+	audio.play_sfx(&"probe_reveal")
+	assert_bool(audio._music_a.playing and audio._music_b.playing).is_true()
+	remove_child(replacement)
+	assert_str(str(audio.current_music())).is_empty()
+	assert_object(audio._fade).is_null()
+	for player: AudioStreamPlayer in [audio._music_a, audio._music_b] + audio._pool:
+		assert_bool(player.playing).is_false()
+		assert_object(player.stream).is_null()
+	var next := await _flow()
+	assert_str(str(audio.current_music())).is_equal("combat")
+	assert_bool(audio._active.playing).is_true()
+	remove_child(next)

@@ -31,6 +31,11 @@ var enable_rig := true
 func _ready() -> void:
 	if get_tree().current_scene == self:
 		profile = DiscoveryProfile.new(DiscoveryProfile.SAVE_PATH)
+		var tree := get_tree()
+		if tree.auto_accept_quit:
+			tree.auto_accept_quit = false
+			tree.root.close_requested.connect(_close_game, CONNECT_ONE_SHOT)
+			tree_exiting.connect(func() -> void: tree.auto_accept_quit = true, CONNECT_ONE_SHOT)
 	_game.profile = profile
 	add_child(_relay)
 	add_child(_map)
@@ -76,6 +81,16 @@ func _ready() -> void:
 	_show_hub()
 
 
+func _close_game() -> void:
+	var tree := get_tree()
+	process_mode = Node.PROCESS_MODE_DISABLED
+	var audio := AudioManager.instance()
+	if audio != null:
+		audio.stop_all()
+	# Stopping playback is asynchronous. Let the mixer retire outstanding voices.
+	tree.create_timer(0.1, true, false, true).timeout.connect(tree.quit)
+
+
 ## seed_value < 0 rolls a clock seed. Tests pass a fixed seed.
 func start_job(seed_value: int = -1, use_rig := true) -> void:
 	var seed := seed_value
@@ -114,7 +129,7 @@ func _open_level() -> void:
 	_relay.hide()
 	_reward.visible = false
 	_hub.visible = false
-	AudioManager.music(&"combat")
+	AudioManager.music(&"combat", self)
 	_game.process_mode = Node.PROCESS_MODE_INHERIT
 	_game.visible = true
 	_game.bind_live(engine)
@@ -162,7 +177,7 @@ func _finish(summary: Dictionary) -> void:
 	_reward.visible = false
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
-	AudioManager.music(&"hub")
+	AudioManager.music(&"hub", self)
 	_hub.visible = true
 	_hub.show_result(summary)
 	_recap.text = "%d RUNS     /     %d BREACHES     /     %d INTERRUPTS     /     PEAK %d     /     SEED %d" % [
@@ -315,7 +330,7 @@ func _show_hub() -> void:
 	_game.visible = false
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_hub.visible = true
-	AudioManager.music(&"hub")
+	AudioManager.music(&"hub", self)
 
 
 
