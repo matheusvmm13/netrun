@@ -64,6 +64,23 @@ const ICE_MINT := Color("50eac8")
 const ICE_BLOCKED := Color("101e27")
 const ICE_FIRED := Color("251c28")
 
+# Network field, database nodes and terminal
+const TARGET_MINT := Color("50efc7")
+const DATABASE_LIGHT := Color("fff0d5")
+const DATABASE_OFFLINE := Color("918ba8")
+const DATABASE_GUARDED := Color("ff7296")
+const DATABASE_OPEN := Color("9b99b6")
+const TERMINAL_MUTED := Color("beb5d6")
+const TERMINAL_INK := Color("100e1e")
+const TERMINAL_ALERT := Color("ff5f74")
+const TERMINAL_TRACK := Color("161329")
+const SERVER_SHADOW := Color("090918")
+const SERVER_EYE := Color("bcfff0")
+const SERVER_IDLE := Color("09eddf")
+const SERVER_ALERT := Color("ff344c")
+const SERVER_LED_PINK := Color("ff78b6")
+const SERVER_LED_CYAN := Color("69fff1")
+
 const ALL: Array[Color] = [
 	NAVY_0, NAVY_1, NAVY_2, CREAM, CREAM_EDGE, INK, TEXT, TEXT_DIM, TEAL, GREEN, AMBER, PINK, GOLD, BORDER,
 ]

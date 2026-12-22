@@ -22,10 +22,10 @@ const GLYPHS := {
 @export var ivory := DemoPalette.CREAM
 @export var gold := DemoPalette.TERMINAL_GOLD
 @export var cyan := DemoPalette.RIG_SIGNAL
-@export var grey := Color("beb5d6")
+@export var grey := DemoPalette.TERMINAL_MUTED
 @export var low := DemoPalette.RIG_UNLIT
-@export var dark := Color("100e1e")
-@export var red := Color("ff5f74")
+@export var dark := DemoPalette.TERMINAL_INK
+@export var red := DemoPalette.TERMINAL_ALERT
 @export var title_color := DemoPalette.SOCKET_BG
 
 var handle := ""
@@ -137,7 +137,7 @@ func _frame() -> void:
 	_plate(Rect2(10, 176, 228, 180), DemoPalette.SOCKET_EDGE)
 	_plate(Rect2(12, 178, 224, 176), dark)
 	for y in range(184, 352, 4):
-		_box(16, y, 216, 2, Color("161329"))
+		_box(16, y, 216, 2, DemoPalette.TERMINAL_TRACK)
 	_plate(Rect2(10, 440, 228, 50), dark)
 	_box(116, 452, 2, 26, low)
 

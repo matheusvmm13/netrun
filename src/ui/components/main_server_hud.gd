@@ -42,8 +42,8 @@ const RULE_LABELS := {
 @onready var _info: PopupPanel = $RunInfo
 @onready var _links: Control = $NetworkLinks
 
-var _meter := TerminalMeter.new()
-var _emblem := TextureRect.new()
+var _meter: TerminalMeter
+var _emblem: TextureRect
 var _corp_index := 0
 var _count: Tween
 var _target_score := 520
@@ -56,6 +56,7 @@ var _close_pulse: Tween
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	_meter = TerminalMeter.new()
 	_meter.attach(_bar)
 	$Pair/BreachHead.hide()
 	$Pair.position = Vector2(348, 4)
@@ -69,6 +70,7 @@ func _ready() -> void:
 	_target.add_theme_color_override("font_color", DemoPalette.TEXT)
 	for label: Control in [_score, _target, _slash, _server, _status, _rule, _rule_head, _menu]:
 		label.add_theme_font_override("font", TerminalMeter.FONT)
+	_emblem = TextureRect.new()
 	_emblem.size = Vector2(48, 48)
 	_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_emblem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

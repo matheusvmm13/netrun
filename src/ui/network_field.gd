@@ -23,7 +23,7 @@ const CULTURE = preload("res://assets/ui/corporations/culture.png")
 const MIRROR = preload("res://assets/ui/corporations/mirror.png")
 const PIXEL_FONT = preload("res://assets/fonts/m5x7.ttf")
 const SPRITE_ORIGIN := Vector2(580, 112)
-const TARGET_INK := Color("50efc7")
+const TARGET_INK := DemoPalette.TARGET_MINT
 enum Awareness { IDLE, CURIOUS, HUNTING, LOCKING_ON }
 
 var awareness := Awareness.IDLE
@@ -291,7 +291,7 @@ func _draw_shards(frame: Rect2, center: Vector2) -> void:
 				var drift := offset * 0.65 + Vector2(sin(x + y), cos(x - y)) * 14
 				var pos := center + offset + (drift * t + Vector2(0, 30 * t * t)).round()
 				tile.position += frame.position
-				draw_texture_rect_region(MIRROR, Rect2(pos, tile.size * 2), tile, Color(1, 1, 1, 1 - t))
+				draw_texture_rect_region(MIRROR, Rect2(pos, tile.size * 2), tile, DemoPalette.with_alpha(DemoPalette.MOD_ID, 1 - t))
 	if t >= 1.0 and (_break_progress < 0.8 or _break_progress > 0.94):
 		draw_rect(Rect2(center - Vector2(5, 9), Vector2(10, 18)), TARGET_INK)
 
@@ -343,8 +343,8 @@ func _draw_prism() -> void:
 				draw_texture_rect_region(PRISM, Rect2(center + Vector2(8, -8), Vector2(18, 18)),
 					Rect2(108, 29, 9, 9))
 		Awareness.HUNTING:
-			draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), Color("090918"))
-			draw_rect(Rect2(center - Vector2(4, 4) + _gaze, Vector2(8, 8)), Color("bcfff0"))
+			draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), DemoPalette.SERVER_SHADOW)
+			draw_rect(Rect2(center - Vector2(4, 4) + _gaze, Vector2(8, 8)), DemoPalette.SERVER_EYE)
 		Awareness.LOCKING_ON:
 			for axis in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 				var dot: Vector2 = center + axis * (14 + step * 2)
@@ -398,12 +398,12 @@ func _draw_core(corp: Color, accent: Color) -> void:
 # The frame and its two cutouts share a 640 x 142 source grid, drawn at 2x.
 func _draw_environment() -> void:
 	draw_texture_rect(FRAME, Rect2(0, 0, 1280, 284), false)
-	var ink := Color("09eddf").lerp(Color("ff344c"), _trace_heat)
+	var ink := DemoPalette.SERVER_IDLE.lerp(DemoPalette.SERVER_ALERT, _trace_heat)
 	draw_texture_rect(GRID, Rect2(230, 104, 820, 180), false, ink)
 	var tick := int(_environment_time * 12.0) if Juice.on() else 0
 	var rotor := Rect2((tick % 12) * 32, 0, 32, 32)
 	draw_texture_rect_region(FAN, Rect2(98, 12, 64, 64), rotor)
-	draw_texture_rect_region(FAN, Rect2(1118, 12, 64, 64), rotor, Color(1, 1, 1, 0.21))
+	draw_texture_rect_region(FAN, Rect2(1118, 12, 64, 64), rotor, DemoPalette.with_alpha(DemoPalette.MOD_ID, 0.21))
 	if Juice.on():
 		# Alternate the two upper cable runs, leaving a quiet beat between pulses.
 		var step := tick % 36
@@ -414,6 +414,6 @@ func _draw_environment() -> void:
 			var point: Vector2 = CABLE[index]
 			if tick >= 36:
 				point.x = 640 - point.x
-			var light := Color("ff78b6") if tick >= 36 else Color("69fff1")
+			var light := DemoPalette.SERVER_LED_PINK if tick >= 36 else DemoPalette.SERVER_LED_CYAN
 			light.a = 0.78 - tail * 0.24
 			draw_rect(Rect2(point * 2 - Vector2(2, 2), Vector2(4, 4)), light)

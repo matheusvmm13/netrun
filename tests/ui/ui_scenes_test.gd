@@ -230,21 +230,23 @@ func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	assert_str((screen.get_node("%DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")
 
 
-func test_system_dock_ram_pips_follow_set_ram() -> void:
+func test_system_dock_shows_installed_programs_and_respects_ram_capacity() -> void:
 	var dock := auto_free(load("res://src/ui/components/system_dock.tscn").instantiate()) as SystemDock
 	add_child(dock)
 	await get_tree().process_frame
-	dock.set_ram(1, 4)
-	assert_str((dock.get_node("Amount") as Label).text).is_equal("RAM 1/4")
-	var pips := dock.get_node("Pips") as HBoxContainer
-	assert_int(pips.get_child_count()).is_greater_equal(4)
-	assert_bool((pips.get_child(0) as TextureRect).visible).is_true()
-	assert_object((pips.get_child(0) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
-	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_EMPTY)
-	assert_bool((pips.get_child(3) as TextureRect).visible).is_true()
-	dock.set_ram(2, 3)
-	assert_bool((pips.get_child(3) as TextureRect).visible).is_false()
-	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
+	dock.bind_programs([&"crowbar"], 4)
+	var first := dock.get_node("DaemonSlot1/Mark") as SystemDock.EquipmentIcon
+	var second := dock.get_node("DaemonSlot2/Mark") as SystemDock.EquipmentIcon
+	var fourth := dock.get_node("DaemonSlot4") as Control
+	assert_object(first.icon).is_same(SystemDock.EquipmentIcon.ICONS[&"crowbar"])
+	assert_object(second.icon).is_null()
+	assert_bool(fourth.visible).is_true()
+	dock.bind_programs([&"crowbar", &"overclock"], 3)
+	assert_bool(fourth.visible).is_false()
+	assert_object(second.icon).is_same(SystemDock.EquipmentIcon.ICONS[&"overclock"])
+	dock.bind_programs([], 4)
+	assert_object(second.icon).is_null()
+	assert_bool((dock.get_node("DaemonSlot2/Tip") as TipSource).visible).is_false()
 
 
 func test_sidebar_action_labels_match_and_badges_have_room() -> void:
@@ -252,8 +254,8 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	add_child(pad)
 	await get_tree().process_frame
 	pad.set_state(1, 3, 1, false, 4, 2)
-	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN 3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
 	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
 	assert_object(pad.run_button.get_node(pad.run_button.focus_neighbor_bottom)).is_same(pad.discard_button)
 	assert_object(pad.discard_button.get_node(pad.discard_button.focus_neighbor_top)).is_same(pad.run_button)

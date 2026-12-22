@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var c := Color("50efc7")
+	var c := DemoPalette.TARGET_MINT
 	var a := arm
 	var t := thickness
 	var w := size.x

@@ -416,6 +416,15 @@ func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
 	assert_bool(flow._relay.visible).is_true()
 	flow._confirm_trace(false)
 	assert_bool(game.scrape_is_open()).is_true()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
 	game.confirm_scrape([0])
 	assert_int(job.trace).is_equal(RigRules.LIMIT - 1)
 	assert_array(job.level.main.ice).is_empty()
+	# Let score playback finish before the fixture releases the gameplay scene.
+	var deadline := Time.get_ticks_msec() + 4000
+	while game.action_busy() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	assert_bool(game.action_busy()).is_false()
+	Juice.reduced_motion = original
+	assert_bool(flow.profile.data.has_section_key("protocols", "Force")).is_true()

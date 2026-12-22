@@ -160,7 +160,7 @@ func _draw_activity() -> void:
 		return
 	# Blink over the existing lamp, staggered across the network.
 	if (Time.get_ticks_msec() + get_index() * 370) % 1700 < 140:
-		_art.draw_rect(Rect2(50, 32, 4, 4), Color("fff0d5"))
+		_art.draw_rect(Rect2(50, 32, 4, 4), DemoPalette.DATABASE_LIGHT)
 	if _glitch_left > 0.0:
 		var shift := 6 if int(_glitch_left * 25) % 2 else -6
 		for y in [16, 38]:
@@ -179,15 +179,15 @@ func _refresh() -> void:
 		_glitch_left = 0.0
 		_art.texture = OFFLINE
 		_defense.text = "OFFLINE"
-		_defense.add_theme_color_override("font_color", Color("918ba8"))
+		_defense.add_theme_color_override("font_color", DemoPalette.DATABASE_OFFLINE)
 		_ice.text = ""
 		_ice_costs.text = ""
 		return
 	_art.texture = GUARDED if is_guarded() else OPEN
 	_defense.text = "DEF %d" % defense()
-	_defense.add_theme_color_override("font_color", Color("ffbc4c"))
+	_defense.add_theme_color_override("font_color", DemoPalette.ICE_GOLD)
 	_ice.text = "ICE x%d" % scrape_costs.size() if is_guarded() else "NO ICE"
-	_ice.add_theme_color_override("font_color", Color("ff7296") if is_guarded() else Color("9b99b6"))
+	_ice.add_theme_color_override("font_color", DemoPalette.DATABASE_GUARDED if is_guarded() else DemoPalette.DATABASE_OPEN)
 	var parts: PackedStringArray = []
 	for cost in scrape_costs:
 		parts.append(str(cost))
