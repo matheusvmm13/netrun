@@ -104,3 +104,20 @@ func test_transfer_animates_only_settled_damage_without_changing_the_job() -> vo
 		shell.advance(103)
 		assert_int(shell.score).is_equal(293)
 	assert_int(flow.engine.digest()).is_equal(before)
+
+
+func test_auditor_responds_to_actual_trace_in_both_directions() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var field := game._field
+	for pair in [[0, 0], [14, 0], [15, 1], [39, 1], [40, 2], [74, 2], [75, 3], [99, 3], [14, 0]]:
+		flow.engine.job.trace = pair[0]
+		game.preview_scrape()
+		assert_int(field.awareness).is_equal(pair[1])
+	game._board.set_selection([0, 1])
+	assert_bool(game._shell.trace_forecast >= 15).is_true()
+	game._archive.request_select()
+	assert_bool(field.main_selected).is_false()
+	assert_int(field.awareness).is_equal(NetworkField.Awareness.IDLE)
+	field.main_requested.emit()
+	assert_int(field.awareness).is_equal(NetworkField.Awareness.IDLE)

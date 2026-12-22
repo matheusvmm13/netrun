@@ -1110,7 +1110,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		if job.trace + gain >= RigRules.LIMIT:
 			_shell.trace_hint = "JOB LOST if this run executes."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
-		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75)
+		job.rig and job.trace + (comp.trace_gain if comp != null else 0) >= 75, job.trace if job.rig else 0)
 	var lines := PackedStringArray([Protocols.forecast(level)])
 	_hint_key = profile.hint_key(job, node, comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")

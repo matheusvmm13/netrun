@@ -8,6 +8,14 @@ const MAIN_RECT := Rect2(582, 120, 156, 156)
 const NODE_CENTERS := [[410, 900], [346, 500, 900]]
 const SIDES := [4, 6, 3, 8]
 
+const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
+const PIXEL_FONT = preload("res://assets/fonts/m5x7.ttf")
+const AUDITOR_ORIGIN := Vector2(580, 112)
+const TARGET_INK := Color("50efc7")
+enum Awareness { IDLE, CURIOUS, HUNTING, LOCKING_ON }
+
+var awareness := Awareness.IDLE
+var _sleep_time := 0.0
 var server := 1
 var main_selected := true
 var danger := false
@@ -19,6 +27,7 @@ var _three_nodes := false
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var hit := Button.new()
@@ -42,7 +51,16 @@ func place_nodes(nodes: Array[DatabaseNode], count: int) -> void:
 		nodes[i].place_at(Vector2(centers[i] - nodes[i].size.x * 0.5, 122))
 
 
-func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool) -> void:
+func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0) -> void:
+	# Target preview can warn of danger, but only banked Trace wakes the auditor.
+	if trace >= 75:
+		awareness = Awareness.LOCKING_ON
+	elif trace >= 40:
+		awareness = Awareness.HUNTING
+	elif trace >= 15:
+		awareness = Awareness.CURIOUS
+	else:
+		awareness = Awareness.IDLE
 	server = level.index
 	main_selected = level.selected_target == TargetNode.MAIN_ID
 	danger = high_trace
@@ -59,7 +77,14 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 
 
 func _process(delta: float) -> void:
-	if not is_visible_in_tree() or not Juice.on() or packets == 0:
+	if not is_visible_in_tree() or not Juice.on():
+		return
+	if server == 1 and awareness == Awareness.IDLE:
+		var old_step := _sleep_step()
+		_sleep_time = fmod(_sleep_time + delta, 2.4)
+		if _sleep_step() != old_step:
+			queue_redraw()
+	if packets == 0:
 		return
 	_phase = fmod(_phase + delta * 0.55, 1.0)
 	queue_redraw()
@@ -93,7 +118,33 @@ func _draw() -> void:
 			var t := (_phase if Juice.on() else 0.7) * (path.size() - 1)
 			var segment := int(t)
 			draw_circle(path[segment].lerp(path[segment + 1], t - segment), 3, ink)
-	_draw_core(corp, accent)
+	if server == 1:
+		_draw_auditor()
+	else:
+		_draw_core(corp, accent)
+
+
+func _sleep_step() -> int:
+	return roundi(1.0 - cos(TAU * _sleep_time / 2.4)) if Juice.on() else 0
+
+
+func _draw_auditor() -> void:
+	var home := AUDITOR_ORIGIN
+	var frame := Rect2(80 * awareness, 0, 80, 68)
+	# Move the sleeping head on whole source pixels. The ledger stays planted.
+	var lift := _sleep_step() if awareness == Awareness.IDLE else 0
+	if lift > 0:
+		draw_texture_rect_region(AUDITOR, Rect2(home + Vector2(0, 84), Vector2(160, 52)), Rect2(0, 42, 80, 26))
+		draw_texture_rect_region(AUDITOR, Rect2(home - Vector2(0, 2 * lift), Vector2(160, 84 + 2 * lift)), Rect2(0, 0, 80, 42 + lift))
+	else:
+		draw_texture_rect_region(AUDITOR, Rect2(home, Vector2(160, 136)), frame)
+	if main_selected:
+		for x in [0, 156]:
+			for y in [0, 132]:
+				draw_rect(Rect2(home + Vector2(0 if x == 0 else 140, y), Vector2(20, 4)), TARGET_INK)
+				draw_rect(Rect2(home + Vector2(x, 0 if y == 0 else 116), Vector2(4, 20)), TARGET_INK)
+	draw_string(PIXEL_FONT, home + Vector2(0, 160), "> MAIN <" if main_selected else "MAIN",
+		HORIZONTAL_ALIGNMENT_CENTER, 160, 32, TARGET_INK if main_selected else DemoPalette.CREAM)
 
 
 func _draw_core(corp: Color, accent: Color) -> void:
