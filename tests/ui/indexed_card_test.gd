@@ -1,0 +1,17 @@
+extends GdUnitTestSuite
+
+func test_indexed_card_uses_hud_font_and_fits_two_digit_rank() -> void:
+	var view := auto_free(load("res://src/ui/components/card_view.tscn").instantiate()) as CardView
+	add_child(view)
+	assert_str(CardView.FONT_RANK.resource_path).is_equal("res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf")
+	for rank: String in CardView.RANKS:
+		var width := CardView.FONT_RANK.get_string_size(rank, HORIZONTAL_ALIGNMENT_LEFT, -1, ProtocolFace.RANK_SIZE).x
+		assert_float(width).is_less(40.0)
+	for suit in 4:
+		view.show_protocol(CardInstance.make(suit, 10, suit))
+		assert_int(view.get_node("Protocol").card.suit).is_equal(suit)
+		assert_bool(view.get_node("TopRank").visible).is_false()
+		assert_bool(view.get_node("BottomRank").visible).is_false()
+	view.kind = CardView.Kind.BACK
+	assert_bool(view.get_node("Protocol").visible).is_false()
+	assert_bool(view.get_node("Face").visible).is_true()
