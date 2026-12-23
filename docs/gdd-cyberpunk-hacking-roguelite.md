@@ -960,11 +960,11 @@ The demo excludes progression saves, packs, purging, manual Daemon reordering, o
 
 #### Score playback and Run History
 
-Selection shows Script identity, known threats, Trace cost and a qualitative strength estimate. It does not show Points, Mult or Power. Committing the Script plays `+` and `×` in resolver order and updates running Points and Mult. The product stays hidden until the slam. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. After the hit, the board offers Run History as the optional scoring breakdown. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
+Selection shows Script identity, known threats, Trace cost and a qualitative strength estimate. It does not show Points, Mult, Power, or protocol Point and Mult bonuses. Committing the Script plays `+` and `×` in resolver order and updates running Points and Mult. The product stays hidden until the slam. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. After the hit, the board offers Run History as the optional scoring breakdown. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
 
 #### Onboarding, failure and extraction summaries
 
-The first Job explains Runs and Trace in short contextual lines. The live board keeps the numeric Trace indicator hidden during normal play; the Trace meter, warning colour and lethal confirmation remain. A lost Job says whether Trace reached 100 or the Server ran out of Runs, how many Servers were breached, and that the Payout was lost. Jack Out and a full win say the Payout was secured. Clearing a Server without extracting leaves the Payout unsecured. These summaries add no meta-economy.
+The first Job opens with short Runs and Trace lines, before other contextual tips. The live board keeps the numeric Trace indicator hidden during normal play; the Trace meter, warning colour and lethal confirmation remain. A lost Job says whether Trace reached 100 or the Server ran out of Runs, how many Servers were breached, and that the Payout was lost. Jack Out and a full win say the Payout was secured. Clearing a Server without extracting leaves the Payout unsecured. These summaries add no meta-economy.
 
 #### Live network board
 

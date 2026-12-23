@@ -1270,12 +1270,6 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	if signal_comp != null:
 		profile.recognized[signal_comp.combo] = true
 		var effects := PackedStringArray()
-		if signal_comp.force_points > 0:
-			effects.append("Force +%d" % signal_comp.force_points)
-		if signal_comp.logic_bonus > 0:
-			effects.append("Logic +1 Mult")
-		if signal_comp.cache_gain > 0:
-			effects.append("Cache +1 Cred")
 		if signal_comp.ghost_interrupt:
 			effects.append("Ghost Interrupt")
 		if signal_comp.full_set_interrupt:
@@ -1303,8 +1297,12 @@ func _update_details() -> void:
 
 
 func _retire_hint() -> void:
-	if not _hint_key.is_empty():
-		profile.remember("tips", _hint_key)
+	if _hint_key.is_empty():
+		return
+	profile.remember("tips", _hint_key)
+	if _hint_key == "first_job":
+		profile.remember("tips", "runs")
+		profile.remember("tips", "trace_intro")
 
 
 func restore_board_focus() -> void:

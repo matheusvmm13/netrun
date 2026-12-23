@@ -87,13 +87,12 @@ func test_first_job_hints_explain_runs_and_trace() -> void:
 	var main := TargetNode.new()
 	main.is_main = true
 	job.level.main = main
-	assert_str(profile.hint_key(job, main, null)).is_equal("opening")
-	profile.remember("tips", "opening")
-	assert_str(profile.hint_key(job, main, null)).is_equal("runs")
+	assert_str(profile.hint_key(job, main, null)).is_equal("first_job")
+	assert_str(DiscoveryProfile.TIPS.first_job).contains("Six Runs")
+	assert_str(DiscoveryProfile.TIPS.first_job).contains("Trace")
 	profile.remember("tips", "runs")
-	assert_str(profile.hint_key(job, main, null)).is_equal("trace_intro")
-	assert_str(DiscoveryProfile.TIPS.runs).contains("Six Runs")
-	assert_str(DiscoveryProfile.TIPS.trace_intro).contains("Trace")
+	profile.remember("tips", "trace_intro")
+	assert_str(profile.hint_key(job, main, null)).is_equal("opening")
 
 
 func test_failure_and_extraction_summaries_name_the_outcome() -> void:
@@ -129,7 +128,12 @@ func test_live_board_keeps_numeric_trace_hidden_and_offers_history_after_the_hit
 	var brief := game._brief.get_parsed_text()
 	assert_str(brief).contains("Trace cost")
 	assert_str(brief).not_contains("Power")
+	assert_str(brief).not_contains("Points")
+	assert_str(brief).not_contains("Mult")
+	assert_str(brief).not_contains("Force +")
 	assert_str(brief).not_contains("%d ×" % game._preview.points)
+	assert_str(game._hint.text).contains("Six Runs")
+	assert_str(game._hint.text).contains("Trace")
 	assert_bool(game._terminal._base_chip.visible).is_false()
 	await game.resolve_run()
 	assert_str(game._hint.text).contains("Run History")
