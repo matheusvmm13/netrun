@@ -30,7 +30,7 @@ func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
 	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols)
-	var main_plays: Array = PlayFinder.best_plays(job, level.main, cands)
+	var main_plays: Array = PlayFinder.best_plays(job, as_read(job, level.main), cands)
 	var best_main: Dictionary = main_plays[0]
 	var main_score: int = best_main["comp"].hand_score
 	var need: int = level.target_score - level.score
@@ -56,7 +56,8 @@ func _best_database_run(job: JobState, level: LevelState, cands: Array, main_sco
 	var best: Dictionary = {}
 	var best_value: float = -1.0
 	var est: float = float(main_score) * est_factor
-	for db in level.live_databases():
+	for node in level.live_databases():
+		var db: TargetNode = as_read(job, node)
 		var plays: Array = PlayFinder.best_plays(job, db, cands)
 		for p in plays:
 			var comp: RunComputation = p["comp"]
@@ -151,16 +152,17 @@ func choose_payment(engine: JobEngine) -> Array:
 			paid = trial
 	return PlayFinder.uids_of_ice(paid)
 
-## Compares every affordable set of ICE to destroy on the Main Server. A set that clears the Server wins
+## On a Database, buys what it takes to breach it. On the Main Server, a set that clears the Server wins
 ## (least Trace first); otherwise this Run's net Power plus what the removal saves on later Runs.
-## Databases are only attacked when they already breach unscraped, so they are left alone.
 func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> Array:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	if not use_scrape or not target.is_main:
+	if not use_scrape:
 		return []
 	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return level.find_play_card(uid))
 	var budget: RunComputation = ScrapeRules.budget(job, target, cards)
+	if not target.is_main:
+		return _breaching_scrape(job, target, cards, budget)
 	var baseline: int = 0
 	var remaining: int = level.runs_left - 1
 	var best: Array = []
@@ -172,12 +174,7 @@ func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> A
 		var cost: int = ScrapeRules.total_cost(job, budget, removed)
 		if cost > budget.hand_score:
 			continue
-		var rest := TargetNode.new()
-		rest.uid = target.uid
-		rest.is_main = true
-		for ice in target.ice:
-			if not removed.has(ice):
-				rest.ice.append(ice)
+		var rest: TargetNode = without(target, removed)
 		var comp: RunComputation = RunResolver.compute(job, level, rest, cards)
 		var net: int = 0 if comp.severed else maxi(0, comp.hand_score - cost)
 		var clears: bool = level.score + net >= level.target_score
@@ -199,6 +196,25 @@ func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> A
 			best_clears = clears
 			best_value = value
 			best_trace = comp.trace_gain
+	return PlayFinder.uids_of_ice(best)
+
+## The effects are on screen now, so a Script picked blind may need Scrape to breach after all.
+func _breaching_scrape(job: JobState, target: TargetNode, cards: Array, budget: RunComputation) -> Array:
+	var best: Array = []
+	var best_net: int = -1
+	for removed: Array in ScrapeRules.all_subsets(target.ice):
+		var cost: int = ScrapeRules.total_cost(job, budget, removed)
+		if cost > budget.hand_score:
+			continue
+		var rest: TargetNode = without(target, removed)
+		var comp: RunComputation = RunResolver.compute(job, job.level, rest, cards)
+		var result: Settlement = ScrapeRules.settle(job, comp, rest, [], cost)
+		if not comp.severed and result.breach and result.net > best_net:
+			# The first subset is empty: an unscraped breach needs no purchase.
+			if removed.is_empty():
+				return []
+			best = removed
+			best_net = result.net
 	return PlayFinder.uids_of_ice(best)
 
 func card_score(card: CardInstance, deck: Array) -> float:

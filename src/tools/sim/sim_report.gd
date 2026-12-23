@@ -136,6 +136,36 @@ func _secured_jobs(ex: Dictionary) -> float:
 		n += _g(ex, "out_%d" % li)
 	return n
 
+## A share of Jobs with its 95% range.
+func _rate(a: float, n: float) -> String:
+	var p: float = a / n if n > 0.0 else 0.0
+	return "%.1f ±%.1f%%" % [100.0 * p, 100.0 * 1.96 * sqrt(p * (1.0 - p) / maxf(1.0, n))]
+
+## Average Payout over all Jobs with its 95% range.
+func _payout(ex: Dictionary) -> String:
+	var n: float = _g(ex, "jobs")
+	var mean: float = _g(ex, "haul") / n
+	var variance: float = maxf(0.0, _g(ex, "haul_sq") / n - mean * mean)
+	return "%.2f ±%.2f" % [mean, 1.96 * sqrt(variance / n)]
+
+const JACK_OUT_COLUMNS: Array[String] = ["Secured a Payout", "Jacked Out", "after L1", "after L2", "after L3",
+	"Won", "Lost to Trace", "Lost out of Runs", "Avg Payout (all Jobs)"]
+
+## One row of the Jack Out policy comparison, cells in JACK_OUT_COLUMNS order.
+static func jack_out_row(stats: Dictionary) -> String:
+	var r := SimReport.new()
+	r.s = stats
+	var ex: Dictionary = r.stats_extraction()
+	var n: float = r._g(ex, "jobs")
+	var secured: float = r._secured_jobs(ex)
+	var cells: PackedStringArray = [r._rate(secured, n), r._rate(secured - r._g(ex, "won"), n)]
+	for li in range(1, LevelTable.FINAL_LEVEL):
+		cells.append(r._rate(r._g(ex, "out_%d" % li), n))
+	for key in ["won", "lost_trace", "lost_runs"]:
+		cells.append(r._rate(r._g(ex, key), n))
+	cells.append(r._payout(ex))
+	return " | ".join(cells)
+
 ## Demo Jobs only: where the Job ended and what Payout came out of it.
 func _render_extraction() -> void:
 	var ex: Dictionary = stats_extraction()
@@ -145,16 +175,16 @@ func _render_extraction() -> void:
 	var secured: float = _secured_jobs(ex)
 	var exits: PackedStringArray = []
 	for li in range(1, LevelTable.FINAL_LEVEL):
-		exits.append("after L%d %s" % [li, _pct(_g(ex, "out_%d" % li), n)])
-	lines.append("**Extraction** (Payout = Creds from cleared Servers, kept by Jacking Out or winning)")
+		exits.append("after L%d %s" % [li, _rate(_g(ex, "out_%d" % li), n)])
+	lines.append("**Extraction** (Payout = Creds from cleared Servers, kept by Jacking Out or winning; ± is the 95% range)")
 	lines.append("")
 	lines.append("- Secured a Payout: **%s** of Jobs (won %s, Jacked Out %s)" % [
-		_pct(secured, n), _pct(_g(ex, "won"), n), _pct(secured - _g(ex, "won"), n)])
+		_rate(secured, n), _rate(_g(ex, "won"), n), _rate(secured - _g(ex, "won"), n)])
 	lines.append("- Jack Out layer: %s" % ", ".join(exits))
 	lines.append("- Lost the Payout: to Trace %s, out of Runs %s, other %s" % [
-		_pct(_g(ex, "lost_trace"), n), _pct(_g(ex, "lost_runs"), n), _pct(_g(ex, "lost_other"), n)])
-	lines.append("- Average Payout secured: **%.2f** over all Jobs, %.2f over Jobs that secured one" % [
-		_g(ex, "haul") / n, _g(ex, "haul") / maxf(1.0, secured)])
+		_rate(_g(ex, "lost_trace"), n), _rate(_g(ex, "lost_runs"), n), _rate(_g(ex, "lost_other"), n)])
+	lines.append("- Average Payout secured: **%s** over all Jobs, %.2f over Jobs that secured one" % [
+		_payout(ex), _g(ex, "haul") / maxf(1.0, secured)])
 	lines.append("")
 
 ## Demo Jobs with reward offers: how often the player shapes the build.
