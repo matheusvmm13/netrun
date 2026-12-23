@@ -250,7 +250,7 @@ func test_market_stock_grows_by_visit_and_refresh_keeps_the_limits() -> void:
 	assert_int(job.shop.card_slots.size()).is_equal(2)
 
 
-func test_briefing_lists_effects_without_guard_titles_and_keeps_help_optional() -> void:
+func test_briefing_hides_ice_effects_until_run_and_keeps_help_optional() -> void:
 	var flow := await _at_fork()
 	flow._map._confirm.pressed.emit()
 	flow._relay.transaction.emit(Commands.next_level())
@@ -262,10 +262,11 @@ func test_briefing_lists_effects_without_guard_titles_and_keeps_help_optional() 
 			copy.append(child.text)
 	var visible_text := "\n".join(copy)
 	assert_str(visible_text).contains("Run 3")
+	assert_str(visible_text).contains("Subroutines hidden until you Run.")
 	for ice in level.main.ice:
 		assert_str(visible_text).not_contains(ice.ice_name)
 		for effect in ice.subs:
-			assert_str(visible_text).contains(TooltipContent.routine(effect, level.target_score))
+			assert_str(visible_text).not_contains(TooltipContent.routine(effect, level.target_score))
 	var help := relay.column.get_child(-3) as Button
 	var instructions := relay.column.get_child(-2) as Label
 	assert_bool(instructions.visible).is_false()

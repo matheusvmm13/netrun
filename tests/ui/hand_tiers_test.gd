@@ -54,8 +54,7 @@ func test_all_combo_names_fit_and_plate_ink_is_not_filtered() -> void:
 		banner.show_preview("Flush", gain, 100)
 		assert_str(plate.theme_type_variation).is_equal(label.theme_type_variation + "Plate")
 		var font := label.get_theme_font("font") as FontFile
-		# Flat demo type scale: all hand tiers use Space Grotesk Bold (weight 700+).
-		assert_int(font.get_font_weight()).is_greater_equal(700)
+		assert_str(font.resource_path).is_equal("res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf")
 		assert_bool(plate.get_theme_stylebox("panel") is StyleBoxEmpty).is_equal(gain == 10)
 		for entry in Combos.TABLE:
 			banner.show_preview(entry[0], gain, 100)
