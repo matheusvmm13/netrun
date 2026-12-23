@@ -1160,6 +1160,9 @@ func _play_script(events: Array, remaining_before: int) -> void:
 				if not bool(ev.data.get("broken", false)):
 					ice_tax = true
 				_ice_decoded[_live.job.level.selected_target] = true
+				var ice_id := str(ev.data.get("ice_id", ""))
+				if ice_id != "":
+					profile.remember("ice_sub", ice_id)
 				if not _fast_forward and ev.data.broken:
 					AudioManager.sfx(&"probe_reveal")
 			&"SecurityPulse":

@@ -10,12 +10,13 @@ const GUARDED := preload("res://assets/nodes/database_guarded.png")
 const OFFLINE := preload("res://assets/nodes/database_offline.png")
 const TARGET_RECT := Rect2(22, 0, 96, 80)
 
-enum ProbeState { ONLINE, OFFLINE }
+enum ProbeState { ONLINE, OFFLINE, LOCKED }
 
 ## Engine target uid once the sample wires the node (0 until then).
 var target_uid := 0
 var live_defense := -1
 var probe_state: ProbeState = ProbeState.ONLINE
+var lock_hint := ""
 var _discover_tween: Tween
 
 @export_range(1, 3) var tier := 1:
@@ -74,6 +75,10 @@ func is_guarded() -> bool:
 
 func is_offline() -> bool:
 	return probe_state == ProbeState.OFFLINE
+
+
+func is_locked() -> bool:
+	return probe_state == ProbeState.LOCKED
 
 
 ## Guard a Database from the engine's own ICE list.
@@ -140,7 +145,7 @@ func play_ice() -> void:
 
 
 func request_select() -> void:
-	if is_offline():
+	if is_offline() or is_locked():
 		return
 	selected.emit()
 
@@ -174,7 +179,7 @@ func _refresh() -> void:
 		return
 	_name.visible = is_offline()
 	_ice.visible = not is_offline()
-	_ice_costs.visible = not is_offline() and is_guarded()
+	_ice_costs.visible = not is_offline() and is_guarded() and not is_locked()
 	_art.modulate = DemoPalette.MOD_ID
 	if is_offline():
 		_glitch_left = 0.0
@@ -182,6 +187,14 @@ func _refresh() -> void:
 		_defense.text = "OFFLINE"
 		_defense.add_theme_color_override("font_color", DemoPalette.DATABASE_OFFLINE)
 		_ice.text = ""
+		_ice_costs.text = ""
+		return
+	if is_locked():
+		_art.texture = OFFLINE
+		_defense.text = "LOCKED"
+		_defense.add_theme_color_override("font_color", DemoPalette.AMBER)
+		_ice.text = lock_hint.to_upper() if not lock_hint.is_empty() else "ENCRYPTED"
+		_ice.add_theme_color_override("font_color", DemoPalette.AMBER)
 		_ice_costs.text = ""
 		return
 	_art.texture = GUARDED if is_guarded() else OPEN

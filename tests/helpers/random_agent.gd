@@ -38,7 +38,9 @@ func next_command(eng: JobEngine) -> Command:
 			var options: Array = preview["options"]
 			return Commands.pay_scrape(options[rng.randi_range(0, options.size() - 1)]["paid_uids"])
 		JobState.Phase.AWAITING_DATA:
-			return Commands.pick_data(rng.randi_range(-1, job.pending_data["cards"].size() - 1))
+			var cards: Array = job.pending_data.get("cards", [])
+			var top: int = 0 if cards.is_empty() else cards.size() - 1
+			return Commands.pick_data(rng.randi_range(-1, top))
 		JobState.Phase.SHOP:
 			var roll: float = rng.randf()
 			if roll < 0.2:

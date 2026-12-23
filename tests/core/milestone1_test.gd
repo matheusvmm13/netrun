@@ -20,11 +20,19 @@ func test_demo_job_is_one_aurum_trust_contract() -> void:
 	assert_int(engine.job.level.databases.size()).is_equal(3)
 	assert_int(engine.job.level.live_databases().size()).is_equal(1)
 	var hidden := 0
+	var encrypted := 0
 	for db in engine.job.level.databases:
-		if not db.discovered:
+		if db.category == TargetNode.HIDDEN:
 			hidden += 1
+			assert_bool(db.discovered).is_false()
 			assert_str(db.discover_when).is_not_empty()
-	assert_int(hidden).is_equal(2)
+		elif db.category == TargetNode.ENCRYPTED:
+			encrypted += 1
+			assert_bool(db.discovered).is_true()
+			assert_bool(db.locked).is_true()
+			assert_str(db.discover_when).is_not_empty()
+	assert_int(hidden).is_equal(1)
+	assert_int(encrypted).is_equal(1)
 
 
 func test_main_damage_does_not_reveal_a_hidden_database() -> void:

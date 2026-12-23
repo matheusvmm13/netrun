@@ -14,27 +14,46 @@ func test_hidden_databases_stay_invisible_until_their_condition() -> void:
 	var job := flow.engine.job
 	assert_int(job.level.live_databases().size()).is_equal(1)
 	var hidden := 0
+	var encrypted := 0
 	for node in game._database_nodes():
 		if node.target_uid == 0:
 			assert_bool(node.visible).is_false()
 			continue
 		var live: TargetNode = job.level.target(node.target_uid)
-		if live == null:
+		if live != null:
+			assert_bool(node.visible).is_true()
+			continue
+		var target: TargetNode = null
+		for db in job.level.databases:
+			if db.uid == node.target_uid:
+				target = db
+				break
+		if target != null and target.category == TargetNode.ENCRYPTED:
+			encrypted += 1
+			assert_bool(node.visible).is_true()
+			assert_bool(node.is_locked()).is_true()
+		else:
 			hidden += 1
 			assert_bool(node.visible).is_false()
 			assert_int(node.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
-		else:
-			assert_bool(node.visible).is_true()
-	assert_int(hidden).is_equal(2)
+	assert_int(hidden).is_equal(1)
+	assert_int(encrypted).is_equal(1)
 	game._board.set_selection([0])
 	await game.resolve_run()
 	assert_int(job.level.live_databases().size()).is_equal(1)
 	hidden = 0
 	for node in game._database_nodes():
-		if node.target_uid != 0 and job.level.target(node.target_uid) == null:
+		if node.target_uid == 0:
+			continue
+		var target: TargetNode = null
+		for db in job.level.databases:
+			if db.uid == node.target_uid:
+				target = db
+				break
+		if target != null and target.category == TargetNode.HIDDEN and not target.discovered:
 			hidden += 1
 			assert_bool(node.visible).is_false()
-	assert_int(hidden).is_equal(2)
+	assert_int(hidden).is_equal(1)
 
 
 func test_library_saves_only_completed_scripts_and_keeps_replay_stable() -> void:
@@ -583,6 +602,7 @@ func test_sentry_reveals_orbital_in_corner_ledger_on_run() -> void:
 	await game.resolve_run()
 	Juice.reduced_motion = original
 	assert_bool(db.discovered).is_true()
+	assert_bool(db.locked).is_false()
 	game._select_target(db.uid)
 	if flow._relay.visible:
 		flow._relay.closed.emit()

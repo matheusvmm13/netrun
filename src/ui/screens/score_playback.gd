@@ -185,10 +185,11 @@ static func known_threats(node: TargetNode, ice_decoded: bool, security_line: St
 	if node != null:
 		for ice in node.ice:
 			var label := ice_name(ice)
+			var role := IceCatalogue.role_label(IceCatalogue.role(ice.ice_id)) if ice.ice_id != &"" else "ICE"
 			if ice_decoded:
-				lines.append("%s    /    decoded" % label)
+				lines.append("%s    /    %s    /    decoded" % [label, role])
 			else:
-				lines.append("%s    /    unread" % label)
+				lines.append("%s    /    %s    /    unread" % [label, role])
 	if not security_line.is_empty() and not security_line.begins_with("Hidden Databases"):
 		lines.append(security_line.replace("\n", "    /    "))
 	return lines

@@ -6,7 +6,7 @@ Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards
 
 **Reading the board** • Your hand holds cards. Select cards to build a Script, then press **Run** to play it. Power shows what the Script produced. Spend Power on Scrape to remove ICE or keep it for the target. An Interrupt stops one ICE effect for this Run. Security triggers on Run 3 from the second Server onward, regardless of target. You cannot interrupt it. Trace carries across Servers and reaching 100 ends the Job.
 
-**Extraction playtest** • Press F5, Jack In and clear Public Gateway. Choose **Go Deeper** to continue with the Payout at risk, or **Jack Out** to secure it. After Transaction Network, Go Deeper opens the Market. Hidden Databases stay invisible until you meet their condition, such as executing an Echo or reaching Trace 40.
+**Extraction playtest** • Press F5, Jack In and clear Public Gateway. Choose **Go Deeper** to continue with the Payout at risk, or **Jack Out** to secure it. After Transaction Network, Go Deeper opens the Market. One Database starts open. An Encrypted Database stays visible and locked until a partial condition. Hidden Databases stay invisible until you meet their condition, such as executing an Echo or reaching Trace 40. Database rewards are special cards, Daemons, Creds, or Trace recovery. ICE shows a role; exact subroutines stay unknown until encounter.
 
 **Discovery playtest** • Press F5 and Jack In. Try matching ranks, then open Script Library while the cards are selected. Hover or focus a tile for a clue. Execute a Script to save its record. Try All patterns, Base scoring and Hints independently. Escape closes the Library. The game stores knowledge and preferences in `user://script_library_v1.cfg`.
 

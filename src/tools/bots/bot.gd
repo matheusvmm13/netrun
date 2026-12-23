@@ -14,7 +14,10 @@ func level_turn(_engine: JobEngine) -> Command:
 func choose_payment(_engine: JobEngine) -> Array:
 	return []
 
-func choose_data(_engine: JobEngine) -> int:
+func choose_data(engine: JobEngine) -> int:
+	var kind := str(engine.job.pending_data.get("kind", "cards"))
+	if kind in ["daemon", "creds", "trace"]:
+		return 0
 	return 0
 
 func shop_turn(_engine: JobEngine) -> Command:

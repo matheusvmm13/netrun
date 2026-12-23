@@ -45,12 +45,23 @@ func forecast(level: LevelState) -> void:
 		var soon := Protocols.pulse(level)
 		notice = ["SECURITY", "NEXT RUN" if soon else "RUN 3",
 			Protocols.ALERTS[level.index - 1], PINK if soon else AMBER]
-	elif level.index == 1 and level.next_undiscovered() != null:
-		var hidden := level.next_undiscovered()
-		if hidden.discover_when != "":
-			notice = ["HIDDEN", "DATABASE", DiscoveryRules.label(hidden.discover_when), AMBER]
-		else:
-			notice = ["PROBE", "MAIN", "Score to reveal a DB", AMBER]
+	elif level.index == 1:
+		var encrypted: TargetNode = null
+		for db in level.databases:
+			if db.category == TargetNode.ENCRYPTED and db.locked:
+				encrypted = db
+				break
+		if encrypted != null:
+			notice = ["ENCRYPTED", "LOCKED", DiscoveryRules.partial(encrypted.discover_when), AMBER]
+		elif level.next_undiscovered() != null:
+			var hidden := level.next_undiscovered()
+			# Hidden stays concealed. Legacy Probe jobs still teach Main discovery.
+			if hidden.category == TargetNode.HIDDEN:
+				pass
+			elif hidden.discover_when != "":
+				notice = ["HIDDEN", "DATABASE", DiscoveryRules.label(hidden.discover_when), AMBER]
+			else:
+				notice = ["PROBE", "MAIN", "Score to reveal a DB", AMBER]
 	if _resolving:
 		# Do not replace the reveal with the next turn's forecast during a fast refill.
 		if not notice.is_empty():

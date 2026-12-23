@@ -172,7 +172,10 @@ func card_score(card: CardInstance, deck: Array) -> float:
 
 func choose_data(engine: JobEngine) -> int:
 	var job: JobState = engine.job
-	var cards: Array = job.pending_data["cards"]
+	var kind := str(job.pending_data.get("kind", "cards"))
+	if kind in ["daemon", "creds", "trace"]:
+		return 0
+	var cards: Array = job.pending_data.get("cards", [])
 	var best: int = -1
 	var best_score: float = 2.0
 	for i in cards.size():

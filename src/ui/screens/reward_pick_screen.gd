@@ -14,6 +14,8 @@ var _open := false
 @onready var _row: HBoxContainer = %Row
 @onready var _trait := Label.new()
 @onready var _skip: Button = %Skip
+@onready var _take: Button = %Take
+@onready var _body: Label = %Body
 
 
 func _ready() -> void:
@@ -30,19 +32,55 @@ func _ready() -> void:
 	%Title.text = copy.reward_head
 	DemoPalette.secondary(_skip)
 	_skip.pressed.connect(func() -> void: _choose(-1))
+	DemoPalette.secondary(_take)
+	_take.pressed.connect(func() -> void: _choose(0))
+	_take.hide()
+	_body.hide()
 
 
 ## source: the breached Database's name (empty for non-Database offers).
 func show_offer(cards: Array, source := "", cache := false) -> void:
+	show_pending({"kind": "specials" if not cards.is_empty() and (cards[0] as CardInstance).has_effect() else "cards",
+		"cards": cards}, source, cache)
+
+
+func show_pending(pending: Dictionary, source := "", cache := false) -> void:
 	_open = true
+	var kind := str(pending.get("kind", "cards"))
+	var cards: Array = pending.get("cards", [])
 	%Title.text = "ENCRYPTED CACHE" if cache else copy.reward_head
 	if cache:
 		%Sub.text = "Add one card to your deck, or skip. The Trace cost is already paid."
+	elif kind == "specials":
+		%Sub.text = "%s // Pick 1 special card for your deck" % (source if not source.is_empty() else "DATA")
+	elif kind == "daemon":
+		%Sub.text = "%s // Install the recovered Daemon, or skip" % (source if not source.is_empty() else "DATA")
+	elif kind == "creds":
+		%Sub.text = "%s // Take the Creds, or skip" % (source if not source.is_empty() else "DATA")
+	elif kind == "trace":
+		%Sub.text = "%s // Recover Trace, or skip" % (source if not source.is_empty() else "DATA")
 	else:
 		%Sub.text = copy.reward_sub % (source if not source.is_empty() else "DATA")
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.free()
+	_body.hide()
+	_take.hide()
+	_trait.text = ""
+	if kind in ["daemon", "creds", "trace"]:
+		_body.show()
+		_take.show()
+		_take.text = "TAKE"
+		if kind == "daemon":
+			var daemon_id: StringName = pending.get("daemon", &"")
+			var def: Dictionary = DaemonCatalogue.def(daemon_id)
+			_body.text = "%s\n%s" % [def["name"], def["text"]]
+		elif kind == "creds":
+			_body.text = "+%d Creds" % int(pending.get("amount", 0))
+		else:
+			_body.text = "Recover %d Trace" % int(pending.get("amount", 0))
+		_take.grab_focus()
+		return
 	var scale := 2.0 if cards.size() <= 3 else 1.5
 	for i in cards.size():
 		var card := cards[i] as CardInstance

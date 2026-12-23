@@ -144,7 +144,7 @@ func _on_data_offered() -> void:
 	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_reward.visible = true
-	_reward.show_offer(cards, _game.last_breach_name)
+	_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
 
 
 func _on_picked(index: int) -> void:
@@ -153,8 +153,9 @@ func _on_picked(index: int) -> void:
 	if GameEvents.is_rejected(events):
 		var cards: Array = []
 		if not engine.job.pending_data.is_empty():
-			cards = engine.job.pending_data["cards"]
-		_reward.show_offer(cards, _game.last_breach_name, cache)
+			_reward.show_pending(engine.job.pending_data, _game.last_breach_name, cache)
+		else:
+			_reward.show_offer(cards, _game.last_breach_name, cache)
 		_reward.visible = true
 		return
 	_reward.visible = false
@@ -312,7 +313,7 @@ func _contact(node: TargetNode) -> void:
 	_game.hide()
 	for ice in node.ice:
 		profile.remember("ice", str(ice.ice_id))
-	_relay.contact(engine.job, node)
+	_relay.contact(engine.job, node, profile)
 	AudioManager.sfx(&"probe_reveal")
 
 

@@ -36,12 +36,18 @@ func test_network_tracks_target_without_revealing_hidden_nodes() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	var field := game._field
-	assert_int(field.links.size()).is_equal(1)
+	assert_int(field.links.size()).is_equal(2)
 	game._board.set_selection([0, 1])
 	var cards := game._selected_uids()
-	game._archive.request_select()
+	var open_node: DatabaseNode = null
+	for node in game._database_nodes():
+		if node.visible and not node.is_locked() and not node.is_offline() and node.target_uid != 0:
+			open_node = node
+			break
+	assert_object(open_node).is_not_null()
+	open_node.request_select()
 	assert_bool(field.main_selected).is_false()
-	assert_bool(field.destination == field.links[0]).is_true()
+	assert_bool(field.links.has(field.destination)).is_true()
 	field.get_node("MainTarget").pressed.emit()
 	assert_int(flow.engine.job.level.selected_target).is_equal(TargetNode.MAIN_ID)
 	assert_bool(field.main_selected).is_true()
@@ -116,7 +122,13 @@ func test_auditor_responds_to_actual_trace_in_both_directions() -> void:
 		assert_int(field.awareness).is_equal(pair[1])
 	game._board.set_selection([0, 1])
 	assert_bool(game._shell.trace_forecast >= 15).is_true()
-	game._archive.request_select()
+	var open_node: DatabaseNode = null
+	for node in game._database_nodes():
+		if node.visible and not node.is_locked() and not node.is_offline() and node.target_uid != 0:
+			open_node = node
+			break
+	assert_object(open_node).is_not_null()
+	open_node.request_select()
 	assert_bool(field.main_selected).is_false()
 	assert_int(field.awareness).is_equal(NetworkField.Awareness.IDLE)
 	field.main_requested.emit()

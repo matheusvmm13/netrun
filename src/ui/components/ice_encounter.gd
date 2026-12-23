@@ -148,7 +148,7 @@ func _draw() -> void:
 	_cut(Rect2(290, 14, 204, 204), DemoPalette.ICE_ART)
 	var art: Texture2D = ART.get(_guard.ice_id, GENERIC[clampi(_guard.tier - 1, 0, 2)])
 	draw_texture_rect(art, Rect2(296, 20, 192, 192), false)
-	_text(520, 40, "ICE", PINK, 28)
+	_text(520, 40, "ICE  /  %s" % IceCatalogue.role_label(IceCatalogue.role(_guard.ice_id)), PINK, 28)
 	_text(520, 76, _title.to_upper(), IVORY, 56)
 	draw_rect(Rect2(520, 88, 454, 2), DemoPalette.ICE_DIVIDER)
 	for i in _effects.size():

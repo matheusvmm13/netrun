@@ -95,7 +95,10 @@ func choose_payment(engine: JobEngine) -> Array:
 func choose_data(engine: JobEngine) -> int:
 	if _roll(data_skip_pct):
 		return -1
-	var cards: Array = engine.job.pending_data["cards"]
+	var kind := str(engine.job.pending_data.get("kind", "cards"))
+	if kind in ["daemon", "creds", "trace"]:
+		return 0
+	var cards: Array = engine.job.pending_data.get("cards", [])
 	var best: int = 0
 	var best_value: int = -1
 	for i in cards.size():

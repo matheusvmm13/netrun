@@ -69,6 +69,8 @@ func content() -> Dictionary:
 		var db := parent as DatabaseNode
 		if db.is_offline():
 			return TooltipContent.for_offline_database()
+		if db.is_locked():
+			return TooltipContent.for_locked_database(db.lock_hint if not db.lock_hint.is_empty() else "a lock condition")
 		return TooltipContent.for_database(db.defense(), db.scrape_costs)
 	return TooltipContent.empty()
 

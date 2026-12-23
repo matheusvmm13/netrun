@@ -13,6 +13,15 @@ const CONDITIONS := {
 	"full_house": "Execute a Full House",
 	"trace": "Reach high Trace",
 }
+## Encrypted locks show a partial hint, not the full objective.
+const PARTIAL := {
+	"echo": "Echo",
+	"damage": "heavy Run",
+	"stream": "Stream",
+	"interrupt": "Interrupt",
+	"full_house": "Trinity",
+	"trace": "high Trace",
+}
 
 
 static func active(job: JobState) -> bool:
@@ -27,6 +36,10 @@ static func label(condition: String) -> String:
 	return str(CONDITIONS.get(condition, condition))
 
 
+static func partial(condition: String) -> String:
+	return str(PARTIAL.get(condition, "a hidden lock"))
+
+
 static func pool_for(level: LevelState) -> Array[String]:
 	var pool: Array[String] = ["echo", "damage", "stream", "full_house", "trace"]
 	if _has_ice(level):
@@ -35,14 +48,37 @@ static func pool_for(level: LevelState) -> Array[String]:
 
 
 static func assign(job: JobState, level: LevelState) -> void:
-	var hidden: Array[TargetNode] = []
+	_categorize(level)
+	var locked: Array[TargetNode] = []
 	for db in level.databases:
-		if not db.discovered:
-			hidden.append(db)
+		if db.category == TargetNode.ENCRYPTED or db.category == TargetNode.HIDDEN:
+			locked.append(db)
 	var pool := pool_for(level)
 	job.rng.shuffle(&"level_gen", pool)
-	for i in hidden.size():
-		hidden[i].discover_when = pool[i % pool.size()]
+	for i in locked.size():
+		locked[i].discover_when = pool[i % pool.size()]
+	DatabaseRewards.assign(job, level)
+
+
+## One Visible Database stays open. The next becomes Encrypted. The rest stay Hidden.
+static func _categorize(level: LevelState) -> void:
+	var visible_set := false
+	var encrypted_set := false
+	for db in level.databases:
+		if db.discovered and not visible_set:
+			db.category = TargetNode.VISIBLE
+			db.locked = false
+			db.discover_when = ""
+			visible_set = true
+		elif not encrypted_set:
+			db.category = TargetNode.ENCRYPTED
+			db.discovered = true
+			db.locked = true
+			encrypted_set = true
+		else:
+			db.category = TargetNode.HIDDEN
+			db.discovered = false
+			db.locked = true
 
 
 static func met(condition: String, job: JobState, comp: RunComputation) -> bool:

@@ -151,7 +151,7 @@ func market(job: JobState, receipt := "") -> void:
 	nearest.grab_focus()
 
 
-func contact(job: JobState, node: TargetNode) -> void:
+func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null) -> void:
 	_reset()
 	_scroll.scroll_vertical = 0
 	var level := job.level
@@ -163,12 +163,18 @@ func contact(job: JobState, node: TargetNode) -> void:
 		_line("Repeat a Script and lose 1 base Mult (minimum 1).", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
 		_line("%d discards left" % level.discards_left, DemoPalette.TEXT)
+	var remembered := false
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
 		var ice_label: String = ice.ice_name if not ice.ice_name.is_empty() else str(IceCatalogue.def(ice.ice_id).name)
-		_line("%s    /    Scrape for %d Power%s" % [ice_label, ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
-	if not node.ice.is_empty():
-		_line("Subroutines hidden until you Run.", DemoPalette.CREAM, 21)
+		var role := IceCatalogue.role_label(IceCatalogue.role(ice.ice_id))
+		_line("%s    /    %s    /    Scrape for %d Power%s" % [ice_label, role, ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
+		if profile != null and profile.data.has_section_key("ice_sub", str(ice.ice_id)):
+			remembered = true
+			for sub in ice.subs:
+				_line(TooltipContent.routine(sub, level.target_score), DemoPalette.CREAM, 18)
+	if not node.ice.is_empty() and not remembered:
+		_line("Subroutines unknown until encounter.", DemoPalette.CREAM, 21)
 	var help := Button.new()
 	help.text = "How do I stop ICE?"
 	help.toggle_mode = true
