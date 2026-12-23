@@ -451,3 +451,27 @@ func test_audio_follows_the_current_session_and_releases_both_tracks_on_exit() -
 	assert_str(str(audio.current_music())).is_equal("combat")
 	assert_bool(audio._active.playing).is_true()
 	remove_child(next)
+
+
+func test_tripwire_reveals_its_portrait_and_penalty_on_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var guard := IceInstance.new()
+	guard.uid = 351
+	guard.ice_id = &"tripwire"
+	guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+	guard.scrape_cost = IceCatalogue.scrape_cost(guard.ice_id, level.target_score)
+	level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var popup := game._encounter
+	assert_bool(popup.visible).is_false()
+	game.begin_live_run()
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Tripwire")
+	assert_str(popup._effects[0]).is_equal("Last scoring card loses 5 points.")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/tripwire.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	game.bind_live(flow.engine)
