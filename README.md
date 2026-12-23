@@ -53,11 +53,15 @@ BOT=heuristic JOBS=5000 SEED=100000 tools/run_sim.sh
 BOT=novice    JOBS=5000 SEED=100000 tools/run_sim.sh
 BOT=greedy    JOBS=3000 SEED=100000 tools/run_sim.sh
 
+# Live demo rules (Scrape chosen before the Run, demo Market, extraction report)
+MODE=demo JACK_OUT=after2 BOT=heuristic JOBS=500 SEED=100000 tools/run_sim.sh
+tools/baseline.sh                          # re-save docs/baselines/phase0 (about an hour on 4 CPUs)
+
 # Try tuning variants without editing data ("Class.FIELD.path=json;...")
 tools/sweep.sh "base=" "oc2=DaemonCatalogue.DEFS.overclock.n=2"
 ```
 
-`run_sim.sh` options: `BOT`, `JOBS`, `SEED`, `UNLOCK` (`all` or a list), `DECK`, `SHARDS`, `BOT_OPTS`, `SET`, `SUMMARY=1`.
+`run_sim.sh` options: `MODE` (`legacy` or `demo`), `JACK_OUT` (`never`, `after1`-`after3`, `trace1`-`trace100`, demo only), `BOT`, `JOBS`, `SEED`, `UNLOCK` (`all` or a list), `DECK`, `SHARDS`, `BOT_OPTS`, `SET`, `SUMMARY=1`.
 
 ## Art and UI
 
@@ -97,4 +101,4 @@ Standard Issue per-level clears (competent): 98.8 / 85.1 / 84.2 / 73.4%. The Mon
 
 ## Status
 
-The live demo enables protocols in RunFlow. For a matching core replay set both `protocols` and `rig` to true in the job config. The simulation percentages above describe the earlier rules. They need a fresh tuning pass before they can guide demo balance.
+The live demo enables protocols in RunFlow. For a matching core replay set both `protocols` and `rig` to true in the job config. The simulation percentages above describe the earlier rules. For the live demo, use the reports in [`docs/baselines/phase0/`](docs/baselines/phase0/).

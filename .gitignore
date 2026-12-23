@@ -9,3 +9,5 @@ art/concepts/snapped/
 __pycache__/
 *.pyc
 tools/audio/.cache/
+# Unfinished browser downloads
+*.crdownload

@@ -28,4 +28,9 @@ echo "== Sim smoke (heuristic, 120 jobs)"
 BOT=heuristic JOBS=120 SEED=7 tools/run_sim.sh | tee /tmp/netrun_ci_sim.md | sed -n 1,12p
 grep -q "Rejected commands (must be 0): 0" /tmp/netrun_ci_sim.md
 
+echo "== Sim smoke (demo rules, heuristic, 60 jobs, Jack Out)"
+MODE=demo JACK_OUT=after2 BOT=heuristic JOBS=60 SEED=7 tools/run_sim.sh >/tmp/netrun_ci_demo_sim.md
+grep -q "Rejected commands (must be 0): 0" /tmp/netrun_ci_demo_sim.md
+grep -q "Secured a Payout" /tmp/netrun_ci_demo_sim.md
+
 echo "CI checks passed"

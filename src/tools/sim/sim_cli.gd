@@ -20,6 +20,11 @@ func _init() -> void:
 			return
 		config.route_version = 1 if balance == "original" else NetworkRoutes.VERSION
 		config.policy = opts.get("policy", "safe")
+		config.jack_out = str(opts.get("jack_out", "never"))
+		if not JobRunner.valid_jack_out(config.jack_out):
+			printerr("Unknown Jack Out policy. Choose never, after1-after3 or trace1-trace100.")
+			quit(1)
+			return
 		if not JobRunner.POLICIES.has(config.policy):
 			printerr("Unknown demo policy. Choose safe, cache or profit.")
 			quit(1)

@@ -11,6 +11,10 @@ func _init(p_seed: int = 1) -> void:
 func level_turn(_engine: JobEngine) -> Command:
 	return Commands.abandon()
 
+## ICE uids to destroy before a Run (protocol Jobs).
+func choose_scrape(_engine: JobEngine, _target: TargetNode, _card_uids: Array) -> Array:
+	return []
+
 func choose_payment(_engine: JobEngine) -> Array:
 	return []
 

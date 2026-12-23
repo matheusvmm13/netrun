@@ -77,11 +77,17 @@ func _summary() -> String:
 	var boss_total: float = 0.0
 	for k in bd:
 		boss_total += float(bd[k])
+	var secured: String = ""
+	var ex: Dictionary = stats_extraction()
+	if not ex.is_empty():
+		secured = " | secured %.1f avg payout %.2f lost trace/runs %.1f/%.1f" % [
+			100.0 * _secured_jobs(ex) / _g(ex, "jobs"), _g(ex, "haul") / _g(ex, "jobs"),
+			100.0 * _g(ex, "lost_trace") / _g(ex, "jobs"), 100.0 * _g(ex, "lost_runs") / _g(ex, "jobs")]
 	var last_pay: float = _g(s, "pays_last_run") / maxf(1.0, _g(s, "pays"))
 	return "win %.1f | clear %s | unused %s | breach %s | mainpaid L3/L4 %s/%s | daemons(win) %s low[%s] | ram3 %.0f | cardmax %s %.0f rare %.0f | peak/med %.1f | paylast %.0f | ice L2-4 %s" % [
 		100.0 * wins / maxf(1.0, jobs), "/".join(clear), "/".join(unused), "/".join(breach), paid[2], paid[3], ", ".join(top),
 		",".join(dead), 100.0 * _g(bd, "3") / maxf(1.0, boss_total), card_max_id, 100.0 * card_max,
-		100.0 * _g(s, "won_with_rare_card") / maxf(1.0, wins), _q(pom, 0.5), 100.0 * last_pay, "/".join(ice_loss)]
+		100.0 * _g(s, "won_with_rare_card") / maxf(1.0, wins), _q(pom, 0.5), 100.0 * last_pay, "/".join(ice_loss)] + secured
 
 func _render(bot_name: String) -> void:
 	var jobs: float = _g(s, "jobs")
@@ -115,9 +121,40 @@ func _render(bot_name: String) -> void:
 	lines.append("")
 	lines.append("Cumulative job win from per-level rates: %s" % _pct(wins, jobs))
 	lines.append("")
+	_render_extraction()
 	_render_usage(jobs, wins)
 	_render_ice(jobs)
 	_render_flow(jobs)
+
+func stats_extraction() -> Dictionary:
+	return _sub("extraction")
+
+func _secured_jobs(ex: Dictionary) -> float:
+	var n: float = _g(ex, "won")
+	for li in range(1, LevelTable.FINAL_LEVEL):
+		n += _g(ex, "out_%d" % li)
+	return n
+
+## Demo Jobs only: where the Job ended and what Payout came out of it.
+func _render_extraction() -> void:
+	var ex: Dictionary = stats_extraction()
+	if ex.is_empty():
+		return
+	var n: float = _g(ex, "jobs")
+	var secured: float = _secured_jobs(ex)
+	var exits: PackedStringArray = []
+	for li in range(1, LevelTable.FINAL_LEVEL):
+		exits.append("after L%d %s" % [li, _pct(_g(ex, "out_%d" % li), n)])
+	lines.append("**Extraction** (Payout = Creds from cleared Servers, kept by Jacking Out or winning)")
+	lines.append("")
+	lines.append("- Secured a Payout: **%s** of Jobs (won %s, Jacked Out %s)" % [
+		_pct(secured, n), _pct(_g(ex, "won"), n), _pct(secured - _g(ex, "won"), n)])
+	lines.append("- Jack Out layer: %s" % ", ".join(exits))
+	lines.append("- Lost the Payout: to Trace %s, out of Runs %s, other %s" % [
+		_pct(_g(ex, "lost_trace"), n), _pct(_g(ex, "lost_runs"), n), _pct(_g(ex, "lost_other"), n)])
+	lines.append("- Average Payout secured: **%.2f** over all Jobs, %.2f over Jobs that secured one" % [
+		_g(ex, "haul") / n, _g(ex, "haul") / maxf(1.0, secured)])
+	lines.append("")
 
 func _render_usage(jobs: float, wins: float) -> void:
 	lines.append("**Daemons** (share of all jobs / of winning jobs that ended with it installed; win rate when owned at end)")
