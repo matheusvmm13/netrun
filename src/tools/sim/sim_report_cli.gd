@@ -8,7 +8,13 @@ func _init() -> void:
 	for path in String(opts["in"]).split(","):
 		var f := FileAccess.open(path, FileAccess.READ)
 		SimStats.merge(stats, JSON.parse_string(f.get_as_text()))
-	if String(opts.get("summary", "")) == "1":
+	if String(opts.get("summary", "")) == "row":
+		if float(stats.get("rejected_commands", 0.0)) > 0.0 or not stats.has("extraction"):
+			printerr("A Jack Out row needs demo Jobs with no rejected commands.")
+			quit(1)
+			return
+		print("ROW ", SimReport.jack_out_row(stats))
+	elif String(opts.get("summary", "")) == "1":
 		print("SUMMARY ", SimReport.summary(stats))
 	else:
 		print(SimReport.render(String(opts.get("bot", "?")), stats))

@@ -9,23 +9,27 @@ SEED="${SEED:-100000}"
 export JOBS SEED MODE=demo
 mkdir -p "$OUT"
 for bot in heuristic novice; do
-	BOT="$bot" JACK_OUT=never tools/run_sim.sh >"$OUT/$bot.md"
+	report="$(BOT="$bot" JACK_OUT=never tools/run_sim.sh)"
+	grep -q "Rejected commands (must be 0): 0" <<<"$report"
+	{
+		echo "Made by \`tools/baseline.sh\`: \`MODE=demo BOT=$bot JACK_OUT=never JOBS=$JOBS SEED=$SEED tools/run_sim.sh\`."
+		echo
+		echo "$report"
+	} >"$OUT/$bot.md"
 done
 {
 	echo "# Jack Out policies, demo rules, $JOBS seeds from $SEED"
 	echo
-	echo "Every policy plays the same seeds, so Jobs are identical up to the exit."
+	echo "Made by \`tools/baseline.sh\`: \`MODE=demo SUMMARY=row\` with each BOT and JACK_OUT below."
+	echo "Every policy plays the same seeds, so Jobs are identical up to the exit. ± is the 95% range."
 	echo
-	echo "| Bot | Policy | Secured a Payout | Jacked Out | Won | Lost to Trace | Lost out of Runs | Avg Payout (all Jobs) |"
-	echo "|---|---|---|---|---|---|---|---|"
+	columns="$(sed -n '/^const JACK_OUT_COLUMNS/,/]$/p' src/tools/sim/sim_report.gd | grep -o '"[^"]*"' | tr -d '"' | paste -sd'|' | sed 's/|/ | /g')"
+	echo "| Bot | Policy | $columns |"
+	echo "|---|---|$(sed 's/[^|]//g; s/|/---|/g' <<<"$columns")---|"
 	for bot in heuristic novice; do
 		for policy in never after1 after2 after3 trace30 trace50; do
-			report="$(BOT="$bot" JACK_OUT="$policy" tools/run_sim.sh)"
-			grep -q "Rejected commands (must be 0): 0" <<<"$report"
-			secured="$(grep '^- Secured a Payout' <<<"$report" | sed -E 's/.*\*\*([0-9.]+%)\*\*.*won ([0-9.]+%), Jacked Out ([0-9.]+%).*/\1|\3|\2/')"
-			lost="$(grep '^- Lost the Payout' <<<"$report" | sed -E 's/.*to Trace ([0-9.]+%), out of Runs ([0-9.]+%).*/\1|\2/')"
-			avg="$(grep '^- Average Payout' <<<"$report" | sed -E 's/.*\*\*([0-9.]+)\*\*.*/\1/')"
-			echo "| $bot | $policy | ${secured//|/ | } | ${lost//|/ | } | $avg |"
+			row="$(BOT="$bot" JACK_OUT="$policy" SUMMARY=row tools/run_sim.sh | sed -n 's/^ROW //p')"
+			echo "| $bot | $policy | $row |"
 		done
 	done
 } >"$OUT/jack-out.md"
