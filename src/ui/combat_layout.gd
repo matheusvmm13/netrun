@@ -1,7 +1,7 @@
 class_name CombatLayout
 extends RefCounted
 ## Named spacing tokens and combat region bounds for the 1280×720 flat demo canvas.
-## Pixel 480/640 directions are parked; see docs/ui-demo-flat-direction.md.
+## The cartridge rack uses 2x native pixels in the reference viewport.
 
 const CANVAS := Vector2i(1280, 720)
 
@@ -28,20 +28,22 @@ const HAND_STEP_PREFERRED := 92
 # Region bounds (x, y, w, h) — flat demo composition (Japan Ramen hierarchy)
 const HUD := Rect2i(0, 0, 1280, 72)
 const TERMINAL := Rect2i(16, 88, 248, 500)
-const PROGRAMS := Rect2i(16, 604, 240, 72)
+const PROGRAMS := Rect2i(1024, 281, 240, 72)
 const TARGET_AREA := Rect2i(300, 88, 680, 180)
-const BOARD := Rect2i(300, 300, 720, 340)
-const BUFFER := Rect2i(360, 308, 560, 148)
-const HAND := Rect2i(300, 480, 720, 160)
+const BOARD := Rect2i(300, 300, 720, 420)
+const BUFFER := Rect2i(360, 292, 600, 184)
+const HAND := Rect2i(300, 540, 720, 180)
 const ACTIONS := Rect2i(1060, 560, 200, 88)
 const OVERLAY := Rect2i(0, 0, 1280, 720)
 
 # HandBoard local Y (relative to BOARD).
-const SELECT_Y := 8.0
-const HAND_REST_Y := 196.0
-## Keep peek clear of the HAND caption (HUD y≈448–468).
-const PEEK_RAISE := 16.0
-const HAND_BOTTOM_MARGIN := S
+const SELECT_Y := 40.0
+const SORT_Y := 486
+const RACK_HEIGHT := 24
+const RACK_Y := BOARD.size.y - RACK_HEIGHT
+# The rack lip meets the midpoint of the card, just below the badges.
+const HAND_REST_Y := RACK_Y - CARD.y * 0.5
+const PEEK_RAISE := CARD.y * 0.5 + S
 
 
 static func play_left() -> int:

@@ -83,7 +83,7 @@ func test_warning_cancels_without_spending_then_confirms_discard_loss() -> void:
 	assert_int(flow.profile.discovered()).is_equal(0)
 
 
-func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> void:
+func test_hidden_ice_preserves_security_and_trace_warning() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -93,12 +93,14 @@ func test_routine_forecast_removes_only_blocked_trace_and_preserves_pulse() -> v
 	ice.subs = [{"id": &"LOCKOUT"}, {"id": &"DRAIN"}]
 	level.main.ice.append(ice)
 	game._board.set_selection([0])
-	assert_str(game._trace_label.text).contains("RUN +12")
+	assert_int(game._shell.trace_forecast).is_equal(12)
 	game._board.set_selection([0, 1, 2, 4, 6])
-	assert_str(game._brief.get_parsed_text()).contains("Interrupted · Lose 1 discard")
-	assert_str(game._brief.get_parsed_text()).contains("> Draw 1 fewer card")
+	assert_str(game._brief.get_parsed_text()).not_contains("Lose 1 discard")
+	assert_str(game._brief.get_parsed_text()).not_contains("> Draw 1 fewer card")
 	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
-	assert_str(game._trace_label.text).contains("RUN +11")
+	assert_int(game._security._strips.size()).is_equal(1)
+	assert_str(game._security._strips[0][0]).is_equal("SECURITY")
+	assert_int(game._shell.trace_forecast).is_equal(11)
 	game._board.set_selection([])
 	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
@@ -129,13 +131,15 @@ func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 	level.score = level.target_score - score
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Critical")
+	assert_int(game._board.signal_cells).is_equal(25)
 	level.score = level.target_score - 1
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Overkill")
+	assert_int(game._board.signal_cells).is_equal(30)
 	assert_bool(game._terminal._base_chip.visible).is_false()
 
 
-func test_locked_protocol_does_not_preview_its_bonus() -> void:
+func test_guarded_rig_previews_the_players_hand_before_hidden_penalties() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	game._board.set_selection([1])
@@ -144,8 +148,8 @@ func test_locked_protocol_does_not_preview_its_bonus() -> void:
 	ice.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	flow.engine.job.level.main.ice.append(ice)
 	game._board.set_selection([1])
-	assert_str(game._brief.get_parsed_text()).not_contains("Force +3")
-	assert_str(game._brief.get_parsed_text()).contains("Force cards score 0")
+	assert_str(game._brief.get_parsed_text()).contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).not_contains("Force cards score 0")
 
 
 func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
@@ -154,8 +158,8 @@ func test_no_discard_offer_when_none_remain_at_99_trace() -> void:
 	flow.engine.job.level.discards_left = 0
 	flow._game._board.set_selection([0])
 	assert_bool(flow._game._pad.discard_button.disabled).is_true()
-	assert_str(flow._game._trace_label.text).contains("JOB LOST")
-	assert_str(flow._game._trace_label.text).not_contains("DISCARD +1")
+	assert_int(flow._game._shell.trace_forecast).is_equal(RigRules.LIMIT)
+	assert_str(flow._game._shell.trace_hint).not_contains("Discard")
 
 
 func test_sort_reads_breaker_rank_and_protocol_from_the_actual_card() -> void:
@@ -206,7 +210,7 @@ func test_tab_and_reverse_tab_skip_empty_daemon_slots() -> void:
 			assert_bool(expected[i].find_prev_valid_focus() == expected[i - 1]).is_true()
 
 
-func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
+func test_each_hardware_socket_can_be_inspected_by_pointer_and_keyboard() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	flow.engine.job.hardware.assign(["filter", "buffer"])
@@ -214,7 +218,7 @@ func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
 	await get_tree().process_frame
 	var tooltip := game.get_node("OverlayLayer/Tooltip") as GameTooltip
 	for i in 2:
-		var tip := game._hardware_rows[i].get_node("Tip") as TipSource
+		var tip := game._hardware_dock.get_child(i).get_node("Tip") as TipSource
 		var item: Dictionary = RigRules.HARDWARE[flow.engine.job.hardware[i]]
 		assert_bool(game._chain.has(tip)).is_true()
 		tip.grab_focus()
@@ -227,8 +231,8 @@ func test_each_hardware_row_can_be_inspected_by_pointer_and_keyboard() -> void:
 		assert_bool(get_viewport().gui_get_hovered_control() == tip).is_true()
 		assert_str(tooltip._name.text).is_equal(item.name)
 	flow.start_job(12)
-	for row in game._hardware_rows:
-		assert_bool(row.visible).is_false()
+	for row in game._hardware_dock.get_children():
+		assert_bool(row.get_node("Tip").visible).is_false()
 		assert_bool(game._chain.has(row.get_node("Tip"))).is_false()
 
 
@@ -239,7 +243,7 @@ func test_power_is_a_score_and_chameleon_keeps_its_printed_protocol() -> void:
 	assert_int(Protocols.break_count([card, CardInstance.parse("5H", 2)], Combos.HIGH_CARD)).is_equal(0)
 
 
-func test_boss_forecast_fits_above_inspect_ice() -> void:
+func test_boss_forecast_does_not_reveal_quarantine() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -255,5 +259,292 @@ func test_boss_forecast_fits_above_inspect_ice() -> void:
 	var comp := RunResolver.compute(flow.engine.job, level, level.main, cards)
 	game._show_forecast(level, level.main, comp)
 	await get_tree().process_frame
-	assert_str(game._brief.get_parsed_text()).contains("next Server")
+	assert_str(game._brief.get_parsed_text()).not_contains("next Server")
 	assert_int(game._brief.get_content_height()).is_less_equal(int(game._brief.size.y))
+
+
+func test_compact_ice_appears_only_on_committed_run_then_clears() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var overlay := game._security
+	var level := flow.engine.job.level
+	var ice := IceInstance.new()
+	ice.ice_id = &"scrambler"
+	ice.subs = IceCatalogue.def(ice.ice_id).subs.duplicate(true)
+	ice.scrape_cost = 9999
+	level.main.ice.append(ice)
+	game._board.set_selection([0, 1, 2, 4, 6])
+	assert_int(overlay.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	assert_bool(overlay.position.y + overlay.size.y <= NetworkField.SPRITE_ORIGIN.y).is_true()
+	assert_str(str(overlay._strips)).not_contains("SCRAMBLE")
+	game._inspect.pressed.emit()
+	for child in flow._relay.column.get_children():
+		if child is Label:
+			assert_str(child.text).not_contains("Top scoring card scores 0")
+			assert_str(child.text).not_contains("Draw 1 fewer card")
+	flow._relay.closed.emit()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	var runs := level.runs_left
+	game.begin_live_run()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_true()
+	assert_int(level.runs_left).is_equal(runs)
+	game._encounter.skip.pressed.emit()
+	await get_tree().process_frame
+	Juice.reduced_motion = original
+	assert_bool(overlay.visible).is_true()
+	assert_int(overlay._strips.size()).is_equal(2)
+	assert_str(overlay._strips[0][2]).contains("Top scoring card")
+	assert_str(overlay._strips[0][1]).is_equal("BLOCKED")
+	assert_str(overlay._strips[1][2]).contains("Draw 1 fewer card")
+	assert_str(overlay._strips[1][1]).is_equal("FIRED")
+	overlay._advance()
+	assert_str(str(overlay._strips)).not_contains("DRAIN")
+	overlay._advance()
+	assert_bool(overlay.visible).is_false()
+
+
+func test_upfront_scrape_skips_destroyed_guard_and_charges_once() -> void:
+	var flow := await _flow()
+	var engine := flow.engine
+	var level := engine.job.level
+	var main := level.main
+	var ice := IceInstance.new()
+	ice.uid = 351
+	ice.ice_id = &"tarpit"
+	ice.subs = IceCatalogue.def(ice.ice_id).subs.duplicate(true)
+	ice.scrape_cost = 1
+	main.ice.append(ice)
+	var cards := [level.hand[0].uid]
+	var before := engine.digest()
+	for invalid in ["351", [351.5], ["351"]]:
+		var malformed := Commands.run_with_scrape(main.uid, cards, [])
+		malformed.args["pre_scrape"] = invalid
+		assert_bool(GameEvents.is_rejected(engine.apply(malformed))).is_true()
+		assert_int(engine.digest()).is_equal(before)
+	var duplicate := engine.apply(Commands.run_with_scrape(main.uid, cards, [351, 351]))
+	assert_bool(GameEvents.has(duplicate, &"CommandRejected")).is_true()
+	assert_int(engine.digest()).is_equal(before)
+	ice.scrape_cost = 9999
+	assert_bool(GameEvents.has(engine.apply(Commands.run_with_scrape(main.uid, cards, [351])), &"CommandRejected")).is_true()
+	assert_int(main.ice.size()).is_equal(1)
+	ice.scrape_cost = 1
+	var discards := level.discards_left
+	var runs := level.runs_left
+	var power := ScrapeRules.budget(engine.job, main, [level.hand[0]]).hand_score
+	var events := engine.apply(Commands.run_with_scrape(main.uid, cards, [351]))
+	assert_bool(GameEvents.has(events, &"IceDestroyed")).is_true()
+	assert_bool(GameEvents.has(events, &"SubroutineFired")).is_false()
+	assert_bool(GameEvents.has(events, &"PaymentOffered")).is_false()
+	assert_int(level.score).is_equal(power - 1)
+	assert_int(level.discards_left).is_equal(discards)
+	assert_int(level.runs_left).is_equal(runs - 1)
+	assert_array(main.ice).is_empty()
+
+
+func test_multi_layer_encounter_spends_one_budget_and_preserves_interrupt() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var level := job.level
+	var main := level.main
+	game._board.set_selection([0, 1, 2, 4, 6])
+	var power := ScrapeRules.budget(job, main, game.selected_instances()).hand_score
+	for i in 2:
+		var guard := IceInstance.new()
+		guard.ice_id = &"tarpit"
+		guard.uid = 700 + i
+		guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+		guard.scrape_cost = power
+		main.ice.append(guard)
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	var discards := level.discards_left
+	game.begin_live_run()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_false()
+	game._encounter.scrape.pressed.emit()
+	assert_bool(game._encounter.visible).is_true()
+	assert_bool(game._encounter.scrape.disabled).is_true()
+	game._encounter.skip.pressed.emit()
+	await get_tree().process_frame
+	Juice.reduced_motion = original
+	assert_bool(game._encounter.visible).is_false()
+	assert_int(level.discards_left).is_equal(discards)
+	assert_int(main.ice.size()).is_equal(1)
+	assert_int(main.ice[0].uid).is_equal(701)
+	assert_int(level.score).is_equal(0)
+	assert_int(game._security._strips.size()).is_equal(1)
+	assert_str(game._security._strips[0][1]).is_equal("BLOCKED")
+
+
+func test_rebinding_during_ice_does_not_commit_a_stale_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var engine := flow.engine
+	var guard := IceInstance.new()
+	guard.ice_id = &"tarpit"
+	guard.uid = 351
+	engine.job.level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var before := engine.digest()
+	game.begin_live_run()
+	assert_bool(game.scrape_is_open()).is_true()
+	flow.start_job(15)
+	assert_bool(game.scrape_is_open()).is_false()
+	assert_bool(game.action_busy()).is_false()
+	assert_bool(game._board.interaction_locked).is_false()
+	assert_int(engine.digest()).is_equal(before)
+	assert_array(flow.engine.job.action_log).is_empty()
+
+
+func test_trace_warning_requires_an_affordable_way_to_survive_all_guards() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var main := job.level.main
+	for i in 2:
+		var guard := IceInstance.new()
+		guard.ice_id = &"tarpit"
+		guard.uid = 351 + i
+		guard.scrape_cost = 1 if i == 0 else 9999
+		guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+		main.ice.append(guard)
+	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
+	game._board.set_selection([1])
+	assert_bool(game.trace_depends_on_ice()).is_false()
+	main.ice[1].scrape_cost = 1
+	assert_bool(game.trace_depends_on_ice()).is_true()
+	assert_int(main.ice.size()).is_equal(2)
+
+
+func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var guard := IceInstance.new()
+	guard.ice_id = &"barrier"
+	guard.uid = 351
+	guard.scrape_cost = 1
+	guard.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
+	job.level.main.ice.append(guard)
+	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
+	game._board.set_selection([1])
+	assert_bool(game.trace_depends_on_ice()).is_true()
+	game.begin_live_run()
+	assert_bool(flow._relay.visible).is_true()
+	flow._confirm_trace(false)
+	assert_bool(game.scrape_is_open()).is_true()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	game.confirm_scrape([0])
+	assert_int(job.trace).is_equal(RigRules.LIMIT - 1)
+	assert_array(job.level.main.ice).is_empty()
+	# Let score playback finish before the fixture releases the gameplay scene.
+	var deadline := Time.get_ticks_msec() + 4000
+	while game.action_busy() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	assert_bool(game.action_busy()).is_false()
+	Juice.reduced_motion = original
+	assert_bool(flow.profile.data.has_section_key("protocols", "Force")).is_true()
+
+
+func test_audio_follows_the_current_session_and_releases_both_tracks_on_exit() -> void:
+	var flow := await _flow()
+	var audio := AudioManager.instance()
+	assert_str(str(audio.current_music())).is_equal("combat")
+	var replacement := auto_free(Node.new()) as Node
+	add_child(replacement)
+	AudioManager.music(&"hub", replacement)
+	remove_child(flow)
+	assert_str(str(audio.current_music())).is_equal("hub")
+	audio.play_sfx(&"probe_reveal")
+	assert_bool(audio._music_a.playing and audio._music_b.playing).is_true()
+	remove_child(replacement)
+	assert_str(str(audio.current_music())).is_empty()
+	assert_object(audio._fade).is_null()
+	for player: AudioStreamPlayer in [audio._music_a, audio._music_b] + audio._pool:
+		assert_bool(player.playing).is_false()
+		assert_object(player.stream).is_null()
+	var next := await _flow()
+	assert_str(str(audio.current_music())).is_equal("combat")
+	assert_bool(audio._active.playing).is_true()
+	remove_child(next)
+
+
+func test_tripwire_reveals_its_portrait_and_penalty_on_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var guard := IceInstance.new()
+	guard.uid = 351
+	guard.ice_id = &"tripwire"
+	guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+	guard.scrape_cost = IceCatalogue.scrape_cost(guard.ice_id, level.target_score)
+	level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var popup := game._encounter
+	assert_bool(popup.visible).is_false()
+	game.begin_live_run()
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Tripwire")
+	assert_str(popup._effects[0]).is_equal("Last scoring card loses 5 points.")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/tripwire.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	game.bind_live(flow.engine)
+
+
+func test_tarpit_reveals_its_portrait_and_penalty_on_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var guard := IceInstance.new()
+	guard.uid = 351
+	guard.ice_id = &"tarpit"
+	guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+	guard.scrape_cost = IceCatalogue.scrape_cost(guard.ice_id, level.target_score)
+	level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var popup := game._encounter
+	assert_bool(popup.visible).is_false()
+	game.begin_live_run()
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Tarpit")
+	assert_str(popup._effects[0]).is_equal("Lose 1 discard.")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/tarpit.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	game.bind_live(flow.engine)
+
+
+func test_sentry_reveals_orbital_in_corner_ledger_on_run() -> void:
+	var flow := await _flow()
+	flow.start_job(6)
+	var game := flow._game
+	var job := flow.engine.job
+	var db := job.level.next_undiscovered()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	game._board.set_selection([0])
+	await game.resolve_run()
+	Juice.reduced_motion = original
+	assert_bool(db.discovered).is_true()
+	game._select_target(db.uid)
+	flow._relay.closed.emit()
+	game._board.set_selection([1, 5])
+	assert_bool(game._encounter.visible).is_false()
+	assert_float(ScrapeRules.budget(job, db, game.selected_instances()).mult).is_equal(2.0)
+	assert_float(game._preview.computation.mult).is_equal(1.0)
+	game.begin_live_run()
+	var popup := game._encounter
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Sentry")
+	assert_str(popup._effects[0]).is_equal("Mult -1 (min 1).")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/sentry.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	game.bind_live(flow.engine)

@@ -1,56 +1,67 @@
 class_name ProtocolFace
 extends Control
-## Distinct silhouettes keep all four channels legible without colour.
-static var inks: Array[Color] = [
-	DemoPalette.PINK.lightened(0.25), DemoPalette.TEAL.lightened(0.28),
-	DemoPalette.TEXT_DIM.lightened(0.52), DemoPalette.GOLD.lightened(0.28)
-]
+## Indexed cartridge. Artwork uses a 40 x 56 grid, type uses display pixels.
+static var inks: Array[Color] = [DemoPalette.TRACE, Palette.TEAL.darkened(0.25), Palette.VIOLET, Palette.AMBER]
+const ATLAS := preload("res://assets/ui/cards/indexed_card.png")
+enum Badge { BREAKER, MODIFIER, SINGLE_USE }
+const BADGES := preload("res://assets/ui/cards/badges.png")
+const BADGE_COLORS := [DemoPalette.BADGE_BREAKER, DemoPalette.BADGE_MODIFIER, DemoPalette.BADGE_SINGLE_USE]
+const RANK_SIZE := 26
 var card: CardInstance
 
 
-func panel_style(selected: bool) -> StyleBoxFlat:
-	var ink := inks[card.suit]
-	var style := StyleBoxFlat.new()
-	style.bg_color = DemoPalette.NAVY_1.lerp(ink, 0.18 if selected else 0.055)
-	style.border_color = DemoPalette.TEXT if selected else ink.darkened(0.26)
-	style.set_border_width_all(3 if selected else 1)
-	style.set_corner_radius_all(7)
-	style.shadow_color = DemoPalette.with_alpha(ink, 0.23 if selected else 0.08)
-	style.shadow_size = 8 if selected else 3
-	return style
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _draw() -> void:
-	var ink: Color = inks[card.suit]
-	var center := size * 0.5
-	draw_rect(Rect2(9, 33, size.x - 18, 1), DemoPalette.with_alpha(ink, 0.65))
-	draw_rect(Rect2(9, 32, 13, 3), ink)
-	draw_rect(Rect2(9, 103, size.x - 18, 1), DemoPalette.with_alpha(ink, 0.3))
-	draw_circle(center - Vector2(0, 7), 23, DemoPalette.with_alpha(ink, 0.075))
-	draw_set_transform(center - Vector2(0, 7))
-	match card.suit:
-		0:
-			draw_colored_polygon(PackedVector2Array([Vector2(4,-18), Vector2(-14,3),
-				Vector2(-3,3), Vector2(-6,18), Vector2(14,-4), Vector2(3,-4)]), ink)
-		1:
-			draw_arc(Vector2.ZERO, 13, 0, TAU, 48, ink, 4, true)
-			draw_circle(Vector2.ZERO, 5, ink)
-		2:
-			for y in [-7, 4]:
-				draw_polyline(PackedVector2Array([Vector2(-13,y+6), Vector2(0,y-6), Vector2(13,y+6)]), ink, 4, true)
-		3:
-			for y in [-11, -2, 7]:
-				draw_rect(Rect2(-14, y, 28, 6), ink)
+	var scale_px := minf(size.x / 48.0, size.y / 68.0)
+	var origin := ((size - Vector2(40, 56) * scale_px) / 2).round()
+	draw_set_transform(origin, 0, Vector2.ONE * scale_px)
+	if (get_parent() as CardView).selected:
+		_plate(-2, DemoPalette.TERMINAL_CYAN)
+		_plate(-1, DemoPalette.INK)
+	draw_texture_rect_region(ATLAS, Rect2(0, -6, 40, 6), Rect2(0, 12, 40, 6), DemoPalette.TERMINAL_GOLD)
+	draw_texture_rect_region(ATLAS, Rect2(0, 0, 40, 56), Rect2(0, 18, 40, 56), DemoPalette.CREAM)
+	var glyph := Rect2(12 * card.suit, 0, 12, 12)
+	draw_texture_rect_region(ATLAS, Rect2(24, 4, 12, 12), glyph, inks[card.suit])
+	var marks := badges_for(card)
+	if not marks.is_empty():
+		_draw_badges(marks)
+	draw_texture_rect_region(ATLAS, Rect2(8, 20 if marks.is_empty() else 29, 24, 24), glyph, inks[card.suit])
 	draw_set_transform(Vector2.ZERO)
-	var font := CardView.FONT_RANK
-	draw_string(font, Vector2(0, 94), Protocols.NAMES[card.suit].to_upper(), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, ink)
-	if card.has_effect() or card.salvage:
-		var tag := "1 USE" if card.salvage else "MOD"
-		if Protocols.BREAKERS.has(card.effect_id):
-			tag = "BREAKER"
-		draw_rect(Rect2(size.x - 58, 8, 48, 18), ink)
-		draw_string(font, Vector2(size.x - 58, 21), tag, HORIZONTAL_ALIGNMENT_CENTER, 48, 10, DemoPalette.INK)
+	var rank: String = CardView.RANKS[(card.rank - 1) % 13]
+	draw_string(CardView.FONT_RANK, origin + Vector2(4, 15) * scale_px, rank,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(RANK_SIZE * scale_px / 2), DemoPalette.INK)
+
+
+func _plate(inset: int, color: Color) -> void:
+	var bounds := Rect2(0, 0, 40, 56).grow(-inset)
+	draw_rect(bounds.grow_individual(-3, 0, -3, 0), color)
+	draw_rect(bounds.grow_individual(-1, -1, -1, -1), color)
+	draw_rect(bounds.grow_individual(0, -3, 0, -3), color)
 
 
 static func corp_ink(server: int) -> Color:
 	return [DemoPalette.GOLD, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.PINK][server - 1]
+
+
+static func badges_for(instance: CardInstance) -> Array[Badge]:
+	var marks: Array[Badge] = []
+	if instance.has_effect():
+		marks.append(Badge.BREAKER if Protocols.BREAKERS.has(instance.effect_id) else Badge.MODIFIER)
+	if instance.salvage:
+		marks.append(Badge.SINGLE_USE)
+	return marks
+
+
+func _draw_badges(marks: Array[Badge]) -> void:
+	# The strip ends at the midpoint of the 56-pixel body, visible in the resting hand.
+	draw_rect(Rect2(0, 18, 40, 10), DemoPalette.BADGE_STRIP)
+	for index in marks.size():
+		var mark := marks[index]
+		var center := 20 if marks.size() == 1 else 10 + 20 * index
+		var dest := Rect2(center - 4.5, 18.5, 9, 9)
+		draw_texture_rect_region(BADGES, dest, Rect2(9 * mark, 0, 9, 9), BADGE_COLORS[mark])
+	if marks.size() == 2:
+		draw_rect(Rect2(19.5, 19.5, 1, 7), DemoPalette.BADGE_DIVIDER)

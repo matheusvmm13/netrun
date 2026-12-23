@@ -184,6 +184,7 @@ func test_hovering_a_card_reveals_both_corners_and_keeps_the_pointer() -> void:
 	var board := screen.get_node("%Board") as HandBoard
 	var source := board.tip_of(board.hand_cards()[0]) as TipSource
 	source.mouse_entered.emit()
+	await get_tree().create_timer(HandBoard.PEEK_SECONDS + 0.1).timeout
 	var ring := source.get_node("FocusRing") as Control
 	assert_bool(ring.visible).is_true()
 	assert_str(ring.theme_type_variation).is_equal("BoxRingGold")
@@ -233,6 +234,8 @@ func test_escape_dismisses_until_the_source_is_left() -> void:
 func test_sample_only_has_card_database_and_daemon_tooltips() -> void:
 	var screen := await _open_screen()
 	var sources := screen.find_children("Tip", "TipSource", true, false)
+	# Empty equipment sockets keep a hidden TipSource for later reuse.
+	sources = sources.filter(func(node: Node) -> bool: return (node as TipSource).is_visible_in_tree())
 	assert_int(sources.size()).is_equal(13)
 	var counts := {"card": 0, "database": 0, "daemon": 0}
 	for s in sources:

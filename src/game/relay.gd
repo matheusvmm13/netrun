@@ -166,15 +166,15 @@ func contact(job: JobState, node: TargetNode) -> void:
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
 		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
-		for effect in ice.subs:
-			_line("    >    " + TooltipContent.routine(effect, level.target_score), DemoPalette.CREAM, 21)
+	if not node.ice.is_empty():
+		_line("Subroutines hidden until you Run.", DemoPalette.CREAM, 21)
 	var help := Button.new()
 	help.text = "How do I stop ICE?"
 	help.toggle_mode = true
 	help.custom_minimum_size.y = 40
 	DemoPalette.secondary(help)
 	column.add_child(help)
-	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nAfter a Run, spend Power to remove ICE. Cards can lower the cost.")
+	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nScrape destroys ICE before it fires. Cards can lower the cost.")
 	var instructions := column.get_child(-1) as Label
 	instructions.hide()
 	help.toggled.connect(func(open: bool):
@@ -284,11 +284,15 @@ func _describe(id: int) -> void:
 		_details.text += "     /     Base %d points × %d Mult" % [Combos.base_points(id), Combos.base_mult(id)]
 
 
-func warn_trace(current: int, gain: int, discard: bool, commit: Callable) -> void:
+func warn_trace(current: int, gain: int, discard: bool, commit: Callable, guarded := false) -> void:
 	_reset()
 	_line("CONNECTION AT RISK", DemoPalette.PINK, 30)
-	_line("Trace %d + %d reaches the limit. You will lose the job and Payout, even on a clear." % [current, gain])
-	_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
+	if guarded:
+		_line("Without Scrape, Trace %d + %d reaches the limit. You risk losing the job and Payout." % [current, gain])
+		_button("CONTINUE TO ICE", commit)
+	else:
+		_line("Trace %d + %d reaches the limit. You will lose the job and Payout, even on a clear." % [current, gain])
+		_button("DISCARD AND END JOB" if discard else "RUN AND END JOB", commit)
 	_back = _button("CANCEL    /    KEEP MY HAND", closed.emit, false, true)
 	_back.grab_focus()
 

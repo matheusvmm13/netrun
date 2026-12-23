@@ -42,8 +42,8 @@ func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	assert_object(shown[0]).is_same(level.find_play_card(board.uid_of(board.selected_cards()[0])))
 	await screen.resolve_run()
 	assert_int(level.runs_left).is_equal(3)
-	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            3/4")
-	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           3/3")
+	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN 3/4")
+	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD 3/3")
 	assert_int(level.score).is_greater(0)
 	assert_int(level.score).is_less(level.target_score)
 	assert_int(level.hand.size()).is_equal(8)
@@ -69,7 +69,9 @@ func test_corner_ledger_starts_with_one_online_database_and_one_offline_probe() 
 			continue
 		if node.is_offline():
 			offline += 1
-			assert_str(node.get_node("Name").text).is_equal("???")
+			assert_str(node.get_node("Name").text).is_equal("?")
+			assert_object(node.get_node("Art").texture).is_same(DatabaseNode.OFFLINE)
+			assert_bool(node.get_node("Ice").visible).is_false()
 			assert_str(node.get_node("Defense").text).is_equal("OFFLINE")
 		else:
 			online += 1
@@ -150,8 +152,8 @@ func test_a_discard_refills_the_hand_and_moves_the_piles() -> void:
 	await (flow.get_node("Game") as GameplayScreen).resolve_discard()
 	assert_int(spent.size()).is_equal(2)
 	assert_int(level.discards_left).is_equal(2)
-	assert_str((flow.get_node("Game").get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           2/3")
-	assert_str((flow.get_node("Game").get_node("%Actions/Run") as Button).text).is_equal(">> RUN            4/4")
+	assert_str((flow.get_node("Game").get_node("%Actions/Discard") as Button).text).is_equal("DISCARD 2/3")
+	assert_str((flow.get_node("Game").get_node("%Actions/Run") as Button).text).is_equal(">> RUN 4/4")
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(board.cards().size()).is_equal(8)
 	assert_int(level.draw_pile.size()).is_equal(draw_before - spent.size())
@@ -341,7 +343,7 @@ func test_discard_counter_moves_before_the_hand_refills_including_a_reshuffle() 
 		await get_tree().process_frame
 		if level.discards_left == 2 and board.cards().size() < 8:
 			saw_short_hand = true
-			assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           2/3")
+			assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD 2/3")
 			break
 	assert_bool(saw_short_hand).is_true()
 	await _wait_until_idle(screen)
@@ -366,29 +368,23 @@ func test_an_affordable_ice_opens_the_scrape_prompt_and_pay_nothing_keeps_it() -
 	var runs_before := level.runs_left
 	screen.begin_live_run()
 	assert_bool(await _wait_for_scrape(screen)).override_failure_message("scrape prompt did not open").is_true()
-	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
-	assert_str((prompt.get_node("Slide/Header") as Label).text).is_equal("PAY SCRAPE?")
-	assert_str((prompt.get_node("Slide/Row1/Name") as Label).text).is_equal(guarded.ice[0].ice_name)
-	assert_str((prompt.get_node("Slide/Row1/Cost") as Label).text).is_equal("-%d" % guarded.ice[0].scrape_cost)
-	assert_str((prompt.get_node("Slide/Row1/Sub") as Label).text).contains("effect")
-	assert_str((prompt.get_node("Slide/Details") as Label).text).contains(
-		TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
-	assert_str((prompt.get_node("Slide/RunsLeft") as Label).text).is_equal("RUNS LEFT %d" % runs_before)
-	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
-	assert_str((screen.get_node("%Actions/Discard") as Button).text).is_equal("DISCARD           %d/%d" % [level.discards_left, level.discards_total])
-	assert_str((screen.get_node("%TerminalTarget/Draw") as Label).text).is_equal("DRAW %d" % level.draw_pile.size())
-	assert_str((screen.get_node("%TerminalTarget/Discard") as Label).text).is_equal("DISC %d" % level.discard_pile.size())
+	var prompt := screen._encounter
+	assert_str(prompt._title).is_equal(guarded.ice[0].ice_name)
+	assert_bool(prompt.scrape.disabled).is_false()
+	assert_str(prompt.scrape.text).contains("-%d POWER" % guarded.ice[0].scrape_cost)
+	assert_str(prompt._effects[0]).is_equal(TooltipContent.routine(guarded.ice[0].subs[0], level.target_score))
+	assert_bool(prompt.skip.has_focus()).is_true()
 	assert_int(level.runs_left).is_equal(runs_before)
 	screen.confirm_scrape([] as Array[int])
 	await _wait_until_idle(screen)
 	assert_bool(guarded.consumed).is_false()
 	assert_int(guarded.ice.size()).is_equal(ice_before)
 	assert_int(level.runs_left).is_equal(runs_before - 1)
-	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN            %d/%d" % [level.runs_left, level.runs_total])
+	assert_str((screen.get_node("%Actions/Run") as Button).text).is_equal(">> RUN %d/%d" % [level.runs_left, level.runs_total])
 	assert_int(level.hand.size()).is_equal(8)
 
 
-func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void:
+func test_scrape_focus_moves_to_payment_and_escape_skips() -> void:
 	var flow := await _scrape_flow()
 	if flow == null:
 		return
@@ -398,18 +394,9 @@ func test_scrape_rows_toggle_from_the_keyboard_and_escape_pays_nothing() -> void
 	var ice_before := guarded.ice.size()
 	screen.begin_live_run()
 	assert_bool(await _wait_for_scrape(screen)).is_true()
-	var prompt := screen.get_node("%PayScrapePrompt") as PayScrapePrompt
-	var right := InputEventAction.new()
-	right.action = &"ui_right"
-	right.pressed = true
-	prompt._input(right)
-	var check := prompt.get_node("Slide/Row1/Check") as CheckBox
-	assert_bool(check.has_focus()).is_true()
-	var space := InputEventKey.new()
-	space.pressed = true
-	space.keycode = KEY_SPACE
-	prompt._input(space)
-	assert_bool(check.button_pressed).is_true()
+	var prompt := screen._encounter
+	assert_object(prompt.skip.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(prompt.scrape)
+	prompt.scrape.grab_focus()
 	var cancel := InputEventAction.new()
 	cancel.action = &"ui_cancel"
 	cancel.pressed = true
@@ -486,9 +473,11 @@ func test_paying_scrape_destroys_that_ice_after_the_prompt() -> void:
 	assert_object(guarded.find_ice(paid_uid)).is_null()
 	assert_int(level.runs_left).is_equal(2)
 	assert_int(level.hand.size()).is_equal(8)
+	var log: Array = JSON.parse_string(JSON.stringify(flow.engine.job.action_log))
+	assert_int(JobEngine.replay(flow.engine.config, log).digest()).is_equal(flow.engine.digest())
 
 
-func test_clicking_the_main_server_bar_selects_it() -> void:
+func test_clicking_the_main_server_selects_it() -> void:
 	var flow := await _flow()
 	flow.start_job(1, false)
 	var level := flow.engine.job.level
@@ -508,38 +497,32 @@ func test_clicking_the_main_server_bar_selects_it() -> void:
 		if node.target_uid == open.uid:
 			node.request_select()
 	assert_int(level.selected_target).is_equal(open.uid)
-	var hud := screen.get_node("%MainServerHUD") as MainServerHUD
-	assert_str((hud.get_node("SelectCue") as Label).text).is_equal("SELECT SERVER")
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	(hud.get_node("Hit") as Control).gui_input.emit(click)
+	assert_bool(screen._field.main_selected).is_false()
+	var main := screen._field.get_node("MainTarget") as Button
+	assert_bool(main.is_visible_in_tree()).is_true()
+	main.pressed.emit()
 	assert_int(level.selected_target).is_equal(TargetNode.MAIN_ID)
-	assert_str((hud.get_node("SelectCue") as Label).text).is_equal("TARGETED")
-	assert_bool((hud.get_node("TargetBar") as CanvasItem).visible).is_true()
-	assert_str((hud.get_node("StatusLine") as Label).text).starts_with("STATUS // TARGETED")
+	assert_bool(screen._field.main_selected).is_true()
+	assert_bool(screen._target_ring.visible).is_false()
 
 
 func test_reduced_motion_skips_the_refill_delay() -> void:
 	var previous := Juice.reduced_motion
-	Juice.reduced_motion = false
-	var motion_ms := await _discard_elapsed_ms()
-	Juice.reduced_motion = true
-	var reduced_ms := await _discard_elapsed_ms()
-	Juice.reduced_motion = previous
-	assert_int(motion_ms).override_failure_message("motion discard %d ms" % motion_ms).is_greater_equal(280)
-	assert_int(reduced_ms).override_failure_message("reduced discard %d ms, motion %d ms" % [reduced_ms, motion_ms]).is_less(motion_ms - 150)
-
-
-func _discard_elapsed_ms() -> int:
-	var flow := await _flow()
-	flow.start_job(1, false)
-	var screen := flow.get_node("Game") as GameplayScreen
-	var board := screen.get_node("%Board") as HandBoard
-	board.set_selection([0])
-	var started := Time.get_ticks_msec()
-	await screen.resolve_discard()
-	return Time.get_ticks_msec() - started
+	for reduced in [false, true]:
+		var flow := await _flow()
+		flow.start_job(1, false)
+		var game := flow._game
+		game._board.set_selection([0, 1])
+		Juice.reduced_motion = reduced
+		game.begin_live_discard()
+		assert_bool(game.action_busy()).is_true()
+		# Card removal takes one frame in either mode. Only motion adds a refill beat.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(game.action_busy()).is_equal(not reduced)
+		await _wait_until_idle(game)
+		assert_int(game._board.cards().size()).is_equal(8)
+		Juice.reduced_motion = previous
 
 
 func _result_head(flow: RunFlow) -> String:
@@ -650,7 +633,7 @@ func _seed_that_can_scrape() -> int:
 	if _cached_scrape_seed > 0:
 		return _cached_scrape_seed
 	for seed in range(1, 80):
-		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false})
+		var engine := JobEngine.create({"seed": seed, "starter_deck": &"standard_issue", "unlock_all": false, "protocols": true})
 		engine.start()
 		var level := engine.job.level
 		var next := level.next_undiscovered()
@@ -774,10 +757,11 @@ func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
 		var plays := PlayFinder.best_plays(job, level.main, PlayFinder.subsets(level.hand))
 		_select(flow._game, plays[0].cards)
 		flow._game.begin_live_run()
-		for frame in 500:
+		# Headless frame rates vary. Let score playback and the final Mirror animation finish.
+		var deadline := Time.get_ticks_msec() + 10000
+		while Time.get_ticks_msec() < deadline:
 			if flow._game.scrape_is_open():
-				var comp: RunComputation = job.pending_run.computation
-				assert_int(flow._game._settlement_for_rows([]).net).is_equal(comp.hand_score)
+				assert_bool(flow._game._encounter.visible).is_true()
 				flow._game.confirm_scrape([])
 			if flow._hub.visible:
 				break
@@ -849,6 +833,9 @@ func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
 func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 	var flow := await _flow()
 	flow.start_job(34, false)
+	# Exercise job progression independently of score and boss animation durations.
+	var previous := Juice.reduced_motion
+	Juice.reduced_motion = true
 	var job := flow.engine.job
 	var buyer := GreedyBot.new()
 	for index in range(1, 5):
@@ -870,6 +857,7 @@ func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
 				if job.phase != JobState.Phase.SHOP:
 					break
+	Juice.reduced_motion = previous
 	assert_str(_verdict(flow)).is_equal("JOB WON")
 	assert_int(flow._best).is_greater(0)
 	assert_int(flow._interrupts).is_greater(0)
@@ -881,6 +869,9 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 	var flow := await _flow()
 	flow.enable_rig = true
 	flow.start_job(15)
+	# Exercise job progression independently of score and boss animation durations.
+	var previous := Juice.reduced_motion
+	Juice.reduced_motion = true
 	var job := flow.engine.job
 	var buyer := GreedyBot.new()
 	for index in range(1, 5):
@@ -917,6 +908,7 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
 				if job.phase != JobState.Phase.SHOP:
 					break
+	Juice.reduced_motion = previous
 	assert_str(_verdict(flow)).is_equal("JOB WON")
 	assert_int(flow._best).is_greater(0)
 	assert_int(flow._interrupts).is_greater(0)

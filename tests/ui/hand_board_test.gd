@@ -142,8 +142,10 @@ func test_pointer_hover_reveals_a_hand_card_and_leaving_returns_it() -> void:
 	var board := screen.get_node("%Board") as HandBoard
 	var card := _card(screen, 1)
 	var rest := board.rest_position(card)
-	# Resting hand stays on-canvas; peek raises it for readability without leaving the board.
-	assert_float(rest.y + HandBoard.CARD_SIZE.y + board.position.y).is_less_equal(float(CombatLayout.CANVAS.y))
+	var rack := board.get_node("CartridgeRack") as TextureRect
+	assert_float(rest.y + HandBoard.CARD_SIZE.y * 0.5).is_equal(rack.position.y)
+	assert_float(rack.get_global_rect().end.y).is_equal(float(CombatLayout.CANVAS.y))
+	assert_float(rack.size.y).is_equal(float(CombatLayout.RACK_HEIGHT))
 	_tip(screen, 1).mouse_entered.emit()
 	assert_float(card.position.y).is_equal(rest.y - HandBoard.PEEK_RAISE)
 	assert_int(card.z_index).is_equal(HandBoard.Z_PEEK)
@@ -226,11 +228,11 @@ func test_run_and_discard_follow_the_selection() -> void:
 func test_action_badges_follow_remaining_uses() -> void:
 	var screen := await _open()
 	var pad := screen.get_node("%Actions") as ActionPad
-	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN 3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
 	pad.set_state(1, 1, 0, false, 4, 2)
-	assert_str(pad.run_button.text).is_equal(">> RUN            1/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD           0/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN 1/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD 0/2")
 	assert_bool(pad.discard_button.disabled).is_true()
 
 
@@ -369,3 +371,49 @@ func test_sort_keeps_selected_script_order() -> void:
 	assert_array(board.selected_uids()).is_equal(before)
 	board.sort_hand(true)
 	assert_array(board.selected_uids()).is_equal(before)
+
+
+func test_sort_shortcut_alternates_and_keeps_the_rig_order() -> void:
+	var screen := await _open()
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0, 3])
+	var selected := board.selected_uids()
+	var key := InputEventKey.new()
+	key.keycode = KEY_S
+	key.pressed = true
+	for by_protocol in [false, true]:
+		screen._input(key)
+		var prev := -1
+		for view in board.hand_cards():
+			var card: CardInstance = view.to_instance(0)
+			var value := card.suit * 16 + card.rank if by_protocol else card.rank * 4 + card.suit
+			assert_int(value).is_greater_equal(prev)
+			prev = value
+		assert_array(board.selected_uids()).is_equal(selected)
+
+
+func test_rig_meter_tracks_preview_and_clears_with_the_hand() -> void:
+	var screen := await _open()
+	var board := screen.get_node("%Board") as HandBoard
+	board.set_selection([0, 2])
+	assert_int(board.signal_cells).is_greater(0)
+	board.clear_selection()
+	assert_int(board.signal_cells).is_equal(0)
+	var comp := RunComputation.new()
+	for i in 5:
+		comp.hand_score = [1, 25, 60, 100, 150][i]
+		var tier := TerminalTarget.signal_tier(comp, 100)
+		assert_int(tier).is_equal(i + 1)
+		board.set_signal_strength(tier)
+		assert_int(board.signal_cells).is_equal([5, 13, 20, 25, 30][i])
+
+
+func test_side_dock_fits_four_daemons_clear_of_the_rig() -> void:
+	var screen := await _open()
+	var dock := screen.get_node("%SystemDock") as SystemDock
+	dock.bind_programs([&"crowbar", &"ghost_protocol"], 4)
+	assert_bool(dock.get_global_rect().intersects(screen.get_node("%Board").get_global_rect())).is_false()
+	for i in 4:
+		var slot := dock.get_node("DaemonSlot%d" % (i + 1)) as Control
+		assert_bool(slot.visible).is_true()
+		assert_bool(dock.get_global_rect().encloses(slot.get_global_rect().grow(5))).is_true()

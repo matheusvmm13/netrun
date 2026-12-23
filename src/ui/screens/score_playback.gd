@@ -30,6 +30,8 @@ static func summarize(events: Array) -> PackedStringArray:
 				lines.append(str(data.combo_name).to_upper())
 				if data.target != TargetNode.MAIN_ID:
 					lines.append("Database")
+			&"IceDestroyed":
+				lines.append("Destroyed   /   %s" % IceCatalogue.def(data.ice_id).name)
 			&"SubroutineFired":
 				lines.append("%s   /   %s" % ["Interrupted" if data.broken else "ICE", routine_label(data)])
 			&"SecurityPulse":
@@ -56,6 +58,8 @@ static func summarize(events: Array) -> PackedStringArray:
 					lines.append("ICE    /    -%d Power" % data.feedback_loss)
 				lines.append("%d Power%s" % [data.hand_score, "    /    Minimum applied" if data.floor_applied else ""])
 			&"RunCancelled":
+				if data.get("cost", 0) > 0:
+					lines.append("Scrape %d" % data.cost)
 				lines.append("Run ended   /   No Power delivered")
 			&"ScoreApplied":
 				var payout := "Scrape %d    /    Power remaining %d" % [data.cost, data.net]

@@ -32,7 +32,7 @@
 [ext_resource type="StyleBox" uid="uid://df0jrmk71lqti" path="res://src/ui/theme/styles/button_lime_hover.tres" id="20_ha1w3"]
 [ext_resource type="StyleBox" uid="uid://drawpdbrge87d" path="res://src/ui/theme/styles/button_lime_pressed.tres" id="21_h2jy5"]
 [ext_resource type="StyleBox" uid="uid://bfvf2oleyt301" path="res://src/ui/theme/styles/button_lime_normal.tres" id="22_etn0s"]
-[ext_resource type="FontFile" uid="uid://d0t3hol2ajh4c" path="res://assets/fonts/space_grotesk_bold.ttf" id="22_ron2y"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf" id="22_ron2y"]
 [ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="49_gal7"]
 [ext_resource type="FontFile" uid="uid://b25syaj5nyn4v" path="res://assets/fonts/space_grotesk_regular.ttf" id="50_gal9"]
 [ext_resource type="StyleBox" uid="uid://dp6os7vyjxk6o" path="res://src/ui/theme/styles/button_teal_disabled.tres" id="23_ragbc"]
@@ -185,7 +185,7 @@ Button/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137
 Button/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 Button/constants/h_separation = 3
 Button/font_sizes/font_size = 14
-Button/fonts/font = ExtResource("50_gal9")
+Button/fonts/font = ExtResource("22_ron2y")
 Button/styles/disabled = ExtResource("1_46hwc")
 Button/styles/focus = ExtResource("2_4ka7v")
 Button/styles/hover = ExtResource("3_w8ral")
@@ -200,7 +200,7 @@ ButtonAmber/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256
 ButtonAmber/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonAmber/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonAmber/font_sizes/font_size = 14
-ButtonAmber/fonts/font = ExtResource("50_gal9")
+ButtonAmber/fonts/font = ExtResource("22_ron2y")
 ButtonAmber/styles/disabled = ExtResource("6_7e4jv")
 ButtonAmber/styles/focus = ExtResource("2_4ka7v")
 ButtonAmber/styles/hover = ExtResource("7_nrnwc")
@@ -230,7 +230,7 @@ ButtonDiscard/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.0431372
 ButtonDiscard/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonDiscard/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonDiscard/font_sizes/font_size = 14
-ButtonDiscard/fonts/font = ExtResource("50_gal9")
+ButtonDiscard/fonts/font = ExtResource("22_ron2y")
 ButtonDiscard/styles/disabled = SubResource("StyleBoxTexture_mg0db")
 ButtonDiscard/styles/focus = ExtResource("2_4ka7v")
 ButtonDiscard/styles/hover = SubResource("StyleBoxTexture_ha1w3")
@@ -245,7 +245,7 @@ ButtonGold/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256,
 ButtonGold/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonGold/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonGold/font_sizes/font_size = 14
-ButtonGold/fonts/font = ExtResource("50_gal9")
+ButtonGold/fonts/font = ExtResource("22_ron2y")
 ButtonGold/styles/disabled = ExtResource("15_wa41k")
 ButtonGold/styles/focus = ExtResource("2_4ka7v")
 ButtonGold/styles/hover = ExtResource("16_ron2y")
@@ -260,7 +260,7 @@ ButtonLime/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256,
 ButtonLime/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonLime/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonLime/font_sizes/font_size = 14
-ButtonLime/fonts/font = ExtResource("50_gal9")
+ButtonLime/fonts/font = ExtResource("22_ron2y")
 ButtonLime/styles/disabled = ExtResource("19_mg0db")
 ButtonLime/styles/focus = ExtResource("2_4ka7v")
 ButtonLime/styles/hover = ExtResource("20_ha1w3")
@@ -275,7 +275,7 @@ ButtonRun/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256, 
 ButtonRun/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonRun/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonRun/font_sizes/font_size = 14
-ButtonRun/fonts/font = ExtResource("50_gal9")
+ButtonRun/fonts/font = ExtResource("22_ron2y")
 ButtonRun/styles/disabled = SubResource("StyleBoxTexture_ragbc")
 ButtonRun/styles/focus = ExtResource("2_4ka7v")
 ButtonRun/styles/hover = SubResource("StyleBoxTexture_spf6q")
@@ -290,7 +290,7 @@ ButtonSage/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256,
 ButtonSage/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonSage/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonSage/font_sizes/font_size = 14
-ButtonSage/fonts/font = ExtResource("50_gal9")
+ButtonSage/fonts/font = ExtResource("22_ron2y")
 ButtonSage/styles/disabled = ExtResource("1_46hwc")
 ButtonSage/styles/focus = ExtResource("2_4ka7v")
 ButtonSage/styles/hover = ExtResource("3_w8ral")
@@ -305,7 +305,7 @@ ButtonTeal/colors/font_hover_color = Color(0.078431375, 0.05490196, 0.043137256,
 ButtonTeal/colors/font_hover_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonTeal/colors/font_pressed_color = Color(0.078431375, 0.05490196, 0.043137256, 1)
 ButtonTeal/font_sizes/font_size = 14
-ButtonTeal/fonts/font = ExtResource("50_gal9")
+ButtonTeal/fonts/font = ExtResource("22_ron2y")
 ButtonTeal/styles/disabled = ExtResource("23_ragbc")
 ButtonTeal/styles/focus = ExtResource("2_4ka7v")
 ButtonTeal/styles/hover = ExtResource("24_spf6q")
@@ -316,7 +316,7 @@ CheckBox/colors/font_color = Color(0.79607844, 0.84705883, 0.9647059, 1)
 CheckBox/colors/font_disabled_color = Color(0.39607844, 0.4392157, 0.5529412, 1)
 CheckBox/constants/h_separation = 4
 CheckBox/font_sizes/font_size = 14
-CheckBox/fonts/font = ExtResource("50_gal9")
+CheckBox/fonts/font = ExtResource("22_ron2y")
 CheckBox/icons/checked = ExtResource("2_2l6tm")
 CheckBox/icons/checked_disabled = ExtResource("3_ca5ik")
 CheckBox/icons/unchecked = ExtResource("4_8shve")

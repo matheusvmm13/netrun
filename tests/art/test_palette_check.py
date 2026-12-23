@@ -83,6 +83,66 @@ class PaletteCheckTest(unittest.TestCase):
         self.assertEqual(pc.main([str(good)]), 0)
         self.assertEqual(pc.main([str(bad)]), 1)
 
+    def combat_path(self, relative):
+        path = self.tmp / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def test_combat_sheet_requires_four_occupied_frames_and_its_own_palette(self):
+        path = self.combat_path("assets/ui/corporations/prism.png")
+        pixels = {(x, 0): (9, 9, 24, 255) for x in range(0, 320, 80)}
+        with patch.object(pc, "ROOT", self.tmp):
+            write(path, pixels, (320, 68))
+            self.assertEqual(pc.check_png(path), [])
+            write(path, pixels, (320, 67))
+            self.assertIn("expected 320x68", pc.check_png(path))
+            write(path, {**pixels, (160, 0): (0, 0, 0, 0)}, (320, 68))
+            self.assertIn("empty combat frame 3", pc.check_png(path))
+            write(path, {**pixels, (12, 0): (9, 9, 25, 255)}, (320, 68))
+            self.assertTrue(any("off-palette #090919" in e for e in pc.check_png(path)))
+
+    def test_sheet_rules_do_not_apply_to_icons_or_lookalikes(self):
+        for name in ("assets/ui/corporations/aurum.png", "assets/ui/equipment/prism.png"):
+            path = write(self.combat_path(name), {(0, 0): (255, 255, 255, 255)}, (320, 68))
+            with patch.object(pc, "ROOT", self.tmp):
+                self.assertIn("HUD icons must be 24x24", pc.check_png(path))
+        outside = self.tmp / "barrier.png"
+        outside.write_bytes((ROOT / "assets/ice/barrier.png").read_bytes())
+        self.assertTrue(any("off-palette" in e for e in pc.check_png(outside)))
+
+    def test_database_color_alpha_and_metadata_are_restricted(self):
+        path = self.combat_path("assets/nodes/database_open.png")
+        with patch.object(pc, "ROOT", self.tmp):
+            write(path, {(0, 0): (82, 234, 204, 255)}, (32, 31))
+            add_chunk(path, b"sRGB", b"\x00")
+            self.assertEqual(pc.check_png(path), [])
+            add_chunk(path, b"gAMA", struct.pack(">I", 45455))
+            self.assertTrue(any("gAMA" in e for e in pc.check_png(path)))
+            write(path, {(0, 0): (82, 234, 204, 128)}, (32, 31))
+            self.assertTrue(any("alpha other" in e for e in pc.check_png(path)))
+            write(path, {(0, 0): (255, 89, 132, 255)}, (32, 31))
+            self.assertTrue(any("off-palette" in e for e in pc.check_png(path)))
+
+    def test_approved_rasters_check_decoded_samples_even_with_fix(self):
+        for name, (size, mode, _) in pc.APPROVED_RASTERS.items():
+            path = self.combat_path(name)
+            with Image.open(ROOT / name) as original:
+                samples = original.tobytes()
+            with patch.object(pc, "ROOT", self.tmp):
+                Image.frombytes(mode, size, samples).save(path, compress_level=9)
+                self.assertEqual(pc.check_png(path), [])
+                changed = samples[:-1] + bytes([samples[-1] ^ 1])
+                Image.frombytes(mode, size, changed).save(path, compress_level=9)
+                before = path.read_bytes()
+                self.assertTrue(any("approved pixels changed" in e for e in pc.check_png(path, fix=True)))
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_missing_combat_asset_fails_default_scan(self):
+        with patch.object(pc, "ROOT", self.tmp), patch.object(pc, "check_palette_files", return_value=[]):
+            with patch("builtins.print") as output:
+                self.assertEqual(pc.main([]), 1)
+                output.assert_any_call("FAIL assets/ice/barrier.png: missing combat asset")
+
     def test_repository_art_is_on_palette(self):
         self.assertEqual(pc.main([]), 0)
 

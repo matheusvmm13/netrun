@@ -1,17 +1,14 @@
 @tool
 class_name DatabaseNode
 extends Control
-## A Database on the board with a flat SVG icon, name, DEF and ICE captions.
-## Guarded Databases swap to the ice icon; Aura/Seal pixel chrome is retired. Defense follows tier and level target
-## (LevelTable). Activating the tip selects this Database as the run target.
-## Probe offline nodes show as unknown until discovered.
+## Pixel database with a shield for active ICE and a muted silhouette before discovery.
 
 signal selected
 
-const OPEN := preload("res://assets/ui/flat/icon_database.svg")
-const GUARDED := preload("res://assets/ui/flat/icon_database_ice.svg")
-const NODE_SIZE := Vector2(128, 140)
-const ICON_SIZE := Vector2(64, 64)
+const OPEN := preload("res://assets/nodes/database_open.png")
+const GUARDED := preload("res://assets/nodes/database_guarded.png")
+const OFFLINE := preload("res://assets/nodes/database_offline.png")
+const TARGET_RECT := Rect2(22, 0, 96, 80)
 
 enum ProbeState { ONLINE, OFFLINE }
 
@@ -48,11 +45,14 @@ var _discover_tween: Tween
 @onready var _scan: ColorRect = $Scan
 
 var _hit_tween: Tween
+var _glitch_left := 0.0
 var _home := Vector2.ZERO
 
 
 func _ready() -> void:
 	_home = position
+	_art.draw.connect(_draw_activity)
+	set_process(not Engine.is_editor_hint())
 	_refresh()
 
 
@@ -144,46 +144,51 @@ func request_select() -> void:
 	selected.emit()
 
 
+func play_ice_break() -> void:
+	if Juice.on() and not is_offline():
+		_glitch_left = 0.16
+
+
+func _process(delta: float) -> void:
+	_glitch_left = maxf(0.0, _glitch_left - delta)
+	if is_visible_in_tree() and not is_offline():
+		_art.queue_redraw()
+
+
+func _draw_activity() -> void:
+	if is_offline() or not Juice.on() or Engine.is_editor_hint():
+		return
+	# Blink over the existing lamp, staggered across the network.
+	if (Time.get_ticks_msec() + get_index() * 370) % 1700 < 140:
+		_art.draw_rect(Rect2(50, 32, 4, 4), DemoPalette.DATABASE_LIGHT)
+	if _glitch_left > 0.0:
+		var shift := 6 if int(_glitch_left * 25) % 2 else -6
+		for y in [16, 38]:
+			_art.draw_texture_rect_region(_art.texture, Rect2(shift, y, 64, 6), Rect2(0, y / 2, 32, 3))
+			shift = -shift
+
+
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	custom_minimum_size = NODE_SIZE
-	if probe_state == ProbeState.OFFLINE:
-		_art.texture = OPEN
-		_art.modulate = Color(DemoPalette.TEXT_DIM.r, DemoPalette.TEXT_DIM.g, DemoPalette.TEXT_DIM.b, 0.55)
-		_name.text = "???"
-		_name.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-		_defense.text = "OFFLINE"
-		_defense.visible = true
-		_defense.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-		_ice.text = "UNMAPPED"
-		_ice.visible = true
-		_ice.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-		_ice_costs.text = ""
-		_ice_costs.visible = false
-		modulate = DemoPalette.MOD_SOFT
-		return
+	_name.visible = is_offline()
+	_ice.visible = not is_offline()
+	_ice_costs.visible = not is_offline() and is_guarded()
 	_art.modulate = DemoPalette.MOD_ID
-	_art.texture = GUARDED if is_guarded() else OPEN
-	_art.size = ICON_SIZE
-	_art.position = Vector2((NODE_SIZE.x - ICON_SIZE.x) * 0.5, 8.0)
-	_name.text = "Database"
-	_name.add_theme_color_override("font_color", DemoPalette.TEXT)
-	_defense.text = "DEF %d" % defense()
-	_defense.visible = true
-	_defense.add_theme_color_override("font_color", DemoPalette.AMBER)
-	var ice_n := scrape_costs.size()
-	_ice.text = "NO ICE" if ice_n == 0 else "ICE×%d" % ice_n
-	_ice.visible = true
-	_ice.add_theme_color_override("font_color", DemoPalette.TEXT_DIM if ice_n == 0 else DemoPalette.TEAL)
-	if ice_n == 0:
+	if is_offline():
+		_glitch_left = 0.0
+		_art.texture = OFFLINE
+		_defense.text = "OFFLINE"
+		_defense.add_theme_color_override("font_color", DemoPalette.DATABASE_OFFLINE)
+		_ice.text = ""
 		_ice_costs.text = ""
-	else:
-		var parts: PackedStringArray = []
-		for cost in scrape_costs:
-			parts.append(str(cost))
-		_ice_costs.text = " / ".join(parts)
-	_ice_costs.visible = true
-	_ice_costs.add_theme_color_override("font_color", DemoPalette.TEXT_DIM)
-	if _discover_tween == null or not _discover_tween.is_running():
-		modulate = DemoPalette.MOD_ID
+		return
+	_art.texture = GUARDED if is_guarded() else OPEN
+	_defense.text = "DEF %d" % defense()
+	_defense.add_theme_color_override("font_color", DemoPalette.ICE_GOLD)
+	_ice.text = "ICE x%d" % scrape_costs.size() if is_guarded() else "NO ICE"
+	_ice.add_theme_color_override("font_color", DemoPalette.DATABASE_GUARDED if is_guarded() else DemoPalette.DATABASE_OPEN)
+	var parts: PackedStringArray = []
+	for cost in scrape_costs:
+		parts.append(str(cost))
+	_ice_costs.text = " / ".join(parts)

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cmiw78icuffd7" path="res://src/ui/components/card_view.gd" id="1_wd5bi"]
 [ext_resource type="StyleBox" uid="uid://flatcardface1" path="res://src/ui/theme/styles/flat_card_face.tres" id="2_face"]
 [ext_resource type="Texture2D" uid="uid://baikmy41h4hgo" path="res://assets/ui/flat/suit_spade.svg" id="3_suit"]
-[ext_resource type="FontFile" uid="uid://d0t3hol2ajh4c" path="res://assets/fonts/space_grotesk_bold.ttf" id="4_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf" id="4_font"]
 
 [node name="CardView" type="Control"]
 custom_minimum_size = Vector2(96, 136)

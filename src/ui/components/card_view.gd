@@ -16,7 +16,7 @@ const SUIT_MINI_SIZE := Vector2(24, 24)
 const STYLE_FACE := preload("res://src/ui/theme/styles/flat_card_face.tres")
 const STYLE_SELECTED := preload("res://src/ui/theme/styles/flat_card_selected.tres")
 const STYLE_BACK := preload("res://src/ui/theme/styles/flat_card_back.tres")
-const FONT_RANK := preload("res://assets/fonts/space_grotesk_bold.ttf")
+const FONT_RANK := preload("res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf")
 const SUIT_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/ui/flat/suit_spade.svg"),
 	preload("res://assets/ui/flat/suit_heart.svg"),
@@ -97,10 +97,14 @@ func _refresh() -> void:
 func _apply_face_style() -> void:
 	if not is_node_ready():
 		return
+	var indexed := has_node("Protocol") and kind != Kind.BACK
+	_face.visible = not indexed
+	if has_node("Protocol"):
+		$Protocol.visible = indexed
 	if kind == Kind.BACK:
 		_face.add_theme_stylebox_override(&"panel", STYLE_BACK)
-	elif has_node("Protocol"):
-		_face.add_theme_stylebox_override(&"panel", $Protocol.panel_style(selected))
+	elif indexed:
+		$Protocol.queue_redraw()
 	elif selected and not mini:
 		_face.add_theme_stylebox_override(&"panel", STYLE_SELECTED)
 	else:
@@ -114,6 +118,13 @@ func _refresh_marks(cell: Vector2) -> void:
 	_suit.visible = show_face and kind == Kind.REGULAR
 	_emblem.visible = show_face and kind == Kind.SPECIAL
 	if not show_face:
+		return
+
+	if has_node("Protocol"):
+		_top.hide()
+		_bottom.hide()
+		_suit.hide()
+		_emblem.hide()
 		return
 
 	var rank := rank_index
@@ -182,6 +193,8 @@ func apply_instance(card: CardInstance) -> void:
 
 func show_protocol(card: CardInstance) -> void:
 	if has_node("Protocol"):
+		$Protocol.card = card
+		$Protocol.queue_redraw()
 		return
 	var face := preload("res://src/ui/protocol_face.gd").new()
 	face.name = "Protocol"
@@ -189,8 +202,4 @@ func show_protocol(card: CardInstance) -> void:
 	face.card = card
 	add_child(face)
 	face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_suit.hide()
-	_emblem.hide()
-	_apply_face_style()
-	for mark in [_top, _bottom]:
-		mark.add_theme_color_override("font_color", DemoPalette.TEXT)
+	_refresh()

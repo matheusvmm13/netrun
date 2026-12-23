@@ -66,8 +66,8 @@ func test_gameplay_screen_is_japan_ramen_without_side_rails() -> void:
 	var actions := screen.get_node("%Actions") as Control
 	var buffer := screen.get_node("%ExecutionBuffer") as Control
 	assert_float(buffer.position.x).is_equal(float(CombatLayout.BUFFER.position.x))
-	# Hand stays on-canvas; actions sit in the right column beside the board (Variant B).
-	assert_float(board.position.y + HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y).override_failure_message("the hand must stay on screen").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
+	# The resting card is half concealed. The entire focused card clears the rail.
+	assert_float(HandBoard.HAND_REST_Y + HandBoard.CARD_SIZE.y - HandBoard.PEEK_RAISE).is_less(float(CombatLayout.RACK_Y))
 	assert_float(board.position.y + HandBoard.SELECT_Y + HandBoard.CARD_SIZE.y).override_failure_message("the selected row stays fully visible").is_less_equal(float(CombatLayout.CANVAS.y - CombatLayout.MARGIN))
 	assert_float(actions.position.x).is_greater_equal(board.position.x + board.size.x - 8.0)
 	assert_vector(screen.get_node("%Room").size).is_equal(Vector2(CombatLayout.CANVAS))
@@ -142,23 +142,6 @@ func test_pay_scrape_moment_keeps_the_actions_and_the_prompt_consistent() -> voi
 	assert_str(pad.run_button.text).contains("2")
 
 
-func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
-	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	add_child(screen)
-	await get_tree().process_frame
-	assert_object(screen.get_node_or_null("Shelf")).is_null()
-	assert_object(screen.get_node_or_null("Face")).is_null()
-	var zone := screen.get_node("%NodeZone") as Control
-	for name in ["Database1", "Database2", "Database3"]:
-		var db := zone.get_node(name) as DatabaseNode
-		assert_float(db.position.y).is_greater_equal(40.0)
-		assert_float(db.position.y).is_less(120.0)
-		assert_object(db.get_node_or_null("Art")).is_not_null()
-	var brackets := zone.get_node("TargetRing") as Control
-	assert_bool(brackets.visible).is_true()
-	assert_object(brackets.get_script()).is_not_null()
-
-
 func test_card_view_uses_flat_face_and_special_emblem() -> void:
 	var card := auto_free(load("res://src/ui/components/card_view.tscn").instantiate()) as CardView
 	add_child(card)
@@ -206,53 +189,6 @@ func test_theme_uses_only_palette_colors_and_native_type() -> void:
 	assert_int(DemoPalette.ALL.size()).is_equal(14)
 
 
-func test_a_guarded_database_swaps_to_the_ice_icon_without_aura_or_seal() -> void:
-	var scene := load("res://src/ui/components/database_node.tscn") as PackedScene
-	var open := auto_free(scene.instantiate()) as DatabaseNode
-	var guarded := auto_free(scene.instantiate()) as DatabaseNode
-	add_child(open)
-	add_child(guarded)
-	for db: DatabaseNode in [open, guarded]:
-		db.tier = 2
-	guarded.scrape_costs = [40, 50]
-	await get_tree().process_frame
-	assert_bool(open.is_guarded()).is_false()
-	assert_bool(guarded.is_guarded()).is_true()
-	assert_object(open.get_node_or_null("Aura")).is_null()
-	assert_object(open.get_node_or_null("Seal")).is_null()
-	# Defense and ICE stay visible on every Database (constraint-audit fix).
-	for db: DatabaseNode in [open, guarded]:
-		assert_bool((db.get_node("Defense") as Label).visible).is_true()
-		assert_bool((db.get_node("Ice") as Label).visible).is_true()
-		assert_str((db.get_node("Defense") as Label).text).starts_with("DEF ")
-	assert_str((open.get_node("Ice") as Label).text).is_equal("NO ICE")
-	assert_str((guarded.get_node("Ice") as Label).text).is_equal("ICE×2")
-	var open_art := (open.get_node("Art") as TextureRect).texture
-	var guarded_art := (guarded.get_node("Art") as TextureRect).texture
-	assert_object(open_art).is_same(DatabaseNode.OPEN)
-	assert_object(guarded_art).is_same(DatabaseNode.GUARDED)
-	assert_object(guarded_art).is_not_same(open_art)
-	assert_int(guarded.defense()).is_equal(open.defense())
-
-
-func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_or_server_sprites() -> void:
-	var screen := auto_free(load("res://src/ui/screens/gameplay_screen.tscn").instantiate()) as Control
-	add_child(screen)
-	await get_tree().process_frame
-	var guarded := screen.get_node("%NodeZone/Database1") as DatabaseNode
-	var open := screen.get_node("%NodeZone/Database2") as DatabaseNode
-	assert_array(guarded.scrape_costs).is_equal([40, 50])
-	assert_array(open.scrape_costs).is_empty()
-	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(4)
-	assert_bool((screen.get_node("%NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_global_rect().grow(-1))).is_true()
-
-
-func test_guarded_and_open_database_icons_are_flat_svgs() -> void:
-	assert_str(DatabaseNode.OPEN.resource_path).is_equal("res://assets/ui/flat/icon_database.svg")
-	assert_str(DatabaseNode.GUARDED.resource_path).is_equal("res://assets/ui/flat/icon_database_ice.svg")
-	assert_vector(DatabaseNode.OPEN.get_size()).is_equal(DatabaseNode.GUARDED.get_size())
-
-
 func test_rank_labels_are_mirrored_and_follow_regular_and_special_cards() -> void:
 	var card := auto_free(load("res://src/ui/components/card_view.tscn").instantiate()) as CardView
 	add_child(card)
@@ -294,21 +230,23 @@ func test_japan_ramen_banks_on_a_top_score_bar_with_terminal_well() -> void:
 	assert_str((screen.get_node("%DrawDock/Discard/Count") as Label).text).is_equal("[ 5 ]")
 
 
-func test_system_dock_ram_pips_follow_set_ram() -> void:
+func test_system_dock_shows_installed_programs_and_respects_ram_capacity() -> void:
 	var dock := auto_free(load("res://src/ui/components/system_dock.tscn").instantiate()) as SystemDock
 	add_child(dock)
 	await get_tree().process_frame
-	dock.set_ram(1, 4)
-	assert_str((dock.get_node("Amount") as Label).text).is_equal("RAM 1/4")
-	var pips := dock.get_node("Pips") as HBoxContainer
-	assert_int(pips.get_child_count()).is_greater_equal(4)
-	assert_bool((pips.get_child(0) as TextureRect).visible).is_true()
-	assert_object((pips.get_child(0) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
-	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_EMPTY)
-	assert_bool((pips.get_child(3) as TextureRect).visible).is_true()
-	dock.set_ram(2, 3)
-	assert_bool((pips.get_child(3) as TextureRect).visible).is_false()
-	assert_object((pips.get_child(1) as TextureRect).texture).is_same(SystemDock.PIP_FILLED)
+	dock.bind_programs([&"crowbar"], 4)
+	var first := dock.get_node("DaemonSlot1/Mark") as SystemDock.EquipmentIcon
+	var second := dock.get_node("DaemonSlot2/Mark") as SystemDock.EquipmentIcon
+	var fourth := dock.get_node("DaemonSlot4") as Control
+	assert_object(first.icon).is_same(SystemDock.EquipmentIcon.ICONS[&"crowbar"])
+	assert_object(second.icon).is_null()
+	assert_bool(fourth.visible).is_true()
+	dock.bind_programs([&"crowbar", &"overclock"], 3)
+	assert_bool(fourth.visible).is_false()
+	assert_object(second.icon).is_same(SystemDock.EquipmentIcon.ICONS[&"overclock"])
+	dock.bind_programs([], 4)
+	assert_object(second.icon).is_null()
+	assert_bool((dock.get_node("DaemonSlot2/Tip") as TipSource).visible).is_false()
 
 
 func test_sidebar_action_labels_match_and_badges_have_room() -> void:
@@ -316,8 +254,8 @@ func test_sidebar_action_labels_match_and_badges_have_room() -> void:
 	add_child(pad)
 	await get_tree().process_frame
 	pad.set_state(1, 3, 1, false, 4, 2)
-	assert_str(pad.run_button.text).is_equal(">> RUN            3/4")
-	assert_str(pad.discard_button.text).is_equal("DISCARD           1/2")
+	assert_str(pad.run_button.text).is_equal(">> RUN 3/4")
+	assert_str(pad.discard_button.text).is_equal("DISCARD 1/2")
 	assert_object(pad.run_button.get_node_or_null("Count")).is_null()
 	assert_object(pad.run_button.get_node(pad.run_button.focus_neighbor_bottom)).is_same(pad.discard_button)
 	assert_object(pad.discard_button.get_node(pad.discard_button.focus_neighbor_top)).is_same(pad.run_button)

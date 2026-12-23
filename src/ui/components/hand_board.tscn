@@ -3,72 +3,83 @@
 [ext_resource type="Script" uid="uid://dohve48anv4as" path="res://src/ui/components/hand_board.gd" id="1_x8anu"]
 [ext_resource type="PackedScene" uid="uid://437vybysdhtb" path="res://src/ui/components/card_view.tscn" id="2_y3scr"]
 [ext_resource type="PackedScene" uid="uid://cm5eddxlmkbmc" path="res://src/ui/components/tip_source.tscn" id="3_iblx8"]
-[ext_resource type="StyleBox" path="res://src/ui/theme/styles/flat_well.tres" id="4_slot"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/cards/cartridge_rack.png" id="5_rack"]
 
 [node name="HandBoard" type="Control"]
-custom_minimum_size = Vector2(720, 340)
+custom_minimum_size = Vector2(720, 420)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 720.0
-offset_bottom = 340.0
+offset_bottom = 420.0
 mouse_filter = 2
 script = ExtResource("1_x8anu")
+
+[node name="CartridgeRack" type="TextureRect" parent="."]
+z_index = 2
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_rack")
+expand_mode = 1
 
 [node name="Slots" type="Control" parent="."]
 anchors_preset = 0
 offset_right = 720.0
-offset_bottom = 340.0
+offset_bottom = 420.0
 mouse_filter = 2
 
-[node name="Slot1" type="Panel" parent="Slots"]
+[node name="Slot1" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 104.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 200.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot2" type="Panel" parent="Slots"]
+[node name="Slot2" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 208.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 304.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot3" type="Panel" parent="Slots"]
+[node name="Slot3" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 312.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 408.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot4" type="Panel" parent="Slots"]
+[node name="Slot4" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 416.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 512.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
-[node name="Slot5" type="Panel" parent="Slots"]
+[node name="Slot5" type="Control" parent="Slots"]
 layout_mode = 0
 offset_left = 520.0
-offset_top = 8.0
+offset_top = 40.0
 offset_right = 616.0
-offset_bottom = 144.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = ExtResource("4_slot")
 
 [node name="Cards" type="Control" parent="."]
 anchors_preset = 0
 offset_right = 720.0
-offset_bottom = 340.0
+offset_bottom = 420.0
 mouse_filter = 2
 
 [node name="Card1" parent="Cards" instance=ExtResource("2_y3scr")]
@@ -151,5 +162,5 @@ layout_mode = 1
 z_index = 40
 anchors_preset = 0
 offset_right = 720.0
-offset_bottom = 340.0
+offset_bottom = 420.0
 mouse_filter = 2

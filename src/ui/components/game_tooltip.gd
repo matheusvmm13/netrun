@@ -70,7 +70,12 @@ func present(from: Control, content: Dictionary) -> void:
 	if serial != _serial or source != from or not is_instance_valid(from):
 		return
 	_frame.reset_size()
-	_frame.position = place(from.get_global_rect(), _frame.get_combined_minimum_size())
+	var target := from.get_global_rect()
+	# Reserve the sorting row while the cartridge rises out of the rack.
+	var card := from.get_parent() as CardView
+	if card != null and not card.selected and card.get_parent().get_parent() is HandBoard:
+		target = target.expand(Vector2(target.position.x, CombatLayout.SORT_Y - CombatLayout.S))
+	_frame.position = place(target, _frame.get_combined_minimum_size())
 	_frame.modulate.a = 1.0
 	placed.emit(tip_rect())
 
