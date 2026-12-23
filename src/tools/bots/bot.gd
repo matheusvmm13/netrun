@@ -4,6 +4,8 @@ extends RefCounted
 
 var bot_name: String = "bot"
 var rng: Pcg32 = Pcg32.new()
+## Targets whose ICE effects this bot has seen, as "server:target".
+var _read_targets: Dictionary = {}
 
 func _init(p_seed: int = 1) -> void:
 	rng.seed_with(p_seed, 77)
@@ -11,9 +13,43 @@ func _init(p_seed: int = 1) -> void:
 func level_turn(_engine: JobEngine) -> Command:
 	return Commands.abandon()
 
+## The demo keeps ICE effects unread until a Run reaches that target. Names and Scrape costs are always shown.
+func mark_read(job: JobState, target: TargetNode) -> void:
+	_read_targets["%d:%d" % [job.level.index, target.uid]] = true
+
+## The target as a player knows it while choosing a Script.
+func as_read(job: JobState, target: TargetNode) -> TargetNode:
+	if not job.protocols or target.ice.is_empty() or _read_targets.has("%d:%d" % [job.level.index, target.uid]):
+		return target
+	var seen := TargetNode.new()
+	seen.uid = target.uid
+	seen.is_main = target.is_main
+	seen.defense = target.defense
+	seen.tier = target.tier
+	for ice in target.ice:
+		var blank := IceInstance.new()
+		blank.uid = ice.uid
+		blank.ice_id = ice.ice_id
+		blank.tier = ice.tier
+		blank.scrape_cost = ice.scrape_cost
+		seen.ice.append(blank)
+	return seen
+
 ## ICE uids to destroy before a Run (protocol Jobs).
 func choose_scrape(_engine: JobEngine, _target: TargetNode, _card_uids: Array) -> Array:
 	return []
+
+## A copy of the target with some ICE destroyed.
+static func without(target: TargetNode, removed: Array) -> TargetNode:
+	var rest := TargetNode.new()
+	rest.uid = target.uid
+	rest.is_main = target.is_main
+	rest.defense = target.defense
+	rest.tier = target.tier
+	for ice in target.ice:
+		if not removed.has(ice):
+			rest.ice.append(ice)
+	return rest
 
 func choose_payment(_engine: JobEngine) -> Array:
 	return []

@@ -101,14 +101,7 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 		return Commands.pick_data(bot.choose_data(engine))
 	match job.phase:
 		JobState.Phase.LEVEL:
-			var cmd := bot.level_turn(engine)
-			# Protocol Jobs (the live demo) choose Scrape before the Run, without seeing the result.
-			if job.protocols and cmd.type == Commands.RUN:
-				var target: TargetNode = job.level.target(int(cmd.args["target"]))
-				if target != null and not target.ice.is_empty():
-					return Commands.run_with_scrape(target.uid, cmd.args["cards"],
-						bot.choose_scrape(engine, target, cmd.args["cards"]))
-			return cmd
+			return _demo_turn(engine, bot) if job.protocols else bot.level_turn(engine)
 		JobState.Phase.AWAITING_PAYMENT:
 			return Commands.pay_scrape(bot.choose_payment(engine))
 		JobState.Phase.ROUTE:
@@ -122,6 +115,68 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 		JobState.Phase.SHOP:
 			return bot.shop_turn(engine)
 	return Commands.abandon()
+
+## A protocol Job (the live demo) turn: Scrape is chosen before the Run, and the warning that a Run or
+## Discard would take Trace to the limit is heeded whenever something else survives.
+static func _demo_turn(engine: JobEngine, bot: Bot) -> Command:
+	var job: JobState = engine.job
+	var cmd := bot.level_turn(engine)
+	if cmd.type == Commands.DISCARD and job.rig and job.trace + 1 >= RigRules.LIMIT:
+		var play: Dictionary = PlayFinder.best_plays(job, bot.as_read(job, job.level.main),
+			PlayFinder.subsets(PlayFinder.pool(job.level), true))[0]
+		cmd = Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(play["cards"]))
+	if cmd.type != Commands.RUN:
+		return cmd
+	var target: TargetNode = job.level.target(int(cmd.args["target"]))
+	if target == null:
+		return cmd
+	var cards: Array = cmd.args["cards"]
+	var scrape: Array = bot.choose_scrape(engine, target, cards) if not target.ice.is_empty() else []
+	if job.rig and job.trace + _trace_of(job, target, cards, scrape) >= RigRules.LIMIT:
+		var safer: Dictionary = _surviving_run(job, target, cards)
+		if not safer.is_empty():
+			target = safer["target"]
+			cards = safer["cards"]
+			scrape = safer["scrape"]
+	bot.mark_read(job, target)
+	if target.ice.is_empty():
+		return Commands.run(target.uid, cards)
+	return Commands.run_with_scrape(target.uid, cards, scrape)
+
+static func _trace_of(job: JobState, target: TargetNode, card_uids: Array, scrape: Array) -> int:
+	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return job.level.find_play_card(uid))
+	var removed: Array = target.ice.filter(func(i: IceInstance) -> bool: return scrape.has(i.uid))
+	return RunResolver.compute(job, job.level, Bot.without(target, removed), cards).trace_gain
+
+## The affordable Scrape that keeps Trace under the limit with the most net Power, or an empty dictionary.
+static func _surviving_scrape(job: JobState, target: TargetNode, card_uids: Array) -> Dictionary:
+	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return job.level.find_play_card(uid))
+	var budget: RunComputation = ScrapeRules.budget(job, target, cards)
+	var best: Dictionary = {}
+	for removed: Array in ScrapeRules.all_subsets(target.ice):
+		var cost: int = ScrapeRules.total_cost(job, budget, removed)
+		if cost > budget.hand_score:
+			continue
+		var comp: RunComputation = RunResolver.compute(job, job.level, Bot.without(target, removed), cards)
+		var net: int = 0 if comp.severed else maxi(0, comp.hand_score - cost)
+		if job.trace + comp.trace_gain < RigRules.LIMIT and (best.is_empty() or net > best["net"]):
+			best = {"target": target, "cards": card_uids, "scrape": PlayFinder.uids_of_ice(removed), "net": net}
+	return best
+
+## Keeps the chosen Script if some Scrape saves it; otherwise looks through every other Script and target.
+static func _surviving_run(job: JobState, chosen: TargetNode, chosen_cards: Array) -> Dictionary:
+	var found: Dictionary = _surviving_scrape(job, chosen, chosen_cards)
+	if not found.is_empty():
+		return found
+	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true)
+	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
+	var targets: Array = [job.level.main] + job.level.live_databases()
+	for play: Dictionary in plays:
+		for target: TargetNode in targets:
+			found = _surviving_scrape(job, target, PlayFinder.uids(play["cards"]))
+			if not found.is_empty():
+				return found
+	return {}
 
 static func _begin_level(job: JobState) -> Dictionary:
 	var level: LevelState = job.level

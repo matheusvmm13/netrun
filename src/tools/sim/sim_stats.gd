@@ -34,6 +34,7 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		var extraction: Dictionary = _sub(stats, "extraction")
 		_inc(extraction, "jobs")
 		_inc(extraction, "haul", rec["haul"])
+		_inc(extraction, "haul_sq", float(rec["haul"]) * float(rec["haul"]))
 		if rec["won"]:
 			_inc(extraction, "won")
 		elif exit_level > 0:

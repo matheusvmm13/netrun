@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Balance simulation: BOT=heuristic JOBS=2000 SEED=1 UNLOCK=all DECK=standard_issue BOT_OPTS=use_databases=false tools/run_sim.sh
+# SUMMARY=1 prints one line; SUMMARY=row prints one Jack Out comparison row (demo only).
 # MODE=demo plays the live demo's rules (UNLOCK and DECK are fixed there). JACK_OUT=never|after1|after2|after3|trace50
 # Runs SHARDS parallel Godot processes (default: CPU count) and prints the merged report.
 set -euo pipefail
