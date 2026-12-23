@@ -714,11 +714,23 @@ func trace_depends_on_ice() -> bool:
 	var node := target()
 	if not job.protocols or node == null or node.ice.is_empty():
 		return false
-	var budget := ScrapeRules.budget(job, node, selected_instances())
+	var cards := selected_instances()
+	var budget := ScrapeRules.budget(job, node, cards)
 	if job.trace + budget.trace_gain >= RigRules.LIMIT:
 		return false
-	for guard in node.ice:
-		if ScrapeRules.total_cost(job, budget, [guard]) <= budget.hand_score:
+	# One affordable guard may still leave lethal ICE. Reassign interrupts
+	# against the remaining guards without touching the live target.
+	var remaining := TargetNode.new()
+	remaining.uid = node.uid
+	remaining.is_main = node.is_main
+	for paid in ScrapeRules.all_subsets(node.ice):
+		if paid.is_empty() or ScrapeRules.total_cost(job, budget, paid) > budget.hand_score:
+			continue
+		remaining.ice.assign(node.ice)
+		for guard in paid:
+			remaining.ice.erase(guard)
+		var result := RunResolver.compute(job, job.level, remaining, cards)
+		if job.trace + result.trace_gain < RigRules.LIMIT:
 			return true
 	return false
 

@@ -399,6 +399,26 @@ func test_rebinding_during_ice_does_not_commit_a_stale_run() -> void:
 	assert_array(flow.engine.job.action_log).is_empty()
 
 
+func test_trace_warning_requires_an_affordable_way_to_survive_all_guards() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	var main := job.level.main
+	for i in 2:
+		var guard := IceInstance.new()
+		guard.ice_id = &"tarpit"
+		guard.uid = 351 + i
+		guard.scrape_cost = 1 if i == 0 else 9999
+		guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+		main.ice.append(guard)
+	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
+	game._board.set_selection([1])
+	assert_bool(game.trace_depends_on_ice()).is_false()
+	main.ice[1].scrape_cost = 1
+	assert_bool(game.trace_depends_on_ice()).is_true()
+	assert_int(main.ice.size()).is_equal(2)
+
+
 func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
 	var flow := await _flow()
 	var game := flow._game
@@ -472,6 +492,30 @@ func test_tripwire_reveals_its_portrait_and_penalty_on_run() -> void:
 	assert_str(popup._effects[0]).is_equal("Last scoring card loses 5 points.")
 	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
 	assert_str(portrait.resource_path).is_equal("res://assets/ice/tripwire.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
+	game.bind_live(flow.engine)
+
+
+func test_tarpit_reveals_its_portrait_and_penalty_on_run() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var guard := IceInstance.new()
+	guard.uid = 351
+	guard.ice_id = &"tarpit"
+	guard.subs = IceCatalogue.def(guard.ice_id).subs.duplicate(true)
+	guard.scrape_cost = IceCatalogue.scrape_cost(guard.ice_id, level.target_score)
+	level.main.ice.append(guard)
+	game._board.set_selection([1])
+	var popup := game._encounter
+	assert_bool(popup.visible).is_false()
+	game.begin_live_run()
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Tarpit")
+	assert_str(popup._effects[0]).is_equal("Lose 1 discard.")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/tarpit.png")
 	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
 	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
 	game.bind_live(flow.engine)
