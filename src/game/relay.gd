@@ -165,7 +165,8 @@ func contact(job: JobState, node: TargetNode) -> void:
 		_line("%d discards left" % level.discards_left, DemoPalette.TEXT)
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
-		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
+		var ice_label: String = ice.ice_name if not ice.ice_name.is_empty() else str(IceCatalogue.def(ice.ice_id).name)
+		_line("%s    /    Scrape for %d Power%s" % [ice_label, ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
 	if not node.ice.is_empty():
 		_line("Subroutines hidden until you Run.", DemoPalette.CREAM, 21)
 	var help := Button.new()

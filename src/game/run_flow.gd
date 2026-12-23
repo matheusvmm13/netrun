@@ -180,6 +180,13 @@ func _finish(summary: Dictionary) -> void:
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioManager.music(&"hub", self)
 	_hub.visible = true
+	summary["servers_cleared"] = engine.job.levels_cleared
+	if bool(summary.get("job_lost", false)):
+		if engine.job.rig and engine.job.trace >= RigRules.LIMIT:
+			summary["lose_reason"] = "trace"
+		else:
+			summary["lose_reason"] = "runs"
+		summary["payout_lost"] = true
 	_hub.show_result(summary)
 	_recap.text = "%d RUNS     /     %d BREACHES     /     %d INTERRUPTS     /     PEAK %d     /     SEED %d" % [
 		_runs, _breaches, _interrupts, _peak, engine.job.seed_value]
@@ -337,8 +344,11 @@ func _bank() -> void:
 
 
 func _cash_out() -> void:
+	var servers := engine.job.levels_cleared if engine != null else 0
 	_bank()
 	_hub.get_node("%Verdict").text = "EXTRACTED"
+	_hub.get_node("%Status").text = "Payout secured   +%d    /    Session best   %d\nServers breached  %d / 4" % [
+		_haul, _best, servers]
 	_reset_hub()
 	engine = null
 	_hub.get_node("%NewJob").grab_focus()

@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://cscorecascade1"]
+
+[ext_resource type="Script" path="res://src/ui/components/score_cascade.gd" id="1_cas"]
+[ext_resource type="FontFile" uid="uid://d0t3hol2ajh4c" path="res://assets/fonts/space_grotesk_bold.ttf" id="2_disp"]
+[ext_resource type="FontFile" uid="uid://cv45nyxn20brj" path="res://assets/fonts/jetbrains_mono_bold.ttf" id="3_mono"]
+
+[node name="ScoreCascade" type="Control"]
+anchors_preset = 0
+offset_left = 360.0
+offset_top = 268.0
+offset_right = 920.0
+offset_bottom = 430.0
+mouse_filter = 2
+script = ExtResource("1_cas")
+
+[node name="Operator" type="Label" parent="."]
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_disp")
+theme_override_colors/font_color = Color(0.4392157, 0.6901961, 0.6901961, 1)
+theme_override_font_sizes/font_size = 26
+text = "+0 Points"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Source" type="Label" parent="."]
+layout_mode = 0
+offset_top = 52.0
+offset_right = 560.0
+offset_bottom = 76.0
+theme_override_fonts/font = ExtResource("3_mono")
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 16
+text = "Script base"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Running" type="Label" parent="."]
+layout_mode = 0
+offset_top = 80.0
+offset_right = 560.0
+offset_bottom = 108.0
+theme_override_fonts/font = ExtResource("3_mono")
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 18
+text = "Points 0    Mult 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slam" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_top = 24.0
+offset_right = 560.0
+offset_bottom = 88.0
+theme_override_fonts/font = ExtResource("2_disp")
+theme_override_colors/font_color = Color(0.7607843, 0.65882355, 0.47058824, 1)
+theme_override_font_sizes/font_size = 42
+text = "0 Power"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 0
+offset_top = 118.0
+offset_right = 560.0
+offset_bottom = 142.0
+theme_override_colors/font_color = Color(0.5411765, 0.5764706, 0.65882355, 1)
+theme_override_font_sizes/font_size = 13
+text = "Space   /   Skip"
+horizontal_alignment = 1
+vertical_alignment = 1

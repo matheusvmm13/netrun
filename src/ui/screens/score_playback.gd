@@ -1,8 +1,21 @@
 class_name ScorePlayback
 extends RefCounted
 ## Pure presentation of committed events, including any later Scrape settlement.
+## The resolver stays authoritative. Hiding the product is a presentation rule.
+
+const STRENGTH_WORDS := ["Awaiting input", "Weak", "Stable", "Strong", "Critical", "Overkill"]
+
+
 static func subtotal(step: Dictionary) -> String:
 	return "%d × %s" % [step.points, str(step.mult)]
+
+
+static func mult_text(mult: float) -> String:
+	return str(int(round(mult))) if is_equal_approx(mult, roundf(mult)) else "%.2f" % mult
+
+
+static func running_pair(step: Dictionary) -> String:
+	return "Points %d    Mult %s" % [int(step.points), mult_text(float(step.mult))]
 
 
 static func security_banner(report: String) -> String:
@@ -18,6 +31,206 @@ static func routine_label(data: Dictionary) -> String:
 	if data.has("draw_penalty"):
 		return "Draw %d fewer card" % data.draw_penalty
 	return effect
+
+
+static func multiply_sources() -> PackedStringArray:
+	var names := PackedStringArray(["Glass Cannon"])
+	for daemon_id in DaemonCatalogue.DEFS:
+		var def: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		if def.get("hook", &"") == &"x_mult":
+			names.append(str(def.name))
+	return names
+
+
+static func is_multiply_step(previous: Dictionary, step: Dictionary) -> bool:
+	if previous.is_empty():
+		return false
+	if is_equal_approx(float(step.mult), float(previous.mult)):
+		return false
+	return str(step.source) in multiply_sources()
+
+
+static func operator_beat(previous: Dictionary, step: Dictionary) -> Dictionary:
+	var source := str(step.source)
+	if previous.is_empty():
+		return {
+			"kind": &"base",
+			"operator": "BASE",
+			"source": source,
+			"running": running_pair(step),
+			"loud": false,
+		}
+	if is_multiply_step(previous, step):
+		var factor := float(step.mult) / maxf(float(previous.mult), 0.001)
+		return {
+			"kind": &"multiply",
+			"operator": "×%s" % mult_text(factor),
+			"source": source,
+			"running": running_pair(step),
+			"loud": true,
+		}
+	if float(step.mult) != float(previous.mult):
+		var diff: float = float(step.mult) - float(previous.mult)
+		var sign := "+" if diff > 0.0 else ""
+		return {
+			"kind": &"add_mult",
+			"operator": "%s%s Mult" % [sign, mult_text(diff)],
+			"source": source,
+			"running": running_pair(step),
+			"loud": false,
+		}
+	if int(step.points) != int(previous.points):
+		return {
+			"kind": &"add_points",
+			"operator": "%+d Points" % (int(step.points) - int(previous.points)),
+			"source": source,
+			"running": running_pair(step),
+			"loud": false,
+		}
+	return {
+		"kind": &"none",
+		"operator": "No change",
+		"source": source,
+		"running": running_pair(step),
+		"loud": false,
+	}
+
+
+static func cascade_beats(steps: Array, ordinary: bool) -> Array:
+	var beats: Array = []
+	var previous := {}
+	var grouped_points := 0
+	var grouped_last := {}
+	for step in steps:
+		var beat := operator_beat(previous, step)
+		var rank_tick: bool = ordinary and beat.kind == &"add_points" and int(step.get("card_uid", -1)) >= 0 \
+			and StringName(step.get("daemon", &"")) == &""
+		if rank_tick:
+			grouped_points += int(step.points) - int(previous.points)
+			grouped_last = step
+			previous = step
+			continue
+		if grouped_points != 0:
+			beats.append({
+				"kind": &"add_points",
+				"operator": "%+d Points" % grouped_points,
+				"source": "Scoring cards",
+				"running": running_pair(grouped_last),
+				"loud": false,
+				"card_uid": -1,
+				"daemon": &"",
+			})
+			grouped_points = 0
+			grouped_last = {}
+		beat["card_uid"] = int(step.get("card_uid", -1))
+		beat["daemon"] = step.get("daemon", &"")
+		beats.append(beat)
+		previous = step
+	if grouped_points != 0:
+		beats.append({
+			"kind": &"add_points",
+			"operator": "%+d Points" % grouped_points,
+			"source": "Scoring cards",
+			"running": running_pair(grouped_last),
+			"loud": false,
+			"card_uid": -1,
+			"daemon": &"",
+		})
+	return beats
+
+
+static func has_multiply(steps: Array) -> bool:
+	var previous := {}
+	for step in steps:
+		if is_multiply_step(previous, step):
+			return true
+		previous = step
+	return false
+
+
+static func is_ordinary(steps: Array, ice_tax: bool, hand_score: int, remaining: int, severed: bool) -> bool:
+	if severed or ice_tax or has_multiply(steps):
+		return false
+	return hand_score * 100 < maxi(remaining, 1) * 25
+
+
+static func beat_seconds(kind: StringName, ordinary: bool) -> float:
+	if kind == &"multiply":
+		return 0.28
+	if ordinary:
+		return 0.06
+	return 0.12 if kind != &"base" else 0.10
+
+
+static func slam_seconds(ordinary: bool, intensity: float) -> float:
+	if ordinary:
+		return 0.22
+	return 0.34 + 0.28 * clampf(intensity, 0.0, 1.5)
+
+
+static func hit_intensity(gain: int, remaining: int) -> float:
+	return clampf(float(gain) / float(maxi(remaining, 1)), 0.0, 1.5)
+
+
+static func ice_name(ice: IceInstance) -> String:
+	if ice.ice_name != "":
+		return ice.ice_name
+	if ice.ice_id != &"" and IceCatalogue.DEFS.has(ice.ice_id):
+		return str(IceCatalogue.def(ice.ice_id).name)
+	return "ICE"
+
+
+static func known_threats(node: TargetNode, ice_decoded: bool, security_line: String) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if node != null:
+		for ice in node.ice:
+			var label := ice_name(ice)
+			if ice_decoded:
+				lines.append("%s    /    decoded" % label)
+			else:
+				lines.append("%s    /    unread" % label)
+	if not security_line.is_empty() and not security_line.begins_with("Hidden Databases"):
+		lines.append(security_line.replace("\n", "    /    "))
+	return lines
+
+
+static func read_uncertain(node: TargetNode, ice_decoded: bool, comp: RunComputation) -> String:
+	if node != null and not node.ice.is_empty() and not ice_decoded:
+		return "ICE unread. Strength is uncertain."
+	if ice_decoded and comp != null:
+		for routine in comp.fired:
+			if bool(routine.get("broken", false)):
+				continue
+			var sid: StringName = routine.get("sub", &"")
+			if sid == &"SEVER":
+				return "Cut depends on the slam. Strength is uncertain."
+			if sid in [&"SHRED", &"SCRAMBLE", &"SUIT_LOCK", &"PURGE", &"DEGRADE", &"THROTTLE", &"FEEDBACK"]:
+				continue
+		if comp.glass_uids.size() > 0:
+			return "A scoring card may break after the slam."
+	if comp != null and comp.glass_uids.size() > 0:
+		return "A scoring card may break after the slam."
+	return ""
+
+
+static func strength_word(tier: int) -> String:
+	return STRENGTH_WORDS[clampi(tier, 0, STRENGTH_WORDS.size() - 1)]
+
+
+static func precommit_lines(script_name: String, threats: PackedStringArray, trace_cost: int,
+		strength: String, uncertain: String) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if not script_name.is_empty():
+		lines.append(script_name.to_upper())
+	for threat in threats:
+		lines.append(threat)
+	if trace_cost > 0:
+		lines.append("Trace cost   +%d" % trace_cost)
+	if not strength.is_empty():
+		lines.append(strength)
+	if not uncertain.is_empty():
+		lines.append(uncertain)
+	return lines
 
 
 static func summarize(events: Array) -> PackedStringArray:
@@ -40,19 +253,11 @@ static func summarize(events: Array) -> PackedStringArray:
 				lines.append("Cache   /   +%d Cred" % data.amount)
 			&"HandScored":
 				for step in data.steps:
-					var delta := ""
-					if not previous.is_empty():
-						if step.points != previous.points:
-							delta = "%+d points" % (step.points - previous.points)
-						elif step.mult != previous.mult:
-							var diff: float = step.mult - previous.mult
-							delta = ("+" if diff > 0 else "") + str(diff) + " Mult"
-						else:
-							delta = "No change"
+					var beat := operator_beat(previous, step)
 					if str(step.source).begins_with("ICE · "):
-						lines.append("%s    /    %s" % [step.source, subtotal(step)])
+						lines.append("%s    /    %s    /    %s" % [step.source, beat.operator, beat.running])
 					else:
-						lines.append("%s    %s    /    %s" % [step.source, delta, subtotal(step)])
+						lines.append("%s    %s    /    %s" % [step.source, beat.operator, beat.running])
 					previous = step
 				if data.feedback_loss > 0:
 					lines.append("ICE    /    -%d Power" % data.feedback_loss)
@@ -72,4 +277,30 @@ static func summarize(events: Array) -> PackedStringArray:
 				lines.append("Defended    /    Defense %d    /    %d Power short    /    Main +0" % [data.defense, data.defense - data.net])
 			&"TraceChanged":
 				lines.append("Trace +%d    /    %d of 100" % [data.amount, data.trace])
+	return lines
+
+
+static func outcome_lines(summary: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var servers := int(summary.get("servers_cleared", 0))
+	if bool(summary.get("job_lost", false)):
+		var reason := str(summary.get("lose_reason", ""))
+		if reason == "trace":
+			lines.append("Traced. Trace reached 100.")
+		elif reason == "runs":
+			lines.append("Out of Runs. The Server is still standing.")
+		else:
+			lines.append("The Job ended.")
+		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Payout lost")
+	elif bool(summary.get("extracted", false)):
+		lines.append("Payout secured")
+		lines.append("Servers breached  %d / 4" % servers)
+	elif bool(summary.get("job_won", false)):
+		lines.append("Central Vault breached")
+		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Payout secured")
+	elif bool(summary.get("cleared", false)):
+		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Payout unsecured")
 	return lines

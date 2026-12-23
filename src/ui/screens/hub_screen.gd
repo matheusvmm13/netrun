@@ -53,11 +53,17 @@ func show_result(summary: Dictionary) -> void:
 		verdict = "JOB LOST"
 	if bool(summary.get("cleared", false)):
 		var won := "%s: %s\n+%d Creds" % [copy.runner_handle, copy.access_granted_line % corp, int(summary["reward"])]
+		var extra := ScorePlayback.outcome_lines(summary)
+		if not extra.is_empty():
+			won += "\n" + "\n".join(extra)
 		_show_result(copy.access_granted_head, won, DemoPalette.GREEN)
 		AudioManager.sfx(&"access_granted")
 	elif bool(summary.get("job_lost", false)):
 		var lost := "%s: %s\nMain Server %d / %d" % [
 			corp.to_upper(), copy.connection_lost_line, int(summary["score"]), int(summary["target"])]
+		var extra := ScorePlayback.outcome_lines(summary)
+		if not extra.is_empty():
+			lost += "\n" + "\n".join(extra)
 		_show_result(copy.connection_lost_head, lost, DemoPalette.AMBER)
 		AudioManager.sfx(&"connection_lost")
 	else:

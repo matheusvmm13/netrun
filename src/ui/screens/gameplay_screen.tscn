@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://src/ui/components/corner_brackets.gd" id="19_corners"]
 [ext_resource type="PackedScene" uid="uid://cinteraction01" path="res://src/ui/components/interaction_window.tscn" id="20_win"]
 [ext_resource type="PackedScene" uid="uid://1l0423dyrkpo" path="res://src/ui/components/pay_scrape_prompt.tscn" id="21_pay"]
+[ext_resource type="PackedScene" uid="uid://cscorecascade1" path="res://src/ui/components/score_cascade.tscn" id="22_cas"]
 
 [node name="GameplayScreen" type="Control"]
 custom_minimum_size = Vector2(1280, 720)
@@ -214,6 +215,11 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_right = 1280.0
 offset_bottom = 720.0
+
+[node name="ScoreCascade" parent="OverlayLayer" instance=ExtResource("22_cas")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
 
 [node name="PayScrapePrompt" parent="OverlayLayer" instance=ExtResource("21_pay")]
 unique_name_in_owner = true

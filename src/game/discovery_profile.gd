@@ -31,6 +31,8 @@ const CLUES := [
 
 const TIPS := {
 	"opening": "Select 1–5 cards. Try matching ranks or three consecutive ranks.",
+	"runs": "Six Runs to breach this Server. Each Run plays one Script.",
+	"trace_intro": "Each Run raises Trace. A full Trace bar ends the Job.",
 	"pair": "Try matching ranks. Only scoring cards add Power.",
 	"discard": "Discard to redraw without using a Run. It adds 1 Trace.",
 	"chain": "Link exactly three consecutive ranks for a Chain.",
@@ -135,6 +137,10 @@ func hint_key(job: JobState, node: TargetNode, comp: RunComputation) -> String:
 			candidates.append("pair")
 		if job.rig and job.level.discards_left > 0 and not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage):
 			candidates.append("discard")
+	if job.level.index == 1:
+		candidates.append("runs")
+		if job.rig:
+			candidates.append("trace_intro")
 	for key in candidates:
 		if not data.has_section_key("tips", key):
 			return key
