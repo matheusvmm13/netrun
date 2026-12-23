@@ -58,11 +58,11 @@ Use the 1280 × 720 game view to check legibility. Export each sprite at its nat
 | Night Auditor, Prism, Culture and Mirror | 320 × 68 | Four occupied 80 × 68 frames from idle to maximum alert, with a separate palette for each character |
 | Open, guarded and offline databases | 32 × 31 | One occupied sprite with its state’s exact palette |
 | Corporation logos and equipment icons | 24 × 24 | ENDESGA 32 |
-| Tripwire, Barrier and Wraith | 96 × 96 | Opaque RGB portraits with approved shading |
+| Tripwire, Sentry, Barrier and Wraith | 96 × 96 | Opaque RGB portraits with approved shading |
 | Network frame and grid | 640 × 142 and 410 × 90 | RGBA layers with approved transparency |
 | Network fan | 384 × 32 | Twelve horizontal 32 × 32 frames with approved transparency |
 
-Character sheets, database sprites and icons use RGBA with binary alpha. Clear the RGB channels of transparent pixels. The three portraits and three network layers use SHA-256 checks on the decoded samples, including hidden RGB and alpha where present. Lossless recompression is safe within the file size limit. Review a new render in Godot before updating a digest.
+Character sheets, database sprites and icons use RGBA with binary alpha. Clear the RGB channels of transparent pixels. The four portraits and three network layers use SHA-256 checks on the decoded samples, including hidden RGB and alpha where present. Lossless recompression is safe within the file size limit. Review a new render in Godot before updating a digest.
 
 Use non-interlaced, 8-bit channels. The combat exports listed in [the validator](../tools/art/palette_check.py) accept untagged PNGs, sRGB intent 0 and standard sRGB chromaticities. Keep ICC profiles, gamma overrides and embedded animations out of the exports. Keep these files under 64 KiB each.
 

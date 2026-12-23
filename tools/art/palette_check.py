@@ -106,6 +106,7 @@ APPROVED_RASTERS = {
     "assets/bg/network_frame.png": ((640, 142), "RGBA", "14481d5bd917065ac65367afa05b3007a66e238a521038ca0bce8b1add6c78a6"),
     "assets/bg/network_grid.png": ((410, 90), "RGBA", "5dadfbd3cd9cff188eaed1d35efda27dc35c7af8212ba30cfec869f4424257b0"),
     "assets/ice/tripwire.png": ((96, 96), "RGB", "6f86bc400ee64048a256ec8ccf7f75bfe05923808a7d3d1f564623245baf3034"),
+    "assets/ice/sentry.png": ((96, 96), "RGB", "a2917555c806694c752864177fb3a9feb83b08a696f119522f971b28bcdba08d"),
     "assets/ice/barrier.png": ((96, 96), "RGB", "297671f728ef6b9b383b14d00d5083eaa8881e76125d020a6587df3c9a241d91"),
     "assets/ice/wraith.png": ((96, 96), "RGB", "e1b173460bda1d3728f3271d6656df269118f5ad725339f3cb04895edafbff7b"),
 }

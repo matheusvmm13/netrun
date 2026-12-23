@@ -475,3 +475,32 @@ func test_tripwire_reveals_its_portrait_and_penalty_on_run() -> void:
 	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
 	assert_int(popup.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
 	game.bind_live(flow.engine)
+
+
+func test_sentry_reveals_orbital_in_corner_ledger_on_run() -> void:
+	var flow := await _flow()
+	flow.start_job(6)
+	var game := flow._game
+	var job := flow.engine.job
+	var db := job.level.next_undiscovered()
+	var original := Juice.reduced_motion
+	Juice.reduced_motion = true
+	game._board.set_selection([0])
+	await game.resolve_run()
+	Juice.reduced_motion = original
+	assert_bool(db.discovered).is_true()
+	game._select_target(db.uid)
+	flow._relay.closed.emit()
+	game._board.set_selection([1, 5])
+	assert_bool(game._encounter.visible).is_false()
+	assert_float(ScrapeRules.budget(job, db, game.selected_instances()).mult).is_equal(2.0)
+	assert_float(game._preview.computation.mult).is_equal(1.0)
+	game.begin_live_run()
+	var popup := game._encounter
+	assert_bool(popup.visible).is_true()
+	assert_str(popup._title).is_equal("Sentry")
+	assert_str(popup._effects[0]).is_equal("Mult -1 (min 1).")
+	var portrait: Texture2D = popup.ART[popup._guard.ice_id]
+	assert_str(portrait.resource_path).is_equal("res://assets/ice/sentry.png")
+	assert_vector(portrait.get_size()).is_equal(Vector2(96, 96))
+	game.bind_live(flow.engine)

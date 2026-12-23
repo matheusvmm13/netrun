@@ -6,6 +6,7 @@ signal decided(destroy: bool)
 const FONT := preload("res://assets/fonts/m5x7.ttf")
 const ART := {
 	&"tripwire": preload("res://assets/ice/tripwire.png"),
+	&"sentry": preload("res://assets/ice/sentry.png"),
 	&"wraith": preload("res://assets/ice/wraith.png"),
 	&"barrier": preload("res://assets/ice/barrier.png"),
 }
