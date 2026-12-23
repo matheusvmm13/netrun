@@ -40,6 +40,28 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 			_inc(extraction, "out_%d" % exit_level)
 		else:
 			_inc(extraction, "lost_%s" % rec["fail_cause"])
+	if rec.get("demo", false) and not rec.get("offers", []).is_empty():
+		var builds: Dictionary = _sub(stats, "builds")
+		_inc(builds, "jobs")
+		var decisions: int = rec["offers"].size() + int(rec["buys"])
+		_inc(builds, "decisions", decisions)
+		if rec["levels"].size() >= LevelTable.FINAL_LEVEL:
+			_inc(builds, "vault_jobs")
+			_inc(builds, "vault_decisions", decisions)
+			if decisions >= 8:
+				_inc(builds, "vault_eight")
+		if rec["market_reached"]:
+			_inc(builds, "market_jobs")
+			if rec["piece_before_market"]:
+				_inc(builds, "market_piece")
+		if rec["db_breached"].has("L1 visible"):
+			_inc(builds, "l1_visible")
+		for breach: String in rec["db_breached"]:
+			_inc(_sub(builds, "breached"), breach.get_slice(" ", 1))
+		for source in rec["offers"]:
+			_inc(_sub(builds, "offered"), source)
+		for source in rec["picks"]:
+			_inc(_sub(builds, "taken"), source)
 	_inc(stats, "rejected_commands", rec["rejected"])
 	_inc(stats, "commands", rec["commands"])
 	var win_scores: Array = []

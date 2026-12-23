@@ -18,8 +18,12 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
 	var unlock_all: bool = bool(p_config.get("unlock_all", true))
-	j.unlocked_cards = Unlocks.cards() if unlock_all else Unlocks.start_cards()
-	j.unlocked_daemons = Unlocks.daemons() if unlock_all else Unlocks.start_daemons()
+	if Rewards.active(j):
+		j.unlocked_cards = DemoPool.cards()
+		j.unlocked_daemons = DemoPool.daemons()
+	else:
+		j.unlocked_cards = Unlocks.cards() if unlock_all else Unlocks.start_cards()
+		j.unlocked_daemons = Unlocks.daemons() if unlock_all else Unlocks.start_daemons()
 	var deck_def: Dictionary = StarterDecks.DECKS[j.starter_deck]
 	j.creds = int(deck_def["creds"])
 	j.target_pct = int(deck_def.get("target_pct", 100))
@@ -32,7 +36,10 @@ static func create(p_config: Dictionary) -> JobEngine:
 func start() -> Array[GameEvent]:
 	var events: Array[GameEvent] = []
 	events.append(GameEvent.new(&"JobStarted", {"seed": job.seed_value, "deck": String(job.starter_deck), "creds": job.creds}))
-	_start_level(1, events)
+	if Rewards.active(job):
+		_offer(Rewards.jack_in(job), events)
+	else:
+		_start_level(1, events)
 	return events
 
 static func replay(p_config: Dictionary, commands: Array) -> JobEngine:
@@ -110,7 +117,7 @@ func _start_level(index: int, events: Array[GameEvent]) -> void:
 	for d in level.databases:
 		dbs.append({
 			"id": d.uid, "name": d.node_name, "tier": d.tier, "defense": d.defense, "ice": d.ice.size(),
-			"discovered": d.discovered,
+			"discovered": d.discovered, "category": String(d.category), "locked": d.locked,
 		})
 	events.append(GameEvent.new(&"LevelStarted", {
 		"index": index, "name": level.level_name, "target": level.target_score, "boss": level.boss, "rule": String(level.rule),
@@ -315,13 +322,13 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 			job.creds += st.creds_gain
 			events.append(GameEvent.new(&"DatabaseBreached", {
 				"target": target.uid, "defense": st.defense, "overflow": st.overflow, "ice_vanished": vanished, "creds": st.creds_gain}))
-			var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
-			var entries: Array[StringName] = OfferGenerator.generate(job, int(tdef["shown"]) + st.extra_data,
-				int(tdef["special_pct"]), tdef["rarity_weights"], &"data")
-			var offer: Array[CardInstance] = []
-			for id in entries:
-				offer.append(CardCatalogue.make_card(id, job.new_uid()))
-			job.pending_data = {"source": &"database", "cards": offer}
+			if Rewards.active(job):
+				job.pending_data = Rewards.database(job, target, st.extra_data)
+			else:
+				var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
+				var entries: Array[StringName] = OfferGenerator.generate(job, int(tdef["shown"]) + st.extra_data,
+					int(tdef["special_pct"]), tdef["rarity_weights"], &"data")
+				job.pending_data = Rewards.offer(&"database", Rewards.card_options(job, entries))
 		else:
 			events.append(GameEvent.new(&"BreachFailed", {"target": target.uid, "defense": st.defense, "net": st.net}))
 	if DiscoveryRules.active(job):
@@ -343,14 +350,16 @@ func _discover_next(events: Array[GameEvent]) -> void:
 
 func _discover_by_condition(comp: RunComputation, events: Array[GameEvent]) -> void:
 	for node in job.level.databases:
-		if node.discovered or node.consumed or node.discover_when == "":
+		if (node.discovered and not node.locked) or node.consumed or node.discover_when == "":
 			continue
 		if not DiscoveryRules.met(node.discover_when, job, comp):
 			continue
 		node.discovered = true
+		node.locked = false
 		events.append(GameEvent.new(&"DatabaseDiscovered", {
 			"target": node.uid, "name": node.node_name, "tier": node.tier, "defense": node.defense,
 			"condition": node.discover_when, "label": DiscoveryRules.label(node.discover_when),
+			"category": String(node.category),
 		}))
 
 
@@ -385,8 +394,7 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 	if cleared:
 		job.pending_run = {}
 		if not job.pending_data.is_empty():
-			job.phase = JobState.Phase.AWAITING_DATA
-			events.append(GameEvent.new(&"DataOffered", {"cards": _uids(job.pending_data["cards"]), "source": "database"}))
+			_offer(job.pending_data, events)
 		else:
 			_complete_level(events)
 		return
@@ -401,8 +409,7 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		events.append(GameEvent.new(&"JobLost", {"level": level.index, "score": level.score, "rep": job.rep_earned()}))
 		return
 	if not job.pending_data.is_empty():
-		job.phase = JobState.Phase.AWAITING_DATA
-		events.append(GameEvent.new(&"DataOffered", {"cards": _uids(job.pending_data["cards"]), "source": "database"}))
+		_offer(job.pending_data, events)
 
 func _complete_level(events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
@@ -419,10 +426,25 @@ func _complete_level(events: Array[GameEvent]) -> void:
 		job.phase = JobState.Phase.WON
 		events.append(GameEvent.new(&"JobWon", {"rep": job.rep_earned()}))
 		return
+	if Rewards.active(job):
+		_offer(Rewards.server_clear(job), events)
+		return
+	_leave_level(events)
+
+
+func _offer(pending: Dictionary, events: Array[GameEvent]) -> void:
+	job.pending_data = pending
+	job.phase = JobState.Phase.AWAITING_DATA
+	events.append(GameEvent.new(&"DataOffered", {"cards": _uids(pending["cards"]),
+		"source": String(pending["source"]), "operation": String(pending["operation"])}))
+
+
+## The extraction choice (or the older route map and shop) after a cleared Server.
+func _leave_level(events: Array[GameEvent]) -> void:
 	if job.routes:
 		job.phase = JobState.Phase.ROUTE
-		var links: Array = ["deeper"] if NetworkRoutes.deep_dive(job) else NetworkRoutes.FORKS[level.index - 1].duplicate()
-		events.append(GameEvent.new(&"RoutesOffered", {"level": level.index, "links": links}))
+		var links: Array = ["deeper"] if NetworkRoutes.deep_dive(job) else NetworkRoutes.FORKS[job.level_number - 1].duplicate()
+		events.append(GameEvent.new(&"RoutesOffered", {"level": job.level_number, "links": links}))
 		return
 	_open_shop(events)
 
@@ -459,9 +481,7 @@ func _choose_route(args: Dictionary, events: Array[GameEvent]) -> String:
 		var cards: Array[CardInstance] = []
 		for entry in entries:
 			cards.append(CardCatalogue.make_card(entry, job.new_uid()))
-		job.pending_data = {"source": &"cache", "cards": cards}
-		job.phase = JobState.Phase.AWAITING_DATA
-		events.append(GameEvent.new(&"DataOffered", {"cards": _uids(cards), "source": "cache"}))
+		_offer(Rewards.offer(&"cache", cards.map(func(c: CardInstance) -> Dictionary: return {"card": c})), events)
 	else:
 		_open_shop(events)
 	return ""
@@ -477,27 +497,50 @@ func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
 	if job.pending_data.is_empty():
 		return "no data offered"
 	var index: int = int(args["index"])
-	var cards: Array = job.pending_data["cards"]
-	if index < -1 or index >= cards.size():
+	var options: Array = job.pending_data["options"]
+	if index < -1 or index >= options.size():
 		return "bad data index"
 	var source: StringName = job.pending_data["source"]
-	if index >= 0:
-		var card: CardInstance = cards[index]
+	if index < 0:
+		events.append(GameEvent.new(&"DataPicked", {"card": -1, "source": String(source)}))
+	else:
+		_take(options[index], source, events)
+	job.pending_data = {}
+	match source:
+		&"cache":
+			_open_shop(events)
+		&"jack_in":
+			_start_level(1, events)
+		&"clear":
+			_leave_level(events)
+		&"database":
+			if job.level.score >= job.level.target_score:
+				_complete_level(events)
+			else:
+				job.phase = JobState.Phase.LEVEL
+	return ""
+
+
+func _take(option: Dictionary, source: StringName, events: Array[GameEvent]) -> void:
+	if option.has("card"):
+		var card: CardInstance = option["card"]
 		job.deck.append(card)
 		if source == &"database" and job.level != null:
 			job.level.discard_pile.append(card)
-		events.append(GameEvent.new(&"DataPicked", {"card": card.uid, "label": card.label(), "entry": String(card.entry_id)}))
-	else:
-		events.append(GameEvent.new(&"DataPicked", {"card": -1}))
-	job.pending_data = {}
-	if source == &"cache":
-		_open_shop(events)
-	elif source == &"database":
-		if job.level.score >= job.level.target_score:
-			_complete_level(events)
-		else:
-			job.phase = JobState.Phase.LEVEL
-	return ""
+		events.append(GameEvent.new(&"DataPicked", {"card": card.uid, "label": card.label(),
+			"entry": String(card.entry_id), "source": String(source)}))
+		return
+	var picked := {"card": -1, "source": String(source)}
+	if option.has("daemon"):
+		job.daemons.append(option["daemon"])
+		picked["daemon"] = String(option["daemon"])
+	elif option.has("creds"):
+		job.creds += int(option["creds"])
+		picked["creds"] = int(option["creds"])
+	elif option.has("trace"):
+		picked["trace"] = int(option["trace"])
+		_change_trace(-int(option["trace"]), events)
+	events.append(GameEvent.new(&"DataPicked", picked))
 
 # --- shop -----------------------------------------------------------------------------------------
 
@@ -553,7 +596,7 @@ func _buy_pack(events: Array[GameEvent]) -> String:
 	var offer: Array[CardInstance] = []
 	for id in entries:
 		offer.append(CardCatalogue.make_card(id, job.new_uid()))
-	job.pending_data = {"source": &"pack", "cards": offer}
+	job.pending_data = Rewards.offer(&"pack", offer.map(func(c: CardInstance) -> Dictionary: return {"card": c}))
 	events.append(GameEvent.new(&"DataOffered", {"cards": _uids(offer), "source": "pack"}))
 	return ""
 
@@ -654,6 +697,8 @@ func digest() -> int:
 			])
 			if t.discover_when != "":
 				parts.append("discover|%d|%s" % [t.uid, t.discover_when])
+			if t.category != &"":
+				parts.append("category|%d|%s|%d" % [t.uid, t.category, 1 if t.locked else 0])
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	if job.routes:

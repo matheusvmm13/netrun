@@ -7,6 +7,7 @@ func _demo(seed_value: int = 1) -> JobEngine:
 		"route_version": NetworkRoutes.VERSION, "unlock_all": false,
 	})
 	engine.start()
+	engine.apply(Commands.pick_data(-1))
 	return engine
 
 
@@ -19,12 +20,12 @@ func test_demo_job_is_one_aurum_trust_contract() -> void:
 		assert_str(str(card.effect_id)).is_equal("")
 	assert_int(engine.job.level.databases.size()).is_equal(3)
 	assert_int(engine.job.level.live_databases().size()).is_equal(1)
-	var hidden := 0
+	var concealed := 0
 	for db in engine.job.level.databases:
-		if not db.discovered:
-			hidden += 1
+		if not db.discovered or db.locked:
+			concealed += 1
 			assert_str(db.discover_when).is_not_empty()
-	assert_int(hidden).is_equal(2)
+	assert_int(concealed).is_equal(2)
 
 
 func test_main_damage_does_not_reveal_a_hidden_database() -> void:

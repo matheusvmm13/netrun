@@ -45,9 +45,14 @@ func forecast(level: LevelState) -> void:
 		var soon := Protocols.pulse(level)
 		notice = ["SECURITY", "NEXT RUN" if soon else "RUN 3",
 			Protocols.ALERTS[level.index - 1], PINK if soon else AMBER]
+	elif level.index == 1 and _locked(level) != null:
+		notice = ["ENCRYPTED", "LOCKED", "Key: " + DiscoveryRules.partial(_locked(level).discover_when), AMBER]
 	elif level.index == 1 and level.next_undiscovered() != null:
 		var hidden := level.next_undiscovered()
-		if hidden.discover_when != "":
+		# A Hidden Database stays concealed. Older Jobs keep their notices.
+		if hidden.category == TargetNode.HIDDEN:
+			pass
+		elif hidden.discover_when != "":
 			notice = ["HIDDEN", "DATABASE", DiscoveryRules.label(hidden.discover_when), AMBER]
 		else:
 			notice = ["PROBE", "MAIN", "Score to reveal a DB", AMBER]
@@ -57,6 +62,13 @@ func forecast(level: LevelState) -> void:
 			_queue.append([notice])
 		return
 	_show_page([] if notice.is_empty() else [notice])
+
+
+static func _locked(level: LevelState) -> TargetNode:
+	for db in level.databases:
+		if db.locked and db.discovered and not db.consumed:
+			return db
+	return null
 
 
 func resolve(events: Array) -> void:

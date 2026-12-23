@@ -16,7 +16,7 @@ func _clear_first_server(seed_value: int) -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(seed_value)
+	TestFixtures.start_past_jack_in(flow, seed_value)
 	var job := flow.engine.job
 	for _attempt in 6:
 		var plays := PlayFinder.best_plays(job, job.level.main, PlayFinder.subsets(job.level.hand, true))
@@ -26,6 +26,8 @@ func _clear_first_server(seed_value: int) -> RunFlow:
 			indexes.append(job.level.hand.find(card))
 		flow._game._board.set_selection(indexes)
 		await flow._game.resolve_run()
+		while flow._reward.visible:
+			flow._on_picked(-1)
 		if flow._hub.visible:
 			break
 	assert_int(flow.engine.job.phase).is_equal(JobState.Phase.ROUTE)

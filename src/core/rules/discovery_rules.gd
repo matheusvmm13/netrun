@@ -13,6 +13,19 @@ const CONDITIONS := {
 	"full_house": "Execute a Full House",
 	"trace": "Reach high Trace",
 }
+## An Encrypted lock shows this much of its condition.
+const PARTIAL := {
+	"echo": "matching ranks",
+	"damage": "a heavy Run",
+	"stream": "one protocol",
+	"interrupt": "stopped ICE",
+	"full_house": "a big Script",
+	"trace": "rising Trace",
+}
+
+
+static func partial(condition: String) -> String:
+	return str(PARTIAL.get(condition, "an unknown key"))
 
 
 static func active(job: JobState) -> bool:
@@ -35,14 +48,33 @@ static func pool_for(level: LevelState) -> Array[String]:
 
 
 static func assign(job: JobState, level: LevelState) -> void:
+	if Rewards.active(job):
+		_categorize(level)
 	var hidden: Array[TargetNode] = []
 	for db in level.databases:
-		if not db.discovered:
+		if not db.discovered or db.locked:
 			hidden.append(db)
 	var pool := pool_for(level)
 	job.rng.shuffle(&"level_gen", pool)
 	for i in hidden.size():
 		hidden[i].discover_when = pool[i % pool.size()]
+
+
+## The Database that starts accessible is Visible, the next one Encrypted, and the rest stay Hidden.
+static func _categorize(level: LevelState) -> void:
+	var visible := false
+	var encrypted := false
+	for db in level.databases:
+		if db.discovered and not visible:
+			db.category = TargetNode.VISIBLE
+			visible = true
+		elif not encrypted:
+			db.category = TargetNode.ENCRYPTED
+			db.discovered = true
+			db.locked = true
+			encrypted = true
+		else:
+			db.category = TargetNode.HIDDEN
 
 
 static func met(condition: String, job: JobState, comp: RunComputation) -> bool:

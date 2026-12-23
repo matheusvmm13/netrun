@@ -4,7 +4,7 @@ func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(1780000004)
+	TestFixtures.start_past_jack_in(flow, 1780000004)
 	return flow
 
 
@@ -21,8 +21,12 @@ func test_hidden_databases_stay_invisible_until_their_condition() -> void:
 		var live: TargetNode = job.level.target(node.target_uid)
 		if live == null:
 			hidden += 1
-			assert_bool(node.visible).is_false()
-			assert_int(node.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+			# The Encrypted node is on the board but locked. The Hidden one is not drawn at all.
+			if node.is_locked():
+				assert_bool(node.visible).is_true()
+			else:
+				assert_bool(node.visible).is_false()
+				assert_int(node.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 		else:
 			assert_bool(node.visible).is_true()
 	assert_int(hidden).is_equal(2)
@@ -33,7 +37,7 @@ func test_hidden_databases_stay_invisible_until_their_condition() -> void:
 	for node in game._database_nodes():
 		if node.target_uid != 0 and job.level.target(node.target_uid) == null:
 			hidden += 1
-			assert_bool(node.visible).is_false()
+			assert_bool(node.visible).is_equal(node.is_locked())
 	assert_int(hidden).is_equal(2)
 
 
@@ -228,7 +232,7 @@ func test_ram_board_exposes_fourth_daemon_and_resets_next_job() -> void:
 		return
 	assert_str(fourth.content().name).is_equal("Overclock")
 	assert_bool(fourth.is_visible_in_tree()).is_true()
-	flow.start_job(1)
+	TestFixtures.start_past_jack_in(flow, 1)
 	assert_bool(fourth.is_visible_in_tree()).is_false()
 
 
@@ -270,7 +274,7 @@ func test_each_hardware_socket_can_be_inspected_by_pointer_and_keyboard() -> voi
 		get_viewport().push_input(event, true)
 		assert_bool(get_viewport().gui_get_hovered_control() == tip).is_true()
 		assert_str(tooltip._name.text).is_equal(item.name)
-	flow.start_job(12)
+	TestFixtures.start_past_jack_in(flow, 12)
 	for row in game._hardware_dock.get_children():
 		assert_bool(row.get_node("Tip").visible).is_false()
 		assert_bool(game._chain.has(row.get_node("Tip"))).is_false()
@@ -431,12 +435,13 @@ func test_rebinding_during_ice_does_not_commit_a_stale_run() -> void:
 	var before := engine.digest()
 	game.begin_live_run()
 	assert_bool(game.scrape_is_open()).is_true()
-	flow.start_job(15)
+	TestFixtures.start_past_jack_in(flow, 15)
 	assert_bool(game.scrape_is_open()).is_false()
 	assert_bool(game.action_busy()).is_false()
 	assert_bool(game._board.interaction_locked).is_false()
 	assert_int(engine.digest()).is_equal(before)
-	assert_array(flow.engine.job.action_log).is_empty()
+	# Only the skipped Jack In pick is in the new Job's log.
+	assert_array(flow.engine.job.action_log).contains_exactly([Commands.pick_data(-1).to_dict()])
 
 
 func test_trace_warning_requires_an_affordable_way_to_survive_all_guards() -> void:
@@ -568,7 +573,7 @@ func test_tarpit_reveals_its_portrait_and_penalty_on_run() -> void:
 
 func test_sentry_reveals_orbital_in_corner_ledger_on_run() -> void:
 	var flow := await _flow()
-	flow.start_job(67)
+	TestFixtures.start_past_jack_in(flow, 67)
 	var game := flow._game
 	var job := flow.engine.job
 	var db: TargetNode = null

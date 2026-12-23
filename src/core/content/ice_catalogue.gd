@@ -16,6 +16,8 @@ const LOCKOUT: StringName = &"LOCKOUT"
 const SEVER: StringName = &"SEVER"
 const QUARANTINE: StringName = &"QUARANTINE"
 
+const ROLE_LABELS := {&"firewall": "Firewall", &"hunter": "Hunter", &"scrambler": "Scrambler", &"leech": "Leech"}
+
 const SUBROUTINES: Dictionary = {
 	&"SHRED": {"code": "SR-01", "text": "Last scoring card loses X points."},
 	&"SCRAMBLE": {"code": "SR-02", "text": "Top scoring card scores 0."},
@@ -34,23 +36,23 @@ const SUBROUTINES: Dictionary = {
 # Salvage pool kinds: "regular" (rank band, any suit) or "special" (catalogue rarity band).
 # scrape_pct: percent of the level target, rounded to 5. guards_main: may guard the Main Server.
 static var DEFS: Dictionary = {
-	&"tripwire": {"name": "Tripwire", "tier": 1, "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"SHRED", "x": 5}],
+	&"tripwire": {"name": "Tripwire", "tier": 1, "role": &"firewall", "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"SHRED", "x": 5}],
 		"salvage": {"chance": 0}},
-	&"sentry": {"name": "Sentry", "tier": 1, "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"THROTTLE"}],
+	&"sentry": {"name": "Sentry", "tier": 1, "role": &"hunter", "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"THROTTLE"}],
 		"salvage": {"chance": 50, "kind": &"regular", "rank_lo": 4, "rank_hi": 8}},
-	&"tarpit": {"name": "Tarpit", "tier": 1, "scrape_pct": 10, "guards_main": true, "subs": [{"id": &"LOCKOUT"}],
+	&"tarpit": {"name": "Tarpit", "tier": 1, "role": &"leech", "scrape_pct": 10, "guards_main": true, "subs": [{"id": &"LOCKOUT"}],
 		"salvage": {"chance": 100, "kind": &"regular", "rank_lo": 4, "rank_hi": 8}},
-	&"barrier": {"name": "Barrier", "tier": 2, "scrape_pct": 9, "guards_main": true, "subs": [{"id": &"SHRED", "x": 8}, {"id": &"SUIT_LOCK"}],
+	&"barrier": {"name": "Barrier", "tier": 2, "role": &"firewall", "scrape_pct": 9, "guards_main": true, "subs": [{"id": &"SHRED", "x": 8}, {"id": &"SUIT_LOCK"}],
 		"salvage": {"chance": 50, "kind": &"regular", "rank_lo": 7, "rank_hi": 10}},
-	&"scrambler": {"name": "Scrambler", "tier": 2, "scrape_pct": 9, "guards_main": true, "subs": [{"id": &"SCRAMBLE"}, {"id": &"DRAIN"}],
+	&"scrambler": {"name": "Scrambler", "tier": 2, "role": &"scrambler", "scrape_pct": 9, "guards_main": true, "subs": [{"id": &"SCRAMBLE"}, {"id": &"DRAIN"}],
 		"salvage": {"chance": 50, "kind": &"special", "rarity_lo": 0, "rarity_hi": 0}},
-	&"leech": {"name": "Leech", "tier": 2, "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"SIPHON", "n": 3}, {"id": &"FEEDBACK"}],
+	&"leech": {"name": "Leech", "tier": 2, "role": &"leech", "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"SIPHON", "n": 3}, {"id": &"FEEDBACK"}],
 		"salvage": {"chance": 100, "kind": &"regular", "rank_lo": 7, "rank_hi": 10}},
-	&"wraith": {"name": "Wraith", "tier": 3, "scrape_pct": 22, "guards_main": false, "subs": [{"id": &"PURGE"}, {"id": &"DEGRADE"}],
+	&"wraith": {"name": "Wraith", "tier": 3, "role": &"scrambler", "scrape_pct": 22, "guards_main": false, "subs": [{"id": &"PURGE"}, {"id": &"DEGRADE"}],
 		"salvage": {"chance": 100, "kind": &"special", "rarity_lo": 1, "rarity_hi": 2}},
-	&"kill_switch": {"name": "Kill Switch", "tier": 3, "scrape_pct": 22, "guards_main": false, "subs": [{"id": &"SEVER", "pct": 30}],
+	&"kill_switch": {"name": "Kill Switch", "tier": 3, "role": &"firewall", "black": true, "scrape_pct": 22, "guards_main": false, "subs": [{"id": &"SEVER", "pct": 30}],
 		"salvage": {"chance": 100, "kind": &"special", "rarity_lo": 1, "rarity_hi": 2}},
-	&"black_ice": {"name": "Black Ice", "tier": 3, "scrape_pct": 14, "guards_main": false, "boss_only": true,
+	&"black_ice": {"name": "Black Ice", "tier": 3, "role": &"scrambler", "black": true, "scrape_pct": 14, "guards_main": false, "boss_only": true,
 		"subs": [{"id": &"QUARANTINE"}, {"id": &"FEEDBACK"}], "salvage": {"chance": 0}},
 }
 
@@ -72,3 +74,9 @@ static func scrape_cost(ice_id: StringName, target: int) -> int:
 
 static func may_drop(ice_id: StringName) -> bool:
 	return int(DEFS[ice_id]["salvage"]["chance"]) > 0
+
+## Pressure the ICE applies. Black ICE is a severity tag on top of a role.
+static func role_label(ice_id: StringName) -> String:
+	var d: Dictionary = DEFS[ice_id]
+	var label: String = ROLE_LABELS[d["role"]]
+	return "Black ICE " + label if bool(d.get("black", false)) else label

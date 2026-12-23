@@ -99,7 +99,7 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 	destination = CORE
 	links.clear()
 	for node in nodes:
-		if node.visible and not node.is_offline():
+		if node.visible and not node.is_offline() and not node.is_locked():
 			var socket: Vector2 = node.position + node.get_node("Art").get_rect().get_center()
 			links.append(socket)
 			if level.selected_target == node.target_uid:

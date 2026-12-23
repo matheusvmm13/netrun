@@ -5,7 +5,7 @@ func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(1780000004)
+	TestFixtures.start_past_jack_in(flow, 1780000004)
 	await get_tree().process_frame
 	return flow
 

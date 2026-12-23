@@ -117,7 +117,7 @@ func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(1780000004)
+	TestFixtures.start_past_jack_in(flow, 1780000004)
 	return flow
 
 
@@ -144,7 +144,7 @@ func test_live_board_keeps_numeric_trace_hidden_and_offers_history_after_the_hit
 
 func test_running_out_of_runs_summary_says_payout_lost() -> void:
 	var flow := await _flow()
-	flow.start_job(1)
+	TestFixtures.start_past_jack_in(flow, 1)
 	var level := flow.engine.job.level
 	level.runs_left = 1
 	flow._game._board.set_selection([0])

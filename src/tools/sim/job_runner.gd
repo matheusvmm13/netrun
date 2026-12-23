@@ -44,13 +44,17 @@ static func _jacks_out(job: JobState, policy: String) -> bool:
 
 static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var engine: JobEngine = JobEngine.create(config)
-	engine.start()
+	var opening: Array[GameEvent] = engine.start()
 	var job: JobState = engine.job
 	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0,
-		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": ""}
+		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": "",
+		"offers": [], "picks": [], "buys": 0, "db_breached": [], "market_reached": false, "piece_before_market": false}
 	var jack_out := str(config.get("jack_out", "never"))
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
+	for e in opening:
+		if e.type == &"DataOffered":
+			rec["offers"].append(str(e.data["source"]))
 	while not job.is_over() and rec["commands"] < MAX_COMMANDS:
 		if cur.is_empty() and job.level != null and not job.level.cleared:
 			cur = _begin_level(job)
@@ -194,6 +198,21 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 				rec["salvage_drops"] += 1
 			&"DatabaseBreached":
 				cur["breaches"] += 1
+				for db in job.level.databases:
+					if db.uid == int(e.data["target"]) and db.category != &"":
+						rec["db_breached"].append("L%d %s" % [job.level.index, db.category])
+			&"DataOffered":
+				rec["offers"].append(str(e.data["source"]))
+			&"DataPicked":
+				if e.data.get("card", -1) != -1 or e.data.has("daemon") or e.data.has("creds") or e.data.has("trace"):
+					rec["picks"].append(str(e.data.get("source", "")))
+			&"DaemonBought", &"CardBought", &"HardwareInstalled":
+				rec["buys"] += 1
+			&"ShopOpened":
+				if not rec["market_reached"]:
+					rec["market_reached"] = true
+					rec["piece_before_market"] = not job.daemons.is_empty() or job.deck.any(
+						func(c: CardInstance) -> bool: return c.effect_id != &"")
 			&"LevelCleared":
 				rec["haul"] += int(e.data["reward"])
 
