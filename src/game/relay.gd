@@ -209,7 +209,7 @@ func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_details.add_theme_font_size_override("font_size", 19)
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
-	_line("Force +3 each    /    Two Logic +1 Mult    /    Two Cache +1 Cred    ·    Only scoring cards earn these.")
+	_line("Scoring Force, Logic and Cache cards can add protocol bonuses. Only scoring cards earn these.")
 	_line("Each ICE-Breaker, two Ghosts or all four protocols grant an Interrupt. Spare cards count too.")
 	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the Job.", DemoPalette.GOLD)
 	var settings := _library_row()

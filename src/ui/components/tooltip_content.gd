@@ -9,6 +9,13 @@ const SUIT_NAMES: Array[String] = ["Spade", "Heart", "Diamond", "Club"]
 ## Spades/clubs ink, hearts/diamonds pink (flat demo). Pixel Palette ink kept for parked art.
 const SUIT_INK: Array[Color] = [DemoPalette.INK, DemoPalette.PINK, DemoPalette.PINK, DemoPalette.INK]
 const RANK_NAMES := {14: "Ace", 13: "King", 12: "Queen", 11: "Jack"}
+## Protocol identity without Point, Mult, or Cred digits. Those bonuses play after commit.
+const PROTOCOL_IDENTITY := [
+	"Scoring Force cards add Points.",
+	"Two selected Ghost cards interrupt one ICE effect.",
+	"Scoring Logic cards add Mult.",
+	"Scoring Cache cards earn Cred.",
+]
 
 static var _accent_regex: RegEx
 
@@ -141,6 +148,10 @@ static func command_title(card: CardInstance) -> String:
 	return "%s   /   %s" % [Protocols.NAMES[card.suit], CardInstance.RANK_LETTERS[card.rank].replace("T", "10")]
 
 
+static func protocol_identity(suit: int) -> String:
+	return PROTOCOL_IDENTITY[clampi(suit, 0, PROTOCOL_IDENTITY.size() - 1)]
+
+
 static func command_effect(card: CardInstance) -> String:
 	if Protocols.BREAKERS.has(card.effect_id):
 		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
@@ -149,7 +160,7 @@ static func command_effect(card: CardInstance) -> String:
 		if card.effect_id == &"chameleon":
 			return "Wild for Scripts and Daemon bonuses. Stays Logic for traits and Interrupts."
 		return str(CardCatalogue.EFFECTS[card.effect_id].text)
-	return Protocols.TRAITS[card.suit]
+	return protocol_identity(card.suit)
 
 
 static func command_tip(card: CardInstance) -> Dictionary:
@@ -158,5 +169,5 @@ static func command_tip(card: CardInstance) -> Dictionary:
 	info.caption = "One use · Run only" if card.salvage else "Command"
 	info.body = command_effect(card)
 	if card.has_effect():
-		info.body += "\n" + Protocols.TRAITS[card.suit]
+		info.body += "\n" + protocol_identity(card.suit)
 	return info

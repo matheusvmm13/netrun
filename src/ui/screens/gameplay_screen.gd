@@ -37,6 +37,7 @@ var _next_sort_by_protocol := false
 signal history_requested
 var _playing_score := false
 var _fast_forward := false
+var _pacing_remaining := 1
 @onready var history_button := Button.new()
 signal guide_requested
 signal resolved(events: Array)
@@ -765,6 +766,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	var target_uid := level.selected_target
 	var command := Commands.run(target_uid, uids)
 	var guarded := level.target(target_uid)
+	var remaining_before := remaining_before_hit(guarded, previous_score)
 	if _live.job.protocols and guarded != null and not guarded.ice.is_empty():
 		_pay_scrape_open = true
 		_board.interaction_locked = true
@@ -787,7 +789,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	AudioManager.sfx(&"card_play")
 	if _live.job.protocols:
 		_board.interaction_locked = true
-		await _play_script(events)
+		await _play_script(events, remaining_before)
 		_board.interaction_locked = false
 	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
 	if GameEvents.has(events, &"PaymentOffered"):
@@ -1133,11 +1135,18 @@ func _transfer_damage(script_name: String, previous_score: int) -> void:
 	_shell.sync(job, "")
 
 
-func _play_script(events: Array) -> void:
+func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
+	if node != null and not node.is_main:
+		return maxi(1, ScrapeRules.defense_of(_live.job, node))
+	return maxi(1, _live.job.level.target_score - previous_score)
+
+
+func _play_script(events: Array, remaining_before: int) -> void:
 	_playing_score = true
 	_brief.hide()
 	_security.resolve(events)
 	_fast_forward = not Juice.on()
+	_pacing_remaining = maxi(1, remaining_before)
 	var cards := {}
 	for view in _board.selected_cards():
 		cards[_board.uid_of(view)] = view
@@ -1165,9 +1174,8 @@ func _play_script(events: Array) -> void:
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
 				scored = ev.data
-				var remaining := maxi(1, _live.job.level.target_score - _live.job.level.score)
 				var ordinary := ScorePlayback.is_ordinary(ev.data.steps, ice_tax, int(ev.data.hand_score),
-					remaining, cut)
+					_pacing_remaining, cut)
 				var beats := ScorePlayback.cascade_beats(ev.data.steps, ordinary)
 				for beat in beats:
 					if _fast_forward:
@@ -1182,8 +1190,7 @@ func _play_script(events: Array) -> void:
 					_cascade.show_beat(beat)
 					await get_tree().create_timer(ScorePlayback.beat_seconds(beat.kind, ordinary)).timeout
 	if not scored.is_empty() and not cut:
-		var remaining_after := maxi(1, _live.job.level.target_score - _live.job.level.score)
-		var intensity := ScorePlayback.hit_intensity(int(scored.hand_score), remaining_after)
+		var intensity := ScorePlayback.hit_intensity(int(scored.hand_score), _pacing_remaining)
 		var ordinary_slam := intensity < 0.25 and not ice_tax
 		if not _fast_forward:
 			_cascade.show_slam(int(scored.hand_score), intensity >= 0.6 or ScorePlayback.has_multiply(scored.steps))

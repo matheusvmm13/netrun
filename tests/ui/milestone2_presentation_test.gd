@@ -154,3 +154,81 @@ func test_running_out_of_runs_summary_says_payout_lost() -> void:
 	assert_str(status).contains("Out of Runs")
 	assert_str(status).contains("Payout lost")
 	assert_str(status).contains("Servers breached")
+
+
+func test_live_cascade_overlay_sits_on_the_centre_board() -> void:
+	var flow := await _flow()
+	var cascade := flow._game._cascade
+	await get_tree().process_frame
+	var rect := cascade.get_rect()
+	assert_float(rect.position.x).is_greater(200.0)
+	assert_float(rect.position.y).is_greater(150.0)
+	assert_float(rect.size.x).is_greater(400.0)
+	assert_float(rect.size.y).is_greater(100.0)
+	assert_float(rect.end.x).is_less_equal(1280.0)
+	assert_float(rect.end.y).is_less_equal(720.0)
+	assert_vector(rect.position).is_not_equal(Vector2.ZERO)
+
+
+func test_ordinary_pacing_uses_remaining_target_before_the_hit() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	game._board.set_selection([0, 5])
+	var hit := int(game._preview.computation.hand_score)
+	# Put Main remaining in the band where this hit is ordinary before the slam
+	# and would look larger against remaining after the hit.
+	level.score = level.target_score - hit * 5
+	game.preview_scrape()
+	var remaining_before := game.remaining_before_hit(level.main, level.score)
+	assert_int(remaining_before).is_equal(hit * 5)
+	assert_bool(ScorePlayback.is_ordinary(game._preview.computation.steps, false, hit, remaining_before, false)).is_true()
+	assert_bool(ScorePlayback.is_ordinary(game._preview.computation.steps, false, hit, remaining_before - hit, false)).is_false()
+	await game.resolve_run()
+	assert_int(game._pacing_remaining).is_equal(remaining_before)
+	assert_int(level.score).is_greater(level.target_score - remaining_before)
+
+
+func test_database_pacing_uses_defense_before_the_hit() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var level := flow.engine.job.level
+	var db := level.databases[0]
+	game._archive.request_select()
+	game._board.set_selection([0])
+	var defense := ScrapeRules.defense_of(flow.engine.job, db)
+	var main_remaining := level.target_score - level.score
+	assert_int(defense).is_not_equal(main_remaining)
+	assert_int(game.remaining_before_hit(db, level.score)).is_equal(defense)
+	await game.resolve_run()
+	assert_int(game._pacing_remaining).is_equal(defense)
+
+
+func test_card_tooltips_keep_protocol_identity_without_scoring_digits() -> void:
+	for spec in ["7S", "3H", "10D", "2C"]:
+		var card := CardInstance.parse(spec, 1)
+		var tip := TooltipContent.command_tip(card)
+		var text := "%s\n%s" % [tip.name, tip.body]
+		assert_str(text).contains(Protocols.NAMES[card.suit])
+		assert_str(text).not_contains("3 points")
+		assert_str(text).not_contains("1 Mult")
+		assert_str(text).not_contains("1 Cred")
+		assert_str(text).not_contains("+3")
+		assert_str(text).not_contains("+1")
+
+
+func test_script_library_always_on_line_hides_protocol_scoring_digits() -> void:
+	var flow := await _flow()
+	flow._game._guide.pressed.emit()
+	var library := flow._relay
+	var text := ""
+	for child in library.column.get_children():
+		if child is Label:
+			text += (child as Label).text + "\n"
+	assert_str(text).contains("Force")
+	assert_str(text).contains("Logic")
+	assert_str(text).contains("Cache")
+	assert_str(text).not_contains("Force +3")
+	assert_str(text).not_contains("+1 Mult")
+	assert_str(text).not_contains("+1 Cred")
+	library.closed.emit()
