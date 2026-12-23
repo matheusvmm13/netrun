@@ -1,8 +1,8 @@
 # NETRUN
 
-Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards. Crack four corporate servers, turn stolen data into new cards and decide when to secure your Payout. See the [NETRUN design document](docs/gdd-cyberpunk-hacking-roguelite.md#181-public-demo--kestrels-first-contract).
+Play Kestrel, a runner building Scripts from Force, Ghost, Logic and Cache cards. Crack four corporate servers, turn stolen data into new cards and decide when to secure your Payout. See the [NETRUN design document](docs/gdd-cyberpunk-hacking-roguelite.md).
 
-**Public demo** • Run the project (F5) for one Aurum Trust Job with Standard Issue: Public Gateway, Transaction Network, Secure Archives, Central Vault. The F6 gameplay scene is still a static development sample. After a clear, Jack Out to secure your Payout or Go Deeper. The Market opens once, after Transaction Network. Inspect ICE reopens a decoded report. Central Vault secures the Payout automatically. See [GDD section 18](docs/gdd-cyberpunk-hacking-roguelite.md#18-mvp-vertical-slice) for the playable scope.
+**Public demo** • Run the project (F5) for one Aurum Trust Job with Standard Issue: Public Gateway, Transaction Network, Secure Archives, Central Vault. The F6 gameplay scene is still a static development sample. After a clear, Jack Out to secure your Payout or Go Deeper. The Market opens once, after Transaction Network. Inspect ICE reopens a decoded report. Central Vault secures the Payout automatically. See the [GDD](docs/gdd-cyberpunk-hacking-roguelite.md) for the playable scope.
 
 **Reading the board** • Your hand holds cards. Select cards to build a Script, then press **Run** to play it. Power shows what the Script produced. Spend Power on Scrape to remove ICE or keep it for the target. An Interrupt stops one ICE effect for this Run. Security triggers on Run 3 from the second Server onward, regardless of target. You cannot interrupt it. Trace carries across Servers and reaching 100 ends the Job.
 
