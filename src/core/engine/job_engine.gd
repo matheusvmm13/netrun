@@ -24,10 +24,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.creds = int(deck_def["creds"])
 	j.target_pct = int(deck_def.get("target_pct", 100))
 	for entry_id in deck_def["cards"]:
-		var id := StringName(entry_id)
-		if j.protocols and j.starter_deck == &"standard_issue":
-			id = {&"TC": &"breaker", &"8H": &"shielded_chip"}.get(id, id)
-		j.deck.append(CardCatalogue.make_card(id, j.new_uid()))
+		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
 	eng.job = j
 	return eng
 
@@ -82,6 +79,8 @@ func apply(cmd: Command) -> Array[GameEvent]:
 			err = _reorder(cmd.args, events)
 		Commands.CHOOSE_ROUTE:
 			err = _choose_route(cmd.args, events)
+		Commands.GO_DEEPER:
+			err = _go_deeper(events)
 		Commands.NEXT_LEVEL:
 			err = _next_level(events)
 		Commands.ABANDON:
@@ -170,6 +169,8 @@ func _discard(args: Dictionary, events: Array[GameEvent]) -> String:
 	events.append(GameEvent.new(&"DiscardUsed", {"cards": _uids(chosen), "extra_draw": extra, "left": level.discards_left}))
 	var drawn: Array[CardInstance] = CardPiles.draw(job, level, chosen.size() + extra)
 	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+	if DiscoveryRules.active(job):
+		_discover_by_condition(null, events)
 	return ""
 
 # --- the run ------------------------------------------------------------------------------------
@@ -323,8 +324,9 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 			job.pending_data = {"source": &"database", "cards": offer}
 		else:
 			events.append(GameEvent.new(&"BreachFailed", {"target": target.uid, "defense": st.defense, "net": st.net}))
-	# Probe: one new Database per run that banks Main score or breaches.
-	if st.main_gain > 0 or st.breach:
+	if DiscoveryRules.active(job):
+		_discover_by_condition(comp, events)
+	elif st.main_gain > 0 or st.breach:
 		_discover_next(events)
 
 ## Reveal the next offline Database (generation order). At most one call should run per settlement.
@@ -335,7 +337,21 @@ func _discover_next(events: Array[GameEvent]) -> void:
 	node.discovered = true
 	events.append(GameEvent.new(&"DatabaseDiscovered", {
 		"target": node.uid, "name": node.node_name, "tier": node.tier, "defense": node.defense,
+		"condition": node.discover_when, "label": DiscoveryRules.label(node.discover_when),
 	}))
+
+
+func _discover_by_condition(comp: RunComputation, events: Array[GameEvent]) -> void:
+	for node in job.level.databases:
+		if node.discovered or node.consumed or node.discover_when == "":
+			continue
+		if not DiscoveryRules.met(node.discover_when, job, comp):
+			continue
+		node.discovered = true
+		events.append(GameEvent.new(&"DatabaseDiscovered", {
+			"target": node.uid, "name": node.node_name, "tier": node.tier, "defense": node.defense,
+			"condition": node.discover_when, "label": DiscoveryRules.label(node.discover_when),
+		}))
 
 
 func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, events: Array[GameEvent]) -> void:
@@ -363,6 +379,8 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		_change_trace(comp.trace_gain, events)
 		if job.is_over():
 			return
+		if DiscoveryRules.active(job):
+			_discover_by_condition(null, events)
 	var cleared: bool = level.score >= level.target_score
 	if cleared:
 		job.pending_run = {}
@@ -403,10 +421,22 @@ func _complete_level(events: Array[GameEvent]) -> void:
 		return
 	if job.routes:
 		job.phase = JobState.Phase.ROUTE
-		events.append(GameEvent.new(&"RoutesOffered", {"level": level.index,
-			"links": NetworkRoutes.FORKS[level.index - 1].duplicate()}))
+		var links: Array = ["deeper"] if NetworkRoutes.deep_dive(job) else NetworkRoutes.FORKS[level.index - 1].duplicate()
+		events.append(GameEvent.new(&"RoutesOffered", {"level": level.index, "links": links}))
 		return
 	_open_shop(events)
+
+
+func _go_deeper(events: Array[GameEvent]) -> String:
+	if job.phase != JobState.Phase.ROUTE or not NetworkRoutes.deep_dive(job):
+		return "cannot go deeper"
+	job.route_history.append("deeper")
+	events.append(GameEvent.new(&"WentDeeper", {"level": job.level_number}))
+	if job.level_number == NetworkRoutes.MARKET_AFTER_LEVEL:
+		_open_shop(events)
+	else:
+		_start_level(job.level_number + 1, events)
+	return ""
 
 
 func _choose_route(args: Dictionary, events: Array[GameEvent]) -> String:
@@ -622,6 +652,8 @@ func digest() -> int:
 				t.uid, 1 if t.consumed else 0, 1 if t.discovered else 0,
 				",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid)))),
 			])
+			if t.discover_when != "":
+				parts.append("discover|%d|%s" % [t.uid, t.discover_when])
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	if job.routes:

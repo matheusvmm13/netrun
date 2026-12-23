@@ -36,4 +36,5 @@ func log_run(events: Array, _level: LevelState) -> void:
 				if gain > 0 and int(ev.data.get("target", -1)) == TargetNode.MAIN_ID:
 					terminal.push_log(copy.runner_says(copy.log_main_gain % gain), TerminalTarget.Voice.RUNNER)
 			&"DatabaseDiscovered":
-				terminal.push_log(copy.probe_says(copy.log_probe % "Database"), TerminalTarget.Voice.RUNNER)
+				var why := str(ev.data.get("label", ""))
+				terminal.push_log(copy.probe_says(why if why != "" else copy.log_probe % "Database"), TerminalTarget.Voice.RUNNER)

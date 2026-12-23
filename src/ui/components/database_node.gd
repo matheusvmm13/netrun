@@ -98,6 +98,7 @@ func play_discovered() -> void:
 	modulate = DemoPalette.MOD_ID
 	_scan.visible = false
 	AudioManager.sfx(&"probe_reveal")
+	_glitch_left = 0.28
 	_discover_tween = Juice.tween(self)
 	if _discover_tween == null:
 		return

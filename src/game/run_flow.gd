@@ -47,6 +47,7 @@ func _ready() -> void:
 	_relay.closed.connect(_resume)
 	_game.contact_requested.connect(_contact)
 	_game.resolved.connect(_track)
+	_game.database_discovered.connect(_show_database_discovery)
 	_game.history_requested.connect(_open_history.bind(false))
 	_hub_history.position = Vector2(1060, 24)
 	_hub_history.size = Vector2(196, 40)
@@ -189,9 +190,15 @@ func _finish(summary: Dictionary) -> void:
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
 		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
-		_hub.get_node("%NewJob").text = "PLOT ROUTE" if routing else "VISIT MARKET"
+		var deeper := routing and NetworkRoutes.deep_dive(engine.job)
+		_hub.get_node("%NewJob").text = "GO DEEPER" if deeper else ("PLOT ROUTE" if routing else "VISIT MARKET")
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
-		if routing:
+		if deeper:
+			var next_market := engine.job.level_number == NetworkRoutes.MARKET_AFTER_LEVEL
+			_hub.get_node("%Tagline").text = "Trace %d / 100    ·    Next Server +%d per Run before ICE and Security. Your Payout stays at risk.%s" % [
+				engine.job.trace, RigRules.base_trace(engine.job, engine.job.level_number + 1),
+				" The Market is open before Secure Archives." if next_market else ""]
+		elif routing:
 			_hub.get_node("%Tagline").text = "Trace %d / 100    ·    Next Server +%d per Run before ICE and Security. Your Payout is at risk." % [engine.job.trace,
 				RigRules.base_trace(engine.job, engine.job.level_number + 1)]
 		_extract.text = "JACK OUT    /    PAYOUT %d" % _haul
@@ -210,12 +217,33 @@ func _enter() -> void:
 	if _at_market:
 		_hub.hide()
 		_notice.hide()
-		if engine.job.phase == JobState.Phase.ROUTE:
+		if engine.job.phase == JobState.Phase.ROUTE and NetworkRoutes.deep_dive(engine.job):
+			_go_deeper()
+		elif engine.job.phase == JobState.Phase.ROUTE:
 			_map.open(engine.job, _haul)
 		else:
 			_market()
 	else:
 		start_job()
+
+
+func _go_deeper() -> void:
+	var events := engine.apply(Commands.go_deeper())
+	if GameEvents.is_rejected(events):
+		return
+	AudioManager.sfx(&"ui_press")
+	_at_market = engine.job.phase == JobState.Phase.SHOP
+	if engine.job.phase == JobState.Phase.SHOP:
+		_market()
+	elif engine.job.phase == JobState.Phase.LEVEL:
+		_open_level()
+
+
+func _show_database_discovery(label: String) -> void:
+	_notice.text = "DATABASE ONLINE\n%s" % label
+	_notice.show()
+	_notice_timer.start(3.0)
+	AudioManager.sfx(&"probe_reveal")
 
 
 func _back_from_map() -> void:
@@ -321,7 +349,7 @@ func _reset_hub() -> void:
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
-	_hub.get_node("%NextTarget").text = "01 / 04     Corner Ledger     ·     Target 300     ·     Best Payout %d" % _best
+	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.LEVELS[0]["target"], _best]
 
 
 func _show_hub() -> void:

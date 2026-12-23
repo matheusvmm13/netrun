@@ -3,118 +3,144 @@
 	"jobs": [
 		{
 			"bot": "greedy",
-			"commands": 4,
-			"config": {
-				"seed": 11,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 4,
-			"digest": 1731393947,
-			"levels_cleared": 0,
-			"won": false
-		},
-		{
-			"bot": "greedy",
-			"commands": 20,
-			"config": {
-				"seed": 12,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 0,
-			"digest": 3548382145,
-			"levels_cleared": 2,
-			"won": false
-		},
-		{
-			"bot": "greedy",
-			"commands": 25,
-			"config": {
-				"seed": 13,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 6,
-			"digest": 2207195465,
-			"levels_cleared": 3,
-			"won": false
-		},
-		{
-			"bot": "greedy",
-			"commands": 4,
-			"config": {
-				"seed": 14,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 4,
-			"digest": 2282994452,
-			"levels_cleared": 0,
-			"won": false
-		},
-		{
-			"bot": "heuristic",
-			"commands": 35,
-			"config": {
-				"seed": 11,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 15,
-			"digest": 3638653921,
-			"levels_cleared": 4,
-			"won": true
-		},
-		{
-			"bot": "heuristic",
-			"commands": 33,
-			"config": {
-				"seed": 12,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 12,
-			"digest": 2568659267,
-			"levels_cleared": 4,
-			"won": true
-		},
-		{
-			"bot": "heuristic",
-			"commands": 33,
-			"config": {
-				"seed": 13,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 0,
-			"digest": 1364453188,
-			"levels_cleared": 3,
-			"won": false
-		},
-		{
-			"bot": "heuristic",
-			"commands": 22,
-			"config": {
-				"seed": 14,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 6,
-			"digest": 958871679,
-			"levels_cleared": 2,
-			"won": false
-		},
-		{
-			"bot": "novice",
-			"commands": 35,
+			"commands": 26,
 			"config": {
 				"seed": 11,
 				"starter_deck": "standard_issue",
 				"unlock_all": true
 			},
 			"creds_end": 16,
-			"digest": 937749944,
+			"digest": 2057891470,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "greedy",
+			"commands": 4,
+			"config": {
+				"seed": 12,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 4,
+			"digest": 1930412015,
+			"levels_cleared": 0,
+			"won": false
+		},
+		{
+			"bot": "greedy",
+			"commands": 4,
+			"config": {
+				"seed": 13,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 4,
+			"digest": 1797144072,
+			"levels_cleared": 0,
+			"won": false
+		},
+		{
+			"bot": "greedy",
+			"commands": 11,
+			"config": {
+				"seed": 14,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 3,
+			"digest": 188399641,
+			"levels_cleared": 1,
+			"won": false
+		},
+		{
+			"bot": "heuristic",
+			"commands": 28,
+			"config": {
+				"seed": 11,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 13,
+			"digest": 1759519469,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "heuristic",
+			"commands": 27,
+			"config": {
+				"seed": 12,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 12,
+			"digest": 3766205825,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "heuristic",
+			"commands": 26,
+			"config": {
+				"seed": 13,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 13,
+			"digest": 898097316,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "heuristic",
+			"commands": 31,
+			"config": {
+				"seed": 14,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 17,
+			"digest": 1019335613,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "novice",
+			"commands": 28,
+			"config": {
+				"seed": 11,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 22,
+			"digest": 1080095109,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "novice",
+			"commands": 36,
+			"config": {
+				"seed": 12,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 8,
+			"digest": 1442543129,
+			"levels_cleared": 4,
+			"won": true
+		},
+		{
+			"bot": "novice",
+			"commands": 30,
+			"config": {
+				"seed": 13,
+				"starter_deck": "standard_issue",
+				"unlock_all": true
+			},
+			"creds_end": 18,
+			"digest": 3280888802,
 			"levels_cleared": 4,
 			"won": true
 		},
@@ -122,39 +148,13 @@
 			"bot": "novice",
 			"commands": 26,
 			"config": {
-				"seed": 12,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 0,
-			"digest": 2622309522,
-			"levels_cleared": 2,
-			"won": false
-		},
-		{
-			"bot": "novice",
-			"commands": 29,
-			"config": {
-				"seed": 13,
-				"starter_deck": "standard_issue",
-				"unlock_all": true
-			},
-			"creds_end": 15,
-			"digest": 3961841670,
-			"levels_cleared": 3,
-			"won": false
-		},
-		{
-			"bot": "novice",
-			"commands": 15,
-			"config": {
 				"seed": 14,
 				"starter_deck": "standard_issue",
 				"unlock_all": true
 			},
-			"creds_end": 2,
-			"digest": 2339883008,
-			"levels_cleared": 1,
+			"creds_end": 3,
+			"digest": 431722,
+			"levels_cleared": 2,
 			"won": false
 		},
 		{
@@ -211,55 +211,55 @@
 		},
 		{
 			"bot": "heuristic",
-			"commands": 35,
+			"commands": 33,
 			"config": {
 				"seed": 11,
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
-			"creds_end": 9,
-			"digest": 2990199795,
+			"creds_end": 11,
+			"digest": 40036011,
 			"levels_cleared": 4,
 			"won": true
 		},
 		{
 			"bot": "heuristic",
-			"commands": 33,
+			"commands": 29,
 			"config": {
 				"seed": 12,
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
-			"creds_end": 8,
-			"digest": 167281982,
+			"creds_end": 12,
+			"digest": 1030780961,
 			"levels_cleared": 4,
 			"won": true
 		},
 		{
 			"bot": "heuristic",
-			"commands": 36,
+			"commands": 34,
 			"config": {
 				"seed": 13,
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
-			"creds_end": 2,
-			"digest": 321801362,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 12,
+			"digest": 515329429,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "heuristic",
-			"commands": 34,
+			"commands": 32,
 			"config": {
 				"seed": 14,
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
-			"creds_end": 0,
-			"digest": 1596740096,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 10,
+			"digest": 2676321548,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "novice",
@@ -282,21 +282,21 @@
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
-			"creds_end": 0,
-			"digest": 2489506404,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 8,
+			"digest": 2773131280,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "novice",
-			"commands": 32,
+			"commands": 33,
 			"config": {
 				"seed": 13,
 				"starter_deck": "monochrome",
 				"unlock_all": true
 			},
 			"creds_end": 1,
-			"digest": 3311449872,
+			"digest": 1284310807,
 			"levels_cleared": 3,
 			"won": false
 		},
@@ -373,34 +373,34 @@
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
-			"creds_end": 16,
-			"digest": 137315704,
+			"creds_end": 14,
+			"digest": 2704336004,
 			"levels_cleared": 4,
 			"won": true
 		},
 		{
 			"bot": "heuristic",
-			"commands": 36,
+			"commands": 34,
 			"config": {
 				"seed": 12,
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
 			"creds_end": 10,
-			"digest": 645804655,
+			"digest": 1340792422,
 			"levels_cleared": 4,
 			"won": true
 		},
 		{
 			"bot": "heuristic",
-			"commands": 30,
+			"commands": 26,
 			"config": {
 				"seed": 13,
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
-			"creds_end": 12,
-			"digest": 2560338854,
+			"creds_end": 14,
+			"digest": 3538051012,
 			"levels_cleared": 4,
 			"won": true
 		},
@@ -425,36 +425,36 @@
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
-			"creds_end": 10,
-			"digest": 1982285088,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 18,
+			"digest": 268601107,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "novice",
-			"commands": 29,
+			"commands": 27,
 			"config": {
 				"seed": 12,
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
-			"creds_end": 0,
-			"digest": 3953153367,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 10,
+			"digest": 448763193,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "novice",
-			"commands": 32,
+			"commands": 30,
 			"config": {
 				"seed": 13,
 				"starter_deck": "courier",
 				"unlock_all": true
 			},
-			"creds_end": 2,
-			"digest": 340521031,
-			"levels_cleared": 3,
-			"won": false
+			"creds_end": 12,
+			"digest": 3484373971,
+			"levels_cleared": 4,
+			"won": true
 		},
 		{
 			"bot": "novice",

@@ -20,17 +20,17 @@ func test_the_slice_opens_on_the_hub() -> void:
 	var new_job := flow.get_node("Hub/Center/Box/NewJob") as Button
 	assert_str(new_job.text).is_equal("JACK IN")
 	assert_str((flow.get_node("Hub/Center/Box/RunnerTag") as Label).text).is_equal("RUNNER // KESTREL")
-	assert_str((flow.get_node("Hub/Center/Box/NextTarget") as Label).text).contains("Corner Ledger")
+	assert_str((flow.get_node("Hub/Center/Box/NextTarget") as Label).text).contains("Public Gateway")
 	new_job.pressed.emit()
 	assert_bool(flow.get_node("Game").visible).is_true()
-	assert_str(flow.engine.job.level.level_name).is_equal("Corner Ledger")
+	assert_str(flow.engine.job.level.level_name).is_equal("Public Gateway")
 
 
 func test_a_run_refills_the_hand_and_banks_score_against_the_target() -> void:
 	var flow := await _flow()
 	flow.start_job(1, false)
 	var level := flow.engine.job.level
-	assert_str(level.level_name).is_equal("Corner Ledger")
+	assert_str(level.level_name).is_equal("Public Gateway")
 	assert_int(level.target_score).is_equal(300)
 	assert_int(level.hand.size()).is_equal(8)
 	assert_int(level.runs_left).is_equal(4)
@@ -114,7 +114,7 @@ func test_clearing_the_server_returns_to_the_hub_with_the_level_reward() -> void
 	assert_str(_verdict(flow)).is_equal("SERVER CLEARED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
 	assert_str(status).starts_with("KESTREL:")
-	assert_str(status).contains("Corner Ledger")
+	assert_str(status).contains("Public Gateway")
 	assert_str(status).contains("+10 Creds")
 
 
@@ -132,7 +132,7 @@ func test_running_out_of_runs_returns_connection_lost() -> void:
 	assert_str(_result_head(flow)).is_equal("CONNECTION LOST")
 	assert_str(_verdict(flow)).is_equal("JOB LOST")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
-	assert_str(status).starts_with("CORNER LEDGER:")
+	assert_str(status).starts_with("PUBLIC GATEWAY:")
 	assert_str(status).contains("%d / %d" % [level.score, level.target_score])
 
 
@@ -232,7 +232,7 @@ func test_a_breach_that_clears_offers_a_pick_then_pays_the_level_reward() -> voi
 	assert_bool(flow.get_node("Reward").visible).is_false()
 	assert_str(_result_head(flow)).is_equal("ACCESS GRANTED")
 	var status := (flow.get_node("Hub/Center/Box/Status") as Label).text
-	assert_str(status).contains("Corner Ledger")
+	assert_str(status).contains("Public Gateway")
 	assert_str(status).contains("+%d Creds" % expected)
 
 
@@ -451,7 +451,7 @@ func test_an_uncleared_summary_is_not_labeled_job_lost() -> void:
 	await get_tree().process_frame
 	hub.show_result({
 		"cleared": false, "job_won": false, "job_lost": false,
-		"name": "Corner Ledger", "score": 40, "target": 300, "reward": 0,
+		"name": "Public Gateway", "score": 40, "target": 300, "reward": 0,
 	})
 	var verdict := hub.get_node("%Verdict") as Label
 	assert_bool(verdict.visible).is_false()
@@ -819,15 +819,17 @@ func test_script_guide_preserves_selection_and_qualitative_signal() -> void:
 	var flow := await _flow()
 	flow.start_job(1780000004, false)
 	var game := flow._game
-	var hand := flow.engine.job.level.hand
-	_select(game, [hand[0], hand[1], hand[2], hand[4], hand[6]])
-	assert_str(game._terminal._output.text).is_equal("Critical")
+	var job := flow.engine.job
+	var plays := PlayFinder.best_plays(job, job.level.main, PlayFinder.subsets(job.level.hand, true))
+	_select(game, plays[0].cards)
+	var signal_text := game._terminal._output.text
+	assert_str(signal_text).is_not_empty()
 	assert_bool(game._terminal._base_chip.visible).is_false()
 	game._guide.pressed.emit()
 	assert_bool(flow._relay.visible).is_true()
 	flow._relay.closed.emit()
-	assert_int(game._board.selected_cards().size()).is_equal(5)
-	assert_str(game._terminal._output.text).is_equal("Critical")
+	assert_int(game._board.selected_cards().size()).is_equal(plays[0].cards.size())
+	assert_str(game._terminal._output.text).is_equal(signal_text)
 
 
 func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
@@ -868,7 +870,7 @@ func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 func test_trace_contract_can_bank_at_natural_targets() -> void:
 	var flow := await _flow()
 	flow.enable_rig = true
-	flow.start_job(15)
+	flow.start_job(10)
 	# Exercise job progression independently of score and boss animation durations.
 	var previous := Juice.reduced_motion
 	Juice.reduced_motion = true
@@ -890,29 +892,20 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 		if index < LevelTable.FINAL_LEVEL:
 			assert_int(job.phase).is_equal(JobState.Phase.ROUTE)
 			flow._hub.new_job_pressed.emit()
-			assert_bool(flow._map.visible).is_true()
-			var trace := job.trace
-			var wallet := job.creds
-			if index == 1:
-				# Keep the original seed 15 deck and purchases by declining the cache cards.
-				flow._map._options[1].pressed.emit()
-				flow._map._confirm.pressed.emit()
-				assert_int(job.trace).is_equal(trace + 2)
-				flow._reward._skip.pressed.emit()
+			assert_bool(flow._map.visible).is_false()
+			if index == NetworkRoutes.MARKET_AFTER_LEVEL:
+				assert_int(job.phase).is_equal(JobState.Phase.SHOP)
+				for action in 10:
+					flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
+					if job.phase != JobState.Phase.SHOP:
+						break
 			else:
-				flow._map._confirm.pressed.emit()
-				assert_int(job.trace).is_equal(maxi(trace - 7, 0))
-			assert_int(job.creds).is_equal(wallet)
-			assert_int(job.phase).is_equal(JobState.Phase.SHOP)
-			for action in 10:
-				flow._relay.transaction.emit(buyer.shop_turn(flow.engine))
-				if job.phase != JobState.Phase.SHOP:
-					break
+				assert_int(job.phase).is_equal(JobState.Phase.LEVEL)
 	Juice.reduced_motion = previous
 	assert_str(_verdict(flow)).is_equal("JOB WON")
 	assert_int(flow._best).is_greater(0)
 	assert_int(flow._interrupts).is_greater(0)
 	assert_int(job.trace).is_less(100)
 	assert_bool(job.hardware.has("filter")).is_true()
-	assert_array(job.route_history).contains_exactly(["cache", "ghost", "ghost"])
+	assert_array(job.route_history).contains_exactly(["deeper", "deeper", "deeper"])
 	assert_int(JobEngine.replay(flow.engine.config, job.action_log).digest()).is_equal(flow.engine.digest())

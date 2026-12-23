@@ -70,6 +70,8 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 		JobState.Phase.AWAITING_PAYMENT:
 			return Commands.pay_scrape(bot.choose_payment(engine))
 		JobState.Phase.ROUTE:
+			if NetworkRoutes.deep_dive(job):
+				return Commands.go_deeper()
 			var fork := job.level_number - 1
 			var id: String = POLICIES[engine.config.get("policy", "safe")][fork]
 			if not NetworkRoutes.available(job, id):

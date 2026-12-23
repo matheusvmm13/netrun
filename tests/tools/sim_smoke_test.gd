@@ -64,18 +64,22 @@ func test_demo_route_policies_and_original_replay_rates() -> void:
 	assert_int(NetworkRoutes.cooling(original)).is_equal(15)
 	assert_int(NetworkRoutes.trace_delta(original, "cache")).is_equal(5)
 	assert_int(RigRules.base_trace(original, 4)).is_equal(7)
-	cfg.route_version = NetworkRoutes.VERSION
-	var current := JobEngine.create(cfg).job
+	cfg.route_version = 3
+	var mapped := JobEngine.create(cfg).job
 	for i in 4:
-		assert_int(RigRules.base_trace(current, i + 1)).is_equal([4, 5, 7, 9][i])
-	current.hardware.append("filter")
-	assert_int(RigRules.base_trace(current, 4)).is_equal(8)
+		assert_int(RigRules.base_trace(mapped, i + 1)).is_equal([4, 5, 7, 9][i])
+	mapped.hardware.append("filter")
+	assert_int(RigRules.base_trace(mapped, 4)).is_equal(8)
 	for policy in JobRunner.POLICIES:
 		cfg.policy = policy
 		var rec := _play("greedy", 15, cfg)
 		assert_int(rec.rejected).is_equal(0)
 		assert_bool(rec.routes.is_empty()).is_false()
 		assert_array(rec.routes).is_equal(JobRunner.POLICIES[policy].slice(0, rec.routes.size()))
+	cfg.route_version = NetworkRoutes.VERSION
+	var deep := _play("greedy", 15, cfg)
+	assert_int(deep.rejected).is_equal(0)
+	assert_bool(deep.routes.is_empty()).is_false()
 
 
 func test_route_digest_distinguishes_balance_without_changing_original_replays() -> void:

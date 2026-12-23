@@ -41,6 +41,7 @@ signal resolved(events: Array)
 @onready var _inspect := Button.new()
 signal data_offered
 signal job_ended(summary: Dictionary)
+signal database_discovered(label: String)
 
 @onready var _board: HandBoard = %Board
 @onready var _main_hud: MainServerHUD = %MainServerHUD
@@ -52,6 +53,7 @@ signal job_ended(summary: Dictionary)
 @onready var _archive: DatabaseNode = %NodeZone.get_node("Database1")
 @onready var _vault: DatabaseNode = %NodeZone.get_node("Database2")
 @onready var _cache: DatabaseNode = %NodeZone.get_node("Database3")
+@onready var _deep: DatabaseNode = %NodeZone.get_node("Database4")
 @onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
 @onready var _window: InteractionWindow = %InteractionWindow
 @onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
@@ -501,7 +503,7 @@ func _refresh_main_links() -> void:
 
 
 func _database_nodes() -> Array[DatabaseNode]:
-	return [_archive, _vault, _cache]
+	return [_archive, _vault, _cache, _deep]
 
 
 func _ring_on(node: DatabaseNode, uid: int) -> bool:
@@ -819,6 +821,7 @@ func _resolve_live_run(confirmed := false) -> void:
 		var ev := event as GameEvent
 		if ev.type == &"DatabaseDiscovered":
 			discovered_uids.append(int(ev.data.get("target", 0)))
+			database_discovered.emit(str(ev.data.get("label", "Database discovered")))
 	_refresh_databases(discovered_uids)
 	_ensure_live_target()
 	_busy = false
@@ -860,6 +863,13 @@ func _resolve_live_discard(confirmed := false) -> void:
 	_refresh_action_counters()
 	AudioManager.sfx(&"discard")
 	await _sync_hand_views(HandBoard.Exit.DISCARD)
+	var discovered_uids: Array = []
+	for event in events:
+		var ev := event as GameEvent
+		if ev.type == &"DatabaseDiscovered":
+			discovered_uids.append(int(ev.data.get("target", 0)))
+			database_discovered.emit(str(ev.data.get("label", "Database discovered")))
+	_refresh_databases(discovered_uids)
 	_busy = false
 	_refresh_chrome(false)
 	_rebuild_preview()
@@ -1022,13 +1032,13 @@ func _refresh_chrome(reset_score := true) -> void:
 	var level: LevelState = sample["level"]
 	var rule := "none" if level.rule == &"" else String(level.rule)
 	if job.protocols:
-		var ink: Color = ProtocolFace.corp_ink(level.index)
+		var ink: Color = DemoPalette.GOLD if DiscoveryRules.active(job) else ProtocolFace.corp_ink(level.index)
 		var role := _main_hud.get_node("Main/Role") as Label
-		role.text = Protocols.CORPS[level.index - 1].to_upper()
+		role.text = Protocols.corp_name(job, level.index).to_upper()
 		role.add_theme_color_override("font_color", ink)
 		_main_hud.get_node("Main/EmblemMark").add_theme_color_override("font_color", ink)
 		_main_hud.get_node("TargetBar").color = ink
-		_main_hud.set_corporation(level.index, ink)
+		_main_hud.set_corporation(1 if DiscoveryRules.active(job) else level.index, ink)
 		for view in _board.cards():
 			var inst := level.find_play_card(_board.uid_of(view))
 			if inst != null:

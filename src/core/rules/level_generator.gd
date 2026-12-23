@@ -9,6 +9,10 @@ const REFERENCE_HANDS: Array = [
 
 static func generate(job: JobState, index: int) -> LevelState:
 	var ldef: Dictionary = LevelTable.level_for(index, job.target_pct)
+	if DiscoveryRules.active(job):
+		ldef["db_count"] = LevelTable.DEMO_DB_COUNT[index - 1]
+		if index >= 3:
+			ldef["db_tiers"] = {"pool": [1, 1, 1]}
 	var plan: Array = []
 	for attempt in MAX_ATTEMPTS:
 		plan = _plan(job, ldef, index)
@@ -205,6 +209,8 @@ static func _instantiate(job: JobState, ldef: Dictionary, index: int, plan: Arra
 		for spec: Dictionary in entry["ice"]:
 			node.ice.append(_make_ice(job, level, spec))
 	_apply_probe(level, ldef)
+	if DiscoveryRules.active(job):
+		DiscoveryRules.assign(job, level)
 	return level
 
 
