@@ -31,6 +31,9 @@ const CLUES := [
 
 const TIPS := {
 	"opening": "Select 1–5 cards. Try matching ranks or three consecutive ranks.",
+	"first_job": "Six Runs to breach this Server. Each Run plays one Script. Each Run raises Trace. A full Trace bar ends the Job.",
+	"runs": "Six Runs to breach this Server. Each Run plays one Script.",
+	"trace_intro": "Each Run raises Trace. A full Trace bar ends the Job.",
 	"pair": "Try matching ranks. Only scoring cards add Power.",
 	"discard": "Discard to redraw without using a Run. It adds 1 Trace.",
 	"chain": "Link exactly three consecutive ranks for a Chain.",
@@ -114,6 +117,8 @@ static func effect(id: int) -> String:
 func hint_key(job: JobState, node: TargetNode, comp: RunComputation) -> String:
 	if not option("hints"):
 		return ""
+	if job.level.index == 1 and (not data.has_section_key("tips", "runs") or (job.rig and not data.has_section_key("tips", "trace_intro"))):
+		return "first_job"
 	var candidates: Array[String] = []
 	if job.rig and job.trace >= 75:
 		candidates.append("trace")

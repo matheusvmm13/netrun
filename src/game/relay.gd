@@ -165,7 +165,8 @@ func contact(job: JobState, node: TargetNode) -> void:
 		_line("%d discards left" % level.discards_left, DemoPalette.TEXT)
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
-		_line("ICE    /    Scrape for %d Power%s" % [ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
+		var ice_label: String = ice.ice_name if not ice.ice_name.is_empty() else str(IceCatalogue.def(ice.ice_id).name)
+		_line("%s    /    Scrape for %d Power%s" % [ice_label, ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
 	if not node.ice.is_empty():
 		_line("Subroutines hidden until you Run.", DemoPalette.CREAM, 21)
 	var help := Button.new()
@@ -208,7 +209,7 @@ func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_details.add_theme_font_size_override("font_size", 19)
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
-	_line("Force +3 each    /    Two Logic +1 Mult    /    Two Cache +1 Cred    ·    Only scoring cards earn these.")
+	_line("Scoring Force, Logic and Cache cards can add protocol bonuses. Only scoring cards earn these.")
 	_line("Each ICE-Breaker, two Ghosts or all four protocols grant an Interrupt. Spare cards count too.")
 	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the Job.", DemoPalette.GOLD)
 	var settings := _library_row()

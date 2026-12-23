@@ -844,7 +844,7 @@ A playable slice where most elements can be experienced, with limited content, b
 | Daemon · Hardware | A Daemon uses RAM and applies its effect automatically. Hardware occupies a rig slot. |
 | Jack Out · Payout · Traced | Jack Out secures your Payout. At 100 Trace you are Traced and the Job ends. |
 
-Use these terms in the demo, including previews and logs. Keep the preview focused on strength. Show exact Power after execution.
+Use these terms in the demo, including previews and logs. Keep the preview focused on strength. Show exact Power at the slam.
 
 **What players see**
 
@@ -941,7 +941,7 @@ The server order fixes the security schedule. The revealed ICE varies by seed. T
 
 #### Reading Power
 
-The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, Security and Power. The recap tracks runs, breaches, interrupts and peak Power.
+The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until the slam. Before commit the board shows Script identity, known threats, Trace cost and a qualitative strength read against the selected objective. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. Unread ICE or a conditional cut makes that read uncertain, and the board says so. A Critical Database hit can still fall short of Main. After commit, `+` and `×` play in order with running Points and Mult. `×` reads louder than `+`. The product appears only at the slam, then the hit lands on the target. Ordinary Runs stay short. Skip and reduced motion remain. After the hit, Run History is the optional breakdown of the resolved scoring events. Generated Power, Scrape spend and actual target damage stay distinct.
 
 **What you keep.** Payout is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add Payout. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unsecured Payout. Clearing Central Vault is the only full win. Best secured Payout lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
 
@@ -960,11 +960,15 @@ The demo excludes progression saves, packs, purging, manual Daemon reordering, o
 
 #### Score playback and Run History
 
-Selection shows a strength estimate. Committing the Script reveals the calculation in order, from the Script base through scoring cards, Protocols, active Daemons and ICE adjustments. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
+Selection shows Script identity, known threats, Trace cost and a qualitative strength estimate. It does not show Points, Mult, Power, or protocol Point and Mult bonuses. Committing the Script plays `+` and `×` in resolver order and updates running Points and Mult. The product stays hidden until the slam. Space skips playback. Reduced motion skips it automatically. Any Scrape decision still requires player input. After the hit, the board offers Run History as the optional scoring breakdown. Run History is available on the board and results screen until the next job, including Trace changes and the actual Main gain after settlement. Reading history does not execute another command.
+
+#### Onboarding, failure and extraction summaries
+
+The first Job opens with short Runs and Trace lines, before other contextual tips. The live board keeps the numeric Trace indicator hidden during normal play; the Trace meter, warning colour and lethal confirmation remain. A lost Job says whether Trace reached 100 or the Server ran out of Runs, how many Servers were breached, and that the Payout was lost. Jack Out and a full win say the Payout was secured. Clearing a Server without extracting leaves the Payout unsecured. These summaries add no meta-economy.
 
 #### Live network board
 
-The central crystal represents Main. Its shape changes by server. The crystal and the keyboard-accessible header select the same target. Routes connect discovered Databases only. Trace has a dedicated strip above the targets. At a projected 75 Trace the network picks up the warning colour, and a lethal action still has a written warning and confirmation. Each Protocol keeps its glyph and name alongside colour. Selection uses a thicker, brighter edge. Reduced motion holds the network still.
+The central crystal represents Main. Its shape changes by server. The crystal and the keyboard-accessible header select the same target. Routes connect discovered Databases only. Trace has a dedicated meter on the runner terminal, without a numeric readout during normal play. At a projected 75 Trace the network picks up the warning colour, and a lethal action still has a written warning and confirmation. Each Protocol keeps its glyph and name alongside colour. Selection uses a thicker, brighter edge. Reduced motion holds the network still.
 
 #### Demo simulation and regression checks
 

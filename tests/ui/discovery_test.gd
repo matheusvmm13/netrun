@@ -138,7 +138,11 @@ func test_hidden_ice_preserves_security_and_trace_warning() -> void:
 func test_contextual_help_retires_and_resets_without_erasing_discoveries() -> void:
 	var flow := await _flow()
 	var game := flow._game
-	assert_str(game._hint.text).contains("Select")
+	assert_str(game._hint.text).contains("Six Runs")
+	assert_str(game._hint.text).contains("Trace")
+	game._board.set_selection([0])
+	assert_str(game._hint.text).contains("Six Runs")
+	await game.resolve_run()
 	game._board.set_selection([0])
 	assert_str(game._hint.text).contains("matching")
 	await game.resolve_run()
@@ -147,8 +151,8 @@ func test_contextual_help_retires_and_resets_without_erasing_discoveries() -> vo
 	game._guide.pressed.emit()
 	flow._relay._reset_tips()
 	flow._relay.closed.emit()
-	assert_str(game._hint.text).contains("matching")
-	assert_int(flow.profile.count(Combos.HIGH_CARD)).is_equal(1)
+	assert_str(game._hint.text).contains("Six Runs")
+	assert_int(flow.profile.count(Combos.HIGH_CARD)).is_equal(2)
 
 
 func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void:
@@ -177,12 +181,14 @@ func test_guarded_rig_previews_the_players_hand_before_hidden_penalties() -> voi
 			force_index = i
 			break
 	game._board.set_selection([force_index])
-	assert_str(game._brief.get_parsed_text()).contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).not_contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).not_contains("Points")
+	assert_str(game._brief.get_parsed_text()).not_contains("Mult")
 	var ice := IceInstance.new()
 	ice.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	flow.engine.job.level.main.ice.append(ice)
 	game._board.set_selection([force_index])
-	assert_str(game._brief.get_parsed_text()).contains("Force +3")
+	assert_str(game._brief.get_parsed_text()).not_contains("Force +3")
 	assert_str(game._brief.get_parsed_text()).not_contains("Force cards score 0")
 
 

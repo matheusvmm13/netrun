@@ -22,6 +22,8 @@ var _seen: Dictionary = {}
 @onready var _hardware_dock := Control.new()
 
 var _revealed_ice: Dictionary = {}
+var _ice_decoded: Dictionary = {}
+var _breakdown_offered := false
 @onready var _encounter := preload("res://src/ui/components/ice_encounter.gd").new()
 @onready var _security := preload("res://src/ui/components/security_overlay.gd").new()
 @onready var _brief := RichTextLabel.new()
@@ -35,6 +37,7 @@ var _next_sort_by_protocol := false
 signal history_requested
 var _playing_score := false
 var _fast_forward := false
+var _pacing_remaining := 1
 @onready var history_button := Button.new()
 signal guide_requested
 signal resolved(events: Array)
@@ -57,6 +60,7 @@ signal database_discovered(label: String)
 @onready var _target_ring: Control = %NodeZone.get_node("TargetRing")
 @onready var _window: InteractionWindow = %InteractionWindow
 @onready var _pay_prompt: PayScrapePrompt = %PayScrapePrompt
+@onready var _cascade: ScoreCascade = %ScoreCascade
 @onready var _overlay: Control = $OverlayLayer
 
 ## Pause after a breach so the hit reads before the reward opens; skipped with reduced motion.
@@ -160,7 +164,7 @@ func _ready() -> void:
 			history_requested.emit())
 	$HUD.add_child(history_button)
 	_brief.position = Vector2(1030, 88)
-	_brief.size = Vector2(234, 172)
+	_brief.size = Vector2(234, 210)
 	_brief.bbcode_enabled = true
 	_brief.add_theme_constant_override("line_separation", 0)
 	_brief.scroll_active = false
@@ -240,6 +244,10 @@ func bind_live(engine: JobEngine) -> void:
 	_live = engine
 	_seen.clear()
 	_revealed_ice.clear()
+	_ice_decoded.clear()
+	_breakdown_offered = false
+	if _cascade != null:
+		_cascade.hide_cascade()
 	var job := engine.job
 	var level := job.level
 	sample = {"job": job, "level": level}
@@ -422,7 +430,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		if database:
 			remaining = ScrapeRules.defense_of(_live.job, t)
 		# The rig reads the hand before ICE. Keep the actual preview for settlement and lethal Trace warnings.
-		if signal_comp != null and t != null and not t.ice.is_empty():
+		if signal_comp != null and t != null and not t.ice.is_empty() and not _ice_decoded.has(t.uid):
 			signal_comp = ScrapeRules.budget(_live.job, t, signal_comp.cards)
 		gain = signal_comp.hand_score if signal_comp != null else 0
 	_board.set_signal_strength(TerminalTarget.signal_tier(signal_comp, remaining) if selected_n else 0)
@@ -758,6 +766,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	var target_uid := level.selected_target
 	var command := Commands.run(target_uid, uids)
 	var guarded := level.target(target_uid)
+	var remaining_before := remaining_before_hit(guarded, previous_score)
 	if _live.job.protocols and guarded != null and not guarded.ice.is_empty():
 		_pay_scrape_open = true
 		_board.interaction_locked = true
@@ -780,7 +789,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	AudioManager.sfx(&"card_play")
 	if _live.job.protocols:
 		_board.interaction_locked = true
-		await _play_script(events)
+		await _play_script(events, remaining_before)
 		_board.interaction_locked = false
 	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
 	if GameEvents.has(events, &"PaymentOffered"):
@@ -829,6 +838,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	_refresh_chrome(false)
 	_rebuild_preview()
 	preview_scrape()
+	_offer_breakdown()
 	_link_focus()
 	if command.args.has("pre_scrape") and is_visible_in_tree():
 		_focus_after_modal()
@@ -1108,33 +1118,52 @@ func _transfer_damage(script_name: String, previous_score: int) -> void:
 		_playing_score = true
 		_brief.text = ""
 		_shell.begin_transfer(job, script_name, previous_score)
+		var gain := job.level.score - previous_score
+		var remaining := maxi(1, job.level.target_score - previous_score)
+		var intensity := ScorePlayback.hit_intensity(gain, remaining)
+		var speed := 42.0 if intensity < 0.25 else (30.0 if intensity < 1.0 else 22.0)
 		var tick := 29.0
 		while tick < RunnerTerminal.END and not _fast_forward and Juice.on():
 			await get_tree().process_frame
 			if _fast_forward:
 				break
-			tick += get_process_delta_time() * 30.0
+			tick += get_process_delta_time() * speed
 			_shell.advance(tick)
+		if intensity >= 0.6:
+			Juice.shake(self, _home, 2.0 + intensity * 3.0, 0.16 + intensity * 0.08)
 		_playing_score = false
 	_shell.sync(job, "")
 
 
-func _play_script(events: Array) -> void:
+func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
+	if node != null and not node.is_main:
+		return maxi(1, ScrapeRules.defense_of(_live.job, node))
+	return maxi(1, _live.job.level.target_score - previous_score)
+
+
+func _play_script(events: Array, remaining_before: int) -> void:
 	_playing_score = true
 	_brief.hide()
 	_security.resolve(events)
 	_fast_forward = not Juice.on()
+	_pacing_remaining = maxi(1, remaining_before)
 	var cards := {}
 	for view in _board.selected_cards():
 		cards[_board.uid_of(view)] = view
 	var cut := GameEvents.has(events, &"RunCancelled")
+	var ice_tax := false
 	var note := 0
+	var scored: Dictionary = {}
 	for ev in events:
 		match ev.type:
 			&"SubroutineFired":
+				if not bool(ev.data.get("broken", false)):
+					ice_tax = true
+				_ice_decoded[_live.job.level.selected_target] = true
 				if not _fast_forward and ev.data.broken:
 					AudioManager.sfx(&"probe_reveal")
 			&"SecurityPulse":
+				ice_tax = true
 				_terminal.push_log(str(ev.data.report), TerminalTarget.Voice.CORP)
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
@@ -1144,24 +1173,45 @@ func _play_script(events: Array) -> void:
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
-				for step in ev.data.steps:
+				scored = ev.data
+				var ordinary := ScorePlayback.is_ordinary(ev.data.steps, ice_tax, int(ev.data.hand_score),
+					_pacing_remaining, cut)
+				var beats := ScorePlayback.cascade_beats(ev.data.steps, ordinary)
+				for beat in beats:
 					if _fast_forward:
 						break
-					if cards.has(step.card_uid):
-						Juice.flash(cards[step.card_uid], Juice.bright())
-					var slot := _live.job.daemons.find(step.daemon)
+					if cards.has(beat.card_uid):
+						Juice.flash(cards[beat.card_uid], Juice.bright())
+					var slot := _live.job.daemons.find(beat.daemon)
 					if slot >= 0:
-						Juice.pulse(_system.get_node("DaemonSlot%d/Mark" % (slot + 1)), 1.2)
+						Juice.pulse(_system.get_node("DaemonSlot%d/Mark" % (slot + 1)), 1.28 if beat.loud else 1.2)
 					note += 1
-					AudioManager.note(note)
-					await _beat(step.source + "\n" + ScorePlayback.subtotal(step),
-						DemoPalette.GOLD if slot >= 0 else DemoPalette.TEAL, 0.13 if slot >= 0 else 0.08)
+					AudioManager.note(note + (2 if beat.loud else 0))
+					_cascade.show_beat(beat)
+					await get_tree().create_timer(ScorePlayback.beat_seconds(beat.kind, ordinary)).timeout
+	if not scored.is_empty() and not cut:
+		var intensity := ScorePlayback.hit_intensity(int(scored.hand_score), _pacing_remaining)
+		var ordinary_slam := intensity < 0.25 and not ice_tax
+		if not _fast_forward:
+			_cascade.show_slam(int(scored.hand_score), intensity >= 0.6 or ScorePlayback.has_multiply(scored.steps))
+			await get_tree().create_timer(ScorePlayback.slam_seconds(ordinary_slam, intensity)).timeout
+		else:
+			_cascade.show_slam(int(scored.hand_score), false)
+	_cascade.hide_cascade()
 	_brief.visible = cut and not _fast_forward
 	_brief.text = "CUT" if cut else ""
 	if cut and not _fast_forward:
 		await get_tree().create_timer(0.20).timeout
 	_brief.hide()
 	_playing_score = false
+
+
+func _offer_breakdown() -> void:
+	if _breakdown_offered or history_button.disabled:
+		return
+	_breakdown_offered = true
+	_hint.text = "Run History holds the scoring breakdown."
+	_hint.visible = true
 
 
 func _beat(message: String, ink: Color, duration: float) -> void:
@@ -1203,25 +1253,36 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and _shell.trace_forecast >= 75, job.trace if job.rig else 0,
 		comp.combo if comp != null else -1)
-	var lines := PackedStringArray([Protocols.forecast(level)])
-	_hint_key = profile.hint_key(job, node, comp)
+	var ice_decoded := node != null and _ice_decoded.has(node.uid)
+	var threats := ScorePlayback.known_threats(node, ice_decoded, Protocols.forecast(level))
+	var remaining := level.target_score - level.score
+	if node != null and not node.is_main:
+		remaining = ScrapeRules.defense_of(job, node)
+	var signal_comp := comp
+	if signal_comp != null and node != null and not node.ice.is_empty() and not ice_decoded:
+		signal_comp = ScrapeRules.budget(job, node, signal_comp.cards)
+	var strength := ""
+	if signal_comp != null:
+		strength = ScorePlayback.strength_word(TerminalTarget.signal_tier(signal_comp, maxi(remaining, 1)))
+	var preview_comp := _preview.computation if _preview != null else comp
+	var uncertain := ScorePlayback.read_uncertain(node, ice_decoded, preview_comp)
+	var script_name := _preview.combo if _preview != null else ""
+	var trace_cost := preview_comp.trace_gain if preview_comp != null else 0
+	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, strength, uncertain)
+	if lines.is_empty():
+		lines.append(Protocols.forecast(level))
+	_hint_key = profile.hint_key(job, node, signal_comp if signal_comp != null else preview_comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")
 	_hint.visible = not _busy and not _pay_scrape_open
-	if comp != null:
-		profile.recognized[comp.combo] = true
+	if signal_comp != null:
+		profile.recognized[signal_comp.combo] = true
 		var effects := PackedStringArray()
-		if comp.force_points > 0:
-			effects.append("Force +%d" % comp.force_points)
-		if comp.logic_bonus > 0:
-			effects.append("Logic +1 Mult")
-		if comp.cache_gain > 0:
-			effects.append("Cache +1 Cred")
-		if comp.ghost_interrupt:
+		if signal_comp.ghost_interrupt:
 			effects.append("Ghost Interrupt")
-		if comp.full_set_interrupt:
+		if signal_comp.full_set_interrupt:
 			effects.append("Full set Interrupt")
-		if comp.breaks_available > 0:
-			effects.append("1 Interrupt ready" if comp.breaks_available == 1 else "%d Interrupts ready" % comp.breaks_available)
+		if signal_comp.breaks_available > 0:
+			effects.append("1 Interrupt ready" if signal_comp.breaks_available == 1 else "%d Interrupts ready" % signal_comp.breaks_available)
 		if not effects.is_empty():
 			lines.append("  ·  ".join(effects))
 	_brief.text = "\n".join(lines)
@@ -1235,14 +1296,20 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 func _update_details() -> void:
 	if _playing_score:
 		return
+	var selected := _board.selected_cards().size() > 0
 	_brief.visible = _live != null and _live.job.protocols and not _busy and (
-		_pad.run_button.is_hovered() or _pad.run_button.has_focus()
+		selected
+		or _pad.run_button.is_hovered() or _pad.run_button.has_focus()
 		or (_inspect.visible and (_inspect.is_hovered() or _inspect.has_focus())))
 
 
 func _retire_hint() -> void:
-	if not _hint_key.is_empty():
-		profile.remember("tips", _hint_key)
+	if _hint_key.is_empty():
+		return
+	profile.remember("tips", _hint_key)
+	if _hint_key == "first_job":
+		profile.remember("tips", "runs")
+		profile.remember("tips", "trace_intro")
 
 
 func restore_board_focus() -> void:
