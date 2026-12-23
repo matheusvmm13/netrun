@@ -757,7 +757,9 @@ func test_relay_carries_the_job_to_the_boss_and_banks_the_win() -> void:
 		var plays := PlayFinder.best_plays(job, level.main, PlayFinder.subsets(level.hand))
 		_select(flow._game, plays[0].cards)
 		flow._game.begin_live_run()
-		for frame in 500:
+		# Headless frame rates vary. Let score playback and the final Mirror animation finish.
+		var deadline := Time.get_ticks_msec() + 10000
+		while Time.get_ticks_msec() < deadline:
 			if flow._game.scrape_is_open():
 				assert_bool(flow._game._encounter.visible).is_true()
 				flow._game.confirm_scrape([])
