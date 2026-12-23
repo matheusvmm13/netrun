@@ -27,6 +27,8 @@ static func create(p_config: Dictionary) -> JobEngine:
 	var deck_def: Dictionary = StarterDecks.DECKS[j.starter_deck]
 	j.creds = int(deck_def["creds"])
 	j.target_pct = int(deck_def.get("target_pct", 100))
+	if Rewards.active(j):
+		j.target_pct = Rewards.TARGET_PCT
 	for entry_id in deck_def["cards"]:
 		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
 	eng.job = j

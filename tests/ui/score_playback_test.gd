@@ -150,6 +150,9 @@ func test_sweep_and_splice_report_only_their_own_penalty() -> void:
 
 
 func test_history_explains_database_shortfall_and_overflow_after_scrape() -> void:
+	# This test is about progression, not balance, so it runs on the unraised level table.
+	var target_pct := Rewards.TARGET_PCT
+	Rewards.TARGET_PCT = 100
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -184,6 +187,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	assert_str(log_text).contains("Scrape 25")
 	assert_str(log_text).contains("Breached    /    Defense 60    /    Overflow to Main +%d" % level.score)
 	assert_int(level.score).is_greater(0)
+	Rewards.TARGET_PCT = target_pct
 
 
 func test_ice_checkpoint_reports_actual_mult_change_and_security_has_one_heading() -> void:

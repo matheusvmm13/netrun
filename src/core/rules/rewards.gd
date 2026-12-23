@@ -12,6 +12,9 @@ static var CLEAR_SPECIAL_PCT := 50
 const JACK_IN_CREDS := 6
 const HIDDEN_CREDS := 4
 const TRACE_RECOVER := 10
+## Server targets as a percentage of the level table. It offsets the extra rewards, so bot win rates
+## stay within 5 points of the Phase 0 baseline.
+static var TARGET_PCT := 148
 
 
 static func active(job: JobState) -> bool:

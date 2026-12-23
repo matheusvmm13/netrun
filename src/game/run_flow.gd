@@ -247,7 +247,7 @@ func _finish(summary: Dictionary) -> void:
 	_haul += int(summary.reward)
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
-		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
+		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, LevelTable.target_of(engine.job.level_number + 1, engine.job.target_pct)]
 		var deeper := routing and NetworkRoutes.deep_dive(engine.job)
 		_hub.get_node("%NewJob").text = "GO DEEPER" if deeper else ("PLOT ROUTE" if routing else "VISIT MARKET")
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
@@ -411,7 +411,7 @@ func _reset_hub() -> void:
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
-	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.LEVELS[0]["target"], _best]
+	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.target_of(1, Rewards.TARGET_PCT), _best]
 
 
 func _show_hub() -> void:

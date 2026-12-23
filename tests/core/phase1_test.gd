@@ -178,6 +178,13 @@ func _clear_by_play(eng: JobEngine) -> void:
 		assert_bool(GameEvents.is_rejected(eng.apply(JobRunner._next_command(eng, bot)))).is_false()
 
 
+func test_demo_targets_are_raised_to_offset_the_rewards() -> void:
+	assert_int(_job().job.level.target_score).is_equal(LevelTable.target_of(1, Rewards.TARGET_PCT))
+	var old := JobEngine.create(_config(1, 4))
+	old.start()
+	assert_int(old.job.level.target_score).is_equal(300)
+
+
 func test_every_ice_has_a_role_and_black_ice_is_a_severity_tag() -> void:
 	var expected := {&"tripwire": "Firewall", &"barrier": "Firewall", &"sentry": "Hunter", &"scrambler": "Scrambler",
 		&"wraith": "Scrambler", &"tarpit": "Leech", &"leech": "Leech",
