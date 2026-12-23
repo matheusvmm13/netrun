@@ -192,16 +192,24 @@ func test_daemon_reward_installs_before_the_market() -> void:
 
 func test_existing_ice_are_classified_into_the_five_roles() -> void:
 	var roles := {}
+	var names := {
+		&"tripwire": "Tripwire", &"sentry": "Sentry", &"tarpit": "Tarpit",
+		&"barrier": "Barrier", &"scrambler": "Scrambler", &"leech": "Leech",
+		&"wraith": "Wraith", &"kill_switch": "Kill Switch", &"black_ice": "Black Ice",
+	}
 	for ice_id in IceCatalogue.ids():
 		var role: StringName = IceCatalogue.role(ice_id)
 		assert_bool(role in IceCatalogue.ROLES).override_failure_message(str(ice_id)).is_true()
 		roles[role] = true
 		assert_str(IceCatalogue.role_label(role)).is_not_empty()
+		assert_str(str(IceCatalogue.def(ice_id)["name"])).override_failure_message(str(ice_id)).is_equal(str(names[ice_id]))
 	for needed in IceCatalogue.ROLES:
 		assert_bool(roles.has(needed)).override_failure_message("missing role %s" % needed).is_true()
 	assert_str(str(IceCatalogue.role(&"black_ice"))).is_equal("black_ice")
 	assert_str(str(IceCatalogue.role(&"leech"))).is_equal("leech")
 	assert_str(str(IceCatalogue.role(&"scrambler"))).is_equal("scrambler")
+	assert_str(str(IceCatalogue.def(&"wraith")["name"])).is_equal("Wraith")
+	assert_str(str(IceCatalogue.def(&"barrier")["name"])).is_equal("Barrier")
 
 
 func test_legacy_jobs_keep_probe_and_card_offers() -> void:

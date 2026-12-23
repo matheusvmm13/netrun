@@ -76,6 +76,7 @@ func test_ice_report_shows_role_and_hides_subroutine_until_encounter() -> void:
 	for child in flow._relay.column.get_children():
 		if child is Label:
 			text += (child as Label).text + "\n"
+	assert_str(text).contains(ice.ice_name)
 	assert_str(text).contains(IceCatalogue.role_label(IceCatalogue.role(ice.ice_id)))
 	assert_str(text).contains("Subroutines unknown until encounter")
 	assert_str(text).not_contains("Mult -1")
