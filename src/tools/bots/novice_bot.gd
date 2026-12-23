@@ -91,6 +91,18 @@ func choose_payment(engine: JobEngine) -> Array:
 	payable.sort_custom(func(a: IceInstance, b: IceInstance) -> bool: return a.scrape_cost < b.scrape_cost)
 	return [payable[0].uid]
 
+## Same whim as choose_payment: now and then, scrape the cheapest ICE the Script can afford.
+func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> Array:
+	var job: JobState = engine.job
+	if not _roll(pay_pct):
+		return []
+	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return job.level.find_play_card(uid))
+	var budget: RunComputation = ScrapeRules.budget(job, target, cards)
+	var affordable: Array = target.ice.filter(func(i: IceInstance) -> bool:
+		return ScrapeRules.total_cost(job, budget, [i]) <= budget.hand_score)
+	affordable.sort_custom(func(a: IceInstance, b: IceInstance) -> bool: return a.scrape_cost < b.scrape_cost)
+	return [] if affordable.is_empty() else [affordable[0].uid]
+
 ## Takes the card that looks strongest: any card with an effect first, then the highest rank.
 func choose_data(engine: JobEngine) -> int:
 	if _roll(data_skip_pct):

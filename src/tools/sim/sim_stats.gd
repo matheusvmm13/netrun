@@ -28,7 +28,18 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 			_inc(_sub(stats, key), value)
 	if rec["won"]:
 		_inc(stats, "wins")
-	_inc(_sub(stats, "death_level"), rec["death_level"] if not rec["won"] else "won")
+	var exit_level: int = rec.get("jack_out_level", 0)
+	_inc(_sub(stats, "death_level"), "won" if rec["won"] else ("out" if exit_level > 0 else str(rec["death_level"])))
+	if rec.get("demo", false):
+		var extraction: Dictionary = _sub(stats, "extraction")
+		_inc(extraction, "jobs")
+		_inc(extraction, "haul", rec["haul"])
+		if rec["won"]:
+			_inc(extraction, "won")
+		elif exit_level > 0:
+			_inc(extraction, "out_%d" % exit_level)
+		else:
+			_inc(extraction, "lost_%s" % rec["fail_cause"])
 	_inc(stats, "rejected_commands", rec["rejected"])
 	_inc(stats, "commands", rec["commands"])
 	var win_scores: Array = []

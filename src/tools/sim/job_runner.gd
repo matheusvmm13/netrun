@@ -21,16 +21,42 @@ static func make_bot(bot_name: String, bot_seed: int) -> Bot:
 	push_error("unknown bot %s" % bot_name)
 	return null
 
+## Jack Out policies: "never", "after1".."after3" (leave after that Server) or "trace1".."trace100"
+## (leave at the first hub where Trace has reached that value).
+static func valid_jack_out(policy: String) -> bool:
+	if policy == "never":
+		return true
+	for kind in [["after", LevelTable.FINAL_LEVEL - 1], ["trace", RigRules.LIMIT]]:
+		var n := policy.trim_prefix(kind[0])
+		if n != policy and n.is_valid_int():
+			return int(n) >= 1 and int(n) <= int(kind[1])
+	return false
+
+## The hub offers Jack Out after every cleared Server except the last.
+static func _jacks_out(job: JobState, policy: String) -> bool:
+	if job.phase != JobState.Phase.ROUTE:
+		return false
+	if policy.begins_with("after"):
+		return job.level_number >= int(policy.trim_prefix("after"))
+	if policy.begins_with("trace"):
+		return job.trace >= int(policy.trim_prefix("trace"))
+	return false
+
 static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var engine: JobEngine = JobEngine.create(config)
 	engine.start()
 	var job: JobState = engine.job
-	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0}
+	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0,
+		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": ""}
+	var jack_out := str(config.get("jack_out", "never"))
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
 	while not job.is_over() and rec["commands"] < MAX_COMMANDS:
 		if cur.is_empty() and job.level != null and not job.level.cleared:
 			cur = _begin_level(job)
+		if _jacks_out(job, jack_out):
+			rec["jack_out_level"] = job.level_number
+			break
 		var cmd: Command = _next_command(engine, bot)
 		var pre: Dictionary = _snapshot(job, cmd)
 		var events: Array[GameEvent] = engine.apply(cmd)
@@ -48,6 +74,15 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	if not cur.is_empty():
 		_end_level(rec, cur, job)
 	rec["won"] = job.phase == JobState.Phase.WON
+	# The Payout is secured by Jacking Out or winning, and lost with the Job otherwise.
+	if not rec["won"] and rec["jack_out_level"] == 0:
+		rec["haul"] = 0
+		if job.rig and job.trace >= RigRules.LIMIT:
+			rec["fail_cause"] = "trace"
+		elif job.level != null and job.level.runs_left <= 0:
+			rec["fail_cause"] = "runs"
+		else:
+			rec["fail_cause"] = "other"
 	rec["levels_cleared"] = job.levels_cleared
 	rec["death_level"] = job.level_number
 	rec["daemons"] = job.daemons.map(func(d: StringName) -> String: return String(d))
@@ -66,7 +101,14 @@ static func _next_command(engine: JobEngine, bot: Bot) -> Command:
 		return Commands.pick_data(bot.choose_data(engine))
 	match job.phase:
 		JobState.Phase.LEVEL:
-			return bot.level_turn(engine)
+			var cmd := bot.level_turn(engine)
+			# Protocol Jobs (the live demo) choose Scrape before the Run, without seeing the result.
+			if job.protocols and cmd.type == Commands.RUN:
+				var target: TargetNode = job.level.target(int(cmd.args["target"]))
+				if target != null and not target.ice.is_empty():
+					return Commands.run_with_scrape(target.uid, cmd.args["cards"],
+						bot.choose_scrape(engine, target, cmd.args["cards"]))
+			return cmd
 		JobState.Phase.AWAITING_PAYMENT:
 			return Commands.pay_scrape(bot.choose_payment(engine))
 		JobState.Phase.ROUTE:
@@ -98,7 +140,9 @@ static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
 		var t: TargetNode = job.level.target(int(cmd.args["target"]))
 		if t != null:
 			pre["target_main"] = t.is_main
-			pre["ice"] = t.ice.map(func(i: IceInstance) -> String: return String(i.ice_id))
+			var removed: Array = cmd.args.get("pre_scrape", [])
+			pre["ice"] = t.ice.filter(func(i: IceInstance) -> bool: return not removed.has(i.uid)).map(
+				func(i: IceInstance) -> String: return String(i.ice_id))
 			pre["runs_left"] = job.level.runs_left
 			var n_salvage: int = 0
 			for uid in cmd.args["cards"]:
@@ -150,6 +194,8 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 				rec["salvage_drops"] += 1
 			&"DatabaseBreached":
 				cur["breaches"] += 1
+			&"LevelCleared":
+				rec["haul"] += int(e.data["reward"])
 
 static func _end_level(rec: Dictionary, cur: Dictionary, job: JobState) -> void:
 	var level: LevelState = job.level

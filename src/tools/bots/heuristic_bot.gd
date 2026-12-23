@@ -151,6 +151,56 @@ func choose_payment(engine: JobEngine) -> Array:
 			paid = trial
 	return PlayFinder.uids_of_ice(paid)
 
+## Compares every affordable set of ICE to destroy on the Main Server. A set that clears the Server wins
+## (least Trace first); otherwise this Run's net Power plus what the removal saves on later Runs.
+## Databases are only attacked when they already breach unscraped, so they are left alone.
+func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> Array:
+	var job: JobState = engine.job
+	var level: LevelState = job.level
+	if not use_scrape or not target.is_main:
+		return []
+	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return level.find_play_card(uid))
+	var budget: RunComputation = ScrapeRules.budget(job, target, cards)
+	var baseline: int = 0
+	var remaining: int = level.runs_left - 1
+	var best: Array = []
+	var best_clears := false
+	var best_value: float = 0.0
+	var best_trace: int = 0
+	# The first subset is empty: it sets the baseline every purchase has to beat.
+	for removed: Array in ScrapeRules.all_subsets(target.ice):
+		var cost: int = ScrapeRules.total_cost(job, budget, removed)
+		if cost > budget.hand_score:
+			continue
+		var rest := TargetNode.new()
+		rest.uid = target.uid
+		rest.is_main = true
+		for ice in target.ice:
+			if not removed.has(ice):
+				rest.ice.append(ice)
+		var comp: RunComputation = RunResolver.compute(job, level, rest, cards)
+		var net: int = 0 if comp.severed else maxi(0, comp.hand_score - cost)
+		var clears: bool = level.score + net >= level.target_score
+		var value: float = float(net)
+		if removed.is_empty():
+			baseline = comp.hand_score
+		else:
+			value += float(maxi(0, comp.hand_score - baseline)) * float(remaining) * 0.9
+			for ice: IceInstance in removed:
+				if ice.may_drop and remaining > 0:
+					value += 8.0
+		var better: bool = removed.is_empty() or (clears and not best_clears)
+		if clears and best_clears:
+			better = comp.trace_gain < best_trace or (comp.trace_gain == best_trace and value > best_value)
+		elif not clears and not best_clears:
+			better = better or value > best_value
+		if better:
+			best = removed
+			best_clears = clears
+			best_value = value
+			best_trace = comp.trace_gain
+	return PlayFinder.uids_of_ice(best)
+
 func card_score(card: CardInstance, deck: Array) -> float:
 	var s: float = float(card.points()) * 0.5
 	if card.effect_id != &"":
@@ -250,6 +300,9 @@ func shop_turn(engine: JobEngine) -> Command:
 			best_card = i
 	if best_card >= 0 and (job.daemons.size() >= job.ram or job.creds >= 8):
 		return Commands.buy_card(best_card)
+	# The demo Market sells neither data packs nor Purges.
+	if job.routes:
+		return Commands.next_level()
 	if shop.pack_available and job.creds >= Economy.PACK_PRICE and job.daemons.size() >= job.ram:
 		return Commands.buy_pack()
 	if job.deck.size() > 15 and job.daemons.size() >= job.ram and job.creds >= ShopGenerator.purge_price(job):

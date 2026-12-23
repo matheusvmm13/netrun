@@ -3,7 +3,7 @@
 This document is the source of truth for the playable demo. It keeps two kinds of design:
 
 - **Current.** What is on `main` after Demo v0.2 milestones 1 and 2.
-- **Planned.** Approved Demo v0.2 work that is not on `main` yet. Milestone 3 is open in PR #34, not on `main`, so it is planned here, not shipped.
+- **Planned.** Approved Demo v0.2 work that is not on `main` yet. Milestone 3 was closed without merging (PR #34) and will be rebuilt in fresh code, so it is planned here, not shipped.
 
 Anything that is neither current nor planned is out of this demo.
 
@@ -285,11 +285,13 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 ## 11. Planned
 
-Stop after each milestone and wait for approval. Do not start later work from this document alone.
+Stop after each phase and wait for approval. Do not start later work from this document alone.
+
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Milestone 3 below is Phase 1.
 
 ### Milestone 3 — Databases and ICE roles
 
-Open in PR #34, not on `main`. Treat it as planned until that PR lands.
+PR #34 was closed without merging. Rebuild this on `main` in fresh code, using that PR only as a design reference.
 
 | Category | Rule |
 |---|---|
