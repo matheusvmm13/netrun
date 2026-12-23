@@ -3,7 +3,7 @@
 This document is the source of truth for the playable demo. It keeps two kinds of design:
 
 - **Current.** What is on `main` after Demo v0.2 milestones 1 and 2.
-- **Planned.** Approved Demo v0.2 work that is not on `main` yet. Milestone 3 is implemented in open PR #34 and is not merged, so it is planned here, not shipped.
+- **Planned.** Approved Demo v0.2 work that is not on `main` yet. Milestone 3 is open in PR #34, not on `main`, so it is planned here, not shipped.
 
 Anything that is neither current nor planned is out of this demo.
 
@@ -74,7 +74,7 @@ A discard swaps up to 5 cards, spends one discard, and adds 1 Trace. It does not
 
 ## 3. Cards and Scripts
 
-Every card has a rank and a protocol. Ranks 2 to 10 score their number. J scores 10. The starter has no special effects.
+Every card has a rank and a protocol. Only scoring cards add rank points and trigger effects. Kickers do not. Ranks 2 to 10 score their number. J, Q, and K score 10. A scores 11. The starter has no special effects. F5 uses the starting unlock pool.
 
 | Protocol | Suit mark | Trigger | Benefit |
 |---|---|---|---|
@@ -94,7 +94,9 @@ Standard Issue:
 
 Ranks in the deck: 2×1, 3×2, 4×1, 5×3, 6×1, 7×2, 8×2, 9×1, 10×3, J×2.
 
-Special cards can enter later from Databases and the Market. A special card keeps its rank and protocol and adds one effect.
+Special cards can enter later from Databases and the Market. A special card keeps its rank and protocol and adds one effect. The live Job keeps the starting unlock pool.
+
+Starting pool:
 
 | Card | Rank | Effect |
 |---|---|---|
@@ -102,14 +104,19 @@ Special cards can enter later from Databases and the Market. A special card keep
 | Recycler | Q | When discarded, draw 1 extra card |
 | Lockpick | 7 | Scrape Cost −10 this Run, once |
 | Payload | 8 | +2 Creds on a Database breach |
-| Shielded Chip / Ghost Key | 8 | ICE cannot modify this card |
-| Breaker / Zero Day | 10 | If the Script contains matching ranks, interrupt the first ICE effect |
-| Wide Net | 3 | A breach reveals 1 extra card |
+| Zero Day | 10 | Selecting it grants an Interrupt |
 | Surge Chip | 3 | +1 Mult |
+
+Locked catalogue, outside the starting pool:
+
+| Card | Rank | Effect |
+|---|---|---|
+| Ghost Key | 8 | ICE cannot modify this card. Selecting it grants an Interrupt |
+| Wide Net | 3 | A breach reveals 1 extra card |
 | Chameleon | 3 | Counts as every protocol for matching |
 | Glass Cannon | 2 | ×2 Mult; 25% chance to destroy after the Run |
 
-Zero Day and Ghost Key are the demo names for Breaker and Shielded Chip. They are ICE-Breakers: selecting one grants an Interrupt.
+Zero Day and Ghost Key are ICE-Breakers. Selecting either one grants an Interrupt. Historical jobs without protocols keep the older Breaker rule: matching ranks interrupt the first ICE effect.
 
 ### Scripts
 
@@ -121,7 +128,7 @@ Zero Day and Ghost Key are the demo names for Breaker and Shielded Chip. They ar
 | Fork | Three equal | 30 × 3 |
 | Chain | Exactly three consecutive ranks, ace high | 10 × 2 |
 | Stream | Exactly four of one protocol, excluding four equal | 18 × 3 |
-| Pipeline | Five consecutive | 30 × 4 |
+| Pipeline | Five consecutive, including A-2-3-4-5 | 30 × 4 |
 | Bandwidth | Five of one protocol | 35 × 4 |
 | Trinity | Triple and pair | 40 × 4 |
 | Swarm | Four equal | 60 × 7 |
@@ -172,11 +179,13 @@ A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run
 
 A Database has Defense. If remaining Power meets Defense, the breach succeeds, overflow goes to Main, and the Database is consumed. ICE still on a breached Database vanish. If Power falls short, the Run is spent and the Database stays.
 
-| Tier | Defense | Current reward |
-|---|---|---|
-| I | 20% of target | 3 cards, pick 1 |
-| II | 35% | 3 cards, pick 1 |
-| III | 55% | 4 cards, pick 1 |
+| Tier | Defense | Offer | Regular / special | Special rarity C/U/R |
+|---|---|---|---|---|
+| I | 20% of target | 3 cards, pick 1 | 75 / 25 | 70 / 25 / 5 |
+| II | 35% | 3 cards, pick 1 | 50 / 50 | 55 / 34 / 11 |
+| III | 55% | 4 cards, pick 1 | 25 / 75 | 42 / 38 / 20 |
+
+Offers draw from the starting unlock pool. Locked specials do not appear.
 
 Defense for targets 300 / 520 / 950 / 1,050: 60/105/165, 105/180/285, 190/335/525, 210/370/580.
 
@@ -186,23 +195,23 @@ Conditions: execute an Echo, deal 100+ damage in one Run, execute a Stream, inte
 
 ## 7. ICE
 
-ICE guard a target and fire on commit unless they were Scraped first. The live demo lets the player pay Scrape before the Run. Paying destroys that ICE for later Runs and spends Power. It does not undo a later hit from ICE that still remain.
+ICE guard a target. On the live demo, Scrape is paid before the Run. Paid ICE are removed before resolution, so they do not fire on this Run. Scrape still spends Power. Historical jobs without protocols pay after the Run: those ICE have already fired, and payment only stops later Runs.
 
-Subroutines stay hidden until a Run fires that ICE. Inspect ICE reopens the report. The report shows the ICE name, Scrape cost, and whether it may drop a card.
+The board and Inspect ICE keep subroutines unread until a Run. The Scrape encounter shows the effects before commit. Inspect ICE after that Run still reports the ICE name, Scrape cost, and whether it may drop a card.
 
 | ICE | Effects | Scrape on 300 / 520 / 950 / 1,050 | May guard Main |
 |---|---|---|---|
 | Tripwire | Last scoring card loses 5 points | 25 / 40 / 75 / 85 | Yes |
 | Sentry | Mult −1, min 1 | 25 / 40 / 75 / 85 | Yes |
 | Tarpit | Lose 1 discard | 30 / 50 / 95 / 105 | Yes |
-| Barrier | Last scoring card loses 8 points; shown protocol scores 0 | 25 / 45 / 85 / 95 | Yes |
+| Barrier | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 25 / 45 / 85 / 95 | Yes |
 | Scrambler | Highest scoring card scores 0; draw 1 fewer | 25 / 45 / 85 / 95 | Yes |
 | Leech | Lose 3 Creds; Power −10% | 25 / 40 / 75 / 85 | Yes |
 | Wraith | Disable card effects this Run; halve base Points | 65 / 115 / 210 / 230 | No |
 | Kill Switch | End the Run if Power is below 30% of the target | 65 / 115 / 210 / 230 | No |
 | Black Ice | Remove the last scoring card until the next Server; Power −10% | 40 / 75 / 135 / 145 | Boss only |
 
-Kill Switch thresholds: 90 / 155 / 285 / 315. A destroyed ICE may drop a one-use Salvage card into a Salvage slot. Salvage stays hidden until the ICE is destroyed.
+Kill Switch thresholds: 90 / 155 / 285 / 315. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
 
 Keep these names. Do not rename Wraith, Barrier, Tarpit, or the rest to role labels.
 
@@ -228,32 +237,41 @@ The Market opens once, after Transaction Network, if the player Goes Deeper. It 
 
 | Offer | Current stock |
 |---|---|
-| Daemons | 2 |
-| Cards | 1 |
-| Hardware | Signal Filter, then Packet Buffer and RAM Board as stock allows |
-| Refresh | Replaces Daemons and cards |
+| Daemons | 2, from the starting unlock pool |
+| Cards | 1. 50% special. Special rarity 45 / 35 / 20 |
+| Hardware | Signal Filter and Packet Buffer |
+| Refresh | Replaces Daemons and cards. 3 Creds, then +1 each Refresh this visit |
 | Cooling | Once, 4 Creds, up to 15 Trace |
 
-| Hardware | Price | Effect |
+Card prices: regular 2, Common special 4, Uncommon special 6, Rare special 9. The Market has 2 Hardware slots. RAM Board is catalogue content. This demo Market does not stock it.
+
+| Hardware | Price | Current Market |
 |---|---|---|
-| Signal Filter | 6 | Every Run adds 1 less Trace |
-| Packet Buffer | 6 | One extra discard on each future Server |
-| RAM Board | 8 | One extra Daemon slot |
+| Signal Filter | 6 | Yes. Every Run adds 1 less Trace |
+| Packet Buffer | 6 | Yes. One extra discard on each future Server |
+| RAM Board | 8 | No. One extra Daemon slot |
 
 The player starts with 3 RAM. Each Daemon uses 1 RAM. Daemons cannot be installed twice. Selling pays half, rounded down.
 
-| Daemon | Effect |
-|---|---|
-| Overclock | +3 Mult |
-| Turbo Cache | +20 Points |
-| Twin Process | +5 Mult if the Script contains matching ranks |
-| Force Amplifier | Each scoring Force gives +2 Mult |
-| Crowbar | Scrape Costs −40% |
-| Backdoor | Database Defense −40% |
-| Spillway | Database overflow ×2.6 |
-| Laundromat | +5 Creds at the end of every Server |
-| Overdrive | ×1.75 Mult |
-| Ghost Protocol | Interrupt the first 3 ICE effects each Run |
+Starting pool:
+
+| Daemon | Price | Effect |
+|---|---|---|
+| Overclock | 7 | +3 Mult |
+| Turbo Cache | 6 | +20 Points |
+| Twin Process | 6 | +5 Mult if the Script contains matching ranks |
+| Force Amplifier | 6 | Each scoring Force gives +2 Mult |
+| Crowbar | 9 | Scrape Costs −40%, round down to 5 |
+| Backdoor | 9 | Database Defense −40% |
+
+Locked catalogue, outside the starting pool:
+
+| Daemon | Price | Effect |
+|---|---|---|
+| Spillway | 9 | Database overflow ×2.6 |
+| Laundromat | 9 | +5 Creds at the end of every Server |
+| Overdrive | 11 | ×1.75 Mult |
+| Ghost Protocol | 10 | Interrupt the first 3 ICE effects each Run |
 
 Payout is the sum of clear rewards. Spending Creds does not reduce it. Jack Out or a Central Vault win secures it. A loss forfeits it.
 
@@ -263,13 +281,15 @@ The playable HUD is the Japan Ramen layout on a flat 1280×720 canvas: Main Serv
 
 Tooltips stay on cards, Databases, and Daemons. Before commit, card tips keep protocol identity and do not print Point, Mult, or Cred digits. The first Job opens with short Runs and Trace lines. A lost Job says whether Trace reached 100 or the Server ran out of Runs, how many Servers were breached, and that the Payout was lost.
 
+Script Library records Scripts, plays, and preferences in `user://script_library_v1.cfg`. New Jobs keep that knowledge. The engine and replays never read it.
+
 ## 11. Planned
 
 Stop after each milestone and wait for approval. Do not start later work from this document alone.
 
 ### Milestone 3 — Databases and ICE roles
 
-Implemented in open PR #34. Not merged. Write and build it as planned until that PR lands.
+Open in PR #34, not on `main`. Treat it as planned until that PR lands.
 
 | Category | Rule |
 |---|---|
