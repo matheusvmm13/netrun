@@ -14,7 +14,7 @@ const CABLE := [
 	Vector2(204, 34), Vector2(201, 32),
 ]
 const MAIN_RECT := Rect2(582, 120, 156, 156)
-const NODE_CENTERS := [[410, 900], [346, 500, 900]]
+const NODE_CENTERS := [[410, 900], [346, 500, 900], [300, 500, 700, 900]]
 const SIDES := [4, 6, 3, 8]
 
 const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
@@ -67,7 +67,8 @@ func _ready() -> void:
 
 func place_nodes(nodes: Array[DatabaseNode], count: int) -> void:
 	_three_nodes = count > 2
-	var centers: Array = NODE_CENTERS[1 if _three_nodes else 0]
+	var slot := 0 if count <= 2 else (2 if count > 3 else 1)
+	var centers: Array = NODE_CENTERS[slot]
 	for i in mini(nodes.size(), centers.size()):
 		nodes[i].place_at(Vector2(centers[i] - nodes[i].size.x * 0.5, 122))
 

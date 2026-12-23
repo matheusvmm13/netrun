@@ -9,7 +9,15 @@ const SCRIPTS := ["Ping", "Echo", "Double Echo", "Fork", "Pipeline", "Bandwidth"
 const CHAIN := 12
 const STREAM := 13
 const CORPS := ["Aurum Trust", "Vigil Industries", "Helix Dominion", "Eidolon"]
+const DEMO_CORP := "Aurum Trust"
 const ALERTS := ["", "Lose 1 discard", "Draw 1 fewer card", "Lose up to 3 Creds"]
+
+
+static func corp_name(job: JobState, server: int) -> String:
+	if job != null and DiscoveryRules.active(job):
+		return DEMO_CORP
+	return CORPS[clampi(server, 1, CORPS.size()) - 1]
+
 const BREAKERS := {&"breaker": "Zero Day", &"shielded": "Ghost Key"}
 
 static func evaluate(cards: Array) -> ComboResult:
@@ -59,7 +67,7 @@ static func pulse(level: LevelState) -> bool:
 
 static func forecast(level: LevelState) -> String:
 	if level.index == 1:
-		return "Score on Main to reveal a Database."
+		return "Hidden Databases boot when you meet their condition."
 	if level.runs_total - level.runs_left > 2:
 		return "Security resolved"
 	return ("SECURITY · NEXT RUN\n" if pulse(level) else "SECURITY · RUN 3\n") + ALERTS[level.index - 1]

@@ -46,7 +46,11 @@ func forecast(level: LevelState) -> void:
 		notice = ["SECURITY", "NEXT RUN" if soon else "RUN 3",
 			Protocols.ALERTS[level.index - 1], PINK if soon else AMBER]
 	elif level.index == 1 and level.next_undiscovered() != null:
-		notice = ["PROBE", "MAIN", "Score to reveal a DB", AMBER]
+		var hidden := level.next_undiscovered()
+		if hidden.discover_when != "":
+			notice = ["HIDDEN", "DATABASE", DiscoveryRules.label(hidden.discover_when), AMBER]
+		else:
+			notice = ["PROBE", "MAIN", "Score to reveal a DB", AMBER]
 	if _resolving:
 		# Do not replace the reveal with the next turn's forecast during a fast refill.
 		if not notice.is_empty():

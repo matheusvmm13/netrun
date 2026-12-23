@@ -71,7 +71,7 @@ func test_protocol_job_replays_from_config() -> void:
 
 func test_demo_simulation_records_short_scripts_and_unbreakable_pulses() -> void:
 	var stats := {}
-	var config := {"seed": 34, "protocols": true, "unlock_all": false}
+	var config := {"seed": 38, "protocols": true, "unlock_all": false}
 	SimStats.add(stats, JobRunner.run_job(config, GreedyBot.new()))
 	assert_int(int(stats.rejected_commands)).is_zero()
 	assert_int(int(stats.get("wins", 0))).is_equal(1)

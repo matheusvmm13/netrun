@@ -82,6 +82,17 @@ node_name = "Cache-9"
 tier = 3
 scrape_costs = Array[int]([40])
 
+[node name="Database4" parent="Environment/NodeZone" instance=ExtResource("7_tkrgs")]
+visible = false
+custom_minimum_size = Vector2(140, 168)
+layout_mode = 0
+offset_left = 830.0
+offset_top = 88.0
+offset_right = 970.0
+offset_bottom = 256.0
+node_name = "Deep-Index"
+tier = 2
+
 [node name="TargetRing" type="Control" parent="Environment/NodeZone"]
 layout_mode = 0
 offset_left = 384.0

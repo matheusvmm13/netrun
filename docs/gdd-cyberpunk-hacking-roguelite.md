@@ -198,9 +198,9 @@ Resolved interactions (binding):
 
 | Deck | Cards | Rule | Level-target % (6.1) | Unlock |
 |---|---|---|---|---|
-| **Standard Issue** | 18 regular cards: ♠ 3 5 7 9 J; ♥ 2 4 6 8 10; ♦ 3 6 9 Q; ♣ 5 8 10 K | None. Ranks and suits mixed, no special cards. | **100** | Start |
+| **Standard Issue** | 18 ordinary cards, no special effects. Ranks: 2×1, 3×2, 4×1, 5×3, 6×1, 7×2, 8×2, 9×1, 10×3, J×2. Force 5 7 10 J; Ghost 3 5 8 10; Logic 3 4 6 8 10; Cache 2 5 7 9 J. | None. Innate protocol abilities stay on the cards. | **100** | Start |
 | **Monochrome** | 16 regular cards: ♠ and ♦, ranks 3 to 10 | Flush-focused; every card is one of two suits. | **175** | 60 Rep |
-| **Courier** | 15: Standard Issue minus its 5 lowest cards (2♥ 3♠ 3♦ 4♥ 5♠), plus 2 catalogue special cards (♥ 9 Bonus Packet, ♣ 3 Surge Chip). Exact list: ♠ 7 9 J; ♥ 6 8 10; ♦ 6 9 Q; ♣ 5 8 10 K (13 regular) + ♥ 9 Bonus Packet + ♣ 3 Surge Chip = 15 | Starts the job with +6 Creds (10 in total with the base 4). | **155** | 100 Rep |
+| **Courier** | 15 cards on its own list: ♠ 7 9 J; ♥ 6 8 10; ♦ 6 9 Q; ♣ 5 8 10 K (13 regular) + ♥ 9 Bonus Packet + ♣ 3 Surge Chip. | Starts the job with +6 Creds (10 in total with the base 4). | **155** | 100 Rep |
 
 The deck lists were left as written after the tuning pass: Monochrome with ranks 2 to 9 or with non-consecutive ranks still won 88 to 90% (competent bot), and Courier without its specials, with only 4 starting Creds, or with its 5 highest cards removed instead of the lowest still won 77 to 95%. No card list moved a deck by more than about 12 points, so the difference between decks is balanced with the level-target percentage instead (6.1).
 
@@ -281,7 +281,7 @@ The enemy of the level. It has a **name**, a **target score** (the blind), an op
 
 - **Score:** starts at 0; every Net Score run into the Main Server and every Database overflow adds to it. It never decreases.
 - **Cleared:** the moment score >= target (mid-run, immediately; unused runs pay Creds).
-- **Names** are placeholders (naming TBD): L1 *Corner Ledger*, L2 *NightMarket Core*, L3 *Helix Biolabs Mainframe*, L4 boss *AEGIS-9*.
+- **Public demo names** (Aurum Trust): L1 *Public Gateway*, L2 *Transaction Network*, L3 *Secure Archives*, L4 boss *Central Vault*. Later Jobs may keep other corporation servers.
 
 ### 6.1 Target scaling (default table, Standard Issue only)
 
@@ -292,21 +292,21 @@ The enemy of the level. It has a **name**, a **target score** (the blind), an op
 | 1 | **300** *(sim: the competent bot clears 98.8% of the time, the novice bot 91.4%)* | Normal | None. |
 | 2 | **520** | Normal | **Rationed Net:** 2 discards instead of 3. The Main Server is guarded by 1 tier I ICE (10.2). |
 | 3 | **950** | Normal | **Hardened Perimeter:** the Main Server starts guarded by 1 tier II ICE. |
-| 4 | **1,500** | **Boss** (final in the MVP) | **AEGIS-9 Adaptive:** after a combination has been used once in this level, its Base Mult is reduced by 1 (min 1) for the rest of the level. Guarded by 1 tier II ICE and the boss-only **Black Ice**. |
+| 4 | **1,050** | **Boss** (final in the MVP) | **Adaptive:** after a combination has been used once in this level, its Base Mult is reduced by 1 (min 1) for the rest of the level. Guarded by 1 tier II ICE and the boss-only **Black Ice**. |
 | 5 | 2,550 | Normal | (post-MVP) |
 | 6 | 4,150 | Normal | (post-MVP) |
 | 7 | 6,400 | Normal | (post-MVP) |
 | 8 | 9,750 | Boss (final in the full game) | (post-MVP, special rule TBD) |
 
-Growth is about 1.6x to 1.8x per level (1.73x, 1.83x, 1.58x for the MVP levels), assuming the player gains roughly 1 Daemon and several cards per shop. The boss target is about 1.6x the level 3 target. Levels 5 to 8 are the original table (3,400 / 5,500 / 8,500 / 13,000) rescaled by 0.75 (rounded to 50), the same factor the level 4 boss received, and are **not simulated**. Levels 2 and 3 were reduced by only about 0.87 (see the sim reference below).
+Growth from Public Gateway to Secure Archives is about 1.6x to 1.8x per level (1.73x, 1.83x), assuming the player gains roughly 1 Daemon and several cards per shop. Central Vault is 1,050, about 1.11x Secure Archives, after the Standard Issue deck change and the single Market. Levels 5 to 8 are the original table (3,400 / 5,500 / 8,500 / 13,000) rescaled by 0.75 (rounded to 50) and are **not simulated**. Levels 2 and 3 were reduced by only about 0.87 (see the sim reference below).
 
 **Per-deck level-target percentage (binding rule, added in tuning pass 2).** Every starter deck defines a **level-target percentage** (`target_pct`, data on the deck): the Main Server target of every level of the job is the table value times this percentage, rounded to 5 (halves round up).
 
 | Deck | Level-target % | Targets L1 / L2 / L3 / L4 |
 |---|---|---|
-| Standard Issue | **100** | 300 / 520 / 950 / 1,500 |
-| Monochrome | **175** | 525 / 910 / 1,665 / 2,625 |
-| Courier | **155** | 465 / 805 / 1,475 / 2,325 |
+| Standard Issue | **100** | 300 / 520 / 950 / 1,050 |
+| Monochrome | **175** | 525 / 910 / 1,665 / 1,840 |
+| Courier | **155** | 465 / 805 / 1,475 / 1,630 |
 
 Everything defined as a percentage of the target scales with it, so every percentage rule in this document holds on every deck: Database defense (7), ICE Scrape Cost (8.3), the Kill Switch threshold (8.3) and the Scrape ceiling of the generator (10.2). Creds rewards, prices and card or Daemon numbers do **not** scale. All worked examples and number lists in this document that quote a target, a defense or a Scrape Cost (7, 8.3, 8.4, 14.1) are Standard Issue values.
 
@@ -314,7 +314,7 @@ Why a deck-level percentage: with the table above Monochrome (a flush on most ha
 
 **Sim reference** (NETRUN sim, Standard Issue, all unlocks, seed 100000; full results in section 19.2):
 - With the full design (discards, Daemons, shop) the competent bot clears L1 98.8% of the time. The greedy baseline, which never discards, reads no ICE and ignores Databases, clears L1 only 51.1%: the 98% figure needs discards and a competent player, not just the starter deck.
-- Levels 2 to 4 were first run at 600 / 1,100 / 2,000: the competent bot then won only 38.9% of jobs (clears 99 / 92 / 88 / 49%), under the 45% floor, with the boss as the bottleneck. They were lowered to 520 / 950 / 1,500, which is **not** a single factor: L2 520 and L3 950 are about 0.87 of the original 600 and 1,100, and only L4 is 0.75 of 2,000. The boss target stays about 1.6x the L3 target (1.58x).
+- Levels 2 to 4 were first run at 600 / 1,100 / 2,000: the competent bot then won only 38.9% of jobs (clears 99 / 92 / 88 / 49%), under the 45% floor, with the boss as the bottleneck. They were lowered to 520 / 950 / 1,500, which is **not** a single factor: L2 520 and L3 950 are about 0.87 of the original 600 and 1,100, and only L4 is 0.75 of 2,000. Demo v0.2 milestone 1 then set Central Vault to 1,050 after the Standard Issue deck change: heuristic demo seeds 1–50 won 15/50 at 1,500 and 25/50 at 1,050.
 
 ---
 
@@ -328,7 +328,7 @@ A **Database** is a node in the level with a **name**, a **defense** value and *
 | II | 35% | 3 cards, pick 1 | 50% / 50%, 55/34/11 |
 | III | 55% | 4 cards, pick 1 | 25% / 75%, 42/38/20 |
 
-Defense values (rounded to 5, halves round up) scale with the level target of the deck (6.1); for Standard Issue, per level target: L1 (300) 60 / 105 / 165; L2 (520) 105 / 180 / 285; L3 (950) 190 / 335 / 525; L4 (1,500) 300 / 525 / 825.
+Defense values (rounded to 5, halves round up) scale with the level target of the deck (6.1); for Standard Issue, per level target: L1 (300) 60 / 105 / 165; L2 (520) 105 / 180 / 285; L3 (950) 190 / 335 / 525; L4 (1,050) 210 / 370 / 580.
 
 **Rules:**
 
@@ -338,7 +338,7 @@ Defense values (rounded to 5, halves round up) scale with the level target of th
 - Daemons and card effects can modify defense (Backdoor), the number of data cards (the ♠ 3 Wide Net special card: "if this run breaches a Database, reveal 1 extra data card") and overflow (Spillway).
 - Data cards are drawn from the catalogue (4.6): regular cards (any of the 52) or unlocked special cards by rarity weight (table above). Each shows its rank, suit and effect before the player picks, and an offer never shows the same entry twice.
 
-**Probe (Database discovery).** All Databases still roll at level start (seed, ICE and defense unchanged). `start_discovered` of them begin **online**, preferring a free tier I Database. The rest start **offline**: they cannot be selected, and the slot reads as unmapped (`???` / OFFLINE). After a run that banks Main Server Net Score greater than 0, or after a Database breach, **one** offline Database is revealed, in generation order. Paying Scrape is not itself a Probe trigger. Corner Ledger (Level 1) always has **2** Databases, and **1** starts online.
+**Probe (Database discovery, baseline).** All Databases still roll at level start (seed, ICE and defense unchanged). `start_discovered` of them begin **online**, preferring a free tier I Database. The rest start **offline**: they cannot be selected, and the slot reads as unmapped (`???` / OFFLINE). After a run that banks Main Server Net Score greater than 0, or after a Database breach, **one** offline Database is revealed, in generation order. Paying Scrape is not itself a Probe trigger. The public demo replaces Probe with conditional discovery (section 18.1).
 
 **Worked example (Database, overflow and Scrape).** Level 2 (target 520), Database tier II (defense **180**) guarded by **Tripwire** (Scrape Cost 8% of 520 = 41.6, rounded to **40**, subroutine SHRED (5): the last scoring card loses 5 points). The player plays a Flush: 2♥ 3♥ 4♥ 6♥ 9♥ (Points 35 + 2 + 3 + 4 + 6 + 9 = 59, Mult 4).
 
@@ -395,23 +395,23 @@ A card shielded by **Shielded Chip** ignores SR-01, 02, 03, 04 and 12. Breaker b
 
 ### 8.3 MVP ICE roster (9)
 
-Scrape Cost values below are for the Standard Issue level targets 300 / 520 / 950 / 1,500 (other decks scale them with their level-target percentage, 6.1) (rule: percentage of target, rounded to 5; trimmed by about 20% because paying no longer protects the current run). Salvage = chance that destroying the ICE drops a Salvage card, and the pool it is drawn from: a regular card (any suit) from the rank band shown, or a catalogue special card of the rarity shown. The card is decided at level generation but **hidden until the ICE is destroyed**; the Salvage hint (last column) only tells the player whether the ICE may drop something.
+Scrape Cost values below are for the Standard Issue level targets 300 / 520 / 950 / 1,050 (other decks scale them with their level-target percentage, 6.1) (rule: percentage of target, rounded to 5; trimmed by about 20% because paying no longer protects the current run). Salvage = chance that destroying the ICE drops a Salvage card, and the pool it is drawn from: a regular card (any suit) from the rank band shown, or a catalogue special card of the rarity shown. The card is decided at level generation but **hidden until the ICE is destroyed**; the Salvage hint (last column) only tells the player whether the ICE may drop something.
 
 | ICE | Tier | Scrape % (L1 / L2 / L3 / L4 cost) | Subroutines | Salvage pool (hidden) | Salvage hint | May guard Main Server |
 |---|---|---|---|---|---|---|
-| Tripwire | I | 8% (25 / 40 / 75 / 120) | SHRED (5) | none | none | yes |
-| Sentry | I | 8% (25 / 40 / 75 / 120) | THROTTLE | 50%: regular card, rank 4 to 8 | may drop | yes |
-| Tarpit | I | 10% (30 / 50 / 95 / 150) | LOCKOUT | 100%: regular card, rank 4 to 8 | may drop | yes |
-| Barrier | II | 9% (25 / 45 / 85 / 135) | SHRED (8), SUIT LOCK | 50%: regular card, rank 7 to 10 | may drop | yes |
-| Scrambler | II | 9% (25 / 45 / 85 / 135) | SCRAMBLE, DRAIN | 50%: catalogue special card (Common) | may drop | yes |
-| Leech | II | 8% (25 / 40 / 75 / 120) | SIPHON (3), FEEDBACK | 100%: regular card, rank 7 to 10 | may drop | yes |
-| Wraith | III | 22% (65 / 115 / 210 / 330) | PURGE, DEGRADE | 100%: catalogue special card (Uncommon or better) | may drop | no |
-| Kill Switch | III | 22% (65 / 115 / 210 / 330) | SEVER (30%) | 100%: catalogue special card (Uncommon or better) | may drop | no |
-| Black Ice (boss only) | III | 14% (40 / 75 / 135 / 210) | QUARANTINE, FEEDBACK | none | none | boss only |
+| Tripwire | I | 8% (25 / 40 / 75 / 85) | SHRED (5) | none | none | yes |
+| Sentry | I | 8% (25 / 40 / 75 / 85) | THROTTLE | 50%: regular card, rank 4 to 8 | may drop | yes |
+| Tarpit | I | 10% (30 / 50 / 95 / 105) | LOCKOUT | 100%: regular card, rank 4 to 8 | may drop | yes |
+| Barrier | II | 9% (25 / 45 / 85 / 95) | SHRED (8), SUIT LOCK | 50%: regular card, rank 7 to 10 | may drop | yes |
+| Scrambler | II | 9% (25 / 45 / 85 / 95) | SCRAMBLE, DRAIN | 50%: catalogue special card (Common) | may drop | yes |
+| Leech | II | 8% (25 / 40 / 75 / 85) | SIPHON (3), FEEDBACK | 100%: regular card, rank 7 to 10 | may drop | yes |
+| Wraith | III | 22% (65 / 115 / 210 / 230) | PURGE, DEGRADE | 100%: catalogue special card (Uncommon or better) | may drop | no |
+| Kill Switch | III | 22% (65 / 115 / 210 / 230) | SEVER (30%) | 100%: catalogue special card (Uncommon or better) | may drop | no |
+| Black Ice (boss only) | III | 14% (40 / 75 / 135 / 145) | QUARANTINE, FEEDBACK | none | none | boss only |
 
 Scrape percentages for Barrier, Scrambler, Leech and Black Ice were lowered after the sim (from 14 / 14 / 13 / 24%) because at the original values Scrape was paid in only 24% of level 3 Main Server levels and 6% of boss levels (target 50%). Barrier, Scrambler and Leech brought level 3 to 45 to 50%; Black Ice did not move the boss: boss Scrape payment stays at about 17% (Black Ice at 10% gave 17% as well), see 19.3 (resolved, Q5). Tier I ICE (Tripwire, Sentry, Tarpit) also guard the level 2 Main Server (10.2), so they are paid in practice (Sentry in 29.6% of the runs into it).
 
-Level generation (section 10) picks ICE by tier; the Main Server may only be guarded by ICE marked "yes", so SEVER never sits on the Main Server. Kill Switch has a Hand Score threshold of 30% of the level target (Standard Issue: L1 90, L2 155, L3 285, L4 450, rounded to 5), so it only guards tier II and III Databases, whose defense (35% and 55%) is above the threshold.
+Level generation (section 10) picks ICE by tier; the Main Server may only be guarded by ICE marked "yes", so SEVER never sits on the Main Server. Kill Switch has a Hand Score threshold of 30% of the level target (Standard Issue: L1 90, L2 155, L3 285, L4 315, rounded to 5), so it only guards tier II and III Databases, whose defense (35% and 55%) is above the threshold.
 
 ### 8.4 Paying Scrape (destroying ICE)
 
@@ -585,7 +585,7 @@ A typical clear with 1 unused run on L1 pays 4 + 2 = 6 Creds; with the 4 startin
 - **Lose the job:** runs left reaches 0 and the target is not met. A losing run draws back to hand size before the job is lost. There is no other lose condition (no detection meter, no HP).
 - **Win the job:** clear the final boss level (Level 4 in the MVP, Level 8 in the full game).
 - Quitting mid-level resumes from the last checkpoint (section 12.3). Abandoning a job counts as a loss (Rep paid for levels cleared).
-- **Public demo.** A nonfinal clear opens a choice between extraction and market access. AEGIS-9 banks automatically. See section 18 for session scoring.
+- **Public demo.** A nonfinal clear opens Go Deeper or Jack Out. Central Vault banks automatically. See section 18 for session scoring.
 
 ---
 
@@ -849,8 +849,8 @@ Use these terms in the demo, including previews and logs. Keep the preview focus
 **What players see**
 
 - Keep the ICE name. Describe each effect directly and fill in its actual values. Cross out interrupted effects in green and label them Interrupted. Show actual losses in Run History.
-- A hidden Database shows **???**. Once revealed, show **Database**, Defense and ICE. Keep rewards hidden until the breach.
-- Show the Run number and Security penalty without a code name. Corner Ledger has no Security warning.
+- A hidden Database stays invisible, including its cable and hit area, until its discovery condition is met. Once online, show **Database**, Defense and ICE. Keep rewards hidden until the breach.
+- Show the Run number and Security penalty without a code name. Public Gateway has no Security warning.
 - Say **Remove until the next Server** for temporary removal, **Remove from deck** for permanent removal and **Disable card effects this Run** for temporary suppression.
 
 **Store pitch**
@@ -861,39 +861,24 @@ Compile a five-card Pipeline to crack a corporate server, or split it into small
 
 | Beat | What the player sees | Decision |
 |---|---|---|
-| Corner Ledger · 300 | Kestrel, 18 Standard Issue cards, 8 in hand, 6 runs, 3 discards, one mapped Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
-| First relay | Reward, cumulative Payout, next target, encrypted Main ICE | Secure the Payout or preview two routes. Confirming a route commits to continuing |
-| NightMarket Core · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
-| Helix Biolabs · 950 | Tier II ICE with two ordered ICE effects | Check which cards still score. A different target may preserve the hand's value |
-| AEGIS-9 · 1,500 | Tier II guard followed by Black Ice. A repeated Script loses 1 base Mult, minimum 1 | Plan for temporary card removal, reduced Power and the adaptive penalty. Winning secures the Payout automatically |
+| Public Gateway · 300 | Kestrel vs Aurum Trust, 18 Standard Issue cards, 8 in hand, 6 runs, 3 discards, one accessible Database | Chase an early clear for +2 Creds per unused run or breach for a card and send overflow to Main |
+| After Public Gateway | Reward, cumulative Payout, next layer | **Go Deeper** (Payout stays at risk) or **Jack Out** (secure Payout and end the Job) |
+| Transaction Network · 520 | One tier I Main ICE, two discards | Build around the penalty or pay Scrape before another run |
+| Market | One guaranteed Market, halfway through the Job | Spend Creds, then continue to Secure Archives |
+| Secure Archives · 950 | Tier II ICE with two ordered ICE effects | Check which cards still score. A different target may preserve the hand's value |
+| Central Vault · 1,050 | Tier II guard followed by Black Ice. A repeated Script loses 1 base Mult, minimum 1 | Plan for temporary card removal, reduced Power and the adaptive penalty. Winning secures the Payout automatically |
 
-**The surprise happens when the connection opens.** A market visit shows the next objective and withholds the Main guard's identity. Connecting reveals its seeded name, ordered ICE effects, protocol or threshold, Scrape cost and a hint about recovering a card. The first selection of each guarded Database also opens a report. Score on Main or breach a Database to reveal a hidden node. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known ICE effects and interruptions before you commit. Reselecting a target cannot reroll its ICE.
+**The surprise happens when the connection opens.** Connecting reveals the seeded Main guard's name, ordered ICE effects, protocol or threshold, Scrape cost and a hint about recovering a card. The first selection of each guarded Database also opens a report. Inspect ICE reopens the report on the current guarded target. No draw, roll or run occurs during inspection. The signal updates with known ICE effects and interruptions before you commit. Reselecting a target cannot reroll its ICE.
 
-#### Plot Route
+#### Go Deeper or Jack Out
 
-The player starts at Corner Ledger. Each of the first three clears opens the results screen with **Jack Out** and **Plot Route**. The map shows completed links, both current options and the remaining servers. Only the current fork accepts input. The next target and Run 3 Security penalty are visible. Main ICE stays encrypted.
-
-| After clearing | First route | Second route | Next server |
-|---|---|---|---|
-| Corner Ledger | Black Market | Encrypted Cache | NightMarket Core |
-| NightMarket Core | Ghost Relay | Encrypted Cache | Helix Biolabs Mainframe |
-| Helix Biolabs Mainframe | Ghost Relay | Black Market | AEGIS-9 |
-
-Click an active node or select a reward panel to preview the change. A keyboard player can Tab to a panel and press Enter. Escape or **Back to Results** returns to extraction without spending anything. **Take** confirms the displayed route once. Both options lead to the regular market with Hardware, Daemons, cards and paid cooling. The wallet and route receipt stay above the inventory. Connect stays below it while the player scrolls. The fourth clear secures the Payout immediately.
-
-- **Black Market** grants 1 spendable Cred. The Payout stays the same.
-- **Ghost Relay** removes up to 7 Trace for free. Paid cooling remains available if Trace is still positive.
-- **Encrypted Cache** adds 2 Trace, then offers three distinct special cards from the starting unlock pool. Pick one for the deck or skip. Skipping keeps the Trace cost. The route locks at 98 Trace because 100 would end the job.
-
-Only a confirmed route enters the action log. Each cache draws from a separate seeded stream for that fork. Opening a cache leaves the shop and ICE random streams untouched. Replays recorded without the routes flag still go directly to the shop.
+The player starts at Public Gateway. Each of the first three clears opens the results screen with **Jack Out** and **Go Deeper**. Go Deeper continues to the next Aurum Trust layer and leaves the Payout at risk. Jack Out secures the Payout and ends the Job. After Transaction Network, Go Deeper opens the one guaranteed Market. After Public Gateway and Secure Archives, Go Deeper starts the next layer with no Market. The fourth clear secures the Payout immediately. Plot Route is not in the demo.
 
 #### Market progression
 
 | Visit | Hardware available | Daemon offers | Card offers |
 |---|---|---:|---:|
-| Before NightMarket Core | Signal Filter | 1 | 1 |
-| Before Helix Biolabs | Add Packet Buffer | 2 | 1 |
-| Before AEGIS-9 | Add RAM Board | 2 | 2 |
+| After Transaction Network | Signal Filter, then Packet Buffer and RAM Board as stock allows | 2 | 1 |
 
 Owned Hardware is listed separately. Two installed pieces fill the rig. Refresh replaces the current visit’s Daemons and cards at the same offer counts. Cooling is optional and available once per visit with positive Trace. No prices change. Version 3 keeps the same seeded draws and limits stock after generation. Older replays keep the full Market.
 
@@ -939,9 +924,9 @@ Selection and scoring differ. A spare Ghost can complete a defense even if only 
 | Nexus | Trinity of one protocol | 140 × 14 |
 | Supernova | Cascade of one protocol | 160 × 16 |
 
-Chain and Stream each interrupt one ICE effect. Standard Issue replaces its plain Cache 10 and Ghost 8 with **Zero Day** (Force 10) and **Ghost Key** (Ghost 8, self-shielding). Each ICE-Breaker (marked **BREAKER**) interrupts once when selected. Interrupts stack and stop ICE effects in order across guards on this target for this run only. Spare interrupts expire. Pay Scrape after execution to remove a guard for subsequent runs.
+Chain and Stream each interrupt one ICE effect. Standard Issue is ordinary cards only. Two selected Ghost cards interrupt one ICE effect. All four printed protocols in one play grant another interrupt. Interrupts stack and stop ICE effects in order across guards on this target for this run only. Spare interrupts expire. Pay Scrape after execution to remove a guard for subsequent runs.
 
-**Example** · Helix reveals two ICE effects. Ghost Key, Logic 9 and Zero Day form a Chain with three interrupts. Two stop the ICE effects and one expires. On run three, Security still reduces the refill. Saving Zero Day for later and playing an ordinary 10 instead would also have stopped both ICE effects.
+**Example** · Secure Archives reveals two ICE effects. Two Ghost cards plus a Chain interrupt can stop both effects. On run three, Security still reduces the refill.
 
 #### Corporate security
 
@@ -949,16 +934,16 @@ The server order fixes the security schedule. The revealed ICE varies by seed. T
 
 | Corporation | Server | Security |
 |---|---|---|
-| Aurum Trust | Corner Ledger | No warning |
-| Vigil Industries | NightMarket Core | Lose 1 discard |
-| Helix Dominion | Helix Biolabs Mainframe | Draw 1 fewer card |
-| Eidolon | AEGIS-9 | Lose up to 3 Creds |
+| Aurum Trust | Public Gateway | No warning |
+| Aurum Trust | Transaction Network | Lose 1 discard |
+| Aurum Trust | Secure Archives | Draw 1 fewer card |
+| Aurum Trust | Central Vault | Lose up to 3 Creds |
 
 #### Reading Power
 
 The engine adds scoring ranks and effects to the Script base, applies Mult and resolves the remaining defenses. For example, Force 4, Ghost 5 and Logic 6 earn (10 + 15 + 3) × 2 = 56 on an open node. The interface withholds the exact total until execution. The twelve bars, word, pitch and motion communicate the share of the selected objective before optional Scrape. Weak is below 25%, Stable starts at 25%, Strong at 60%, Critical at 100% and Overkill at 150%. A Critical Database hit can still fall short of Main. Reduced motion keeps the labels. Execution reports interruptions, Security and Power. The recap tracks runs, breaches, interrupts and peak Power.
 
-**What you keep.** Payout is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add Payout. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unsecured Payout. Clearing AEGIS-9 is the only full win. Best secured Payout lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
+**What you keep.** Payout is the sum of LevelCleared rewards, including unused-run bonuses. It is a session score, independent of the spendable wallet. Starting Creds, sales and card income do not add Payout. Spending never reduces it. Jacking out at a relay ends the attempt with a partial extraction. Losing forfeits the unsecured Payout. Clearing Central Vault is the only full win. Best secured Payout lasts for this session. The Library has its own persistent records. Extraction is a presentation-layer end to the session's active job. Core command replays reproduce gameplay up to that boundary, not the session record.
 
 **Scope compared with the larger pitch**
 
@@ -966,7 +951,7 @@ The engine adds scoring ranks and effects to the Script base, applies Mult and r
 |---|---|---|
 | Numbered protocols and custom Scripts | Four protocols and 14 Scripts | Short patterns trade peak Power for protection |
 | Detection meter and scanning currency | Six Runs per server, global Trace and free inspection | Preview and inspection are safe ways to experiment |
-| Branching map | Three fixed forks between four required servers | Give each clear a choice about deck growth, money or Trace while keeping the demo short |
+| Branching map | Go Deeper or Jack Out after each of the first three layers, with one Market halfway | Keep the demo short and make extraction a real choice |
 | Software and hardware | Three starting RAM slots, two Hardware slots, Daemon trading, cards and stock refresh | Each purchase affects the next board. The starting unlock pool stays intact |
 | Rare loot | Teal, a recovered card joins the hand for one use. It cannot be discarded and expires at level end | Paying Scrape can change the next play |
 | CRT desktop and apartment | Preserve the flat 1280 × 720 HUD, use full-screen relay and ICE reports | Keep the board legible inside a browser embed |
@@ -983,9 +968,13 @@ The central crystal represents Main. Its shape changes by server. The crystal an
 
 #### Demo simulation and regression checks
 
-The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. Aurum uses gold, Vigil teal, Helix green and Eidolon pink. The board keeps the corporation name visible and identifies an upcoming Security penalty in text. The market forecasts the third Run before purchases and flags full RAM.
+The banner and signal use the same selected objective, including Database defense. Strong begins at exactly 60%. The demo Job is Aurum Trust in gold on every layer. The board keeps the corporation name visible and identifies an upcoming Security penalty in text. The market forecasts the third Run before purchases and flags full RAM.
 
-Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot takes Black Market, then Ghost Relay twice when it gets that far. The JSON includes route counts, Script counts and pulses that fired.
+#### Hidden Databases
+
+Each demo layer starts with one accessible Database. Public Gateway and Transaction Network hide two more. Secure Archives and Central Vault hide three. Offline Databases stay invisible, including cables and interaction areas. Each hidden Database draws a discovery condition from objectives the current layer can meet: execute an Echo, deal 100+ damage in one Run, execute a Stream, interrupt an ICE subroutine, execute a Full House, or reach high Trace (40). Interrupt is offered only when that layer has ICE. Meeting a condition lights the cable, glitches the node, boots the Database, and shows a temporary notice that names the condition. Main damage or a breach alone does not reveal a hidden Database.
+
+Run the simulation with `godot --headless -s res://src/tools/sim/sim_cli.gd -- --mode demo --bot heuristic --jobs 50 --seed 1`. Demo mode fixes Standard Issue and starting unlocks. Omitting the mode preserves historical rules. Keep demo and legacy output separate. The demo bot always Goes Deeper. The JSON includes route counts, Script counts and pulses that fired.
 
 #### Route tuning pass (version 2, before Market progression)
 
@@ -1027,7 +1016,7 @@ The following benchmark predates the map.
 
 All 150 jobs completed without rejected commands. The heuristic model samples redraws and evaluates shop purchases. It took 146 Database breaches across 50 jobs. The greedy model always attacks Main and never discards. These policies differ in several ways, so the results cannot isolate the value of one mechanic. Test whether new players discover redraws and Database rewards before tuning targets. Bots always continue at relays and cannot measure voluntary extraction or session length.
 
-Seed 15 exercises the six-Run contract through AEGIS-9 with Hardware and Trace. The scene test skips the first cache offer, then takes both Ghost Relays and checks the replay digest. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check. With the greedy policy it clears the four servers in 4, 3, 4 and 4 Runs, declines Scrape, installs three Daemons and secures the full job. The scene test uses normal targets and checks the replay digest.
+Seed 10 exercises the six-Run Aurum Trust contract with Hardware and Trace. The scene test always Goes Deeper, visits the Market after Transaction Network, and checks the replay digest. The following older check uses the four-Run configuration with rig disabled. Seed 34 is a repeatable scene check on that older configuration.
 
 ### 18.2 First playtest
 

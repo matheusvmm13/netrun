@@ -28,23 +28,31 @@ func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Arr
 			if d.uid == node.target_uid:
 				target = d
 				break
-		if target == null or target.consumed:
+		if target == null or target.consumed or (not target.discovered and target.discover_when != ""):
 			node.visible = false
+			node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			continue
-		var was_offline := node.is_offline()
+		var was_hidden := not node.visible or node.is_offline()
 		apply(node, target, level.target_score, revealed_uids.has(target.uid))
-		if was_offline and target.discovered and discovered_uids.has(target.uid):
+		if was_hidden and discovered_uids.has(target.uid):
 			node.play_discovered()
 
 
 static func apply(node: DatabaseNode, target: TargetNode, target_score: int, reveal_ice := true) -> void:
-	node.visible = true
 	node.node_name = "Database"
 	node.tier = target.tier
 	node.target = target_score
 	if not target.discovered:
 		node.set_guards([])
 		node.set_probe_state(DatabaseNode.ProbeState.OFFLINE)
+		if target.discover_when != "":
+			node.visible = false
+			node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			return
+		node.visible = true
+		node.mouse_filter = Control.MOUSE_FILTER_STOP
 		return
+	node.visible = true
+	node.mouse_filter = Control.MOUSE_FILTER_STOP
 	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
 	node.set_guards(target.ice if reveal_ice else [])

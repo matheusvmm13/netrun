@@ -23,7 +23,7 @@ func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(1780000004)
+	flow.start_job(15)
 	return flow
 
 
@@ -68,8 +68,17 @@ func test_reduced_motion_preserves_result_history_until_next_job() -> void:
 	var game := flow._game
 	var original := Juice.reduced_motion
 	Juice.reduced_motion = true
-	game._board.set_selection([0, 1, 2, 4, 6])
-	await game.resolve_run()
+	var job := flow.engine.job
+	for _attempt in 6:
+		var plays := PlayFinder.best_plays(job, job.level.main, PlayFinder.subsets(job.level.hand, true))
+		game._board.set_selection([])
+		var indexes: Array[int] = []
+		for card in plays[0].cards:
+			indexes.append(job.level.hand.find(card))
+		game._board.set_selection(indexes)
+		await game.resolve_run()
+		if flow._hub.visible:
+			break
 	Juice.reduced_motion = original
 	assert_bool(game._playing_score).is_false()
 	assert_bool(flow._hub_history.is_visible_in_tree()).is_true()
@@ -149,7 +158,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	var log_text := "\n".join(flow._history.back())
 	assert_str(log_text).contains("Database")
 	assert_str(log_text).not_contains(db.node_name)
-	assert_str(log_text).contains("Defended    /    Defense 60    /    47 Power short")
+	assert_str(log_text).contains("Defended    /    Defense 60    /    45 Power short")
 	assert_int(level.score).is_equal(0)
 	assert_bool(game._chain.has(game.history_button)).is_true()
 	flow.start_job(1780000004)
@@ -160,7 +169,10 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	ice.scrape_cost = 25
 	ice.uid = 99
 	db.ice.append(ice)
-	var cards := [level.hand[0].uid, level.hand[1].uid, level.hand[2].uid, level.hand[4].uid, level.hand[6].uid]
+	var plays := PlayFinder.best_plays(flow.engine.job, db, PlayFinder.subsets(level.hand, true))
+	var cards: Array = []
+	for card in plays[0].cards:
+		cards.append(card.uid)
 	var events := flow.engine.apply(Commands.run(db.uid, cards))
 	assert_bool(GameEvents.has(events, &"PaymentOffered")).is_true()
 	events.append_array(flow.engine.apply(Commands.pay_scrape([ice.uid])))

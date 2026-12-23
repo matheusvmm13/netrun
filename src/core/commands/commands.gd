@@ -15,6 +15,7 @@ const PURGE: StringName = &"Purge"
 const REROLL: StringName = &"Reroll"
 const REORDER_DAEMONS: StringName = &"ReorderDaemons"
 const CHOOSE_ROUTE: StringName = &"ChooseRoute"
+const GO_DEEPER: StringName = &"GoDeeper"
 const NEXT_LEVEL: StringName = &"NextLevel"
 const ABANDON: StringName = &"Abandon"
 
@@ -62,6 +63,9 @@ static func reorder_daemons(order: Array) -> Command:
 
 static func choose_route(id: String) -> Command:
 	return Command.new(CHOOSE_ROUTE, {"id": id})
+
+static func go_deeper() -> Command:
+	return Command.new(GO_DEEPER)
 
 static func next_level() -> Command:
 	return Command.new(NEXT_LEVEL)

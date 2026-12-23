@@ -8,7 +8,7 @@ func test_databases_sit_on_the_open_board_with_corner_brackets() -> void:
 	assert_object(screen.get_node_or_null("Shelf")).is_null()
 	assert_object(screen.get_node_or_null("Face")).is_null()
 	var zone := screen.get_node("%NodeZone") as Control
-	for name in ["Database1", "Database2", "Database3"]:
+	for name in ["Database1", "Database2", "Database3", "Database4"]:
 		var db := zone.get_node(name) as DatabaseNode
 		assert_float(db.position.y).is_greater_equal(40.0)
 		assert_float(db.position.y).is_less(120.0)
@@ -55,7 +55,7 @@ func test_the_gameplay_screen_has_one_guarded_and_one_open_database_and_no_ice_o
 	var open := screen.get_node("%NodeZone/Database2") as DatabaseNode
 	assert_array(guarded.scrape_costs).is_equal([40, 50])
 	assert_array(open.scrape_costs).is_empty()
-	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(4)
+	assert_int(screen.get_node("%NodeZone").get_child_count()).is_equal(5)
 	assert_bool((screen.get_node("%NodeZone/TargetRing") as Control).get_global_rect().encloses(guarded.get_node("Art").get_global_rect())).is_true()
 
 

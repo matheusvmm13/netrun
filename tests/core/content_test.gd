@@ -30,16 +30,33 @@ func test_starter_decks_match_the_gdd() -> void:
 		mono_suits[CardCatalogue.entry(StringName(id))["suit"]] = true
 	assert_int(mono_suits.size()).is_equal(2)
 
-func test_courier_is_standard_issue_minus_its_five_lowest_plus_two_specials() -> void:
-	var std: Array = StarterDecks.DECKS[&"standard_issue"]["cards"]
+func test_standard_issue_is_eighteen_ordinary_protocol_cards() -> void:
+	var cards: Array = StarterDecks.DECKS[&"standard_issue"]["cards"]
+	assert_int(cards.size()).is_equal(18)
+	var ranks := {}
+	var protocols := [0, 0, 0, 0]
+	for id in cards:
+		var entry: Dictionary = CardCatalogue.entry(StringName(id))
+		assert_str(str(entry["effect"])).is_equal("")
+		ranks[int(entry["rank"])] = int(ranks.get(int(entry["rank"]), 0)) + 1
+		protocols[int(entry["suit"])] += 1
+	assert_int(int(ranks[2])).is_equal(1)
+	assert_int(int(ranks[3])).is_equal(2)
+	assert_int(int(ranks[4])).is_equal(1)
+	assert_int(int(ranks[5])).is_equal(3)
+	assert_int(int(ranks[6])).is_equal(1)
+	assert_int(int(ranks[7])).is_equal(2)
+	assert_int(int(ranks[8])).is_equal(2)
+	assert_int(int(ranks[9])).is_equal(1)
+	assert_int(int(ranks[10])).is_equal(3)
+	assert_int(int(ranks[11])).is_equal(2)
+	for count in protocols:
+		assert_int(count).is_greater_equal(4)
+
+
+func test_courier_keeps_its_own_list_and_two_specials() -> void:
 	var courier: Array = StarterDecks.DECKS[&"courier"]["cards"]
-	for removed in ["2H", "3S", "3D", "4H", "5S"]:
-		assert_bool(courier.has(removed)).is_false()
-	var kept: int = 0
-	for c in courier:
-		if std.has(c):
-			kept += 1
-	assert_int(kept).is_equal(13)
+	assert_int(courier.size()).is_equal(15)
 	assert_bool(courier.has("bonus_packet") and courier.has("surge_chip")).is_true()
 
 func test_validator_rejects_a_rare_effect_on_a_face_card() -> void:
@@ -71,22 +88,22 @@ func test_validator_rejects_sever_on_the_main_server() -> void:
 
 func test_scrape_costs_match_the_gdd_roster_table() -> void:
 	var expected: Dictionary = {
-		&"tripwire": [25, 40, 75, 120], &"sentry": [25, 40, 75, 120], &"tarpit": [30, 50, 95, 150],
-		&"barrier": [25, 45, 85, 135], &"scrambler": [25, 45, 85, 135], &"leech": [25, 40, 75, 120],
-		&"wraith": [65, 115, 210, 330], &"kill_switch": [65, 115, 210, 330], &"black_ice": [40, 75, 135, 210],
+		&"tripwire": [25, 40, 75, 85], &"sentry": [25, 40, 75, 85], &"tarpit": [30, 50, 95, 105],
+		&"barrier": [25, 45, 85, 95], &"scrambler": [25, 45, 85, 95], &"leech": [25, 40, 75, 85],
+		&"wraith": [65, 115, 210, 230], &"kill_switch": [65, 115, 210, 230], &"black_ice": [40, 75, 135, 145],
 	}
 	for id in expected:
 		for li in 4:
 			assert_int(IceCatalogue.scrape_cost(id, LevelTable.target_of(li + 1))).is_equal(expected[id][li])
 
 func test_database_defense_table_matches_the_gdd() -> void:
-	var expected: Array = [[60, 105, 165], [105, 180, 285], [190, 335, 525], [300, 525, 825]]
+	var expected: Array = [[60, 105, 165], [105, 180, 285], [190, 335, 525], [210, 370, 580]]
 	for li in 4:
 		for tier in 3:
 			assert_int(LevelTable.defense_of(tier + 1, LevelTable.target_of(li + 1))).is_equal(expected[li][tier])
 
 func test_kill_switch_thresholds_match_the_gdd() -> void:
-	var expected: Array = [90, 155, 285, 450]
+	var expected: Array = [90, 155, 285, 315]
 	for li in 4:
 		var comp: RunComputation = _kill_switch_run(LevelTable.target_of(li + 1))
 		assert_int(comp.sever_threshold).is_equal(expected[li])
@@ -98,7 +115,7 @@ func _kill_switch_run(target: int) -> RunComputation:
 	return RunResolver.compute(TestFixtures.job(), TestFixtures.level(target), node, TestFixtures.cards(["9S", "9H"]))
 
 func test_gdd_level_targets_and_growth() -> void:
-	var targets: Array = [300, 520, 950, 1500]
+	var targets: Array = [300, 520, 950, 1050]
 	for li in 4:
 		assert_int(LevelTable.target_of(li + 1)).is_equal(targets[li])
 
@@ -106,7 +123,7 @@ func test_starter_deck_difficulty_scales_the_level_targets() -> void:
 	assert_int(StarterDecks.DECKS[&"standard_issue"]["target_pct"]).is_equal(100)
 	assert_int(LevelTable.target_of(1, 175)).is_equal(525)
 	assert_int(LevelTable.target_of(2, 155)).is_equal(805)
-	assert_int(int(LevelTable.level_for(4, 100)["target"])).is_equal(1500)
+	assert_int(int(LevelTable.level_for(4, 100)["target"])).is_equal(1050)
 	assert_int(int(LevelTable.level_for(3, 175)["target"])).is_equal(1665)
 	assert_int(int(LevelTable.LEVELS[2]["target"])).is_equal(950)
 

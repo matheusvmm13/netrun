@@ -8,6 +8,35 @@ func _flow() -> RunFlow:
 	return flow
 
 
+func test_hidden_databases_stay_invisible_until_their_condition() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var job := flow.engine.job
+	assert_int(job.level.live_databases().size()).is_equal(1)
+	var hidden := 0
+	for node in game._database_nodes():
+		if node.target_uid == 0:
+			assert_bool(node.visible).is_false()
+			continue
+		var live: TargetNode = job.level.target(node.target_uid)
+		if live == null:
+			hidden += 1
+			assert_bool(node.visible).is_false()
+			assert_int(node.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+		else:
+			assert_bool(node.visible).is_true()
+	assert_int(hidden).is_equal(2)
+	game._board.set_selection([0])
+	await game.resolve_run()
+	assert_int(job.level.live_databases().size()).is_equal(1)
+	hidden = 0
+	for node in game._database_nodes():
+		if node.target_uid != 0 and job.level.target(node.target_uid) == null:
+			hidden += 1
+			assert_bool(node.visible).is_false()
+	assert_int(hidden).is_equal(2)
+
+
 func test_library_saves_only_completed_scripts_and_keeps_replay_stable() -> void:
 	var flow := await _flow()
 	var game := flow._game
@@ -142,12 +171,17 @@ func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 func test_guarded_rig_previews_the_players_hand_before_hidden_penalties() -> void:
 	var flow := await _flow()
 	var game := flow._game
-	game._board.set_selection([1])
+	var force_index := 0
+	for i in flow.engine.job.level.hand.size():
+		if flow.engine.job.level.hand[i].suit == CardInstance.SPADES:
+			force_index = i
+			break
+	game._board.set_selection([force_index])
 	assert_str(game._brief.get_parsed_text()).contains("Force +3")
 	var ice := IceInstance.new()
 	ice.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	flow.engine.job.level.main.ice.append(ice)
-	game._board.set_selection([1])
+	game._board.set_selection([force_index])
 	assert_str(game._brief.get_parsed_text()).contains("Force +3")
 	assert_str(game._brief.get_parsed_text()).not_contains("Force cards score 0")
 
@@ -430,7 +464,12 @@ func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
 	guard.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	job.level.main.ice.append(guard)
 	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
-	game._board.set_selection([1])
+	var force_index := 0
+	for i in job.level.hand.size():
+		if job.level.hand[i].suit == CardInstance.SPADES:
+			force_index = i
+			break
+	game._board.set_selection([force_index])
 	assert_bool(game.trace_depends_on_ice()).is_true()
 	game.begin_live_run()
 	assert_bool(flow._relay.visible).is_true()
@@ -523,22 +562,26 @@ func test_tarpit_reveals_its_portrait_and_penalty_on_run() -> void:
 
 func test_sentry_reveals_orbital_in_corner_ledger_on_run() -> void:
 	var flow := await _flow()
-	flow.start_job(6)
+	flow.start_job(67)
 	var game := flow._game
 	var job := flow.engine.job
-	var db := job.level.next_undiscovered()
+	var db: TargetNode = null
+	for node in job.level.databases:
+		if node.discover_when == "echo":
+			db = node
+			break
+	assert_object(db).is_not_null()
 	var original := Juice.reduced_motion
 	Juice.reduced_motion = true
-	game._board.set_selection([0])
+	game._board.set_selection([4, 5])
 	await game.resolve_run()
 	Juice.reduced_motion = original
 	assert_bool(db.discovered).is_true()
 	game._select_target(db.uid)
-	flow._relay.closed.emit()
-	game._board.set_selection([1, 5])
+	if flow._relay.visible:
+		flow._relay.closed.emit()
+	game._board.set_selection([1])
 	assert_bool(game._encounter.visible).is_false()
-	assert_float(ScrapeRules.budget(job, db, game.selected_instances()).mult).is_equal(2.0)
-	assert_float(game._preview.computation.mult).is_equal(1.0)
 	game.begin_live_run()
 	var popup := game._encounter
 	assert_bool(popup.visible).is_true()

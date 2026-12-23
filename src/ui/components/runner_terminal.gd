@@ -158,11 +158,11 @@ func _draw() -> void:
 	if not _job:
 		return
 	var level := _job.level
-	var corp := clampi(level.index - 1, 0, Protocols.CORPS.size() - 1)
+	var corp := 0 if DiscoveryRules.active(_job) else clampi(level.index - 1, 0, Protocols.CORPS.size() - 1)
 	var target := maxi(1, level.target_score)
 	_frame()
 	draw_texture_rect(MainServerHUD.EMBLEMS[corp], Rect2(14, 50, 48, 48), false)
-	_text(68, 70, Protocols.CORPS[corp].to_upper(), gold, 164)
+	_text(68, 70, Protocols.corp_name(_job, level.index).to_upper(), gold, 164)
 	if level.level_name.length() > 18 and level.level_name.contains(" "):
 		var split := level.level_name.rfind(" ")
 		_text(68, 88, level.level_name.left(split), grey, 164)
