@@ -57,6 +57,17 @@ func test_central_vault_pays_more_only_under_the_new_rules() -> void:
 	assert_int(Extraction.payout(old.job)).is_equal(old.job.clear_rewards)
 
 
+func test_the_reward_shown_holds_when_creds_are_lost_on_the_way() -> void:
+	var eng := _engine()
+	_clear(eng)
+	var before := Extraction.payout(eng.job)
+	var shown := Extraction.next_gain(eng.job)
+	_deeper(eng)
+	eng.job.creds -= 3
+	_clear(eng)
+	assert_int(Extraction.payout(eng.job)).is_equal(before + shown - 3)
+
+
 func test_replay_keeps_the_payout() -> void:
 	var eng := _engine()
 	var level := eng.job.level

@@ -299,7 +299,7 @@ Locked catalogue, outside the starting pool:
 
 Payout is the sum of clear rewards plus the Creds still held. A clear reward is also paid in Creds, so it counts twice until those Creds are spent. Spending at the Market buys power with Payout. Jack Out or a Central Vault win secures it. A loss forfeits it.
 
-After each clear the hub sets the two choices side by side. Jack Out shows the Payout it secures and what it is made of. Go Deeper shows the next Server, the least a clear adds, Trace now and per Run, the Security penalty, and the Payout lost on a failure. The Market line says that entering commits the player.
+After each clear the hub sets the two choices side by side. Jack Out shows the Payout it secures and what it is made of. Go Deeper shows the next Server, the least its clear reward is worth, that Creds spent or lost to ICE and Security come off, Trace now and per Run, the Security penalty, and the Payout lost on a failure. The Market line says that entering commits the player.
 
 The best secured Payout is saved across sessions. It is a record and unlocks nothing. The hub also takes an optional seed, shown in every recap, to replay the same Job.
 

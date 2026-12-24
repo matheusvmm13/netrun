@@ -60,7 +60,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0,
 		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": "",
 		"offers": [], "picks": [], "buys": 0, "db_breached": [], "market_reached": false, "piece_before_market": false,
-		"breaks_granted": 0, "breaks_used": 0, "breaks_suppressed": 0, "run_trace": [], "hubs": [], "creds_earned": [0, 0], "creds_spent": 0}
+		"breaks_granted": 0, "breaks_used": 0, "breaks_suppressed": 0, "run_trace": [], "hubs": [], "creds_earned": [0, 0], "creds_spent": 0, "creds_sold": 0}
 	var jack_out := str(config.get("jack_out", "never"))
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
@@ -85,6 +85,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 		rec["commands"] += 1
 		if shopping:
 			rec["creds_spent"] += maxi(0, creds_before - job.creds)
+			rec["creds_sold"] += maxi(0, job.creds - creds_before)
 		else:
 			rec["creds_earned"][1 if rec["market_reached"] else 0] += maxi(0, job.creds - creds_before)
 		if events.size() == 1 and events[0].type == &"CommandRejected":
@@ -115,6 +116,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	rec["special_cards"] = job.deck.filter(func(c: CardInstance) -> bool: return c.effect_id != &"").map(func(c: CardInstance) -> String: return String(c.entry_id))
 	rec["deck_size"] = job.deck.size()
 	rec["creds_end"] = job.creds
+	rec["unspent"] = Extraction.unspent(job)
 	rec["trace"] = job.trace
 	rec["routes"] = job.route_history.duplicate()
 	rec["hardware"] = job.hardware.duplicate()

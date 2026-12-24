@@ -26,6 +26,7 @@ var _fired_ice := {}
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
+const SEED_DIGITS := 12
 var profile := DiscoveryProfile.new()
 @onready var _notice := Label.new()
 @onready var _notice_timer := Timer.new()
@@ -439,7 +440,6 @@ func _reset_hub() -> void:
 func _setup_seed_entry(box: Node) -> void:
 	_seed_entry.placeholder_text = "Seed (optional)"
 	_seed_entry.tooltip_text = "Enter a seed from a Job recap to play the same Job. Leave it empty for a new one."
-	_seed_entry.max_length = 12
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = DemoPalette.NAVY_1
 	plate.border_color = DemoPalette.BORDER
@@ -455,6 +455,7 @@ func _setup_seed_entry(box: Node) -> void:
 		for c in text:
 			if c >= "0" and c <= "9":
 				digits += c
+		digits = digits.left(SEED_DIGITS)
 		if digits != text:
 			_seed_entry.text = digits
 			_seed_entry.caret_column = digits.length())

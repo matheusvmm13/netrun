@@ -26,7 +26,7 @@ static func base_reward(job: JobState, server: int) -> int:
 	return int(LevelTable.level(server)["reward"])
 
 
-## Payout from clearing the next Server with no spare Runs. A clear reward is also paid in Creds,
+## Payout from the next clear reward with no spare Runs, before any Creds spent or lost on the way. A clear reward is also paid in Creds,
 ## so it counts twice while those Creds stay unspent.
 static func next_gain(job: JobState) -> int:
 	return base_reward(job, job.level_number + 1) * (2 if active(job) else 1)

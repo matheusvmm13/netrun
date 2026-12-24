@@ -34,8 +34,9 @@ func test_hub_shows_what_each_choice_secures_and_risks() -> void:
 	assert_str(flow._extract.text).contains(str(secured))
 	assert_str(flow._stakes._leave.text).contains("Secure %d Payout" % secured)
 	var deeper := flow._stakes._deeper.text
-	assert_str(deeper).contains("A clear adds %d Payout or more" % Extraction.next_gain(job))
+	assert_str(deeper).contains("The clear reward is worth %d Payout or more" % Extraction.next_gain(job))
 	assert_str(deeper).contains("Trace %d / 100 now, then +%d each Run" % [job.trace, RigRules.base_trace(job, 2)])
+	assert_str(deeper).contains("Creds you spend or lose")
 	assert_str(deeper).contains("lose all %d" % secured)
 	assert_str(deeper).not_contains("Market")
 	flow._cash_out()
@@ -57,6 +58,11 @@ func test_a_typed_seed_starts_that_job_and_letters_are_dropped() -> void:
 	flow._seed_entry.text = "1a5"
 	flow._seed_entry.text_changed.emit("1a5")
 	assert_str(flow._seed_entry.text).is_equal("15")
+	flow._seed_entry.text = ""
+	flow._seed_entry.insert_text_at_caret("SEED 1766566000")
+	flow._seed_entry.text_changed.emit(flow._seed_entry.text)
+	assert_str(flow._seed_entry.text).is_equal("1766566000")
+	flow._seed_entry.text = "15"
 	flow._enter()
 	assert_int(flow.engine.job.seed_value).is_equal(15)
 	flow._show_hub()

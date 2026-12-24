@@ -21,8 +21,8 @@ func open(job: JobState) -> void:
 	var next := job.level_number + 1
 	var lines := PackedStringArray([
 		"GO DEEPER  /  %s  /  TARGET %d" % [str(LevelTable.level(next).name).to_upper(), LevelTable.target_of(next, job.target_pct)],
-		"A clear adds %d Payout or more%s" % [Extraction.next_gain(job),
-			", minus what you spend" if job.level_number == NetworkRoutes.MARKET_AFTER_LEVEL else ""],
+		"The clear reward is worth %d Payout or more" % Extraction.next_gain(job),
+		"Creds you spend or lose to ICE and Security come off",
 		"Trace %d / %d now, then +%d each Run before ICE" % [job.trace, RigRules.LIMIT, RigRules.base_trace(job, next)],
 		"Security on Run 3: %s, +%d Trace" % [Protocols.ALERTS[next - 1], RigRules.SECURITY_TRACE],
 		"Fail and you lose all %d." % secured])

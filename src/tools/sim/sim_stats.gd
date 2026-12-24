@@ -44,8 +44,9 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		_inc(extraction, "creds_before_market", rec["creds_earned"][0])
 		_inc(extraction, "creds_after_market", rec["creds_earned"][1])
 		_inc(extraction, "creds_spent", rec["creds_spent"])
+		_inc(extraction, "creds_sold", rec["creds_sold"])
 		if rec["won"] or exit_level > 0:
-			_inc(extraction, "unspent", rec["creds_end"])
+			_inc(extraction, "unspent", rec["unspent"])
 		for hub: Dictionary in rec["hubs"]:
 			if exit_level == hub["level"]:
 				continue

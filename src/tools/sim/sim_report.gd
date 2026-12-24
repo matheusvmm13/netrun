@@ -186,8 +186,8 @@ func _render_extraction() -> void:
 		_rate(_g(ex, "lost_trace"), n), _rate(_g(ex, "lost_runs"), n), _rate(_g(ex, "lost_other"), n)])
 	lines.append("- Average Payout secured: **%s** over all Jobs, %.2f over Jobs that secured one" % [
 		_payout(ex), _g(ex, "haul") / maxf(1.0, secured)])
-	lines.append("- Creds per Job: %.1f earned before the Market, %.1f after it, %.1f spent; %.1f unspent in a secured Payout" % [
-		_g(ex, "creds_before_market") / n, _g(ex, "creds_after_market") / n, _g(ex, "creds_spent") / n,
+	lines.append("- Creds per Job: %.1f earned before the Market, %.1f after it, %.1f from selling Daemons, %.1f spent; %.1f unspent in a secured Payout" % [
+		_g(ex, "creds_before_market") / n, _g(ex, "creds_after_market") / n, _g(ex, "creds_sold") / n, _g(ex, "creds_spent") / n,
 		_g(ex, "unspent") / maxf(1.0, secured)])
 	var hubs: Dictionary = _sub("hubs")
 	for li in range(1, LevelTable.FINAL_LEVEL):
@@ -197,6 +197,8 @@ func _render_extraction() -> void:
 			if not odds.is_empty():
 				cells.append("%s %s of %d" % ["60+" if band == 4 else "%d-%d" % [band * 15, band * 15 + 14],
 					_pct(_g(odds, "cleared"), _g(odds, "went")), int(_g(odds, "went"))])
+		if cells.is_empty():
+			continue
 		lines.append("- Cleared L%d after going deeper, by Trace at the hub: %s" % [li + 1, ", ".join(cells)])
 	lines.append("")
 
