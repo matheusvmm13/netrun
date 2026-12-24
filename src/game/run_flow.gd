@@ -21,6 +21,8 @@ var _haul := 0
 var _peak := 0
 var _breaches := 0
 var _interrupts := 0
+## ICE that has fired this Job, by uid. Its seeded protocol is no longer a secret.
+var _fired_ice := {}
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
@@ -140,6 +142,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 	_hub_history.hide()
 	engine.start()
 	_runs = 0
+	_fired_ice.clear()
 	_interrupts = 0
 	_breaches = 0
 	_peak = 0
@@ -377,7 +380,7 @@ func _contact(node: TargetNode) -> void:
 	_game.hide()
 	for ice in node.ice:
 		profile.remember("ice", str(ice.ice_id))
-	_relay.contact(engine.job, node, profile)
+	_relay.contact(engine.job, node, profile, _fired_ice)
 	AudioManager.sfx(&"probe_reveal")
 
 
@@ -490,6 +493,7 @@ func _track(events: Array) -> void:
 			&"DatabaseBreached":
 				_breaches += 1
 			&"SubroutineFired":
+				_fired_ice[ev.data.ice_uid] = true
 				if ev.data.broken:
 					_interrupts += 1
 
@@ -501,7 +505,8 @@ func _remember_routines(events: Array) -> void:
 			var node := engine.job.level.target(ev.data.target)
 			if node != null:
 				seen = node.ice.map(func(i: IceInstance) -> StringName: return i.ice_id)
-		elif ev.type == &"IceDestroyed":
+		# A breached Database is already closed here, so its ICE is only in the events.
+		elif ev.type in [&"IceDestroyed", &"SubroutineFired"]:
 			seen.append(ev.data.ice_id)
 	for id in seen:
 		profile.remember("ice_sub", str(id))

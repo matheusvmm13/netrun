@@ -151,7 +151,8 @@ func market(job: JobState, receipt := "") -> void:
 	nearest.grab_focus()
 
 
-func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null) -> void:
+## fired: uids of ICE that already fired. Until then, a known type still hides which protocol this one locks.
+func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null, fired := {}) -> void:
 	_reset()
 	_scroll.scroll_vertical = 0
 	var level := job.level
@@ -173,6 +174,9 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null) 
 			ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
 		if profile != null and profile.data.has_section_key("ice_sub", str(ice.ice_id)):
 			for effect in ice.subs:
+				if effect.id == IceCatalogue.SUIT_LOCK and not fired.has(ice.uid):
+					_line("Cards of one protocol score 0 and lose effects. Encounter it to see which.", DemoPalette.CREAM, 16)
+					continue
 				_line(TooltipContent.routine(effect, level.target_score), DemoPalette.CREAM, 16)
 		else:
 			_line("Subroutines unknown until encounter.", DemoPalette.CREAM, 16)
