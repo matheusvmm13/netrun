@@ -213,6 +213,7 @@ func _render_builds() -> void:
 	lines.append("- Build decisions per Job (offers taken or skipped, plus Market buys): **%.1f** over all Jobs, %.1f over Jobs that reached the vault (%s of those had 8 or more)" % [
 		_g(b, "decisions") / n, _g(b, "vault_decisions") / maxf(1.0, _g(b, "vault_jobs")), _pct(_g(b, "vault_eight"), _g(b, "vault_jobs"))])
 	lines.append("- Breached the Visible Database on Public Gateway: **%s** of Jobs" % _pct(_g(b, "l1_visible"), n))
+	lines.append("- Cards Purged at the Market: **%.2f** per Job that reached it" % (_g(b, "purges") / maxf(1.0, _g(b, "market_jobs"))))
 	lines.append("- Held a special card or Daemon when the Market opened: **%s** of Jobs that reached it" % _pct(_g(b, "market_piece"), _g(b, "market_jobs")))
 	var offered: Dictionary = b.get("offered", {})
 	var taken: Dictionary = b.get("taken", {})

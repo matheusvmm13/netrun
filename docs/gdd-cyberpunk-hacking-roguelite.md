@@ -101,7 +101,7 @@ Ranks in the deck: 2×1, 3×2, 4×1, 5×3, 6×1, 7×2, 8×2, 9×1, 10×3, J×2.
 
 Special cards can enter later from Databases and the Market. A special card keeps its rank and protocol and adds one effect. The live Job draws only from the demo content pool (`DemoPool`), which replaces Rep locks.
 
-Starting pool:
+The demo offers all ten:
 
 | Card | Rank | Effect |
 |---|---|---|
@@ -111,15 +111,16 @@ Starting pool:
 | Payload | 8 | +2 Creds on a Database breach |
 | Breaker | 10 | Interrupts one ICE effect when it scores |
 | Surge Chip | 3 | +1 Mult |
-
-Locked catalogue, outside the starting pool:
-
-| Card | Rank | Effect |
-|---|---|---|
 | Shielded Chip | 8 | ICE cannot modify this card |
-| Wide Net | 3 | A breach reveals 1 extra card |
-| Chameleon | 3 | Counts as every protocol for matching |
+| Wide Net | 3 | A Database breach offers 1 extra reward |
+| Chameleon | 3 | Wild for Scripts and Daemon bonuses while its effect works |
 | Glass Cannon | 2 | ×2 Mult; 25% chance to destroy after the Run |
+
+Chameleon completes Stream, Bandwidth, Singularity, Nexus and Supernova as any protocol, and counts for Force Amplifier. For protocol bonuses and Interrupts it is only Logic. If ICE suppresses it, the Script becomes whatever the printed protocols make, and a lost Stream also loses its Interrupt. The Run history says so.
+
+Wide Net adds a special card to the offer of any Database category: a fourth card on a Visible one, or a card beside the Daemon, Creds or Trace of the others.
+
+Jobs before route version 9 keep the older rules: six cards in the pool, a Chameleon that stays wild when suppressed, and Wide Net on Visible Databases only.
 
 Breaker is the only card that grants an Interrupt. It needs no Pair. Historical jobs keep the older rules: without protocols, Breaker needs matching ranks, and before route version 6 any selected Breaker or Shielded Chip granted an Interrupt.
 
@@ -267,6 +268,8 @@ The Market opens once, after Transaction Network, if the player Goes Deeper. It 
 | Refresh | Replaces Daemons and cards. 3 Creds, then +1 each Refresh this visit |
 | Cooling | Once, 4 Creds, up to 15 Trace |
 
+Purge removes one card the player picks from the whole deck, then confirms. It costs 4 Creds, 2 more after each use in the Job, and never takes the deck below 12 cards.
+
 Card prices: regular 2, Common special 4, Uncommon special 6, Rare special 9. The Market has 2 Hardware slots. RAM Board is catalogue content. This demo Market does not stock it.
 
 | Hardware | Price | Current Market |
@@ -315,7 +318,7 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), Phase 3 (Security counterplay), and Phase 4 (Extraction stakes) are in the sections above.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), Phase 3 (Security counterplay), and Phase 4 (Extraction stakes) are in the sections above. Of Phase 5a, the special card check and Purge in the Market are done. Patch and Overwrite wait for a playtest of their debug version.
 
 ### Later planned work
 

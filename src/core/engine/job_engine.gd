@@ -19,7 +19,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
 	var unlock_all: bool = bool(p_config.get("unlock_all", true))
 	if Rewards.active(j):
-		j.unlocked_cards = DemoPool.cards()
+		j.unlocked_cards = DemoPool.cards(j.route_version)
 		j.unlocked_daemons = DemoPool.daemons()
 	else:
 		j.unlocked_cards = Unlocks.cards() if unlock_all else Unlocks.start_cards()
@@ -251,6 +251,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 		"force_points": comp.force_points, "ghost_interrupt": comp.ghost_interrupt,
 		"logic_bonus": comp.logic_bonus, "cache_gain": comp.cache_gain,
 		"breaks": comp.breaks_available, "breaks_suppressed": comp.breaks_suppressed,
+		"combo": comp.combo, "lost_combo": comp.lost_combo,
 		"floor_applied": comp.floor_applied, "steps": comp.steps, "feedback_loss": comp.feedback_loss}))
 	if comp.severed:
 		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "cost": prepaid, "hand_score": comp.hand_score}))
@@ -624,7 +625,7 @@ func _sell_daemon(args: Dictionary, events: Array[GameEvent]) -> String:
 func _purge(args: Dictionary, events: Array[GameEvent]) -> String:
 	if not _in_shop():
 		return "shop closed"
-	if job.deck.size() <= Economy.MIN_DECK_SIZE:
+	if not ShopGenerator.purge_block(job).is_empty():
 		return "deck at minimum size"
 	var price: int = ShopGenerator.purge_price(job)
 	if job.creds < price:

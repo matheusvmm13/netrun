@@ -58,6 +58,7 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		_inc(builds, "jobs")
 		var decisions: int = rec["offers"].size() + int(rec["buys"])
 		_inc(builds, "decisions", decisions)
+		_inc(builds, "purges", rec.get("purges", 0))
 		if rec["levels"].size() >= LevelTable.FINAL_LEVEL:
 			_inc(builds, "vault_jobs")
 			_inc(builds, "vault_decisions", decisions)

@@ -69,7 +69,7 @@ func show_offer(cards: Array, source := "", cache := false, options: Array = [])
 	else:
 		var from := source if not source.is_empty() else "DATA"
 		%Sub.text = copy.reward_sub % from
-		if not options.is_empty() and not options.any(func(option: Dictionary) -> bool: return option.has("card")):
+		if not options.is_empty() and not options.all(func(option: Dictionary) -> bool: return option.has("card")):
 			%Sub.text = "%s // %s" % [from, "Take it, or skip" if options.size() == 1 else "Take one reward, or skip"]
 	for child in _row.get_children():
 		_row.remove_child(child)

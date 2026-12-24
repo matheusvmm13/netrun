@@ -17,6 +17,8 @@ var _history_from_hub := false
 @onready var _market_deck := Button.new()
 var _summary: Dictionary = {}
 var _deck_from: Control
+## The deck is open to pick a card to Purge, not to read.
+var _purging := false
 var _haul := 0
 var _peak := 0
 var _breaches := 0
@@ -107,6 +109,8 @@ func _ready() -> void:
 			_market_deck.hide())
 	add_child(_deck_view)
 	_deck_view.closed.connect(_close_deck)
+	_deck_view.chosen.connect(_purge)
+	_relay.purge_requested.connect(_choose_purge)
 	_show_hub()
 
 
@@ -168,14 +172,38 @@ func _open_deck(from: Control) -> void:
 	_deck_view.open(engine.job)
 
 
+func _choose_purge() -> void:
+	if engine == null or _deck_view.visible:
+		return
+	_deck_from = _relay
+	_purging = true
+	_notice.hide()
+	_relay.process_mode = Node.PROCESS_MODE_DISABLED
+	var job := engine.job
+	var price := ShopGenerator.purge_price(job)
+	_deck_view.choose(job, "PURGE A CARD", "Choose the card to remove, then confirm.", "PURGE",
+		func(card: CardInstance) -> String:
+			var special := " (%s)" % TooltipContent.special_name(card) if card.has_effect() else ""
+			return "Remove %s%s for %d Creds. Your deck goes from %d to %d cards." % [
+				TooltipContent.command_title(card), special, price, job.deck.size(), job.deck.size() - 1])
+
+
+func _purge(uid: int) -> void:
+	_close_deck()
+	_trade(Commands.purge(uid))
+
+
 func _close_deck() -> void:
 	_deck_from.process_mode = Node.PROCESS_MODE_INHERIT
 	if _deck_from == _game:
 		_game.restore_board_focus()
 	elif _deck_from == _reward:
 		_reward.focus_deck_button()
+	elif _purging:
+		_relay.board.purge.grab_focus()
 	else:
 		_market_deck.grab_focus()
+	_purging = false
 
 
 func _open_level() -> void:

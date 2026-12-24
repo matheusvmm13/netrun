@@ -3,6 +3,8 @@ extends Control
 ## Every card in the Job's deck, grouped by protocol and sorted by rank. It never shows draw order.
 
 signal closed
+## The card confirmed after choose().
+signal chosen(uid: int)
 
 const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
@@ -15,6 +17,11 @@ var _title := Label.new()
 var _counts := Label.new()
 var _cards := Control.new()
 var _close := Button.new()
+var _confirm := Button.new()
+var _choice := -1
+## uid -> CardView, only while choosing.
+var _views := {}
+var _shown := {}
 ## The shared tooltip is drawn under this screen, and hidden with the board.
 var _tooltip := TOOLTIP_SCENE.instantiate() as GameTooltip
 
@@ -40,6 +47,13 @@ func _ready() -> void:
 	_close.size = Vector2(196, 40)
 	_close.pressed.connect(close)
 	add_child(_close)
+	_confirm.theme_type_variation = &"ButtonLime"
+	_confirm.position = Vector2(1060, 72)
+	_confirm.size = Vector2(196, 40)
+	_confirm.pressed.connect(func() -> void:
+		_dismiss()
+		chosen.emit(_choice))
+	add_child(_confirm)
 	_tooltip.remove_from_group(&"game_tooltip")
 	add_child(_tooltip)
 
@@ -53,7 +67,37 @@ func _heading(label: Label, y: float, px: int, ink: Color) -> void:
 	add_child(label)
 
 
+## Opens the deck to pick one card. describe(card) says what confirming does to it.
+func choose(job: JobState, title: String, hint: String, confirm: String, describe: Callable) -> void:
+	open(job)
+	_title.text = title
+	_counts.text = hint
+	_close.text = "BACK"
+	_confirm.text = confirm
+	_confirm.disabled = true
+	_confirm.show()
+	for uid: int in _shown:
+		var view: CardView = _shown[uid].view
+		_views[uid] = view
+		view.modulate.a = 1.0
+		view.activated.connect(_pick.bind(_shown[uid].card, describe))
+
+
+func _pick(view: CardView, card: CardInstance, describe: Callable) -> void:
+	for other: CardView in _views.values():
+		other.selected = other == view
+	_choice = card.uid
+	_counts.text = describe.call(card)
+	_confirm.disabled = false
+	_confirm.grab_focus()
+
+
 func open(job: JobState) -> void:
+	_views.clear()
+	_shown.clear()
+	_choice = -1
+	_confirm.hide()
+	_close.text = "CLOSE"
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.free()
@@ -97,14 +141,19 @@ func _add_card(card: CardInstance, at: Vector2, dimmed: bool) -> void:
 	view.ready.connect(view.show_protocol.bind(card), CONNECT_ONE_SHOT)
 	view.modulate.a = 0.4 if dimmed else 1.0
 	_cards.add_child(holder)
+	_shown[card.uid] = {"view": view, "card": card}
 
 
 func close() -> void:
 	if not visible:
 		return
+	_dismiss()
+	closed.emit()
+
+
+func _dismiss() -> void:
 	_tooltip.hide_tip()
 	hide()
-	closed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:

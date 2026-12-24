@@ -1,7 +1,12 @@
 extends ColorRect
 ## Shared full-screen terminal for trading and the first-contact report.
 signal transaction(command: Command)
+signal purge_requested
 signal closed
+
+const Market := preload("res://src/game/relay_market.gd")
+
+var board: Market
 
 var _selected_id := 0
 var _library: DiscoveryProfile
@@ -131,9 +136,10 @@ func market(job: JobState, receipt := "") -> void:
 		_receipt.text = "%s     /     %s" % [NetworkRoutes.NAMES[route].to_upper(), receipt]
 		_receipt.add_theme_color_override("font_color", NetworkMap.ACCENTS[route])
 		_receipt.show()
-	var board := preload("res://src/game/relay_market.gd").new()
+	board = Market.new()
 	column.add_child(board)
 	board.trade.connect(transaction.emit)
+	board.purge_requested.connect(purge_requested.emit)
 	board.build(job)
 	_connect.text = "CONNECT     /     %s" % next.name
 	_connect.show()

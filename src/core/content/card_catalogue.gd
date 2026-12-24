@@ -11,9 +11,9 @@ static var EFFECTS: Dictionary = {
 	&"payload": {"rarity": 0, "hook": &"breach_creds", "n": 2, "text": "+2 Creds if the Run breaches a Database."},
 	&"shielded": {"rarity": 1, "hook": &"shield", "n": 0, "text": "ICE cannot modify this card."},
 	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "Interrupt one ICE effect when this card scores."},
-	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this Run breaches a Database, reveal 1 extra data card."},
+	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this Run breaches a Database, get 1 extra reward option."},
 	&"surge": {"rarity": 1, "hook": &"add_mult", "n": 1, "text": "+1 Mult."},
-	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Wild for matching suits and Daemon bonuses."},
+	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Wild for matching protocols and Daemon bonuses."},
 	&"glass_cannon": {"rarity": 2, "hook": &"x_mult", "n": 2, "destroy_pct": 25, "text": "x2 Mult; 25% chance the card is destroyed after the Run."},
 }
 

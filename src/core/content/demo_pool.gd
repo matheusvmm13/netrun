@@ -1,13 +1,17 @@
 class_name DemoPool
 extends RefCounted
-## What the live demo offers. It replaces Rep locks and starts equal to the old starting pool.
+## What the live demo offers. It replaces Rep locks. Until route version 9 it equals the old starting pool.
+
+const VERSION := 9
 
 const CARDS: Array[StringName] = [&"bonus_packet", &"recycler", &"lockpick", &"payload", &"breaker", &"surge_chip"]
+## The rest of the catalogue, checked in Phase 5a.
+const CHECKED_CARDS: Array[StringName] = [&"shielded_chip", &"wide_net", &"chameleon", &"glass_cannon"]
 const DAEMONS: Array[StringName] = [&"overclock", &"cache_line", &"duo", &"black_hat", &"crowbar", &"backdoor"]
 
 
-static func cards() -> Dictionary:
-	return _id_set(CARDS)
+static func cards(route_version: int) -> Dictionary:
+	return _id_set(CARDS + CHECKED_CARDS if route_version >= VERSION else CARDS)
 
 
 static func daemons() -> Dictionary:

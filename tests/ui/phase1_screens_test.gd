@@ -108,6 +108,10 @@ func test_offers_without_cards_do_not_ask_for_a_card() -> void:
 	assert_str(sub.text).is_equal("Ledger-X // Take one reward, or skip")
 	flow._reward.show_pending(Rewards.server_clear(flow.engine.job).merged({"source": &"database"}, true), "Ledger-X")
 	assert_str(sub.text).contains("Pick 1 card")
+	# Wide Net adds a card to an offer that has none.
+	var card := CardCatalogue.make_card(&"recycler", 900)
+	flow._reward.show_pending(Rewards.offer(&"database", [{"creds": 5}, {"card": card}]), "Ledger-X")
+	assert_str(sub.text).is_equal("Ledger-X // Take one reward, or skip")
 
 
 func test_ice_that_fired_on_a_breached_database_is_remembered() -> void:
