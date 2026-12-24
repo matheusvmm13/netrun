@@ -182,7 +182,7 @@ Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalti
 | Secure Archives | 1,405 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
 | Central Vault | 1,555 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
 
-A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 6, then 8. Starting Creds: 4.
+A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 6, then 14. Starting Creds: 4.
 
 Live targets are 148% of the level table, to offset the extra build choices. Scrape Costs and Database Defense scale with the target.
 
@@ -297,7 +297,11 @@ Locked catalogue, outside the starting pool:
 | Overdrive | 11 | ×1.75 Mult |
 | Ghost Protocol | 10 | Interrupt the first 3 ICE effects each Run |
 
-Payout is the sum of clear rewards. Spending Creds does not reduce it. Jack Out or a Central Vault win secures it. A loss forfeits it.
+Payout is the sum of clear rewards plus the Creds still held. A clear reward is also paid in Creds, so it counts twice until those Creds are spent. Spending at the Market buys power with Payout. Jack Out or a Central Vault win secures it. A loss forfeits it.
+
+After each clear the hub sets the two choices side by side. Jack Out shows the Payout it secures and what it is made of. Go Deeper shows the next Server, the least its clear reward is worth, that Creds spent or lost to ICE and Security come off, Trace now and per Run, the Security penalty, and the Payout lost on a failure. The Market line says that entering commits the player.
+
+The best secured Payout is saved across sessions. It is a record and unlocks nothing. The hub also takes an optional seed, shown in every recap, to replay the same Job.
 
 ## 10. UI
 
@@ -311,13 +315,12 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), and Phase 3 (Security counterplay) are in the sections above.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), Phase 3 (Security counterplay), and Phase 4 (Extraction stakes) are in the sections above.
 
 ### Later planned work
 
 | Work | Player experience |
 |---|---|
-| Extraction stakes | Go Deeper or Jack Out shows unsecured Payout, Trace, and the deeper reward. The vault reward should be large enough that going deeper is tempting. Early extraction stays valid. |
 | Power jumps | Player power can outrun resistance. Occasional one-Run clears and overwhelming ICE breaks are wanted. Do not raise enemy needs just because the player found a strong synergy. |
 | Strategy Daemons | After the loop is readable, prefer strategy Daemons and protocol builds over flat damage. Ghost can support stealth later. |
 
@@ -353,6 +356,6 @@ Demo mode uses Standard Issue, Trace, protocols, and Go Deeper. Historical jobs 
 | Daemon | An installed program that uses RAM |
 | Hardware | A Market rig piece |
 | Market | The one shop, after Transaction Network |
-| Payout | Session score from clears |
+| Payout | Job score: clear rewards plus unspent Creds |
 | Jack Out | Secure the Payout and end the Job |
 | Go Deeper | Continue, with the Payout still at risk |

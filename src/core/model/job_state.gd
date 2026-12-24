@@ -30,6 +30,8 @@ var next_uid: int = 1
 var level_number: int = 0
 var level: LevelState = null
 var levels_cleared: int = 0
+## Sum of clear rewards. Spending Creds does not lower it.
+var clear_rewards: int = 0
 
 var shop: ShopState = null
 ## Pending data choice: {"source": &"database"|&"pack"|&"cache", "cards": Array[CardInstance]}.

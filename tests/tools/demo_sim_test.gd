@@ -72,6 +72,20 @@ func test_payout_is_lost_on_failure_and_kept_on_a_win() -> void:
 	assert_int(wins).is_greater(0)
 	assert_int(losses).is_greater(0)
 
+func test_stakes_policy_leaves_only_when_going_deeper_looks_worse() -> void:
+	var stayed := 0
+	var left := 0
+	for s in 40:
+		var rec := _play("novice", s + 1, "stakes")
+		assert_int(rec.rejected).is_equal(0)
+		if rec.jack_out_level > 0:
+			left += 1
+			assert_int(rec.haul).is_equal(rec.hubs.back().payout)
+		elif rec.levels_cleared >= 3:
+			stayed += 1
+	assert_int(left).is_greater(0)
+	assert_int(stayed).is_greater(0)
+
 func test_trace_policy_jacks_out_once_trace_is_high() -> void:
 	var rec := _play("heuristic", 1, "trace1")
 	assert_int(rec.jack_out_level).is_equal(1)

@@ -91,6 +91,17 @@ func best(id: int) -> int:
 	return int(data.get_value("best", str(id), 0))
 
 
+## The best secured Payout across sessions. It is a record only and unlocks nothing.
+func best_payout() -> int:
+	return int(data.get_value("records", "best_payout", 0))
+
+
+func record_payout(amount: int) -> void:
+	if amount > best_payout():
+		data.set_value("records", "best_payout", amount)
+		save()
+
+
 func discovered() -> int:
 	return seen("plays")
 

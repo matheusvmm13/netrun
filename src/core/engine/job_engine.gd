@@ -421,12 +421,13 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 func _complete_level(events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
 	level.cleared = true
-	var reward: int = level.base_reward + LevelTable.REWARD_PER_UNUSED_RUN * (maxi(0, level.runs_left - 2) if job.rig else level.runs_left)
+	var reward: int = Extraction.base_reward(job, level.index) + LevelTable.REWARD_PER_UNUSED_RUN * (maxi(0, level.runs_left - 2) if job.rig else level.runs_left)
 	for daemon_id in job.daemons:
 		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
 		if d["hook"] == &"level_creds":
 			reward += int(d["n"])
 	job.creds += reward
+	job.clear_rewards += reward
 	job.levels_cleared += 1
 	events.append(GameEvent.new(&"LevelCleared", {"level": level.index, "reward": reward, "unused_runs": level.runs_left, "score": level.score}))
 	if level.index >= LevelTable.FINAL_LEVEL:
@@ -713,6 +714,8 @@ func digest() -> int:
 	if job.routes:
 		if job.route_version >= 2:
 			parts.append("route_version|%d" % job.route_version)
+		if Extraction.active(job):
+			parts.append("clear_rewards|%d" % job.clear_rewards)
 		parts.append("routes|" + ",".join(job.route_history))
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()

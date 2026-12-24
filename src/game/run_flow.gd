@@ -6,6 +6,8 @@ var engine: JobEngine
 @onready var _relay := preload("res://src/game/relay.gd").new()
 @onready var _map := NetworkMap.new()
 @onready var _extract := Button.new()
+@onready var _stakes := ExtractionPanel.new()
+@onready var _seed_entry := LineEdit.new()
 var _at_market := false
 var _route_receipt := ""
 var _history: Array[PackedStringArray] = []
@@ -25,6 +27,7 @@ var _fired_ice := {}
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
+const SEED_DIGITS := 12
 var profile := DiscoveryProfile.new()
 @onready var _notice := Label.new()
 @onready var _notice_timer := Timer.new()
@@ -44,6 +47,7 @@ func _ready() -> void:
 			tree.root.close_requested.connect(_close_game, CONNECT_ONE_SHOT)
 			tree_exiting.connect(func() -> void: tree.auto_accept_quit = true, CONNECT_ONE_SHOT)
 	_game.profile = profile
+	_best = profile.best_payout()
 	add_child(_relay)
 	add_child(_map)
 	_map.chosen.connect(_choose_route)
@@ -76,7 +80,10 @@ func _ready() -> void:
 	var box := _hub.get_node("Center/Box")
 	box.move_child(_recap, box.get_node("NextTarget").get_index())
 	_recap.add_theme_font_size_override("font_size", 14)
+	box.add_child(_stakes)
+	box.move_child(_stakes, box.get_node("NextTarget").get_index())
 	box.add_child(_extract)
+	_setup_seed_entry(box)
 	_extract.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_extract.custom_minimum_size.x = 322
 	DemoPalette.secondary(_extract)
@@ -248,7 +255,7 @@ func _finish(summary: Dictionary) -> void:
 	_recap.show()
 	var routing := engine.job.phase == JobState.Phase.ROUTE
 	_at_market = routing or engine.job.phase == JobState.Phase.SHOP
-	_haul += int(summary.reward)
+	_haul = Extraction.payout(engine.job)
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
 		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, LevelTable.target_of(engine.job.level_number + 1, engine.job.target_pct)]
@@ -265,6 +272,13 @@ func _finish(summary: Dictionary) -> void:
 				RigRules.base_trace(engine.job, engine.job.level_number + 1)]
 		_extract.text = "JACK OUT    /    PAYOUT %d" % _haul
 		_extract.show()
+		_seed_entry.hide()
+		var stakes := routing and Extraction.active(engine.job)
+		_hub.get_node("%Tagline").visible = not stakes
+		_hub.get_node("%NextTarget").visible = not stakes
+		_stakes.hide()
+		if stakes:
+			_stakes.open(engine.job)
 	else:
 		if summary.job_won:
 			_bank()
@@ -286,7 +300,7 @@ func _enter() -> void:
 		else:
 			_market()
 	else:
-		start_job()
+		start_job(int(_seed_entry.text) if _seed_entry.text.is_valid_int() else -1)
 
 
 func _go_deeper() -> void:
@@ -395,16 +409,17 @@ func _resume() -> void:
 
 
 func _bank() -> void:
+	var record := _haul > _best
 	_best = maxi(_haul, _best)
-	_hub.get_node("%Status").text = "Payout secured   +%d    /    Session best   %d" % [_haul, _best]
+	profile.record_payout(_best)
+	_hub.get_node("%Status").text = "Payout secured   +%d    /    %s   %d" % [_haul, "New best" if record else "Best", _best]
 
 
 func _cash_out() -> void:
 	var servers := engine.job.levels_cleared if engine != null else 0
 	_bank()
 	_hub.get_node("%Verdict").text = "EXTRACTED"
-	_hub.get_node("%Status").text = "Payout secured   +%d    /    Session best   %d\nServers breached  %d / 4" % [
-		_haul, _best, servers]
+	_hub.get_node("%Status").text += "\nServers breached  %d / 4" % servers
 	_reset_hub()
 	engine = null
 	_hub.get_node("%NewJob").grab_focus()
@@ -413,9 +428,40 @@ func _cash_out() -> void:
 func _reset_hub() -> void:
 	_at_market = false
 	_extract.hide()
+	_stakes.hide()
+	_hub.get_node("%Tagline").show()
+	_hub.get_node("%NextTarget").show()
+	_seed_entry.clear()
+	_seed_entry.show()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
 	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.target_of(1, Rewards.TARGET_PCT), _best]
+
+
+func _setup_seed_entry(box: Node) -> void:
+	_seed_entry.placeholder_text = "Seed (optional)"
+	_seed_entry.tooltip_text = "Enter a seed from a Job recap to play the same Job. Leave it empty for a new one."
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = DemoPalette.NAVY_1
+	plate.border_color = DemoPalette.BORDER
+	plate.set_border_width_all(1)
+	plate.set_corner_radius_all(4)
+	_seed_entry.add_theme_stylebox_override("normal", plate)
+	_seed_entry.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_seed_entry.custom_minimum_size = Vector2(322, 40)
+	_seed_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_seed_entry.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_seed_entry.text_changed.connect(func(text: String) -> void:
+		var digits := ""
+		for c in text:
+			if c >= "0" and c <= "9":
+				digits += c
+		digits = digits.left(SEED_DIGITS)
+		if digits != text:
+			_seed_entry.text = digits
+			_seed_entry.caret_column = digits.length())
+	_seed_entry.text_submitted.connect(func(_text: String) -> void: _enter())
+	box.add_child(_seed_entry)
 
 
 func _show_hub() -> void:
