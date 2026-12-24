@@ -3,6 +3,9 @@ extends RefCounted
 ## The Main Server or a Database: something a run can be aimed at.
 
 const MAIN_ID: int = 0
+const VISIBLE: StringName = &"visible"
+const ENCRYPTED: StringName = &"encrypted"
+const HIDDEN: StringName = &"hidden"
 
 var uid: int = 0
 var is_main: bool = false
@@ -16,6 +19,14 @@ var consumed: bool = false
 var discovered: bool = true
 ## Demo condition id that reveals this Database. Empty when already known or unused.
 var discover_when: String = ""
+## Demo Database category. Empty on the Main Server and on older Jobs.
+var category: StringName = &""
+## An Encrypted Database is on the board but cannot be targeted until its condition is met.
+var locked: bool = false
+
+
+func is_open() -> bool:
+	return discovered and not locked and not consumed
 
 func find_ice(ice_uid: int) -> IceInstance:
 	for i in ice:

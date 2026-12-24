@@ -2,8 +2,8 @@
 
 This document is the source of truth for the playable demo. It keeps two kinds of design:
 
-- **Current.** What is on `main` after Demo v0.2 milestones 1 and 2.
-- **Planned.** Approved Demo v0.2 work that is not on `main` yet. Milestone 3 was closed without merging (PR #34) and will be rebuilt in fresh code, so it is planned here, not shipped.
+- **Current.** What the demo does after Demo v0.2 milestones 1 to 3 (milestone 3 is build phase 1).
+- **Planned.** Approved Demo v0.2 work that is not on `main` yet.
 
 Anything that is neither current nor planned is out of this demo.
 
@@ -30,26 +30,31 @@ F5 starts one Aurum Trust Job with Standard Issue.
 | Item | Current rule |
 |---|---|
 | Corporation | Aurum Trust only |
-| Layers | Public Gateway 300, Transaction Network 520, Secure Archives 950, Central Vault 1,050 |
+| Layers | Public Gateway 445, Transaction Network 770, Secure Archives 1,405, Central Vault 1,555 |
 | Deck | Standard Issue, 18 ordinary protocol cards |
 | Hand | 8 cards. Play 1 to 5. |
 | Runs | 6 per Server |
 | Discards | 3, except Transaction Network has 2. Packet Buffer adds 1. |
 | After a clear | Go Deeper or Jack Out |
 | Market | One Market, after Transaction Network |
-| Databases | One accessible Database. The rest stay hidden until a named condition. |
+| Databases | One Visible, one Encrypted, the rest Hidden. |
+| Build choices | A Jack In pick, an offer after Servers 1 to 3, Database rewards, one Market |
 | Scoring | Hide Points, Mult, and Power before commit. Show them in the cascade and slam. |
 | UI | Flat 1280×720 demo HUD. Space Grotesk and JetBrains Mono. |
 
 ### Job loop
 
 ```text
-Jack In → Public Gateway
+Jack In → pick one boon or skip
+  → Public Gateway
+  → pick 1 of 3 cards or skip
   → Go Deeper or Jack Out
   → Transaction Network
+  → pick 1 of 3 cards or skip
   → Go Deeper or Jack Out
   → Market
   → Secure Archives
+  → pick 1 of 3 cards or skip
   → Go Deeper or Jack Out
   → Central Vault
   → Payout secured, or Job lost
@@ -74,7 +79,7 @@ A discard swaps up to 5 cards, spends one discard, and adds 1 Trace. It does not
 
 ## 3. Cards and Scripts
 
-Every card has a rank and a protocol. Only scoring cards add rank points and trigger effects. Kickers do not. Ranks 2 to 10 score their number. J, Q, and K score 10. A scores 11. The starter has no special effects. F5 uses the starting unlock pool.
+Every card has a rank and a protocol. Only scoring cards add rank points and trigger effects. Kickers do not. Ranks 2 to 10 score their number. J, Q, and K score 10. A scores 11. The starter has no special effects. F5 uses the demo content pool.
 
 | Protocol | Suit mark | Trigger | Benefit |
 |---|---|---|---|
@@ -94,7 +99,7 @@ Standard Issue:
 
 Ranks in the deck: 2×1, 3×2, 4×1, 5×3, 6×1, 7×2, 8×2, 9×1, 10×3, J×2.
 
-Special cards can enter later from Databases and the Market. A special card keeps its rank and protocol and adds one effect. The live Job keeps the starting unlock pool.
+Special cards can enter later from Databases and the Market. A special card keeps its rank and protocol and adds one effect. The live Job draws only from the demo content pool (`DemoPool`), which replaces Rep locks.
 
 Starting pool:
 
@@ -139,6 +144,8 @@ Zero Day and Ghost Key are ICE-Breakers. Selecting either one grants an Interrup
 
 Chain, Stream, two Ghosts, all four protocols in one play, and each ICE-Breaker grant an Interrupt. Interrupts stack and stop ICE effects in order on this target for this Run. Spare Interrupts expire. Security cannot be interrupted.
 
+Jack In offers one special card, one Daemon or 6 Creds. Each cleared Server before the Vault offers 3 cards (each with a 50% chance to be special). The player takes one or skips. Every offer is a Download: it adds to what you have. The deck view (board, reward screen, Market) lists every card by protocol and never shows draw order.
+
 ## 4. Scoring presentation
 
 The resolver still computes Points, Mult, and Power. Hiding them is a presentation rule.
@@ -168,30 +175,36 @@ Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalti
 
 | Layer | Target | Rule | Main ICE | Security on Run 3 |
 |---|---|---|---|---|
-| Public Gateway | 300 | None | None | None |
-| Transaction Network | 520 | 2 discards | 1 tier I | Lose 1 discard |
-| Secure Archives | 950 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
-| Central Vault | 1,050 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
+| Public Gateway | 445 | None | None | None |
+| Transaction Network | 770 | 2 discards | 1 tier I | Lose 1 discard |
+| Secure Archives | 1,405 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
+| Central Vault | 1,555 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
 
 A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 6, then 8. Starting Creds: 4.
+
+Live targets are 148% of the level table, to offset the extra build choices. Scrape Costs and Database Defense scale with the target.
 
 ## 6. Databases
 
 A Database has Defense. If remaining Power meets Defense, the breach succeeds, overflow goes to Main, and the Database is consumed. ICE still on a breached Database vanish. If Power falls short, the Run is spent and the Database stays.
 
-| Tier | Defense | Offer | Regular / special | Special rarity C/U/R |
-|---|---|---|---|---|
-| I | 20% of target | 3 cards, pick 1 | 75 / 25 | 70 / 25 / 5 |
-| II | 35% | 3 cards, pick 1 | 50 / 50 | 55 / 34 / 11 |
-| III | 55% | 4 cards, pick 1 | 25 / 75 | 42 / 38 / 20 |
+| Category | On the board | Reward |
+|---|---|---|
+| Visible | Open from the start | 3 special cards, pick 1 (4 at tier III) |
+| Encrypted | Shown locked, with part of its condition | A Daemon, or 4 + tier Creds if RAM is full |
+| Hidden | Not drawn until its condition is met | 4 + tier Creds, or 10 Trace recovery |
 
-Offers draw from the starting unlock pool. Locked specials do not appear.
+| Tier | Defense | Special rarity C/U/R on Visible offers |
+|---|---|---|
+| I | 20% of target | 70 / 25 / 5 |
+| II | 35% | 55 / 34 / 11 |
+| III | 55% | 42 / 38 / 20 |
 
-Defense for targets 300 / 520 / 950 / 1,050: 60/105/165, 105/180/285, 190/335/525, 210/370/580.
+Defense for targets 445 / 770 / 1,405 / 1,555: 90/155/245, 155/270/425, 280/490/775, 310/545/855.
 
-Each layer starts with one accessible Database. Public Gateway and Transaction Network hide two more. Secure Archives and Central Vault hide three. A hidden Database stays invisible, including its cable, until its condition is met.
+Each Server has 3 Databases on the first two layers and 4 on the last two: one Visible, one Encrypted and the rest Hidden.
 
-Conditions: execute an Echo, deal 100+ damage in one Run, execute a Stream, interrupt an ICE subroutine, execute a Full House, or reach Trace 40. Interrupt is offered only when that layer has ICE. Meeting a condition lights the cable and shows a notice. Main damage or a breach alone does not reveal a hidden Database.
+Conditions: execute an Echo, deal 100+ damage in one Run, execute a Stream, interrupt an ICE subroutine, execute a Full House, or reach Trace 40. Interrupt is offered only when that layer has ICE. Meeting a condition opens the Database, lights its cable and shows a notice.
 
 ## 7. ICE
 
@@ -199,19 +212,21 @@ ICE guard a target. On the live demo, Scrape is paid before the Run. Paid ICE ar
 
 The board and Inspect ICE keep subroutines unread until a Run. The Scrape encounter shows the effects before commit. Inspect ICE after that Run still reports the ICE name, Scrape cost, and whether it may drop a card.
 
-| ICE | Effects | Scrape on 300 / 520 / 950 / 1,050 | May guard Main |
-|---|---|---|---|
-| Tripwire | Last scoring card loses 5 points | 25 / 40 / 75 / 85 | Yes |
-| Sentry | Mult −1, min 1 | 25 / 40 / 75 / 85 | Yes |
-| Tarpit | Lose 1 discard | 30 / 50 / 95 / 105 | Yes |
-| Barrier | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 25 / 45 / 85 / 95 | Yes |
-| Scrambler | Highest scoring card scores 0; draw 1 fewer | 25 / 45 / 85 / 95 | Yes |
-| Leech | Lose 3 Creds; Power −10% | 25 / 40 / 75 / 85 | Yes |
-| Wraith | Disable card effects this Run; halve base Points | 65 / 115 / 210 / 230 | No |
-| Kill Switch | End the Run if Power is below 30% of the target | 65 / 115 / 210 / 230 | No |
-| Black Ice | Remove the last scoring card until the next Server; Power −10% | 40 / 75 / 135 / 145 | Boss only |
+| ICE | Role | Effects | Scrape on 445 / 770 / 1,405 / 1,555 | May guard Main |
+|---|---|---|---|---|
+| Tripwire | Firewall | Last scoring card loses 5 points | 35 / 60 / 110 / 125 | Yes |
+| Sentry | Hunter | Mult −1, min 1 | 35 / 60 / 110 / 125 | Yes |
+| Tarpit | Leech | Lose 1 discard | 45 / 75 / 140 / 155 | Yes |
+| Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 40 / 70 / 125 / 140 | Yes |
+| Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 40 / 70 / 125 / 140 | Yes |
+| Leech | Leech | Lose 3 Creds; Power −10% | 35 / 60 / 110 / 125 | Yes |
+| Wraith | Scrambler | Disable card effects this Run; halve base Points | 100 / 170 / 310 / 340 | No |
+| Kill Switch | Black ICE Firewall | End the Run if Power is below 30% of the target | 100 / 170 / 310 / 340 | No |
+| Black Ice | Black ICE Scrambler | Remove the last scoring card until the next Server; Power −10% | 60 / 110 / 195 / 220 | Boss only |
 
-Kill Switch thresholds: 90 / 155 / 285 / 315. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
+Kill Switch thresholds: 135 / 230 / 420 / 465. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
+
+The role label sits beside the name. Black ICE is a severity tag on a role. Subroutines stay unknown until the ICE fires, then Inspect ICE lists them.
 
 Keep these names. Do not rename Wraith, Barrier, Tarpit, or the rest to role labels.
 
@@ -287,35 +302,7 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Milestone 3 below is Phase 1.
-
-### Milestone 3 — Databases and ICE roles
-
-PR #34 was closed without merging. Rebuild this on `main` in fresh code, using that PR only as a design reference.
-
-| Category | Rule |
-|---|---|
-| Visible | Open from the start |
-| Encrypted | Visible and locked until a partly shown condition |
-| Hidden | Concealed until an unusual action. Current hidden discovery becomes Hidden. |
-
-One Database still starts accessible. Later layers keep one Visible Database. A viable build must not need every Hidden Database.
-
-Initial Database rewards: special cards, Daemons, Creds, and Trace recovery. Visible Databases should offer a build piece before the Market. The Market must not be the first real chance to form a build. Other reward types wait until this loop is validated.
-
-Classify existing ICE by role. Keep the current names. Put the role label beside the name. Use existing portraits or symbols. Do not produce new art. Exact subroutines can stay unknown until encounter, then remembered.
-
-| Role | Planned job | Names |
-|---|---|---|
-| Firewall | Cuts damage until destroyed | Tripwire, Barrier |
-| Hunter | Raises Trace | Sentry |
-| Scrambler | Disrupts combinations or protocols | Scrambler, Wraith |
-| Leech | Consumes resources | Tarpit, Leech |
-| Black ICE | Severe, and clearly named | Kill Switch, Black Ice |
-
-Sentry may carry the Hunter label before Hunter Trace raise lands. Classify effects first. Do not rewrite them in this milestone.
-
-Milestone 2 scoring stays: hide Points, Mult, and Power before commit.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery) is in the sections above.
 
 ### Later planned work
 

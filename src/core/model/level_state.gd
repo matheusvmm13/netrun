@@ -34,14 +34,14 @@ func target(target_id: int) -> TargetNode:
 	if target_id == TargetNode.MAIN_ID:
 		return main
 	for d in databases:
-		if d.uid == target_id and not d.consumed and d.discovered:
+		if d.uid == target_id and d.is_open():
 			return d
 	return null
 
 func live_databases() -> Array[TargetNode]:
 	var out: Array[TargetNode] = []
 	for d in databases:
-		if not d.consumed and d.discovered:
+		if d.is_open():
 			out.append(d)
 	return out
 

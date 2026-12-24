@@ -107,16 +107,25 @@ func choose_scrape(engine: JobEngine, target: TargetNode, card_uids: Array) -> A
 func choose_data(engine: JobEngine) -> int:
 	if _roll(data_skip_pct):
 		return -1
-	var cards: Array = engine.job.pending_data["cards"]
+	var options: Array = engine.job.pending_data["options"]
 	var best: int = 0
 	var best_value: int = -1
-	for i in cards.size():
-		var c: CardInstance = cards[i]
-		var value: int = c.points() + (12 if c.has_effect() else 0)
+	for i in options.size():
+		var value: int = _option_value(options[i])
 		if value > best_value:
 			best_value = value
 			best = i
 	return best
+
+## A new player likes a Daemon best, then a card with an effect, then high ranks.
+func _option_value(option: Dictionary) -> int:
+	if option.has("daemon"):
+		return 24
+	if option.has("card"):
+		var c: CardInstance = option.card
+		return c.points() + (12 if c.has_effect() else 0)
+	return int(option.get("creds", option.get("trace", 0)))
+
 
 func shop_turn(engine: JobEngine) -> Command:
 	if engine.job.rig:

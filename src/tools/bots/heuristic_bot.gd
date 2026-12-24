@@ -238,11 +238,21 @@ func card_score(card: CardInstance, deck: Array) -> float:
 
 func choose_data(engine: JobEngine) -> int:
 	var job: JobState = engine.job
-	var cards: Array = job.pending_data["cards"]
+	var options: Array = job.pending_data["options"]
 	var best: int = -1
 	var best_score: float = 2.0
-	for i in cards.size():
-		var sc: float = card_score(cards[i], job.deck)
+	for i in options.size():
+		var option: Dictionary = options[i]
+		var sc: float = 0.0
+		if option.has("card"):
+			sc = card_score(option.card, job.deck)
+		elif option.has("daemon"):
+			sc = 30.0 if job.daemons.size() < job.ram else 0.0
+		elif option.has("creds"):
+			sc = float(option.creds)
+		elif option.has("trace"):
+			# Trace relief matters only once the meter is getting high.
+			sc = float(job.trace) / 4.0
 		if sc > best_score:
 			best_score = sc
 			best = i

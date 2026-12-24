@@ -14,6 +14,8 @@ enum Kind { AUTO, DAEMON, HARDWARE }
 
 ## Reward offers show details inline so a floating tip cannot cover another choice.
 var inline_details := false
+## Set it when the source sits on a layer above the shared tooltip. Otherwise the group's tooltip is used.
+var tooltip: GameTooltip
 var _hovered := false
 var _focused := false
 
@@ -69,6 +71,8 @@ func content() -> Dictionary:
 		var db := parent as DatabaseNode
 		if db.is_offline():
 			return TooltipContent.for_offline_database()
+		if db.is_locked():
+			return TooltipContent.for_locked_database(db.lock_hint)
 		return TooltipContent.for_database(db.defense(), db.scrape_costs)
 	return TooltipContent.empty()
 
@@ -82,7 +86,7 @@ func _set_state(hovered: bool, focused: bool) -> void:
 		card.set_peek(hovered or focused)
 	if inline_details:
 		return
-	var tip := get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip
+	var tip := tooltip if tooltip != null else get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip
 	if tip == null:
 		return
 	if hovered or focused:

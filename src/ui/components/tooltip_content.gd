@@ -133,6 +133,14 @@ static func for_offline_database() -> Dictionary:
 	return out
 
 
+## Encrypted Database: on the board but locked, with part of its condition.
+static func for_locked_database(hint: String) -> Dictionary:
+	var out := empty()
+	out["name"] = "Encrypted Database"
+	out["body"] = "Locked. The key involves %s." % hint
+	return out
+
+
 static func routine(sub: Dictionary, target: int) -> String:
 	var id := String(sub.id)
 	var body := String(IceCatalogue.SUBROUTINES[sub.id].text)

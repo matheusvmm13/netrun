@@ -23,7 +23,7 @@ func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)
 	await get_tree().process_frame
-	flow.start_job(15)
+	TestFixtures.start_past_jack_in(flow, 15)
 	return flow
 
 
@@ -77,6 +77,8 @@ func test_reduced_motion_preserves_result_history_until_next_job() -> void:
 			indexes.append(job.level.hand.find(card))
 		game._board.set_selection(indexes)
 		await game.resolve_run()
+		while flow._reward.visible:
+			flow._on_picked(-1)
 		if flow._hub.visible:
 			break
 	Juice.reduced_motion = original
@@ -87,7 +89,7 @@ func test_reduced_motion_preserves_result_history_until_next_job() -> void:
 	flow._relay._back.pressed.emit()
 	assert_bool(flow._hub.visible).is_true()
 	assert_bool(game.visible).is_false()
-	flow.start_job(12)
+	TestFixtures.start_past_jack_in(flow, 12)
 	assert_array(flow._history).is_empty()
 	assert_bool(game.history_button.disabled).is_true()
 
@@ -148,6 +150,9 @@ func test_sweep_and_splice_report_only_their_own_penalty() -> void:
 
 
 func test_history_explains_database_shortfall_and_overflow_after_scrape() -> void:
+	# This test is about progression, not balance, so it runs on the unraised level table.
+	var target_pct := Rewards.TARGET_PCT
+	Rewards.TARGET_PCT = 100
 	var flow := await _flow()
 	var game := flow._game
 	var level := flow.engine.job.level
@@ -161,7 +166,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	assert_str(log_text).contains("Defended    /    Defense 60    /    45 Power short")
 	assert_int(level.score).is_equal(0)
 	assert_bool(game._chain.has(game.history_button)).is_true()
-	flow.start_job(1780000004)
+	TestFixtures.start_past_jack_in(flow, 1780000004)
 	level = flow.engine.job.level
 	db = level.databases[0]
 	var ice := IceInstance.new()
@@ -182,6 +187,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	assert_str(log_text).contains("Scrape 25")
 	assert_str(log_text).contains("Breached    /    Defense 60    /    Overflow to Main +%d" % level.score)
 	assert_int(level.score).is_greater(0)
+	Rewards.TARGET_PCT = target_pct
 
 
 func test_ice_checkpoint_reports_actual_mult_change_and_security_has_one_heading() -> void:

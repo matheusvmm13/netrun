@@ -96,7 +96,7 @@ func build(job: JobState) -> void:
 	_label(self, Rect2(20, 16, 280, 24), "NEXT SERVER    %02d / 04" % server, 16, DemoPalette.TEAL)
 	_label(self, Rect2(20, 42, 280, 82), next.name, 28, DemoPalette.CREAM)
 	_label(self, Rect2(20, 126, 280, 24), Protocols.corp_name(job, server), 17, DemoPalette.TEXT_DIM)
-	_label(self, Rect2(20, 158, 280, 28), "Target   %d" % next.target, 21, DemoPalette.TEXT)
+	_label(self, Rect2(20, 158, 280, 28), "Target   %d" % LevelTable.target_of(server, job.target_pct), 21, DemoPalette.TEXT)
 	_label(self, Rect2(20, 190, 280, 24), "ICE revealed on connection", 16, DemoPalette.TEXT_DIM)
 	_label(self, Rect2(20, 232, 280, 24), "SECURITY    /    RUN 3", 15, DemoPalette.AMBER)
 	_label(self, Rect2(20, 258, 280, 28), Protocols.ALERTS[server - 1], 19, DemoPalette.TEXT)

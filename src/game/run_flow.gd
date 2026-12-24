@@ -11,10 +11,17 @@ var _route_receipt := ""
 var _history: Array[PackedStringArray] = []
 var _history_from_hub := false
 @onready var _hub_history := Button.new()
+@onready var _deck_view := DeckView.new()
+@onready var _market_deck := Button.new()
+var _summary: Dictionary = {}
+var _deck_from: Control
 var _haul := 0
 var _peak := 0
 var _breaches := 0
 var _interrupts := 0
+## ICE that has fired on this Server, by uid. Every Server counts its uids from the same number.
+## Its seeded protocol is no longer a secret.
+var _fired_ice := {}
 var _runs := 0
 @onready var _recap := Label.new()
 var _best := 0
@@ -79,6 +86,20 @@ func _ready() -> void:
 	_game.data_offered.connect(_on_data_offered)
 	_game.job_ended.connect(_finish)
 	_reward.picked.connect(_on_picked)
+	_game.deck_requested.connect(_open_deck.bind(_game))
+	_reward.deck_requested.connect(_open_deck.bind(_reward))
+	DemoPalette.secondary(_market_deck)
+	_market_deck.text = "VIEW DECK"
+	_market_deck.position = Vector2(1060, 24)
+	_market_deck.size = Vector2(196, 40)
+	_market_deck.hide()
+	_market_deck.pressed.connect(_open_deck.bind(_relay))
+	add_child(_market_deck)
+	_relay.visibility_changed.connect(func() -> void:
+		if not _relay.visible:
+			_market_deck.hide())
+	add_child(_deck_view)
+	_deck_view.closed.connect(_close_deck)
 	_show_hub()
 
 
@@ -121,11 +142,38 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 	_peak = 0
 	_recap.hide()
 	_haul = 0
-	_open_level()
+	if engine.job.phase == JobState.Phase.AWAITING_DATA:
+		_hub.hide()
+		_game.hide()
+		_game.process_mode = Node.PROCESS_MODE_DISABLED
+		_reward.show()
+		_reward.show_pending(engine.job.pending_data)
+	else:
+		_open_level()
+
+
+func _open_deck(from: Control) -> void:
+	if engine == null or _deck_view.visible:
+		return
+	_deck_from = from
+	_notice.hide()
+	from.process_mode = Node.PROCESS_MODE_DISABLED
+	_deck_view.open(engine.job)
+
+
+func _close_deck() -> void:
+	_deck_from.process_mode = Node.PROCESS_MODE_INHERIT
+	if _deck_from == _game:
+		_game.restore_board_focus()
+	elif _deck_from == _reward:
+		_reward.focus_deck_button()
+	else:
+		_market_deck.grab_focus()
 
 
 func _open_level() -> void:
 	_route_receipt = ""
+	_fired_ice.clear()
 	_map.hide()
 	_relay.hide()
 	_reward.visible = false
@@ -139,26 +187,30 @@ func _open_level() -> void:
 
 
 func _on_data_offered() -> void:
-	var cards: Array = engine.job.pending_data.get("cards", [])
 	_game.settle_score()
 	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
+	_summary = _game.last_summary if engine.job.pending_data.source == &"clear" else {}
 	_reward.visible = true
-	_reward.show_offer(cards, _game.last_breach_name)
+	_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
 
 
 func _on_picked(index: int) -> void:
-	var cache: bool = engine.job.pending_data.get("source") == &"cache"
+	var source: StringName = engine.job.pending_data.get("source", &"")
 	var events := engine.apply(Commands.pick_data(index))
 	if GameEvents.is_rejected(events):
-		var cards: Array = []
 		if not engine.job.pending_data.is_empty():
-			cards = engine.job.pending_data["cards"]
-		_reward.show_offer(cards, _game.last_breach_name, cache)
+			_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
 		_reward.visible = true
 		return
+	if GameEvents.level_ended(events):
+		_summary = GameEvents.level_summary(events, engine.job.level)
+	# A breach that also clears the Server offers both rewards, one after the other.
+	if not engine.job.pending_data.is_empty():
+		_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
+		return
 	_reward.visible = false
-	if cache:
+	if source == &"cache":
 		if index < 0:
 			_route_receipt += "    ·    Card skipped"
 		else:
@@ -166,12 +218,15 @@ func _on_picked(index: int) -> void:
 			_route_receipt += "    ·    Added " + TooltipContent.command_title(card)
 		_game.hide()
 		_market()
-		return
-	if GameEvents.level_ended(events):
-		_finish(GameEvents.level_summary(events, engine.job.level))
-		return
-	_game.process_mode = Node.PROCESS_MODE_INHERIT
-	_game.resume_after_data()
+	elif source == &"jack_in":
+		_open_level()
+	elif not _summary.is_empty():
+		var summary := _summary
+		_summary = {}
+		_finish(summary)
+	else:
+		_game.process_mode = Node.PROCESS_MODE_INHERIT
+		_game.resume_after_data()
 
 
 func _finish(summary: Dictionary) -> void:
@@ -196,7 +251,7 @@ func _finish(summary: Dictionary) -> void:
 	_haul += int(summary.reward)
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
-		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, next.target]
+		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, LevelTable.target_of(engine.job.level_number + 1, engine.job.target_pct)]
 		var deeper := routing and NetworkRoutes.deep_dive(engine.job)
 		_hub.get_node("%NewJob").text = "GO DEEPER" if deeper else ("PLOT ROUTE" if routing else "VISIT MARKET")
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
@@ -278,7 +333,7 @@ func _choose_route(id: String) -> void:
 	AudioManager.sfx(&"ui_press")
 	if engine.job.phase == JobState.Phase.AWAITING_DATA:
 		_reward.show()
-		_reward.show_offer(engine.job.pending_data.cards, "", true)
+		_reward.show_pending(engine.job.pending_data)
 	else:
 		_market()
 
@@ -291,6 +346,7 @@ func _market() -> void:
 		for id in ShopGenerator.hardware_offers(engine.job):
 			profile.remember("hardware", str(id))
 	_relay.market(engine.job, _route_receipt)
+	_market_deck.show()
 
 
 func _trade(command: Command) -> void:
@@ -312,7 +368,7 @@ func _contact(node: TargetNode) -> void:
 	_game.hide()
 	for ice in node.ice:
 		profile.remember("ice", str(ice.ice_id))
-	_relay.contact(engine.job, node)
+	_relay.contact(engine.job, node, profile, _fired_ice)
 	AudioManager.sfx(&"probe_reveal")
 
 
@@ -359,7 +415,7 @@ func _reset_hub() -> void:
 	_extract.hide()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
-	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.LEVELS[0]["target"], _best]
+	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.target_of(1, Rewards.TARGET_PCT), _best]
 
 
 func _show_hub() -> void:
@@ -377,6 +433,7 @@ func _track(events: Array) -> void:
 	var entry := ScorePlayback.summarize(events)
 	entry[0] = "%s    /    %s" % [engine.job.level.level_name, entry[0]]
 	_history.append(entry)
+	_remember_routines(events)
 	_hub_history.show()
 	_game.history_button.disabled = false
 	var script_id := -1
@@ -392,8 +449,24 @@ func _track(events: Array) -> void:
 			&"DatabaseBreached":
 				_breaches += 1
 			&"SubroutineFired":
+				_fired_ice[ev.data.ice_uid] = true
 				if ev.data.broken:
 					_interrupts += 1
+
+## ICE that has fired stays known: Inspect ICE lists its subroutines from then on.
+func _remember_routines(events: Array) -> void:
+	var seen: Array = []
+	for ev in events:
+		if ev.type == &"RunCommitted":
+			var node := engine.job.level.target(ev.data.target)
+			if node != null:
+				seen = node.ice.map(func(i: IceInstance) -> StringName: return i.ice_id)
+		# A breached Database is already closed here, so its ICE is only in the events.
+		elif ev.type in [&"IceDestroyed", &"SubroutineFired"]:
+			seen.append(ev.data.ice_id)
+	for id in seen:
+		profile.remember("ice_sub", str(id))
+
 
 func _setup_notice() -> void:
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE

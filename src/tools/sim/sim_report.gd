@@ -122,6 +122,7 @@ func _render(bot_name: String) -> void:
 	lines.append("Cumulative job win from per-level rates: %s" % _pct(wins, jobs))
 	lines.append("")
 	_render_extraction()
+	_render_builds()
 	_render_usage(jobs, wins)
 	_render_ice(jobs)
 	_render_flow(jobs)
@@ -185,6 +186,30 @@ func _render_extraction() -> void:
 	lines.append("- Average Payout secured: **%s** over all Jobs, %.2f over Jobs that secured one" % [
 		_payout(ex), _g(ex, "haul") / maxf(1.0, secured)])
 	lines.append("")
+
+## Demo Jobs with reward offers: how often the player shapes the build.
+func _render_builds() -> void:
+	var b: Dictionary = _sub("builds")
+	if b.is_empty():
+		return
+	var n: float = _g(b, "jobs")
+	lines.append("**Build choices and Databases**")
+	lines.append("")
+	lines.append("- Build decisions per Job (offers taken or skipped, plus Market buys): **%.1f** over all Jobs, %.1f over Jobs that reached the vault (%s of those had 8 or more)" % [
+		_g(b, "decisions") / n, _g(b, "vault_decisions") / maxf(1.0, _g(b, "vault_jobs")), _pct(_g(b, "vault_eight"), _g(b, "vault_jobs"))])
+	lines.append("- Breached the Visible Database on Public Gateway: **%s** of Jobs" % _pct(_g(b, "l1_visible"), n))
+	lines.append("- Held a special card or Daemon when the Market opened: **%s** of Jobs that reached it" % _pct(_g(b, "market_piece"), _g(b, "market_jobs")))
+	var offered: Dictionary = b.get("offered", {})
+	var taken: Dictionary = b.get("taken", {})
+	var parts: PackedStringArray = []
+	for source in ["jack_in", "clear", "database"]:
+		parts.append("%s %s of %d" % [source, _pct(_g(taken, source), _g(offered, source)), int(_g(offered, source))])
+	lines.append("- Offers taken: " + ", ".join(parts))
+	var breached: Dictionary = b.get("breached", {})
+	lines.append("- Databases breached per Job: visible %.2f, encrypted %.2f, hidden %.2f" % [
+		_g(breached, "visible") / n, _g(breached, "encrypted") / n, _g(breached, "hidden") / n])
+	lines.append("")
+
 
 func _render_usage(jobs: float, wins: float) -> void:
 	lines.append("**Daemons** (share of all jobs / of winning jobs that ended with it installed; win rate when owned at end)")

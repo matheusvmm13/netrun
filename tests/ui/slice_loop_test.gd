@@ -542,6 +542,13 @@ func _finish_run(screen: GameplayScreen) -> void:
 	if await _wait_for_scrape(screen):
 		screen.confirm_scrape([] as Array[int])
 	await _wait_until_idle(screen)
+	_skip_reward(screen.get_parent() as RunFlow)
+
+
+## Skips any reward offer a Run opened, including the one after a cleared Server.
+func _skip_reward(flow: RunFlow) -> void:
+	while flow != null and flow._reward.visible:
+		flow._on_picked(-1)
 
 
 func _wait_until_idle(screen: GameplayScreen) -> void:
@@ -868,9 +875,12 @@ func test_standard_issue_can_bank_a_full_job_at_live_targets() -> void:
 
 
 func test_trace_contract_can_bank_at_natural_targets() -> void:
+	# This test is about progression, not balance, so it runs on the unraised level table.
+	var target_pct := Rewards.TARGET_PCT
+	Rewards.TARGET_PCT = 100
 	var flow := await _flow()
 	flow.enable_rig = true
-	flow.start_job(10)
+	TestFixtures.start_past_jack_in(flow, 10)
 	# Exercise job progression independently of score and boss animation durations.
 	var previous := Juice.reduced_motion
 	Juice.reduced_motion = true
@@ -909,3 +919,4 @@ func test_trace_contract_can_bank_at_natural_targets() -> void:
 	assert_bool(job.hardware.has("filter")).is_true()
 	assert_array(job.route_history).contains_exactly(["deeper", "deeper", "deeper"])
 	assert_int(JobEngine.replay(flow.engine.config, job.action_log).digest()).is_equal(flow.engine.digest())
+	Rewards.TARGET_PCT = target_pct

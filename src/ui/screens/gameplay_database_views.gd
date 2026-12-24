@@ -32,7 +32,7 @@ func refresh(nodes: Array[DatabaseNode], level: LevelState, discovered_uids: Arr
 			node.visible = false
 			node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			continue
-		var was_hidden := not node.visible or node.is_offline()
+		var was_hidden := not node.visible or node.is_offline() or node.is_locked()
 		apply(node, target, level.target_score, revealed_uids.has(target.uid))
 		if was_hidden and discovered_uids.has(target.uid):
 			node.play_discovered()
@@ -54,5 +54,10 @@ static func apply(node: DatabaseNode, target: TargetNode, target_score: int, rev
 		return
 	node.visible = true
 	node.mouse_filter = Control.MOUSE_FILTER_STOP
+	if target.locked:
+		node.set_guards([])
+		node.lock_hint = DiscoveryRules.partial(target.discover_when)
+		node.set_probe_state(DatabaseNode.ProbeState.LOCKED)
+		return
 	node.set_probe_state(DatabaseNode.ProbeState.ONLINE)
 	node.set_guards(target.ice if reveal_ice else [])

@@ -2,6 +2,12 @@ class_name TestFixtures
 extends RefCounted
 ## Builders for hand-made job and level states used by the unit tests.
 
+## Starts a demo Job and skips the Jack In pick, so the test begins on the first Server's board.
+static func start_past_jack_in(flow: RunFlow, seed_value: int) -> void:
+	flow.start_job(seed_value)
+	if flow.engine.job.phase == JobState.Phase.AWAITING_DATA:
+		flow._on_picked(-1)
+
 static func job(daemons: Array = [], seed_value: int = 1, creds: int = 10) -> JobState:
 	var j := JobState.new()
 	j.seed_value = seed_value

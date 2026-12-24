@@ -67,6 +67,10 @@ static func _ice(errors: Array[String]) -> void:
 		if d["subs"].any(func(s: Dictionary) -> bool: return s["id"] == &"SEVER") and bool(d["guards_main"]):
 			errors.append("ice %s: SEVER must never guard the Main Server" % id)
 
+	for id in IceCatalogue.ids():
+		if not IceCatalogue.ROLE_LABELS.has(IceCatalogue.DEFS[id].get("role", &"")):
+			errors.append("ice %s: missing role" % id)
+
 static func _levels(errors: Array[String]) -> void:
 	for i in LevelTable.LEVELS.size():
 		var l: Dictionary = LevelTable.LEVELS[i]

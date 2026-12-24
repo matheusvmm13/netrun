@@ -167,7 +167,7 @@ func _draw() -> void:
 		_server(i)
 	var next := LevelTable.level(_fork + 2)
 	_text(Vector2(40, 446), 1200, "NEXT    /    %s    ·    TARGET %d    /    RUN 3    %s    /    ICE ENCRYPTED" % [
-		next.name, next.target, Protocols.ALERTS[_fork + 1]], DemoPalette.TEXT, 15)
+		next.name, LevelTable.target_of(_fork + 2, _job.target_pct), Protocols.ALERTS[_fork + 1]], DemoPalette.TEXT, 15)
 	_text(Vector2(256, 634), 640, "Both routes visit the market.", DemoPalette.TEXT, 18, TITLE)
 	_text(Vector2(256, 658), 640, "Confirm to risk your Payout on the next server.", DemoPalette.TEXT_DIM)
 

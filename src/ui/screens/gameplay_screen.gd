@@ -39,10 +39,12 @@ var _playing_score := false
 var _fast_forward := false
 var _pacing_remaining := 1
 @onready var history_button := Button.new()
+@onready var deck_button := Button.new()
 signal guide_requested
 signal resolved(events: Array)
 @onready var _inspect := Button.new()
 signal data_offered
+signal deck_requested
 signal job_ended(summary: Dictionary)
 signal database_discovered(label: String)
 
@@ -88,6 +90,8 @@ var _committed: Array[CardView] = []
 var _home := Vector2.ZERO
 
 
+## The summary of the last cleared Server, held while its reward offer is open.
+var last_summary: Dictionary = {}
 var last_breach_name: String:
 	get:
 		return _net_log.last_breach_name
@@ -188,7 +192,16 @@ func _ready() -> void:
 	_inspect.pressed.connect(func() -> void:
 		if not _busy and not _pay_scrape_open and target() != null:
 			contact_requested.emit(target()))
-	for utility in [_guide, _inspect, history_button] + _sort_buttons:
+	# Top right, beside Menu: the bottom corner belongs to Run, Discard and Run History.
+	deck_button.position = Vector2(1026, 18)
+	deck_button.size = Vector2(124, 36)
+	deck_button.text = "VIEW DECK"
+	deck_button.visible = not use_sample
+	deck_button.pressed.connect(func() -> void:
+		if not _busy and not _pay_scrape_open:
+			deck_requested.emit())
+	$HUD.add_child(deck_button)
+	for utility in [_guide, _inspect, history_button, deck_button] + _sort_buttons:
 		DemoPalette.secondary(utility)
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_home = position
@@ -503,7 +516,7 @@ func _refresh_target_ring() -> void:
 func _refresh_main_links() -> void:
 	var points: Array[Vector2] = []
 	for node in _database_nodes():
-		if node.visible and not node.is_offline():
+		if node.visible and not node.is_offline() and not node.is_locked():
 			var rect := node.get_global_rect()
 			# Top-centre, above the icon — connectors must never cross DB art or labels.
 			points.append(Vector2(rect.get_center().x, rect.position.y - 8.0))
@@ -690,6 +703,8 @@ func _link_focus() -> void:
 		chain.append(_guide)
 	if _inspect.visible:
 		chain.append(_inspect)
+	if deck_button.visible:
+		chain.append(deck_button)
 	if history_button.visible and not history_button.disabled:
 		chain.append(history_button)
 	chain.append_array(_sort_buttons)
@@ -842,6 +857,8 @@ func _resolve_live_run(confirmed := false) -> void:
 	_link_focus()
 	if command.args.has("pre_scrape") and is_visible_in_tree():
 		_focus_after_modal()
+	if GameEvents.level_ended(events):
+		last_summary = GameEvents.level_summary(events, level)
 	if GameEvents.has(events, &"DataOffered"):
 		data_offered.emit()
 		return
