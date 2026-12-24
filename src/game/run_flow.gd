@@ -18,6 +18,9 @@ var _history_from_hub := false
 var _summary: Dictionary = {}
 var _deck_from: Control
 var _haul := 0
+## Reward option waiting for a deck card (Phase 5a spike).
+var _changing := -1
+var _try_deck_ops := CheckButton.new()
 var _peak := 0
 var _breaches := 0
 var _interrupts := 0
@@ -83,6 +86,10 @@ func _ready() -> void:
 	box.move_child(_stakes, box.get_node("NextTarget").get_index())
 	box.add_child(_extract)
 	_setup_seed_entry(box)
+	_try_deck_ops.text = "Try Patch and Overwrite (debug)"
+	_try_deck_ops.button_pressed = OS.has_feature("web") # The shared test build starts with it on.
+	_try_deck_ops.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_try_deck_ops)
 	_extract.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_extract.custom_minimum_size.x = 322
 	DemoPalette.secondary(_extract)
@@ -106,6 +113,7 @@ func _ready() -> void:
 			_market_deck.hide())
 	add_child(_deck_view)
 	_deck_view.closed.connect(_close_deck)
+	_deck_view.chosen.connect(_card_chosen)
 	_show_hub()
 
 
@@ -133,6 +141,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"protocols": true,
 		"rig": use_rig and enable_rig,
 		"routes": true,
+		"deck_ops": OS.is_debug_build() and _try_deck_ops.button_pressed,
 		"route_version": NetworkRoutes.VERSION,
 	})
 	_notice.hide()
@@ -168,7 +177,19 @@ func _open_deck(from: Control) -> void:
 	_deck_view.open(engine.job)
 
 
+func _card_chosen(uid: int) -> void:
+	var index := _changing
+	_changing = -1
+	_reward.process_mode = Node.PROCESS_MODE_INHERIT
+	_on_picked(index, uid)
+
+
 func _close_deck() -> void:
+	if _changing >= 0:
+		_changing = -1
+		_reward.process_mode = Node.PROCESS_MODE_INHERIT
+		_reward.reopen()
+		return
 	_deck_from.process_mode = Node.PROCESS_MODE_INHERIT
 	if _deck_from == _game:
 		_game.restore_board_focus()
@@ -201,9 +222,15 @@ func _on_data_offered() -> void:
 	_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
 
 
-func _on_picked(index: int) -> void:
+func _on_picked(index: int, card_uid := -1) -> void:
 	var source: StringName = engine.job.pending_data.get("source", &"")
-	var events := engine.apply(Commands.pick_data(index))
+	var options: Array = engine.job.pending_data.get("options", [])
+	if index >= 0 and index < options.size() and card_uid < 0 and DeckOps.needs_card(options[index]):
+		_changing = index
+		_reward.process_mode = Node.PROCESS_MODE_DISABLED
+		_deck_view.choose_card(engine.job, options[index])
+		return
+	var events := engine.apply(Commands.pick_data(index, card_uid))
 	if GameEvents.is_rejected(events):
 		if not engine.job.pending_data.is_empty():
 			_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
@@ -272,6 +299,7 @@ func _finish(summary: Dictionary) -> void:
 		_extract.text = "JACK OUT    /    PAYOUT %d" % _haul
 		_extract.show()
 		_seed_entry.hide()
+		_try_deck_ops.hide()
 		var stakes := routing and Extraction.active(engine.job)
 		_hub.get_node("%Tagline").visible = not stakes
 		_hub.get_node("%NextTarget").visible = not stakes
@@ -432,6 +460,7 @@ func _reset_hub() -> void:
 	_hub.get_node("%NextTarget").show()
 	_seed_entry.clear()
 	_seed_entry.show()
+	_try_deck_ops.visible = OS.is_debug_build()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
 	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.target_of(1, Rewards.TARGET_PCT), _best]

@@ -3,6 +3,8 @@ extends Control
 ## Every card in the Job's deck, grouped by protocol and sorted by rank. It never shows draw order.
 
 signal closed
+## Phase 5a spike: the card chosen for a Patch or an Overwrite.
+signal chosen(uid: int)
 
 const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
@@ -14,6 +16,10 @@ var _title := Label.new()
 var _counts := Label.new()
 var _cards := Control.new()
 var _close := Button.new()
+var _confirm := Button.new()
+var _option := {}
+var _choice: CardInstance
+var _views := {}
 
 
 func _init() -> void:
@@ -37,6 +43,15 @@ func _ready() -> void:
 	_close.size = Vector2(196, 40)
 	_close.pressed.connect(close)
 	add_child(_close)
+	_confirm.theme_type_variation = &"ButtonLime"
+	_confirm.position = Vector2(1060, 72)
+	_confirm.size = Vector2(196, 40)
+	_confirm.text = "CONFIRM"
+	_confirm.pressed.connect(func() -> void:
+		var uid := _choice.uid
+		hide()
+		chosen.emit(uid))
+	add_child(_confirm)
 
 
 func _heading(label: Label, y: float, px: int, ink: Color) -> void:
@@ -48,7 +63,37 @@ func _heading(label: Label, y: float, px: int, ink: Color) -> void:
 	add_child(label)
 
 
-func open(job: JobState) -> void:
+## option: a Patch or Overwrite reward. Cards it cannot change are dimmed.
+func choose_card(job: JobState, option: Dictionary) -> void:
+	open(job, option)
+	_title.text = "PATCH: " + CardCatalogue.effect_name(option.patch).to_upper() if option.has("patch") \
+		else "OVERWRITE WITH: " + str(CardCatalogue.entry(option.overwrite).name).to_upper()
+	_counts.text = "Choose the card to change, then confirm. Your deck stays at %d cards." % job.deck.size()
+	_close.text = "BACK"
+
+
+func _pick(view: CardView, card: CardInstance) -> void:
+	if not DeckOps.can_change(_option, card):
+		return
+	for other: CardView in _views.values():
+		other.selected = other == view
+	_choice = card
+	_confirm.disabled = false
+	var after := DeckOps.preview(_option, card)
+	var before_name := TooltipContent.command_title(card)
+	if card.has_effect():
+		before_name = "%s (%s)" % [CardCatalogue.special_name(card), before_name]
+	_counts.text = "%s     becomes     %s with %s" % [before_name, TooltipContent.command_title(after), CardCatalogue.special_name(after)]
+	_confirm.grab_focus()
+
+
+func open(job: JobState, option := {}) -> void:
+	_option = option
+	_choice = null
+	_views.clear()
+	_confirm.visible = not option.is_empty()
+	_confirm.disabled = true
+	_close.text = "CLOSE"
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.free()
@@ -74,7 +119,8 @@ func open(job: JobState) -> void:
 		_cards.add_child(name_label)
 		var step := minf(CardView.CELL.x + 8.0, (ROW_WIDTH - CardView.CELL.x) / maxf(1.0, row.size() - 1))
 		for i in row.size():
-			_add_card(row[i], Vector2(ORIGIN.x + i * step, y), spent.has(row[i]))
+			_add_card(row[i], Vector2(ORIGIN.x + i * step, y),
+				spent.has(row[i]) if option.is_empty() else not DeckOps.can_change(option, row[i]))
 	show()
 	_close.grab_focus()
 
@@ -91,6 +137,9 @@ func _add_card(card: CardInstance, at: Vector2, dimmed: bool) -> void:
 	view.ready.connect(view.show_protocol.bind(card), CONNECT_ONE_SHOT)
 	view.modulate.a = 0.4 if dimmed else 1.0
 	_cards.add_child(holder)
+	if not _option.is_empty():
+		_views[card.uid] = view
+		view.activated.connect(_pick.bind(card))
 
 
 func close() -> void:

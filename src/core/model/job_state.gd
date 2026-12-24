@@ -6,6 +6,8 @@ enum Phase { LEVEL, AWAITING_PAYMENT, AWAITING_DATA, SHOP, WON, LOST, ROUTE }
 var protocols := false
 var rig := false
 var routes := false
+## Phase 5a spike, debug builds only (see DeckOps).
+var deck_ops := false
 var route_version := 1
 var route_history: Array[String] = []
 var trace := 0

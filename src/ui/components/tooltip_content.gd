@@ -156,8 +156,8 @@ static func routine(sub: Dictionary, target: int) -> String:
 
 
 static func special_name(card: CardInstance) -> String:
-	if card.has_effect() and CardCatalogue.has_entry(card.entry_id):
-		return str(CardCatalogue.entry(card.entry_id).name)
+	if card.has_effect():
+		return CardCatalogue.special_name(card)
 	return "Command"
 
 

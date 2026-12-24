@@ -87,6 +87,20 @@ static func make_card(entry_id: StringName, uid: int) -> CardInstance:
 	var e: Dictionary = entry(entry_id)
 	return CardInstance.make(uid, int(e["rank"]), int(e["suit"]), e["effect"], entry_id)
 
+## The special card that carries this effect names it.
+static func effect_name(effect_id: StringName) -> String:
+	for s in SPECIALS:
+		if s["effect"] == effect_id:
+			return str(s["name"])
+	return "Card effect"
+
+
+## A special card's name, or its Patch when an ordinary card was given the effect.
+static func special_name(card: CardInstance) -> String:
+	if has_entry(card.entry_id) and entry(card.entry_id)["effect"] == card.effect_id:
+		return str(entry(card.entry_id)["name"])
+	return "%s Patch" % effect_name(card.effect_id)
+
 static func card_value(entry_id: StringName) -> int:
 	var e: Dictionary = entry(entry_id)
 	return CardInstance.rank_points_of(int(e["rank"])) + int(EFFECT_VALUES.get(e["effect"], 0))

@@ -14,6 +14,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.protocols = bool(p_config.get("protocols", false))
 	j.routes = j.rig and j.protocols and bool(p_config.get("routes", false))
 	j.route_version = int(p_config.get("route_version", 1))
+	j.deck_ops = bool(p_config.get("deck_ops", false))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
@@ -331,6 +332,8 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 				events.append(GameEvent.new(&"SecurityCancelled", {"target": target.uid, "alert": Protocols.ALERTS[level.index - 1]}))
 			if Rewards.active(job):
 				job.pending_data = Rewards.database(job, target, st.extra_data)
+				if DeckOps.active(job):
+					job.pending_data = DeckOps.database(job, target, job.pending_data)
 			else:
 				var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
 				var entries: Array[StringName] = OfferGenerator.generate(job, int(tdef["shown"]) + st.extra_data,
@@ -509,7 +512,15 @@ func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
 	if index < -1 or index >= options.size():
 		return "bad data index"
 	var source: StringName = job.pending_data["source"]
-	if index < 0:
+	if index >= 0 and DeckOps.needs_card(options[index]):
+		var chosen := DeckOps.find(job, int(args.get("card", -1)))
+		if chosen == null or not DeckOps.can_change(options[index], chosen):
+			return "choose a card in the deck"
+		var before := chosen.label()
+		DeckOps.change(options[index], chosen)
+		events.append(GameEvent.new(&"CardChanged", {"card": chosen.uid, "before": before, "after": chosen.label(),
+			"effect": String(chosen.effect_id), "operation": "patch" if options[index].has("patch") else "overwrite"}))
+	elif index < 0:
 		events.append(GameEvent.new(&"DataPicked", {"card": -1, "source": String(source)}))
 	else:
 		_take(options[index], source, events)
@@ -689,7 +700,8 @@ func digest() -> int:
 	parts.append("%d|%d|%d|%d" % [job.phase, job.level_number, job.creds, job.levels_cleared])
 	var deck_ids: PackedStringArray = []
 	for c in job.deck:
-		deck_ids.append("%d:%s" % [c.uid, c.entry_id])
+		var patched := c.effect_id != StringName(CardCatalogue.entry(c.entry_id)["effect"]) if CardCatalogue.has_entry(c.entry_id) else false
+		deck_ids.append("%d:%s%s" % [c.uid, c.entry_id, "+" + c.effect_id if patched else ""])
 	parts.append(",".join(deck_ids))
 	parts.append(",".join(PackedStringArray(job.daemons.map(func(d: StringName) -> String: return String(d)))))
 	var lv: LevelState = job.level

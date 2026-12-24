@@ -303,12 +303,24 @@ func settle_score() -> void:
 ## After a data pick, the hand is unchanged; piles, Creds and the target ring may have moved.
 func resume_after_data() -> void:
 	_busy = false
+	_redraw_changed_cards()
 	_ensure_live_target()
 	_refresh_databases()
 	_refresh_chrome()
 	_rebuild_preview()
 	preview_scrape()
 	_link_focus()
+
+
+## A Patch or an Overwrite can change a card that is in the hand.
+func _redraw_changed_cards() -> void:
+	if not _live.job.deck_ops:
+		return
+	for view in _board.cards():
+		var inst: CardInstance = _live.job.level.find_play_card(_board.uid_of(view))
+		if inst != null:
+			view.apply_instance(inst)
+			view.show_protocol(inst)
 
 
 func _refresh_draw_dock() -> void:

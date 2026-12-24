@@ -47,7 +47,7 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					mult += float(fx["n"])
 			if capture and fx.hook in [&"add_mult", &"add_points"]:
 				var special: CardInstance = cards[scoring[k]]
-				var name := str(CardCatalogue.entry(special.entry_id).name) if CardCatalogue.has_entry(special.entry_id) else "Card effect"
+				var name := CardCatalogue.special_name(special)
 				report.checkpoint(name, points, mult, special.uid)
 	if job.protocols:
 		var logic := 0

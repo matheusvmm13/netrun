@@ -37,8 +37,9 @@ static func discard(card_uids: Array) -> Command:
 	return Command.new(DISCARD, {"cards": card_uids.duplicate()})
 
 ## index -1 skips the data reward.
-static func pick_data(index: int) -> Command:
-	return Command.new(PICK_DATA, {"index": index})
+## card_uid is the deck card to change, for Patch and Overwrite options only.
+static func pick_data(index: int, card_uid := -1) -> Command:
+	return Command.new(PICK_DATA, {"index": index} if card_uid < 0 else {"index": index, "card": card_uid})
 
 static func buy_daemon(slot: int) -> Command:
 	return Command.new(BUY_DAEMON, {"slot": slot})

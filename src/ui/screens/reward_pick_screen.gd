@@ -69,7 +69,7 @@ func show_offer(cards: Array, source := "", cache := false, options: Array = [])
 	else:
 		var from := source if not source.is_empty() else "DATA"
 		%Sub.text = copy.reward_sub % from
-		if not options.is_empty() and not options.any(func(option: Dictionary) -> bool: return option.has("card")):
+		if not options.is_empty() and not options.all(func(option: Dictionary) -> bool: return option.has("card")):
 			%Sub.text = "%s // %s" % [from, "Take it, or skip" if options.size() == 1 else "Take one reward, or skip"]
 	for child in _row.get_children():
 		_row.remove_child(child)
@@ -117,7 +117,7 @@ func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.custom_minimum_size = Vector2(108, 0)
-	name_label.text = CardCatalogue.entry(card.entry_id).name if card.has_effect() else TooltipContent.command_title(card)
+	name_label.text = CardCatalogue.special_name(card) if card.has_effect() else TooltipContent.command_title(card)
 	name_label.add_theme_color_override("font_color", DemoPalette.CREAM)
 	name_label.add_theme_font_size_override("font_size", 17)
 	var detail := Label.new()
@@ -144,6 +144,13 @@ func _boon(option: Dictionary, index: int) -> Button:
 	elif option.has("creds"):
 		title = "+%d Creds" % option.creds
 		body = "Spend them at the Market."
+	elif option.has("patch"):
+		title = "Patch: " + CardCatalogue.effect_name(option.patch)
+		body = "%s\n\nAdd this to an ordinary card you choose. Rank and protocol stay." % CardCatalogue.EFFECTS[option.patch].text
+	elif option.has("overwrite"):
+		var card := CardCatalogue.make_card(option.overwrite, 0)
+		title = "Overwrite: " + CardCatalogue.special_name(card)
+		body = "%s\n%s\n\nReplaces a card you choose." % [TooltipContent.command_title(card), TooltipContent.command_effect(card)]
 	else:
 		title = "Cool Trace"
 		body = "-%d Trace" % option.trace
@@ -178,6 +185,12 @@ func _choose(index: int) -> void:
 	_open = false
 	AudioManager.sfx(&"ui_press")
 	picked.emit(index)
+
+
+## The player backed out of choosing a card. The same offer stands.
+func reopen() -> void:
+	_open = true
+	_skip.grab_focus()
 
 
 func _name_of(card: CardInstance) -> String:
