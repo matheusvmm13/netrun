@@ -26,7 +26,7 @@ func _ready() -> void:
 	_trait.add_theme_font_size_override("font_size", 17)
 	add_child(_trait)
 	_skip.position.y = 610
-	_skip.focus_entered.connect(func() -> void: _trait.text = "Skip without adding a card.")
+	_skip.focus_entered.connect(func() -> void: _trait.text = "Skip without taking anything.")
 	%Dim.color = DemoPalette.NAVY_0
 	%Dim.modulate.a = 1.0
 	%Title.text = copy.reward_head
@@ -67,10 +67,13 @@ func show_offer(cards: Array, source := "", cache := false, options: Array = [])
 	if cache:
 		%Sub.text = "Add one card to your deck, or skip. The Trace cost is already paid."
 	else:
-		%Sub.text = copy.reward_sub % (source if not source.is_empty() else "DATA")
+		var from := source if not source.is_empty() else "DATA"
+		%Sub.text = copy.reward_sub % from
+		if not options.is_empty() and not options.any(func(option: Dictionary) -> bool: return option.has("card")):
+			%Sub.text = "%s // %s" % [from, "Take it, or skip" if options.size() == 1 else "Take one reward, or skip"]
 	for child in _row.get_children():
 		_row.remove_child(child)
-		child.free()
+		child.queue_free() # A clicked card or button is still emitting when the next offer opens.
 	var scale := 2.0 if options.size() <= 3 else 1.5
 	for i in options.size():
 		var option: Dictionary = options[i]
