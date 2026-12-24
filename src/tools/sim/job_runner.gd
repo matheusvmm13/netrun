@@ -120,6 +120,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	rec["trace"] = job.trace
 	rec["routes"] = job.route_history.duplicate()
 	rec["hardware"] = job.hardware.duplicate()
+	rec["script_levels"] = job.script_levels.duplicate()
 	rec["digest"] = engine.digest()
 	return rec
 
@@ -151,7 +152,7 @@ static func _demo_turn(engine: JobEngine, bot: Bot) -> Command:
 	var cmd := bot.level_turn(engine)
 	if cmd.type == Commands.DISCARD and job.rig and job.trace + 1 >= RigRules.LIMIT:
 		var play: Dictionary = PlayFinder.best_plays(job, bot.as_read(job, job.level.main),
-			PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job)))[0]
+			PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job.script_levels))[0]
 		cmd = Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(play["cards"]))
 	if cmd.type != Commands.RUN:
 		return cmd
@@ -196,7 +197,7 @@ static func _surviving_run(job: JobState, chosen: TargetNode, chosen_cards: Arra
 	var found: Dictionary = _surviving_scrape(job, chosen, chosen_cards)
 	if not found.is_empty():
 		return found
-	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job))
+	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job.script_levels)
 	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	var targets: Array = [job.level.main] + job.level.live_databases()
 	for play: Dictionary in plays:
@@ -292,8 +293,10 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 			&"DataOffered":
 				rec["offers"].append(str(e.data["source"]))
 			&"DataPicked":
-				if e.data.get("card", -1) != -1 or e.data.has("daemon") or e.data.has("creds") or e.data.has("trace"):
+				if e.data.get("card", -1) != -1 or e.data.has("daemon") or e.data.has("creds") or e.data.has("trace") or e.data.has("script"):
 					rec["picks"].append(str(e.data.get("source", "")))
+			&"ScriptUpgraded":
+				rec["buys"] += 1
 			&"DaemonBought", &"CardBought", &"HardwareInstalled":
 				rec["buys"] += 1
 			&"CardPurged":

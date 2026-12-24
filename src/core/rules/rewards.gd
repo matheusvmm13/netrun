@@ -1,7 +1,7 @@
 class_name Rewards
 extends RefCounted
 ## Demo reward offers. Every source builds the same shape, so one screen and one command serve them all:
-## {"source", "operation", "options": [{"card"} | {"daemon"} | {"creds"} | {"trace"}], "cards"}.
+## {"source", "operation", "options": [{"card"} | {"daemon"} | {"script"} | {"creds"} | {"trace"}], "cards"}.
 ## The player takes one option or skips (PickData -1).
 
 ## First route version with reward offers and Database categories.
@@ -37,6 +37,8 @@ static func card_options(job: JobState, entries: Array[StringName]) -> Array:
 
 
 static func jack_in(job: JobState) -> Dictionary:
+	if ScriptUpgrades.active(job):
+		return offer(&"jack_in", _daemon_options(job))
 	var entries := OfferGenerator.generate(job, 1, 100, Economy.SHOP_CARD_RARITY_WEIGHTS, &"reward")
 	var options := card_options(job, entries)
 	var daemon := _pick_daemon(job, &"reward")
@@ -46,10 +48,18 @@ static func jack_in(job: JobState) -> Dictionary:
 	return offer(&"jack_in", options)
 
 
+## Since route version 10 a clear offers two cards or an upgrade to the most played Script. The clear before the
+## Market offers Daemons instead while a RAM slot is free.
 static func server_clear(job: JobState) -> Dictionary:
-	var entries := OfferGenerator.generate(job, OFFER_SIZE, CLEAR_SPECIAL_PCT,
+	if ScriptUpgrades.active(job) and job.level_number == NetworkRoutes.MARKET_AFTER_LEVEL and job.daemons.size() < job.ram:
+		return offer(&"clear", _daemon_options(job))
+	var upgrade := ScriptUpgrades.can_upgrade(job)
+	var entries := OfferGenerator.generate(job, OFFER_SIZE - 1 if upgrade else OFFER_SIZE, CLEAR_SPECIAL_PCT,
 		Economy.SHOP_CARD_RARITY_WEIGHTS, &"reward", true)
-	return offer(&"clear", card_options(job, entries))
+	var options := card_options(job, entries)
+	if upgrade:
+		options.append({"script": ScriptUpgrades.favourite(job)})
+	return offer(&"clear", options)
 
 
 ## Visible: special cards. Encrypted: a Daemon. Hidden: Creds or Trace recovery.
@@ -74,10 +84,23 @@ static func database(job: JobState, target: TargetNode, extra_data: int) -> Dict
 	return offer(&"database", options + card_options(job, entries))
 
 
-static func _pick_daemon(job: JobState, stream: StringName) -> StringName:
+## Up to three different Daemons the player does not have.
+static func _daemon_options(job: JobState) -> Array:
+	var options: Array = []
+	var taken: Array[StringName] = []
+	for i in OFFER_SIZE:
+		var id := _pick_daemon(job, &"reward", taken)
+		if id == &"":
+			break
+		taken.append(id)
+		options.append({"daemon": id})
+	return options
+
+
+static func _pick_daemon(job: JobState, stream: StringName, taken: Array[StringName] = []) -> StringName:
 	var pool: Array[StringName] = []
 	for id in DaemonCatalogue.ids():
-		if job.unlocked_daemons.has(id) and not job.daemons.has(id):
+		if job.unlocked_daemons.has(id) and not job.daemons.has(id) and not taken.has(id):
 			pool.append(id)
 	if pool.is_empty():
 		return &""

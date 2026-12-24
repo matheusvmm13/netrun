@@ -196,11 +196,11 @@ func test_mirror_distinguishes_adaptation_from_trace() -> void:
 	var game := flow._game
 	var field := game._field
 	assert_bool(field.MIRROR.get_size() == Vector2(320, 68)).is_true()
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_empty()
+	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_empty()
 	job.level.used_combos[Combos.HIGH_CARD] = true
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.HIGH_CARD)).is_empty()
+	assert_str(NetworkField._adaptive_cue(job, Combos.HIGH_CARD)).is_empty()
 	job.level.used_combos[Combos.PAIR] = true
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 2 -> 1")
+	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 2 -> 1")
 	for pair in [[0, 0], [15, 1], [40, 2], [75, 3]]:
 		job.trace = pair[0]
 		game.preview_scrape()

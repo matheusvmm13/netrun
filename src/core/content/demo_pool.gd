@@ -9,13 +9,16 @@ const CARDS: Array[StringName] = [&"bonus_packet", &"recycler", &"lockpick", &"p
 const CHECKED_CARDS: Array[StringName] = [&"shielded_chip", &"wide_net", &"chameleon", &"glass_cannon"]
 const DAEMONS: Array[StringName] = [&"overclock", &"cache_line", &"duo", &"black_hat", &"crowbar", &"backdoor"]
 
+## Joined with Script upgrades, so a build can multiply.
+const BUILD_DAEMONS: Array[StringName] = [&"overdrive", &"ghost_protocol"]
+
 
 static func cards(route_version: int) -> Dictionary:
 	return _id_set(CARDS + CHECKED_CARDS if route_version >= VERSION else CARDS)
 
 
-static func daemons() -> Dictionary:
-	return _id_set(DAEMONS)
+static func daemons(route_version: int) -> Dictionary:
+	return _id_set(DAEMONS + BUILD_DAEMONS if route_version >= ScriptUpgrades.VERSION else DAEMONS)
 
 
 static func _id_set(ids: Array[StringName]) -> Dictionary:

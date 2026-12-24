@@ -29,7 +29,7 @@ func _ready() -> void:
 	%RunnerTag.text = "RUNNER // " + copy.runner_handle
 	%Tagline.text = copy.hub_tagline
 	var first: Dictionary = LevelTable.LEVELS[0]
-	%NextTarget.text = copy.hub_next_target % [String(first["name"]), LevelTable.target_of(1, Rewards.TARGET_PCT)]
+	%NextTarget.text = copy.hub_next_target % [String(first["name"]), LevelTable.DEMO_TARGETS[0]]
 	_new_job.text = copy.hub_cta
 	_show_result("", "", DemoPalette.TEXT)
 	_new_job.pressed.connect(func() -> void:

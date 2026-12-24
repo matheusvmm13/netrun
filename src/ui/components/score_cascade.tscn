@@ -61,6 +61,19 @@ text = "0 Power"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Stamp" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_top = 92.0
+offset_right = 560.0
+offset_bottom = 118.0
+theme_override_fonts/font = ExtResource("3_mono")
+theme_override_colors/font_color = Color(0.84705883, 0.87058824, 0.9098039, 1)
+theme_override_font_sizes/font_size = 20
+text = "NEW BEST HAND"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Hint" type="Label" parent="."]
 layout_mode = 0
 offset_top = 118.0

@@ -59,6 +59,10 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		var decisions: int = rec["offers"].size() + int(rec["buys"])
 		_inc(builds, "decisions", decisions)
 		_inc(builds, "purges", rec.get("purges", 0))
+		for combo: int in rec.get("script_levels", {}):
+			_inc(_sub(builds, "upgraded"), Protocols.SCRIPTS[combo], rec["script_levels"][combo])
+			if rec["won"]:
+				_inc(_sub(builds, "upgraded_won"), Protocols.SCRIPTS[combo])
 		if rec["levels"].size() >= LevelTable.FINAL_LEVEL:
 			_inc(builds, "vault_jobs")
 			_inc(builds, "vault_decisions", decisions)
@@ -86,6 +90,16 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 			for part: Dictionary in run["parts"]:
 				_inc(_sub(intrusion, "trace_by_source"), part["source"], part["amount"])
 				_inc(_sub(intrusion, "trace_by_level"), run["level"], part["amount"])
+	if rec.get("demo", false):
+		var power: Dictionary = _sub(stats, "power")
+		for lv: Dictionary in rec["levels"]:
+			if not (lv["hand_scores"] as Array).is_empty():
+				_arr(_sub(power, "best"), str(lv["index"])).append(lv["hand_scores"].max())
+			if lv["cleared"] and lv["runs_used"] == 1:
+				_inc(_sub(power, "one_run"), str(lv["index"]))
+		for step in [500, 1000, 2000]:
+			if rec["levels"].any(func(lv: Dictionary) -> bool: return lv["hand_scores"].any(func(n: int) -> bool: return n >= step)):
+				_inc(_sub(power, "reached"), str(step))
 	_inc(stats, "rejected_commands", rec["rejected"])
 	_inc(stats, "commands", rec["commands"])
 	var win_scores: Array = []

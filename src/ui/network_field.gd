@@ -73,7 +73,8 @@ func place_nodes(nodes: Array[DatabaseNode], count: int) -> void:
 		nodes[i].place_at(Vector2(centers[i] - nodes[i].size.x * 0.5, 122))
 
 
-func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0, combo := -1) -> void:
+func sync(job: JobState, nodes: Array[DatabaseNode], selected: int, high_trace: bool, trace := 0, combo := -1) -> void:
+	var level := job.level
 	# Target preview can warn of danger, but only actual Trace changes server awareness.
 	if trace >= 75:
 		awareness = Awareness.LOCKING_ON
@@ -89,7 +90,7 @@ func sync(level: LevelState, nodes: Array[DatabaseNode], selected: int, high_tra
 		_prism_time = 0.0
 		_security_loss = 0
 	server = level.index
-	repeat_cue = _adaptive_cue(level, combo)
+	repeat_cue = _adaptive_cue(job, combo)
 	if not level.cleared:
 		_break_progress = 0.0
 	main_selected = level.selected_target == TargetNode.MAIN_ID
@@ -232,10 +233,11 @@ func show_security_loss(loss: int) -> void:
 
 
 # The adaptive rule reduces the base multiplier once, even on subsequent repeats.
-static func _adaptive_cue(level: LevelState, combo: int) -> String:
+static func _adaptive_cue(job: JobState, combo: int) -> String:
+	var level := job.level
 	if level.rule != &"aegis_adaptive" or combo < 0 or not level.used_combos.has(combo):
 		return ""
-	var base := Combos.base_mult(combo)
+	var base := ScriptUpgrades.base_mult(job, combo)
 	if base <= 1:
 		return ""
 	return "%s   /   BASE MULT %d -> %d" % [Protocols.SCRIPTS[combo].to_upper(), base, base - 1]

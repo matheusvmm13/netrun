@@ -19,10 +19,10 @@ static func effect_def(c: CardInstance) -> Dictionary:
 ## Steps 3, 4, 5, 7, 8 for a given state of the cards; returns [points, mult, hand_score].
 static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, scoring: Array[int],
 		pts: Array[int], active: Array[bool], locked: Array[bool], degrade: int, throttle: int, report: RunComputation = null) -> Array:
-	var base_pts: int = Combos.base_points(combo)
+	var base_pts: int = ScriptUpgrades.base_points(job, combo)
 	for i in degrade:
 		base_pts = base_pts / 2
-	var base_mult: int = Combos.base_mult(combo)
+	var base_mult: int = ScriptUpgrades.base_mult(job, combo)
 	if level.rule == &"aegis_adaptive" and level.used_combos.has(combo):
 		base_mult = maxi(1, base_mult - 1)
 	var points: int = base_pts
@@ -30,7 +30,7 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 	var s: int = scoring.size()
 	var capture := report != null and report.capture_steps
 	if capture:
-		report.checkpoint("Script base", points, mult)
+		report.checkpoint("Script base" if ScriptUpgrades.upgrades(job, combo) == 0 else ScriptUpgrades.title(job, combo), points, mult)
 	for k in s:
 		points += pts[k]
 		if capture:
@@ -304,8 +304,8 @@ static func _compute(job: JobState, level: LevelState, target: TargetNode, cards
 		hs = floor_value
 		comp.floor_applied = true
 	comp.hand_score = maxi(0, hs)
-	comp.base_points = Combos.base_points(cr.combo)
-	comp.base_mult = Combos.base_mult(cr.combo)
+	comp.base_points = ScriptUpgrades.base_points(job, cr.combo)
+	comp.base_mult = ScriptUpgrades.base_mult(job, cr.combo)
 	for t in sever_thresholds:
 		comp.sever_threshold = maxi(comp.sever_threshold, t)
 		if comp.hand_score < t:

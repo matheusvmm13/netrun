@@ -5,6 +5,8 @@ extends RefCounted
 ## First route version where unspent Creds count and Central Vault pays more.
 const VERSION := 8
 static var VAULT_REWARD := 14
+## Secure Archives since route version 10: its target doubles, so it pays more.
+static var ARCHIVES_REWARD := 10
 
 
 static func active(job: JobState) -> bool:
@@ -23,6 +25,8 @@ static func unspent(job: JobState) -> int:
 static func base_reward(job: JobState, server: int) -> int:
 	if active(job) and server == LevelTable.FINAL_LEVEL:
 		return VAULT_REWARD
+	if ScriptUpgrades.active(job) and server == LevelTable.FINAL_LEVEL - 1:
+		return ARCHIVES_REWARD
 	return int(LevelTable.level(server)["reward"])
 
 

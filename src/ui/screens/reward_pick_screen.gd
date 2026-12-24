@@ -11,6 +11,7 @@ const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
 @export var copy: FictionCopy = preload("res://src/ui/theme/fiction_copy.tres")
 
 var _open := false
+var _job: JobState
 
 @onready var _row: HBoxContainer = %Row
 @onready var _trait := Label.new()
@@ -46,16 +47,26 @@ func focus_deck_button() -> void:
 
 ## Any reward offer (see Rewards): card, Daemon, Creds and Trace options share this screen.
 ## source_name: the breached Database's name, for Database offers.
-func show_pending(pending: Dictionary, source_name := "") -> void:
+## job: needed for Script upgrades, which name the exact numbers.
+func show_pending(pending: Dictionary, source_name := "", job: JobState = null) -> void:
+	_job = job
 	var source: StringName = pending.source
 	show_offer([], source_name, source == &"cache", pending.options)
 	match source:
 		&"jack_in":
 			%Title.text = "JACK IN"
-			%Sub.text = "Take one boon for this Job, or skip."
+			%Sub.text = "Install one Daemon for this Job, or skip." if _all_daemons(pending) else "Take one boon for this Job, or skip."
 		&"clear":
 			%Title.text = "SERVER CLEARED"
 			%Sub.text = "Add one card to your deck, or skip."
+			if _all_daemons(pending):
+				%Sub.text = "Install one Daemon, or skip."
+			elif pending.options.any(func(option: Dictionary) -> bool: return option.has("script")):
+				%Sub.text = "Add one card, upgrade your Script, or skip."
+
+
+func _all_daemons(pending: Dictionary) -> bool:
+	return pending.options.all(func(option: Dictionary) -> bool: return option.has("daemon"))
 
 
 ## source: the breached Database's name (empty for non-Database offers).
@@ -133,7 +144,7 @@ func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	return slot
 
 
-## A reward that is not a card: a Daemon, Creds or Trace recovery.
+## A reward that is not a card: a Daemon, a Script upgrade, Creds or Trace recovery.
 func _boon(option: Dictionary, index: int) -> Button:
 	var title := ""
 	var body := ""
@@ -141,6 +152,10 @@ func _boon(option: Dictionary, index: int) -> Button:
 		var daemon := DaemonCatalogue.def(option.daemon)
 		title = daemon.name
 		body = "Daemon    ·    uses 1 RAM\n\n" + daemon.text
+	elif option.has("script"):
+		title = "Upgrade %s" % Protocols.SCRIPTS[option.script]
+		var level := ScriptUpgrades.upgrades(_job, option.script) + 1
+		body = "Lv %d to Lv %d    ·    your most played Script\n\n%s" % [level, level + 1, ScriptUpgrades.change(_job, option.script)]
 	elif option.has("creds"):
 		title = "+%d Creds" % option.creds
 		body = "Spend them at the Market."

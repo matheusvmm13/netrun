@@ -100,7 +100,7 @@ func build(job: JobState) -> void:
 	_label(self, Rect2(20, 16, 280, 24), "NEXT SERVER    %02d / 04" % server, 16, DemoPalette.TEAL)
 	_label(self, Rect2(20, 42, 280, 82), next.name, 28, DemoPalette.CREAM)
 	_label(self, Rect2(20, 126, 280, 24), Protocols.corp_name(job, server), 17, DemoPalette.TEXT_DIM)
-	_label(self, Rect2(20, 158, 280, 28), "Target   %d" % LevelTable.target_of(server, job.target_pct), 21, DemoPalette.TEXT)
+	_label(self, Rect2(20, 158, 280, 28), "Target   %d" % LevelTable.target_for(job, server), 21, DemoPalette.TEXT)
 	_label(self, Rect2(20, 190, 280, 24), "ICE revealed on connection", 16, DemoPalette.TEXT_DIM)
 	_label(self, Rect2(20, 232, 280, 24), "SECURITY    /    RUN 3", 15, DemoPalette.AMBER)
 	_label(self, Rect2(20, 258, 280, 28), Protocols.ALERTS[server - 1], 19, DemoPalette.TEXT)
@@ -152,7 +152,8 @@ func build(job: JobState) -> void:
 			var d := DaemonCatalogue.def(id)
 			_offer(_slot(i, shop.daemon_slots.size(), 180, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
 	_heading(289, "CHANGE YOUR DECK     %d cards" % job.deck.size())
-	var slots := shop.card_slots.size() + 1
+	var upgrades := ScriptUpgrades.active(job)
+	var slots := shop.card_slots.size() + (2 if upgrades else 1)
 	for i in shop.card_slots.size():
 		var id := shop.card_slots[i]
 		if id == &"":
@@ -163,6 +164,8 @@ func build(job: JobState) -> void:
 			var effect := TooltipContent.command_effect(card)
 			_offer(_slot(i, slots, 319, 110), TooltipContent.command_title(card) + ("" if not card.has_effect() else "   ·   " + TooltipContent.special_name(card)),
 				effect, Economy.card_price(id), job, Commands.buy_card(i))
+	if upgrades:
+		_upgrade(_slot(slots - 2, slots, 319, 110), job)
 	purge = _offer(_slot(slots - 1, slots, 319, 110), "Purge a card", "Remove 1 card from your deck. The next Purge costs %d more." % Economy.PURGE_PRICE_STEP,
 		ShopGenerator.purge_price(job), job, null, ShopGenerator.purge_block(job))
 	_offer(Rect2(LEFT + WIDTH - 206, 440, 206, 80), "Refresh stock", "Cards and Daemons only", shop.reroll_price(), job, Commands.reroll())
@@ -173,3 +176,14 @@ func build(job: JobState) -> void:
 			const W := 255
 			_offer(Rect2(LEFT + i % 2 * W, 464 + floori(i / 2.0) * 32, W - 8, 30), DaemonCatalogue.def(id).name,
 				"", DaemonCatalogue.sell_price(id), job, Commands.sell_daemon(i), "", true)
+
+
+func _upgrade(rect: Rect2, job: JobState) -> void:
+	var combo := ScriptUpgrades.favourite(job)
+	if ScriptUpgrades.can_upgrade(job) and job.shop.upgrade_available:
+		_offer(rect, "Upgrade %s" % Protocols.SCRIPTS[combo], ScriptUpgrades.change(job, combo), ScriptUpgrades.PRICE, job, Commands.buy_upgrade())
+		return
+	var note := "%d upgrades is the maximum" % ScriptUpgrades.MAX_PER_JOB
+	if not job.shop.upgrade_available:
+		note = "%s is now Lv %d" % [Protocols.SCRIPTS[combo], ScriptUpgrades.upgrades(job, combo) + 1]
+	_label(self, Rect2(rect.position + Vector2(12, 0), rect.size - Vector2(24, 0)), note, 17, DemoPalette.TEXT_DIM)

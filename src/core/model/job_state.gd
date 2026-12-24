@@ -17,6 +17,8 @@ var phase: int = Phase.LEVEL
 var starter_deck: StringName = &"standard_issue"
 ## Level targets as a percentage of the table (starter deck difficulty).
 var target_pct: int = 100
+## Server targets fixed for this Job. Empty means the level table times target_pct.
+var targets: Array[int] = []
 ## Unlocked catalogue entries and Daemons: id -> true.
 var unlocked_cards: Dictionary = {}
 var unlocked_daemons: Dictionary = {}
@@ -24,6 +26,9 @@ var unlocked_daemons: Dictionary = {}
 var deck: Array[CardInstance] = []
 var daemons: Array[StringName] = []
 var ram: int = Economy.RAM
+## Script upgrades bought or picked, and Runs of each Script: combination id -> count.
+var script_levels: Dictionary = {}
+var script_plays: Dictionary = {}
 var creds: int = 4
 var purge_count: int = 0
 var next_uid: int = 1

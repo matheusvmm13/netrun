@@ -73,7 +73,7 @@ func _ready() -> void:
 		_game.process_mode = Node.PROCESS_MODE_DISABLED
 		_game.hide()
 		_notice.hide()
-		_relay.guide(profile, _game.preview_id())
+		_relay.guide(profile, _game.preview_id(), engine.job)
 		profile.recent.clear())
 	_recap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_recap.add_theme_color_override("font_color", DemoPalette.TEAL)
@@ -158,7 +158,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		_game.hide()
 		_game.process_mode = Node.PROCESS_MODE_DISABLED
 		_reward.show()
-		_reward.show_pending(engine.job.pending_data)
+		_reward.show_pending(engine.job.pending_data, "", engine.job)
 	else:
 		_open_level()
 
@@ -227,7 +227,7 @@ func _on_data_offered() -> void:
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_summary = _game.last_summary if engine.job.pending_data.source == &"clear" else {}
 	_reward.visible = true
-	_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
+	_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
 
 
 func _on_picked(index: int) -> void:
@@ -235,14 +235,14 @@ func _on_picked(index: int) -> void:
 	var events := engine.apply(Commands.pick_data(index))
 	if GameEvents.is_rejected(events):
 		if not engine.job.pending_data.is_empty():
-			_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
+			_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
 		_reward.visible = true
 		return
 	if GameEvents.level_ended(events):
 		_summary = GameEvents.level_summary(events, engine.job.level)
 	# A breach that also clears the Server offers both rewards, one after the other.
 	if not engine.job.pending_data.is_empty():
-		_reward.show_pending(engine.job.pending_data, _game.last_breach_name)
+		_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
 		return
 	_reward.visible = false
 	if source == &"cache":
@@ -286,7 +286,7 @@ func _finish(summary: Dictionary) -> void:
 	_haul = Extraction.payout(engine.job)
 	if _at_market:
 		var next := LevelTable.level(engine.job.level_number + 1)
-		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, LevelTable.target_of(engine.job.level_number + 1, engine.job.target_pct)]
+		_hub.get_node("%NextTarget").text = "NEXT   /   %s    ·    %d    /    ICE ENCRYPTED" % [next.name, LevelTable.target_for(engine.job, engine.job.level_number + 1)]
 		var deeper := routing and NetworkRoutes.deep_dive(engine.job)
 		_hub.get_node("%NewJob").text = "GO DEEPER" if deeper else ("PLOT ROUTE" if routing else "VISIT MARKET")
 		_hub.get_node("%Tagline").text = "Entering the market commits you to the next server. Failure wipes your Payout."
@@ -375,7 +375,7 @@ func _choose_route(id: String) -> void:
 	AudioManager.sfx(&"ui_press")
 	if engine.job.phase == JobState.Phase.AWAITING_DATA:
 		_reward.show()
-		_reward.show_pending(engine.job.pending_data)
+		_reward.show_pending(engine.job.pending_data, "", engine.job)
 	else:
 		_market()
 
@@ -463,7 +463,7 @@ func _reset_hub() -> void:
 	_seed_entry.show()
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
-	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.target_of(1, Rewards.TARGET_PCT), _best]
+	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.DEMO_TARGETS[0], _best]
 
 
 func _setup_seed_entry(box: Node) -> void:

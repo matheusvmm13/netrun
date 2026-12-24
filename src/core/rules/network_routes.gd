@@ -6,7 +6,7 @@ const GHOST := "ghost"
 const CACHE := "cache"
 const FORKS := [[MARKET, CACHE], [GHOST, CACHE], [GHOST, MARKET]]
 const NAMES := {MARKET: "Black Market", GHOST: "Ghost Relay", CACHE: "Encrypted Cache"}
-const VERSION := 9
+const VERSION := 10
 const MARKET_AFTER_LEVEL := 2
 
 

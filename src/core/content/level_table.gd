@@ -23,6 +23,8 @@ static var LEVELS: Array = [
 		"db_count": [2, 3], "db_tiers": {"pool": [0, 1, 1]}, "db_ice": [2, 3], "main_ice_tiers": [2], "black_ice": true,
 		"ice_tier_weights": [2, 4, 4], "free_tier1_db": false, "start_discovered": 1},
 ]
+## Live demo targets since route version 10. They climb with Daemon picks and Script upgrades.
+static var DEMO_TARGETS: Array[int] = [400, 900, 1800, 2800]
 ## Live demo Database counts: one accessible node plus two or three hidden nodes.
 const DEMO_DB_COUNT: Array = [[3, 3], [3, 3], [4, 4], [4, 4]]
 
@@ -50,6 +52,10 @@ static func level(index: int) -> Dictionary:
 
 static func target_of(index: int, pct: int = 100) -> int:
 	return IceCatalogue.round5(int(LEVELS[index - 1]["target"]) * pct)
+
+## The target of a Server in this Job.
+static func target_for(job: JobState, index: int) -> int:
+	return target_of(index, job.target_pct) if job.targets.is_empty() else job.targets[index - 1]
 
 ## The level definition with the target scaled by a starter deck's difficulty percentage (100 = as written).
 static func level_for(index: int, pct: int) -> Dictionary:
