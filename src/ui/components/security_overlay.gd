@@ -36,7 +36,7 @@ func reset() -> void:
 
 func forecast(level: LevelState) -> void:
 	var spent := level.runs_total - level.runs_left
-	var key := str([level.index, spent])
+	var key := str([level.index, spent, _locked(level) != null, level.next_undiscovered() != null])
 	if key == _last_preview:
 		return
 	_last_preview = key
