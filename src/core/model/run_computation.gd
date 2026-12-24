@@ -42,6 +42,10 @@ var lockpick_discount: int = 0
 var payload_creds: int = 0
 var extra_data: int = 0
 ## uids of scoring cards that roll for destruction after the run, with the chance.
+## ICE turned off a scoring wild card.
+var wild_suppressed: bool = false
+## The Script the wild card would have completed, or -1.
+var lost_combo: int = -1
 var glass_uids: Array[int] = []
 var glass_pct: int = 0
 

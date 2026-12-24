@@ -58,3 +58,8 @@ static func reroll(job: JobState, shop: ShopState) -> void:
 
 static func purge_price(job: JobState) -> int:
 	return Economy.PURGE_PRICE + Economy.PURGE_PRICE_STEP * job.purge_count
+
+
+## Why the Market cannot Purge right now, or an empty string. The price is checked separately.
+static func purge_block(job: JobState) -> String:
+	return "%d cards is the minimum" % Economy.MIN_DECK_SIZE if job.deck.size() <= Economy.MIN_DECK_SIZE else ""

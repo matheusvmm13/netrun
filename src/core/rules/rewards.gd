@@ -53,19 +53,25 @@ static func server_clear(job: JobState) -> Dictionary:
 
 
 ## Visible: special cards. Encrypted: a Daemon. Hidden: Creds or Trace recovery.
+## extra_data (Wide Net) adds special cards. Before route version 9 only Visible Databases used it.
 static func database(job: JobState, target: TargetNode, extra_data: int) -> Dictionary:
 	var creds := HIDDEN_CREDS + target.tier
+	var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
+	var options: Array = []
 	match target.category:
 		TargetNode.ENCRYPTED:
 			var daemon := _pick_daemon(job, &"data")
 			if daemon != &"" and job.daemons.size() < job.ram:
-				return offer(&"database", [{"daemon": daemon}])
-			return offer(&"database", [{"creds": creds}])
+				options = [{"daemon": daemon}]
+			else:
+				options = [{"creds": creds}]
 		TargetNode.HIDDEN:
-			return offer(&"database", [{"creds": creds}, {"trace": TRACE_RECOVER}])
-	var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
-	var entries := OfferGenerator.generate(job, int(tdef["shown"]) + extra_data, 100, tdef["rarity_weights"], &"data")
-	return offer(&"database", card_options(job, entries))
+			options = [{"creds": creds}, {"trace": TRACE_RECOVER}]
+	var shown := extra_data if job.route_version >= DemoPool.VERSION else 0
+	if options.is_empty():
+		shown = int(tdef["shown"]) + extra_data
+	var entries := OfferGenerator.generate(job, shown, 100, tdef["rarity_weights"], &"data")
+	return offer(&"database", options + card_options(job, entries))
 
 
 static func _pick_daemon(job: JobState, stream: StringName) -> StringName:

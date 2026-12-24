@@ -21,8 +21,8 @@ static func corp_name(job: JobState, server: int) -> String:
 ## Before route version 6, selecting either card granted an Interrupt.
 const OLD_BREAKERS: Array[StringName] = [&"breaker", &"shielded"]
 
-static func evaluate(cards: Array) -> ComboResult:
-	var result := HandEvaluator.evaluate(cards)
+static func evaluate(cards: Array, wilds := true) -> ComboResult:
+	var result := HandEvaluator.evaluate(cards, wilds)
 	if cards.size() == 3 and result.combo == Combos.HIGH_CARD:
 		var low := 15
 		var high := 0
@@ -35,7 +35,7 @@ static func evaluate(cards: Array) -> ComboResult:
 	elif cards.size() == 4 and result.combo < Combos.FOUR_OF_A_KIND:
 		var suit := -1
 		for c in cards:
-			if HandEvaluator.is_wild(c):
+			if wilds and HandEvaluator.is_wild(c):
 				continue
 			if suit >= 0 and suit != c.suit:
 				return result
@@ -47,6 +47,11 @@ static func evaluate(cards: Array) -> ComboResult:
 ## Route version 6: an Interrupt needs its cards to score, and ICE can suppress it.
 static func scoring_only(job: JobState) -> bool:
 	return job.protocols and job.rig and job.routes and job.route_version >= 6
+
+
+## Route version 9: a Chameleon that ICE suppresses is no longer wild for the Script.
+static func wild_needs_effect(job: JobState) -> bool:
+	return Rewards.active(job) and job.route_version >= 9
 
 
 ## Interrupts from the Script and its scoring cards. `locked` cards lost their protocol and

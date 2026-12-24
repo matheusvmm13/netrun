@@ -264,6 +264,9 @@ static func summarize(events: Array) -> PackedStringArray:
 			&"CachePaid":
 				lines.append("Cache   /   +%d Cred" % data.amount)
 			&"HandScored":
+				if int(data.get("lost_combo", -1)) >= 0:
+					lines.append("ICE suppressed Chameleon   /   %s became %s" % [
+						Protocols.SCRIPTS[data.lost_combo], Protocols.SCRIPTS[data.combo]])
 				if int(data.get("breaks_suppressed", 0)) > 0:
 					lines.append("ICE suppressed %d %s" % [data.breaks_suppressed,
 						"Interrupt" if data.breaks_suppressed == 1 else "Interrupts"])

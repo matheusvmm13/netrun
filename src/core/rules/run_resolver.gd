@@ -151,11 +151,28 @@ static func _live_breaks(target: TargetNode, cards: Array, cr: ComboResult, shie
 
 static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array, capture_steps := false) -> RunComputation:
 	var cards: Array = normalize_play(play_cards)
+	var cr: ComboResult = Protocols.evaluate(cards) if job.protocols else HandEvaluator.evaluate(cards)
+	var comp := _compute(job, level, target, cards, cr, cr, capture_steps)
+	if not comp.wild_suppressed or not Protocols.wild_needs_effect(job):
+		return comp
+	var printed := Protocols.evaluate(cards, false)
+	if printed.combo == cr.combo:
+		return comp
+	# ICE took the wild protocol away, so the Script is only what the printed protocols make.
+	var granted := comp.breaks_available + comp.breaks_suppressed
+	comp = _compute(job, level, target, cards, printed, cr, capture_steps)
+	comp.breaks_suppressed = granted - comp.breaks_available
+	comp.lost_combo = cr.combo
+	return comp
+
+
+## open_cr is the Script without ICE. It only differs from cr when ICE suppressed a wild card.
+static func _compute(job: JobState, level: LevelState, target: TargetNode, cards: Array, cr: ComboResult,
+		open_cr: ComboResult, capture_steps: bool) -> RunComputation:
 	var comp := RunComputation.new()
 	comp.capture_steps = capture_steps
 	comp.target_id = target.uid
 	comp.cards = cards
-	var cr: ComboResult = Protocols.evaluate(cards) if job.protocols else HandEvaluator.evaluate(cards)
 	comp.combo = cr.combo
 	comp.scoring = cr.scoring
 	var scoring: Array[int] = cr.scoring
@@ -246,6 +263,10 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 					if s > 0 and not shield[s - 1]:
 						comp.quarantine_uid = (cards[scoring[s - 1]] as CardInstance).uid
 
+	for k in s:
+		if HandEvaluator.is_wild(cards[scoring[k]]) and not active[k]:
+			comp.wild_suppressed = true
+
 	if job.protocols:
 		var cache := 0
 		for k in s:
@@ -271,12 +292,12 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	var no_ice_pts: Array[int] = []
 	var no_ice_active: Array[bool] = []
 	var no_ice_locked: Array[bool] = []
-	for k in s:
-		var c2: CardInstance = cards[scoring[k]]
+	for i in open_cr.scoring:
+		var c2: CardInstance = cards[i]
 		no_ice_pts.append(c2.points())
 		no_ice_active.append(c2.has_effect())
 		no_ice_locked.append(false)
-	var unguarded: Array = _fold(job, level, cr.combo, cards, scoring, no_ice_pts, no_ice_active, no_ice_locked, 0, 0)
+	var unguarded: Array = _fold(job, level, open_cr.combo, cards, open_cr.scoring, no_ice_pts, no_ice_active, no_ice_locked, 0, 0)
 	comp.unguarded_score = unguarded[2]
 	var floor_value: int = comp.unguarded_score * LevelTable.SCRAPE_FLOOR_PCT / 100
 	if hs < floor_value:

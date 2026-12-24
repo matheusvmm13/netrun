@@ -35,7 +35,23 @@ func test_demo_bots_only_buy_what_the_demo_market_sells() -> void:
 	for bot_name in BOTS:
 		for s in 12:
 			for cmd: Command in _commands(bot_name, s + 1):
-				assert_array([Commands.PURGE, Commands.BUY_PACK]).not_contains([cmd.type])
+				assert_str(String(cmd.type)).is_not_equal(String(Commands.BUY_PACK))
+
+func test_the_heuristic_bot_purges_a_weak_card_and_the_sim_counts_it() -> void:
+	var engine := JobEngine.create(_config(1))
+	engine.start()
+	engine.apply(Commands.pick_data(-1))
+	var job := engine.job
+	job.phase = JobState.Phase.SHOP
+	job.shop = ShopState.new()
+	job.creds = 5
+	var cmd := (JobRunner.make_bot("heuristic", 1) as HeuristicBot).shop_turn(engine)
+	assert_str(String(cmd.type)).is_equal(String(Commands.PURGE))
+	var card: CardInstance = job.deck.filter(func(c: CardInstance) -> bool: return c.uid == cmd.args.card)[0]
+	assert_int(card.rank).is_less_equal(3)
+	var rec := {"buys": 0, "purges": 0}
+	JobRunner._observe(rec, {}, {}, cmd, engine.apply(cmd), job)
+	assert_dict(rec).is_equal({"buys": 1, "purges": 1})
 
 func test_jack_out_stops_after_the_chosen_server_and_secures_the_payout() -> void:
 	var exits := 0

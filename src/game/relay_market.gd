@@ -1,11 +1,13 @@
 extends Control
 ## One screen at the game's 1280 × 720 design resolution.
 signal trade(command: Command)
+signal purge_requested
 
 const LEFT := 340
 const WIDTH := 720
 var offers: Array[Button] = []
 var purchases: Array[Button] = []
+var purge: Button
 
 
 func _label(parent: Control, rect: Rect2, value: String, px: int, ink: Color, right := false) -> Label:
@@ -31,8 +33,9 @@ func _plate(ink: Color) -> StyleBoxFlat:
 	return style
 
 
+## A null command asks for a card to Purge instead of trading at once.
 func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobState,
-		command: Command, reason := "", selling := false) -> void:
+		command: Command, reason := "", selling := false) -> Button:
 	var button := Button.new()
 	button.position = rect.position
 	button.size = rect.size
@@ -59,7 +62,7 @@ func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobStat
 		button.add_theme_stylebox_override(state, active)
 	add_child(button)
 	offers.append(button)
-	if not selling and command.type != Commands.REROLL:
+	if not selling and (command == null or command.type != Commands.REROLL):
 		purchases.append(button)
 	var w := rect.size.x
 	if selling:
@@ -73,7 +76,8 @@ func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobStat
 		_label(button, Rect2(12, 5, w - 24, 25), title, 18, DemoPalette.CREAM if not button.disabled else DemoPalette.TEXT)
 		_label(button, Rect2(12, 32, w - 24, 21), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
 		_label(button, Rect2(12, 55, w - 24, rect.size.y - 60), detail, 15, DemoPalette.TEXT if not button.disabled else DemoPalette.TEXT_DIM)
-	button.pressed.connect(trade.emit.bind(command))
+	button.pressed.connect(purge_requested.emit if command == null else trade.emit.bind(command))
+	return button
 
 
 func _heading(y: int, value: String) -> void:
@@ -147,16 +151,20 @@ func build(job: JobState) -> void:
 		else:
 			var d := DaemonCatalogue.def(id)
 			_offer(_slot(i, shop.daemon_slots.size(), 180, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
-	_heading(289, "ADD TO DECK")
+	_heading(289, "CHANGE YOUR DECK     %d cards" % job.deck.size())
+	var slots := shop.card_slots.size() + 1
 	for i in shop.card_slots.size():
 		var id := shop.card_slots[i]
 		if id == &"":
-			_label(self, Rect2(LEFT + i * 366 + 12, 319, 328, 110), "Added to deck", 17, DemoPalette.TEXT_DIM)
+			var sold := _slot(i, slots, 319, 110)
+			_label(self, Rect2(sold.position + Vector2(12, 0), sold.size - Vector2(24, 0)), "Added to deck", 17, DemoPalette.TEXT_DIM)
 		else:
 			var card := CardCatalogue.make_card(id, 0)
 			var effect := TooltipContent.command_effect(card)
-			_offer(_slot(i, shop.card_slots.size(), 319, 110), TooltipContent.command_title(card) + ("" if not card.has_effect() else "   ·   " + TooltipContent.special_name(card)),
+			_offer(_slot(i, slots, 319, 110), TooltipContent.command_title(card) + ("" if not card.has_effect() else "   ·   " + TooltipContent.special_name(card)),
 				effect, Economy.card_price(id), job, Commands.buy_card(i))
+	purge = _offer(_slot(slots - 1, slots, 319, 110), "Purge a card", "Remove 1 card from your deck. The next Purge costs %d more." % Economy.PURGE_PRICE_STEP,
+		ShopGenerator.purge_price(job), job, null, ShopGenerator.purge_block(job))
 	_offer(Rect2(LEFT + WIDTH - 206, 440, 206, 80), "Refresh stock", "Cards and Daemons only", shop.reroll_price(), job, Commands.reroll())
 	if not job.daemons.is_empty():
 		_heading(436, "SELL DAEMON")

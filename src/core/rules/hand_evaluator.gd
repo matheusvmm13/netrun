@@ -5,12 +5,12 @@ extends RefCounted
 static func is_wild(c: CardInstance) -> bool:
 	return c.effect_id == &"chameleon"
 
-static func _is_flush(cards: Array) -> bool:
+static func _is_flush(cards: Array, wilds := true) -> bool:
 	if cards.size() != 5:
 		return false
 	var suit: int = -1
 	for c: CardInstance in cards:
-		if is_wild(c):
+		if wilds and is_wild(c):
 			continue
 		if suit == -1:
 			suit = c.suit
@@ -31,7 +31,8 @@ static func _is_straight(counts: PackedInt32Array, distinct: int, cards: Array) 
 		return true
 	return counts[14] > 0 and counts[2] > 0 and counts[3] > 0 and counts[4] > 0 and counts[5] > 0
 
-static func evaluate(cards: Array) -> ComboResult:
+## wilds: false reads every card as its printed protocol.
+static func evaluate(cards: Array, wilds := true) -> ComboResult:
 	var result := ComboResult.new()
 	var n: int = cards.size()
 	var counts := PackedInt32Array()
@@ -51,7 +52,7 @@ static func evaluate(cards: Array) -> ComboResult:
 			best_rank = r
 		if k == 2:
 			pair_ranks.append(r)
-	var flush: bool = _is_flush(cards)
+	var flush: bool = _is_flush(cards, wilds)
 	var straight: bool = _is_straight(counts, distinct, cards)
 	var combo: int = Combos.HIGH_CARD
 	var scoring_ranks: Array[int] = []

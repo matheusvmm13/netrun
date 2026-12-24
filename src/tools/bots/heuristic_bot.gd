@@ -353,14 +353,13 @@ func shop_turn(engine: JobEngine) -> Command:
 			best_card = i
 	if best_card >= 0 and (job.daemons.size() >= job.ram or job.creds >= 8):
 		return Commands.buy_card(best_card)
-	# The demo Market sells neither data packs nor Purges.
-	if job.routes:
-		return Commands.next_level()
-	if shop.pack_available and job.creds >= Economy.PACK_PRICE and job.daemons.size() >= job.ram:
+	# The demo Market has no data packs.
+	if not job.routes and shop.pack_available and job.creds >= Economy.PACK_PRICE and job.daemons.size() >= job.ram:
 		return Commands.buy_pack()
-	if job.deck.size() > 15 and job.daemons.size() >= job.ram and job.creds >= ShopGenerator.purge_price(job):
+	if job.deck.size() > 15 and (job.routes or job.daemons.size() >= job.ram) and job.creds >= ShopGenerator.purge_price(job):
 		var worst: CardInstance = null
-		var worst_score: float = 3.0
+		# The demo starter pairs every rank, so its low pairs score higher than a stray low card.
+		var worst_score: float = 6.0 if job.routes else 3.0
 		for c in job.deck:
 			var s3: float = card_score(c, job.deck)
 			if s3 < worst_score:
