@@ -6,6 +6,7 @@ signal closed
 
 const CARD_SCENE := preload("res://src/ui/components/card_view.tscn")
 const TIP_SCENE := preload("res://src/ui/components/tip_source.tscn")
+const TOOLTIP_SCENE := preload("res://src/ui/components/game_tooltip.tscn")
 const ORIGIN := Vector2(150, 104)
 const ROW_HEIGHT := 144.0
 const ROW_WIDTH := 1080.0
@@ -14,6 +15,8 @@ var _title := Label.new()
 var _counts := Label.new()
 var _cards := Control.new()
 var _close := Button.new()
+## The shared tooltip is drawn under this screen, and hidden with the board.
+var _tooltip := TOOLTIP_SCENE.instantiate() as GameTooltip
 
 
 func _init() -> void:
@@ -37,6 +40,8 @@ func _ready() -> void:
 	_close.size = Vector2(196, 40)
 	_close.pressed.connect(close)
 	add_child(_close)
+	_tooltip.remove_from_group(&"game_tooltip")
+	add_child(_tooltip)
 
 
 func _heading(label: Label, y: float, px: int, ink: Color) -> void:
@@ -85,6 +90,7 @@ func _add_card(card: CardInstance, at: Vector2, dimmed: bool) -> void:
 	holder.size = CardView.CELL
 	var view := CARD_SCENE.instantiate() as CardView
 	var tip := TIP_SCENE.instantiate() as TipSource
+	tip.tooltip = _tooltip
 	view.add_child(tip)
 	holder.add_child(view)
 	view.apply_instance(card)
@@ -96,9 +102,7 @@ func _add_card(card: CardInstance, at: Vector2, dimmed: bool) -> void:
 func close() -> void:
 	if not visible:
 		return
-	var tip := get_tree().get_first_node_in_group(&"game_tooltip") as GameTooltip
-	if tip != null:
-		tip.hide()
+	_tooltip.hide_tip()
 	hide()
 	closed.emit()
 
