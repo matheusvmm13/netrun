@@ -27,7 +27,7 @@ done
 	echo "| Bot | Policy | $columns |"
 	echo "|---|---|$(sed 's/[^|]//g; s/|/---|/g' <<<"$columns")---|"
 	for bot in heuristic novice; do
-		for policy in never after1 after2 after3 trace30 trace50; do
+		for policy in never after1 after2 after3 trace30 trace50 stakes careful; do
 			row="$(BOT="$bot" JACK_OUT="$policy" SUMMARY=row tools/run_sim.sh | sed -n 's/^ROW //p')"
 			echo "| $bot | $policy | $row |"
 		done

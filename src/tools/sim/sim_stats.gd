@@ -41,6 +41,17 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 			_inc(extraction, "out_%d" % exit_level)
 		else:
 			_inc(extraction, "lost_%s" % rec["fail_cause"])
+		_inc(extraction, "creds_before_market", rec["creds_earned"][0])
+		_inc(extraction, "creds_after_market", rec["creds_earned"][1])
+		_inc(extraction, "creds_spent", rec["creds_spent"])
+		if rec["won"] or exit_level > 0:
+			_inc(extraction, "unspent", rec["creds_end"])
+		for hub: Dictionary in rec["hubs"]:
+			if exit_level == hub["level"]:
+				continue
+			var odds: Dictionary = _sub(_sub(stats, "hubs"), "%d|%d" % [hub["level"], mini(int(hub["trace"]) / 15, 4)])
+			_inc(odds, "went")
+			_inc(odds, "cleared", int(rec["levels_cleared"] > hub["level"]))
 	if rec.get("demo", false) and not rec.get("offers", []).is_empty():
 		var builds: Dictionary = _sub(stats, "builds")
 		_inc(builds, "jobs")

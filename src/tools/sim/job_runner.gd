@@ -22,9 +22,10 @@ static func make_bot(bot_name: String, bot_seed: int) -> Bot:
 	return null
 
 ## Jack Out policies: "never", "after1".."after3" (leave after that Server) or "trace1".."trace100"
-## (leave at the first hub where Trace has reached that value).
+## (leave at the first hub where Trace has reached that value), "stakes" (leave when the hub's own numbers
+## make going deeper a losing bet) or "careful" (the same, but going deeper must look 25% better).
 static func valid_jack_out(policy: String) -> bool:
-	if policy == "never":
+	if policy in ["never", "stakes", "careful"]:
 		return true
 	for kind in [["after", LevelTable.FINAL_LEVEL - 1], ["trace", RigRules.LIMIT]]:
 		var n := policy.trim_prefix(kind[0])
@@ -40,7 +41,17 @@ static func _jacks_out(job: JobState, policy: String) -> bool:
 		return job.level_number >= int(policy.trim_prefix("after"))
 	if policy.begins_with("trace"):
 		return job.trace >= int(policy.trim_prefix("trace"))
+	if policy in ["stakes", "careful"] and Extraction.active(job):
+		var payout := Extraction.payout(job)
+		var worth := _clear_odds(job) * (payout + Extraction.next_gain(job))
+		return worth < payout * (1.25 if policy == "careful" else 1.0)
 	return false
+
+## A player's rough odds of clearing the next Server, from Trace alone: about five Runs at the listed Trace plus 3
+## each for ICE. Fitted to the novice bot's clear rate by Trace at the hub (baselines/phase4).
+static func _clear_odds(job: JobState) -> float:
+	var ahead := job.trace + 5 * (RigRules.base_trace(job, job.level_number + 1) + 3)
+	return clampf(1.0 - (ahead - 80) / 50.0, 0.05, 0.95)
 
 static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var engine: JobEngine = JobEngine.create(config)
@@ -49,7 +60,7 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0,
 		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": "",
 		"offers": [], "picks": [], "buys": 0, "db_breached": [], "market_reached": false, "piece_before_market": false,
-		"breaks_granted": 0, "breaks_used": 0, "breaks_suppressed": 0, "run_trace": []}
+		"breaks_granted": 0, "breaks_used": 0, "breaks_suppressed": 0, "run_trace": [], "hubs": [], "creds_earned": [0, 0], "creds_spent": 0}
 	var jack_out := str(config.get("jack_out", "never"))
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
@@ -59,13 +70,23 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	while not job.is_over() and rec["commands"] < MAX_COMMANDS:
 		if cur.is_empty() and job.level != null and not job.level.cleared:
 			cur = _begin_level(job)
+		if job.phase == JobState.Phase.ROUTE:
+			rec["hubs"].append({"level": job.level_number, "trace": job.trace, "payout": Extraction.payout(job),
+				"gain": Extraction.next_gain(job), "odds": _clear_odds(job)})
 		if _jacks_out(job, jack_out):
+			rec["haul"] = Extraction.payout(job)
 			rec["jack_out_level"] = job.level_number
 			break
 		var cmd: Command = _next_command(engine, bot)
 		var pre: Dictionary = _snapshot(job, cmd)
+		var creds_before: int = job.creds
+		var shopping: bool = job.phase == JobState.Phase.SHOP
 		var events: Array[GameEvent] = engine.apply(cmd)
 		rec["commands"] += 1
+		if shopping:
+			rec["creds_spent"] += maxi(0, creds_before - job.creds)
+		else:
+			rec["creds_earned"][1 if rec["market_reached"] else 0] += maxi(0, job.creds - creds_before)
 		if events.size() == 1 and events[0].type == &"CommandRejected":
 			rec["rejected"] += 1
 			if rec["rejected"] > 5:
@@ -279,7 +300,7 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 					rec["piece_before_market"] = not job.daemons.is_empty() or job.deck.any(
 						func(c: CardInstance) -> bool: return c.effect_id != &"")
 			&"LevelCleared":
-				rec["haul"] += int(e.data["reward"])
+				rec["haul"] = Extraction.payout(job)
 
 static func _end_level(rec: Dictionary, cur: Dictionary, job: JobState) -> void:
 	var level: LevelState = job.level
