@@ -5,7 +5,7 @@ func test_catalogue_counts() -> void:
 	assert_int(CardCatalogue.special_ids().size()).is_equal(10)
 	assert_int(DaemonCatalogue.DEFS.size()).is_equal(10)
 	assert_int(IceCatalogue.DEFS.size()).is_equal(9)
-	assert_int(IceCatalogue.SUBROUTINES.size()).is_equal(12)
+	assert_int(IceCatalogue.SUBROUTINES.size()).is_equal(13)
 	assert_int(LevelTable.LEVELS.size()).is_equal(4)
 
 func test_card_values_follow_the_gdd_table() -> void:

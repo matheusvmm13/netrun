@@ -114,6 +114,41 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					report.checkpoint("Glass Cannon", points, mult, cards[scoring[k]].uid)
 	return [points, mult, int(floor(float(points) * mult))]
 
+## Interrupts left once the ICE that gets through has suppressed its cards. ICE effects are stopped in order,
+## so fewer Interrupts can only let more ICE through. The count falls until it agrees with what gets through.
+static func _live_breaks(target: TargetNode, cards: Array, cr: ComboResult, shield: Array[bool],
+		extra: int, comp: RunComputation) -> int:
+	var subs: Array = []
+	for ice in target.ice:
+		subs.append_array(ice.subs)
+	var breaks := -1
+	var granted := 0
+	while true:
+		var active: Array[bool] = []
+		var locked: Array[bool] = []
+		for k in cr.scoring.size():
+			active.append(true)
+			locked.append(false)
+		if breaks >= 0:
+			for sub: Dictionary in subs.slice(breaks):
+				for k in cr.scoring.size():
+					if shield[k]:
+						continue
+					if sub["id"] == &"PURGE":
+						active[k] = false
+					elif sub["id"] == &"SUIT_LOCK" and (cards[cr.scoring[k]] as CardInstance).suit == int(sub["suit"]):
+						active[k] = false
+						locked[k] = true
+		var next := extra + Protocols.scoring_breaks(cards, cr.scoring, cr.combo, active, locked, comp)
+		if breaks < 0:
+			granted = next
+		if next == breaks:
+			break
+		breaks = next
+	comp.breaks_suppressed = granted - breaks
+	return breaks
+
+
 static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array, capture_steps := false) -> RunComputation:
 	var cards: Array = normalize_play(play_cards)
 	var comp := RunComputation.new()
@@ -140,7 +175,9 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 	var breaks: int = 0
 	if job.has_daemon(&"ghost_protocol"):
 		breaks += int(DaemonCatalogue.DEFS[&"ghost_protocol"]["n"])
-	if job.protocols:
+	if Protocols.scoring_only(job):
+		breaks = _live_breaks(target, cards, cr, shield, breaks, comp)
+	elif job.protocols:
 		breaks += Protocols.break_count(cards, cr.combo, comp)
 	elif pair:
 		for k in s:
@@ -203,6 +240,8 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 					entry["discards_lost"] = comp.add_lockout(level.discards_left)
 				&"SEVER":
 					sever_thresholds.append(IceCatalogue.round5(level.target_score * int(sub["pct"])))
+				&"HUNT":
+					comp.hunt += int(sub["n"])
 				&"QUARANTINE":
 					if s > 0 and not shield[s - 1]:
 						comp.quarantine_uid = (cards[scoring[s - 1]] as CardInstance).uid

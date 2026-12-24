@@ -179,7 +179,7 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null) 
 	help.custom_minimum_size.y = 40
 	DemoPalette.secondary(help)
 	column.add_child(help)
-	_line("Play a Chain, Stream or ICE-Breaker to stop one effect this Run. Security still applies.\nScrape destroys ICE before it fires. Cards can lower the cost.")
+	_line("Play a Chain, a Stream or a scoring Breaker to stop one effect this Run. Security still applies.\nInterrupted or destroyed ICE adds no Trace. Scrape destroys ICE before it fires.")
 	var instructions := column.get_child(-1) as Label
 	instructions.hide()
 	help.toggled.connect(func(open: bool):
@@ -214,7 +214,7 @@ func guide(profile: DiscoveryProfile, selected := -1) -> void:
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
 	_line("Scoring Force, Logic and Cache cards can add protocol bonuses. Only scoring cards earn these.")
-	_line("Each ICE-Breaker, two Ghosts or all four protocols grant an Interrupt. Spare cards count too.")
+	_line("A Breaker, two Ghosts or all four protocols grant an Interrupt when they score. Spare cards do not count.")
 	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the Job.", DemoPalette.GOLD)
 	var settings := _library_row()
 	for key in ["reveal", "math", "hints"]:
@@ -289,10 +289,13 @@ func _describe(id: int) -> void:
 		_details.text += "     /     Base %d points × %d Mult" % [Combos.base_points(id), Combos.base_mult(id)]
 
 
-func warn_trace(current: int, gain: int, discard: bool, commit: Callable, guarded := false) -> void:
+func warn_trace(current: int, gain: int, discard: bool, commit: Callable, guarded := false, unread := false) -> void:
 	_reset()
 	_line("CONNECTION AT RISK", DemoPalette.PINK, 30)
-	if guarded:
+	if unread:
+		_line("Unread ICE can add up to %d Trace each. This Run could reach the limit and lose the Job and Payout." % RigRules.worst_ice_trace())
+		_button("CONTINUE TO ICE", commit)
+	elif guarded:
 		_line("Without Scrape, Trace %d + %d reaches the limit. You risk losing the job and Payout." % [current, gain])
 		_button("CONTINUE TO ICE", commit)
 	else:

@@ -49,7 +49,7 @@ static func corp_ink(server: int) -> Color:
 static func badges_for(instance: CardInstance) -> Array[Badge]:
 	var marks: Array[Badge] = []
 	if instance.has_effect():
-		marks.append(Badge.BREAKER if Protocols.BREAKERS.has(instance.effect_id) else Badge.MODIFIER)
+		marks.append(Badge.BREAKER if instance.effect_id == &"breaker" else Badge.MODIFIER)
 	if instance.salvage:
 		marks.append(Badge.SINGLE_USE)
 	return marks

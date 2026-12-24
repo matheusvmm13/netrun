@@ -48,7 +48,8 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 	var job: JobState = engine.job
 	var rec: Dictionary = {"levels": [], "runs": [], "rejected": 0, "commands": 0, "pays": [], "salvage_played": 0, "salvage_drops": 0,
 		"demo": job.routes, "haul": 0, "jack_out_level": 0, "fail_cause": "",
-		"offers": [], "picks": [], "buys": 0, "db_breached": [], "market_reached": false, "piece_before_market": false}
+		"offers": [], "picks": [], "buys": 0, "db_breached": [], "market_reached": false, "piece_before_market": false,
+		"breaks_granted": 0, "breaks_used": 0, "breaks_suppressed": 0, "run_trace": []}
 	var jack_out := str(config.get("jack_out", "never"))
 	var cur: Dictionary = {}
 	var pending_context: Dictionary = {}
@@ -127,7 +128,7 @@ static func _demo_turn(engine: JobEngine, bot: Bot) -> Command:
 	var cmd := bot.level_turn(engine)
 	if cmd.type == Commands.DISCARD and job.rig and job.trace + 1 >= RigRules.LIMIT:
 		var play: Dictionary = PlayFinder.best_plays(job, bot.as_read(job, job.level.main),
-			PlayFinder.subsets(PlayFinder.pool(job.level), true))[0]
+			PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job)))[0]
 		cmd = Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(play["cards"]))
 	if cmd.type != Commands.RUN:
 		return cmd
@@ -172,7 +173,7 @@ static func _surviving_run(job: JobState, chosen: TargetNode, chosen_cards: Arra
 	var found: Dictionary = _surviving_scrape(job, chosen, chosen_cards)
 	if not found.is_empty():
 		return found
-	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true)
+	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job))
 	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	var targets: Array = [job.level.main] + job.level.live_databases()
 	for play: Dictionary in plays:
@@ -240,7 +241,13 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 						cur["floor_runs"] += 1
 					for ice_id in pre["ice"]:
 						rec["runs"].append({"ice": ice_id, "main": pre["target_main"], "kind": "fire"})
+				rec["breaks_granted"] += int(e.data.get("breaks", 0))
+				rec["breaks_suppressed"] += int(e.data.get("breaks_suppressed", 0))
+			&"TraceChanged":
+				if not e.data.parts.is_empty():
+					rec["run_trace"].append({"level": job.level_number, "parts": e.data.parts})
 			&"SubroutineFired":
+				rec["breaks_used"] += int(e.data["broken"])
 				rec["runs"].append({"sub": String(e.data["sub"]), "broken": e.data["broken"], "kind": "sub"})
 			&"RunCancelled":
 				rec["runs"].append({"kind": "sever"})

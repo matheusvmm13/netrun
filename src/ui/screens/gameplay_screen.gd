@@ -28,7 +28,7 @@ var _breakdown_offered := false
 @onready var _security := preload("res://src/ui/components/security_overlay.gd").new()
 @onready var _brief := RichTextLabel.new()
 @onready var _guide := Button.new()
-signal trace_warning(gain: int, discard: bool)
+signal trace_warning(gain: int, discard: bool, unread: bool)
 var profile := DiscoveryProfile.new()
 var _hint_key := ""
 var _sort_buttons: Array[Button] = []
@@ -734,6 +734,24 @@ func _focus_after_modal() -> void:
 		tips[0].grab_focus()
 
 
+func _ice_unread(node: TargetNode) -> bool:
+	return node != null and not node.ice.is_empty() and not _ice_decoded.has(node.uid)
+
+
+## The Run as the player can know it. Unread ICE is left out, so nothing built on it can reveal an effect.
+func _known_computation() -> RunComputation:
+	var comp := _preview.computation if _preview != null else null
+	if comp == null or not _ice_unread(target()):
+		return comp
+	return ScrapeRules.budget(_live.job, target(), comp.cards)
+
+
+## True when this Run could reach the Trace limit only through ICE the player has not read.
+func _unread_ice_could_trace(known: RunComputation) -> bool:
+	return _ice_unread(target()) and _live.job.trace + known.trace_gain \
+		+ target().ice.size() * RigRules.worst_ice_trace() >= RigRules.LIMIT
+
+
 func trace_depends_on_ice() -> bool:
 	var job := _live.job
 	var node := target()
@@ -769,9 +787,12 @@ func _resolve_live_run(confirmed := false) -> void:
 		return
 	if _preview.computation == null:
 		return
-	if not confirmed and _live.job.rig and _live.job.trace + _preview.computation.trace_gain >= RigRules.LIMIT:
-		trace_warning.emit(_preview.computation.trace_gain, false)
-		return
+	if not confirmed and _live.job.rig:
+		var known := _known_computation()
+		var lethal := _live.job.trace + known.trace_gain >= RigRules.LIMIT
+		if lethal or _unread_ice_could_trace(known):
+			trace_warning.emit(known.trace_gain, false, not lethal)
+			return
 	_hint.hide()
 	var committed_preview := _preview.computation
 	var script_name := _preview.combo
@@ -874,7 +895,7 @@ func _resolve_live_discard(confirmed := false) -> void:
 	if uids.is_empty():
 		return
 	if not confirmed and _live.job.rig and _live.job.trace + 1 >= RigRules.LIMIT:
-		trace_warning.emit(1, true)
+		trace_warning.emit(1, true, false)
 		return
 	_hint.hide()
 	_busy = true
@@ -1227,7 +1248,7 @@ func _offer_breakdown() -> void:
 	if _breakdown_offered or history_button.disabled:
 		return
 	_breakdown_offered = true
-	_hint.text = "Run History holds the scoring breakdown."
+	_hint.text = "Run History holds the scoring and Trace breakdown."
 	_hint.visible = true
 
 
@@ -1258,20 +1279,31 @@ func commit_after_warning(discard: bool) -> void:
 
 func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -> void:
 	var job := _live.job
+	var known := _known_computation()
+	var trace_parts: Array[Dictionary] = []
+	if known != null:
+		trace_parts = RigRules.trace_parts(job, level, known)
+	var trace_note := ScorePlayback.trace_note(trace_parts, known != null and _ice_unread(node))
 	_shell.trace_hint = ""
 	if job.rig:
-		var gain := _preview.computation.trace_gain if _preview != null and _preview.computation != null else 0
+		var gain := known.trace_gain if known != null else 0
 		_shell.trace_forecast = mini(job.trace + gain, RigRules.LIMIT)
 		_shell.trace_hint = "Trace rises on runs. A full bar ends the job."
 		if level.discards_left > 0 and (comp == null or not comp.cards.any(func(c: CardInstance) -> bool: return c.salvage)):
 			_shell.trace_hint += " Discarding also raises Trace."
+		if known != null:
+			_shell.trace_hint += "\nThis Run: " + trace_note
 		if job.trace + gain >= RigRules.LIMIT:
 			_shell.trace_hint = "JOB LOST without Scrape." if trace_depends_on_ice() else "JOB LOST if this run executes."
+		elif known != null and _unread_ice_could_trace(known):
+			_shell.trace_hint = "Unread ICE could push Trace to the limit."
 	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and _shell.trace_forecast >= 75, job.trace if job.rig else 0,
 		comp.combo if comp != null else -1)
 	var ice_decoded := node != null and _ice_decoded.has(node.uid)
-	var threats := ScorePlayback.known_threats(node, ice_decoded, Protocols.forecast(level))
+	# The Trace breakdown already names every read ICE.
+	var listed := null if ice_decoded and not trace_parts.is_empty() else node
+	var threats := ScorePlayback.known_threats(listed, ice_decoded, Protocols.forecast(level))
 	var remaining := level.target_score - level.score
 	if node != null and not node.is_main:
 		remaining = ScrapeRules.defense_of(job, node)
@@ -1284,8 +1316,8 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	var preview_comp := _preview.computation if _preview != null else comp
 	var uncertain := ScorePlayback.read_uncertain(node, ice_decoded, preview_comp)
 	var script_name := _preview.combo if _preview != null else ""
-	var trace_cost := preview_comp.trace_gain if preview_comp != null else 0
-	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, strength, uncertain)
+	var trace_cost := known.trace_gain if known != null else 0
+	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, strength, uncertain, trace_note)
 	if lines.is_empty():
 		lines.append(Protocols.forecast(level))
 	_hint_key = profile.hint_key(job, node, signal_comp if signal_comp != null else preview_comp)

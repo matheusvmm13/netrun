@@ -12,6 +12,10 @@ var cache_gain := 0
 var pulse := ""
 var pulse_loss := 0
 var breaks_available := 0
+## Interrupts lost because ICE suppressed the cards that granted them.
+var breaks_suppressed := 0
+## Extra Trace from Hunter ICE.
+var hunt := 0
 var target_id: int = 0
 var cards: Array = []
 var combo: int = Combos.HIGH_CARD

@@ -217,8 +217,18 @@ static func strength_word(tier: int) -> String:
 	return STRENGTH_WORDS[clampi(tier, 0, STRENGTH_WORDS.size() - 1)]
 
 
+## Why a Run adds Trace, such as "Server +7  ·  Sentry +4  ·  Tarpit interrupted".
+static func trace_note(parts: Array, unread := false) -> String:
+	var words := PackedStringArray()
+	for part: Dictionary in parts:
+		words.append("%s interrupted" % part.source if part.interrupted else "%s %+d" % [part.source, part.amount])
+	if unread:
+		words.append("ICE unread")
+	return "  ·  ".join(words)
+
+
 static func precommit_lines(script_name: String, threats: PackedStringArray, trace_cost: int,
-		strength: String, uncertain: String) -> PackedStringArray:
+		strength: String, uncertain: String, trace_reason := "") -> PackedStringArray:
 	var lines := PackedStringArray()
 	if not script_name.is_empty():
 		lines.append(script_name.to_upper())
@@ -226,6 +236,8 @@ static func precommit_lines(script_name: String, threats: PackedStringArray, tra
 		lines.append(threat)
 	if trace_cost > 0:
 		lines.append("Trace cost   +%d" % trace_cost)
+		if not trace_reason.is_empty():
+			lines.append(trace_reason)
 	if not strength.is_empty():
 		lines.append(strength)
 	if not uncertain.is_empty():
@@ -252,6 +264,9 @@ static func summarize(events: Array) -> PackedStringArray:
 			&"CachePaid":
 				lines.append("Cache   /   +%d Cred" % data.amount)
 			&"HandScored":
+				if int(data.get("breaks_suppressed", 0)) > 0:
+					lines.append("ICE suppressed %d %s" % [data.breaks_suppressed,
+						"Interrupt" if data.breaks_suppressed == 1 else "Interrupts"])
 				for step in data.steps:
 					var beat := operator_beat(previous, step)
 					if str(step.source).begins_with("ICE · "):
@@ -277,6 +292,8 @@ static func summarize(events: Array) -> PackedStringArray:
 				lines.append("Defended    /    Defense %d    /    %d Power short    /    Main +0" % [data.defense, data.defense - data.net])
 			&"TraceChanged":
 				lines.append("Trace +%d    /    %d of 100" % [data.amount, data.trace])
+				if not data.get("parts", []).is_empty():
+					lines.append(trace_note(data.parts))
 	return lines
 
 

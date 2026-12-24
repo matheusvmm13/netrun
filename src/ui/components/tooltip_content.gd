@@ -12,7 +12,7 @@ const RANK_NAMES := {14: "Ace", 13: "King", 12: "Queen", 11: "Jack"}
 ## Protocol identity without Point, Mult, or Cred digits. Those bonuses play after commit.
 const PROTOCOL_IDENTITY := [
 	"Scoring Force cards add Points.",
-	"Two selected Ghost cards interrupt one ICE effect.",
+	"Two scoring Ghost cards interrupt one ICE effect.",
 	"Scoring Logic cards add Mult.",
 	"Scoring Cache cards earn Cred.",
 ]
@@ -146,10 +146,17 @@ static func routine(sub: Dictionary, target: int) -> String:
 	var body := String(IceCatalogue.SUBROUTINES[sub.id].text)
 	match id:
 		"SHRED": body = body.replace("X", str(sub.x))
+		"HUNT": body = body.replace("N", str(sub.n))
 		"SIPHON": body = body.replace("N Creds", "%d Creds" % sub.n)
 		"SUIT_LOCK": body = body.replace("the shown suit", Protocols.NAMES[sub.suit])
 		"SEVER": body = body.replace("T% of the target", str(IceCatalogue.round5(target * int(sub.pct))))
 	return body
+
+
+static func special_name(card: CardInstance) -> String:
+	if card.has_effect() and CardCatalogue.has_entry(card.entry_id):
+		return str(CardCatalogue.entry(card.entry_id).name)
+	return "Command"
 
 
 static func command_title(card: CardInstance) -> String:
@@ -161,9 +168,6 @@ static func protocol_identity(suit: int) -> String:
 
 
 static func command_effect(card: CardInstance) -> String:
-	if Protocols.BREAKERS.has(card.effect_id):
-		var extra := " Also shields itself." if card.effect_id == &"shielded" else ""
-		return "%s interrupts one ICE effect when selected.%s" % [Protocols.BREAKERS[card.effect_id], extra]
 	if card.has_effect():
 		if card.effect_id == &"chameleon":
 			return "Wild for Scripts and Daemon bonuses. Stays Logic for traits and Interrupts."
@@ -174,7 +178,7 @@ static func command_effect(card: CardInstance) -> String:
 static func command_tip(card: CardInstance) -> Dictionary:
 	var info := empty()
 	info.name = command_title(card)
-	info.caption = "One use · Run only" if card.salvage else "Command"
+	info.caption = "One use · Run only" if card.salvage else special_name(card)
 	info.body = command_effect(card)
 	if card.has_effect():
 		info.body += "\n" + protocol_identity(card.suit)

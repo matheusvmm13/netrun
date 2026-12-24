@@ -250,6 +250,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
 		"force_points": comp.force_points, "ghost_interrupt": comp.ghost_interrupt,
 		"logic_bonus": comp.logic_bonus, "cache_gain": comp.cache_gain,
+		"breaks": comp.breaks_available, "breaks_suppressed": comp.breaks_suppressed,
 		"floor_applied": comp.floor_applied, "steps": comp.steps, "feedback_loss": comp.feedback_loss}))
 	if comp.severed:
 		events.append(GameEvent.new(&"RunCancelled", {"threshold": comp.sever_threshold, "cost": prepaid, "hand_score": comp.hand_score}))
@@ -387,7 +388,7 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 			level.discard_pile.append(c)
 	level.runs_left -= 1
 	if job.rig:
-		_change_trace(comp.trace_gain, events)
+		_change_trace(comp.trace_gain, events, RigRules.trace_parts(job, level, comp))
 		if job.is_over():
 			return
 		if DiscoveryRules.active(job):
@@ -711,9 +712,9 @@ func digest() -> int:
 	return "\n".join(parts).hash()
 
 
-func _change_trace(amount: int, events: Array[GameEvent]) -> void:
+func _change_trace(amount: int, events: Array[GameEvent], parts: Array = []) -> void:
 	job.trace = clampi(job.trace + amount, 0, RigRules.LIMIT)
-	events.append(GameEvent.new(&"TraceChanged", {"amount": amount, "trace": job.trace}))
+	events.append(GameEvent.new(&"TraceChanged", {"amount": amount, "trace": job.trace, "parts": parts}))
 	if job.trace >= RigRules.LIMIT:
 		job.phase = JobState.Phase.LOST
 		job.pending_data = {}

@@ -126,14 +126,14 @@ func test_hidden_ice_preserves_security_and_trace_warning() -> void:
 	ice.subs = [{"id": &"LOCKOUT"}, {"id": &"DRAIN"}]
 	level.main.ice.append(ice)
 	game._board.set_selection([0])
-	assert_int(game._shell.trace_forecast).is_equal(12)
+	assert_int(game._shell.trace_forecast).is_equal(9)
 	game._board.set_selection([0, 1, 2, 4, 6])
 	assert_str(game._brief.get_parsed_text()).not_contains("Lose 1 discard")
 	assert_str(game._brief.get_parsed_text()).not_contains("> Draw 1 fewer card")
 	assert_str(game._brief.get_parsed_text()).contains("SECURITY · NEXT RUN")
 	assert_int(game._security._strips.size()).is_equal(1)
 	assert_str(game._security._strips[0][0]).is_equal("SECURITY")
-	assert_int(game._shell.trace_forecast).is_equal(11)
+	assert_int(game._shell.trace_forecast).is_equal(9)
 	game._board.set_selection([])
 	assert_str(game._brief.get_parsed_text()).not_contains("Interrupted")
 	assert_int(flow.engine.job.trace).is_equal(0)
@@ -317,7 +317,7 @@ func test_compact_ice_appears_only_on_committed_run_then_clears() -> void:
 	ice.subs = IceCatalogue.def(ice.ice_id).subs.duplicate(true)
 	ice.scrape_cost = 9999
 	level.main.ice.append(ice)
-	game._board.set_selection([0, 1, 2, 4, 6])
+	game._board.set_selection([1, 4, 6])
 	assert_int(overlay.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 	assert_bool(overlay.position.y + overlay.size.y <= NetworkField.SPRITE_ORIGIN.y).is_true()
 	assert_str(str(overlay._strips)).not_contains("SCRAMBLE")
@@ -393,7 +393,7 @@ func test_multi_layer_encounter_spends_one_budget_and_preserves_interrupt() -> v
 	var job := flow.engine.job
 	var level := job.level
 	var main := level.main
-	game._board.set_selection([0, 1, 2, 4, 6])
+	game._board.set_selection([1, 4, 6])
 	var power := ScrapeRules.budget(job, main, game.selected_instances()).hand_score
 	for i in 2:
 		var guard := IceInstance.new()

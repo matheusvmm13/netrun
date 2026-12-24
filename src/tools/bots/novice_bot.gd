@@ -22,15 +22,15 @@ func _init(p_seed: int = 1) -> void:
 func _roll(pct: int) -> bool:
 	return rng.bounded(100) < pct
 
-func _ranked(level: LevelState, protocols: bool) -> Array:
-	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), protocols)
+func _ranked(level: LevelState, protocols: bool, scoring_only: bool) -> Array:
+	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), protocols, scoring_only)
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	return cands
 
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	var cands: Array = _ranked(level, job.protocols)
+	var cands: Array = _ranked(level, job.protocols, Protocols.scoring_only(job))
 	var best: Dictionary = cands[0]
 	if level.discards_left > 0 and int(best["combo"]) <= Combos.TWO_PAIR and _roll(discard_pct):
 		var drop: Array = _novice_discard(level.hand, best, job.protocols)

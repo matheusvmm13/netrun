@@ -35,6 +35,9 @@ func log_run(events: Array, _level: LevelState) -> void:
 				var gain := int(ev.data.get("main_gain", 0))
 				if gain > 0 and int(ev.data.get("target", -1)) == TargetNode.MAIN_ID:
 					terminal.push_log(copy.runner_says(copy.log_main_gain % gain), TerminalTarget.Voice.RUNNER)
+			&"TraceChanged":
+				if not ev.data.get("parts", []).is_empty():
+					terminal.push_log("TRACE +%d // %s" % [ev.data.amount, ScorePlayback.trace_note(ev.data.parts)], TerminalTarget.Voice.CORP)
 			&"DatabaseDiscovered":
 				var why := str(ev.data.get("label", ""))
 				terminal.push_log(copy.probe_says(why if why != "" else copy.log_probe % "Database"), TerminalTarget.Voice.RUNNER)

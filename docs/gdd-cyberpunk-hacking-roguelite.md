@@ -84,7 +84,7 @@ Every card has a rank and a protocol. Only scoring cards add rank points and tri
 | Protocol | Suit mark | Trigger | Benefit |
 |---|---|---|---|
 | Force | spades | Each unlocked scoring card | +3 Points |
-| Ghost | hearts | At least two selected | Interrupt one ICE effect |
+| Ghost | hearts | At least two unlocked scoring cards | Interrupt one ICE effect |
 | Logic | diamonds | At least two unlocked scoring cards | +1 Mult |
 | Cache | clubs | At least two unlocked scoring cards | +1 Cred |
 
@@ -109,19 +109,19 @@ Starting pool:
 | Recycler | Q | When discarded, draw 1 extra card |
 | Lockpick | 7 | Scrape Cost −10 this Run, once |
 | Payload | 8 | +2 Creds on a Database breach |
-| Zero Day | 10 | Selecting it grants an Interrupt |
+| Breaker | 10 | Interrupts one ICE effect when it scores |
 | Surge Chip | 3 | +1 Mult |
 
 Locked catalogue, outside the starting pool:
 
 | Card | Rank | Effect |
 |---|---|---|
-| Ghost Key | 8 | ICE cannot modify this card. Selecting it grants an Interrupt |
+| Shielded Chip | 8 | ICE cannot modify this card |
 | Wide Net | 3 | A breach reveals 1 extra card |
 | Chameleon | 3 | Counts as every protocol for matching |
 | Glass Cannon | 2 | ×2 Mult; 25% chance to destroy after the Run |
 
-Zero Day and Ghost Key are ICE-Breakers. Selecting either one grants an Interrupt. Historical jobs without protocols keep the older Breaker rule: matching ranks interrupt the first ICE effect.
+Breaker is the only card that grants an Interrupt. It needs no Pair. Historical jobs keep the older rules: without protocols, Breaker needs matching ranks, and before route version 6 any selected Breaker or Shielded Chip granted an Interrupt.
 
 ### Scripts
 
@@ -142,7 +142,9 @@ Zero Day and Ghost Key are ICE-Breakers. Selecting either one grants an Interrup
 | Nexus | Trinity of one protocol | 140 × 14 |
 | Supernova | Cascade of one protocol | 160 × 16 |
 
-Chain, Stream, two Ghosts, all four protocols in one play, and each ICE-Breaker grant an Interrupt. Interrupts stack and stop ICE effects in order on this target for this Run. Spare Interrupts expire. Security cannot be interrupted.
+Chain, Stream, two scoring Ghosts, four scoring protocols, and each scoring Breaker grant an Interrupt. Spare cards do not count. Interrupts stack and stop ICE effects in order on this target for this Run. Spare Interrupts expire. Security cannot be interrupted.
+
+ICE can suppress an Interrupt. If an effect that locks a protocol or disables card effects gets through, the cards it hits grant no Interrupt on that Run. Script Interrupts and Shielded Chip are immune. Run History says when an Interrupt was suppressed.
 
 Jack In offers one special card, one Daemon or 6 Creds. Each cleared Server before the Vault offers 3 cards (each with a 50% chance to be special). The player takes one or skips. Every offer is a Download: it adds to what you have. The deck view (board, reward screen, Market) lists every card by protocol and never shows draw order.
 
@@ -152,7 +154,7 @@ The resolver still computes Points, Mult, and Power. Hiding them is a presentati
 
 | Moment | Show | Hide |
 |---|---|---|
-| Before commit | Script name, known threats, Trace cost, qualitative strength | Points, Mult, Power, protocol bonus digits |
+| Before commit | Script name, known threats, Trace cost and its sources, qualitative strength | Points, Mult, Power, protocol bonus digits |
 | After commit | `+` and `×` in order, running Points and Mult | The product |
 | Slam | Final Power, then the hit | A second full formula |
 | After the hit | Run History as the optional breakdown | Nothing required |
@@ -215,7 +217,7 @@ The board and Inspect ICE keep subroutines unread until a Run. The Scrape encoun
 | ICE | Role | Effects | Scrape on 445 / 770 / 1,405 / 1,555 | May guard Main |
 |---|---|---|---|---|
 | Tripwire | Firewall | Last scoring card loses 5 points | 35 / 60 / 110 / 125 | Yes |
-| Sentry | Hunter | Mult −1, min 1 | 35 / 60 / 110 / 125 | Yes |
+| Sentry | Hunter | Mult −1, min 1; adds 2 extra Trace | 35 / 60 / 110 / 125 | Yes |
 | Tarpit | Leech | Lose 1 discard | 45 / 75 / 140 / 155 | Yes |
 | Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 40 / 70 / 125 / 140 | Yes |
 | Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 40 / 70 / 125 / 140 | Yes |
@@ -236,13 +238,16 @@ Trace carries across Servers. At 100 the Job ends, even if that Run cleared Main
 
 | Source | Trace |
 |---|---|
-| Base per Run | 4, 5, 7, then 9 |
+| Base per Run | 4, 5, 6, then 8 |
 | Each ICE effect that fires | +1 |
+| Sentry's Trace effect, when it fires | +2 more |
 | Security | +3 |
 | Discard | +1 |
 | Signal Filter | −1 per Run |
 
-The live board keeps the numeric Trace readout hidden during normal play. The meter, warning colour from a projected 75, and lethal confirmation remain. The Market can cool up to 15 Trace once per visit for 4 Creds.
+Before commit, the board lists what the Run would add: the Server, each read ICE, and Security, such as `Server +6 · Sentry +4 · Security +3`. An interrupted ICE is named as interrupted and adds nothing. Unread ICE shows only as `ICE unread`: the cost, the meter and the warnings leave it out. If unread ICE could reach the limit, the warning is the same whatever the ICE is. The Scrape encounter reveals the effects, marks the interrupted ones, and shows the Trace of the Run with and without that ICE. Run History keeps the same list.
+
+The live board keeps the current Trace number hidden during normal play. The meter with its projected rise, warning colour from a projected 75, and lethal confirmation remain. The Market can cool up to 15 Trace once per visit for 4 Creds.
 
 Security fires on Run 3 from Transaction Network onward, on any target. Interrupts and Scrape cannot stop it. The board names the upcoming penalty.
 
@@ -302,13 +307,12 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery) is in the sections above.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery) and Phase 2 (readable Trace and scoring-only Interrupts) are in the sections above.
 
 ### Later planned work
 
 | Work | Player experience |
 |---|---|
-| Trace agency | Trace punishes exposure. Base rise, ICE exposure, Interrupts, and Security Backdoor recovery are readable. No aggressive-Script Trace penalty until that curve is validated. No new action modes. |
 | Security forecast and counterplay | Forecast Security before it fires, show the consequence, and allow counterplay: breach before activation, a Security Backdoor, or spending discards first. Full popup on first or dangerous responses. |
 | Extraction stakes | Go Deeper or Jack Out shows unsecured Payout, Trace, and the deeper reward. The vault reward should be large enough that going deeper is tempting. Early extraction stays valid. |
 | Power jumps | Player power can outrun resistance. Occasional one-Run clears and overwhelming ICE breaks are wanted. Do not raise enemy needs just because the player found a strong synergy. |

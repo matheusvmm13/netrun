@@ -38,7 +38,7 @@ func test_badges_preserve_single_use_alongside_effects() -> void:
 	assert_array(ProtocolFace.badges_for(plain)).contains_exactly([ProtocolFace.Badge.SINGLE_USE])
 	for entry in CardCatalogue.SPECIALS:
 		var card := CardCatalogue.make_card(entry["id"], 2)
-		var breaker := card.entry_id in [&"breaker", &"shielded_chip"]
+		var breaker: bool = card.entry_id == &"breaker"
 		var mark := ProtocolFace.Badge.BREAKER if breaker else ProtocolFace.Badge.MODIFIER
 		assert_array(ProtocolFace.badges_for(card)).contains_exactly([mark])
 		card.salvage = true
