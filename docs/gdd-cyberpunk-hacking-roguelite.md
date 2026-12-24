@@ -30,7 +30,7 @@ F5 starts one Aurum Trust Job with Standard Issue.
 | Item | Current rule |
 |---|---|
 | Corporation | Aurum Trust only |
-| Layers | Public Gateway 445, Transaction Network 770, Secure Archives 1,405, Central Vault 1,555 |
+| Layers | Public Gateway 400, Transaction Network 900, Secure Archives 1,800, Central Vault 2,800 |
 | Deck | Standard Issue, 18 ordinary protocol cards |
 | Hand | 8 cards. Play 1 to 5. |
 | Runs | 6 per Server |
@@ -38,23 +38,23 @@ F5 starts one Aurum Trust Job with Standard Issue.
 | After a clear | Go Deeper or Jack Out |
 | Market | One Market, after Transaction Network |
 | Databases | One Visible, one Encrypted, the rest Hidden. |
-| Build choices | A Jack In pick, an offer after Servers 1 to 3, Database rewards, one Market |
+| Build choices | A Daemon at Jack In, an offer after Servers 1 to 3, Database rewards, one Market. Up to 3 Script upgrades per Job |
 | Scoring | Hide Points, Mult, and Power before commit. Show them in the cascade and slam. |
 | UI | Flat 1280×720 demo HUD. Space Grotesk and JetBrains Mono. |
 
 ### Job loop
 
 ```text
-Jack In → pick one boon or skip
+Jack In → pick 1 of 3 Daemons or skip
   → Public Gateway
-  → pick 1 of 3 cards or skip
+  → pick 1 of 2 cards or a Script upgrade, or skip
   → Go Deeper or Jack Out
   → Transaction Network
-  → pick 1 of 3 cards or skip
+  → pick 1 of 3 Daemons or skip
   → Go Deeper or Jack Out
   → Market
   → Secure Archives
-  → pick 1 of 3 cards or skip
+  → pick 1 of 2 cards or a Script upgrade, or skip
   → Go Deeper or Jack Out
   → Central Vault
   → Payout secured, or Job lost
@@ -147,7 +147,9 @@ Chain, Stream, two scoring Ghosts, four scoring protocols, and each scoring Brea
 
 ICE can suppress an Interrupt. If an effect that locks a protocol or disables card effects gets through, the cards it hits grant no Interrupt on that Run. Script Interrupts and Shielded Chip are immune. Run History says when an Interrupt was suppressed.
 
-Jack In offers one special card, one Daemon or 6 Creds. Each cleared Server before the Vault offers 3 cards (each with a 50% chance to be special). The player takes one or skips. Every offer is a Download: it adds to what you have. The deck view (board, reward screen, Market) lists every card by protocol and never shows draw order.
+Jack In offers 3 different Daemons. Clearing Public Gateway or Secure Archives offers 2 cards (each with a 50% chance to be special) or a Script upgrade. Clearing Transaction Network offers 3 Daemons, or the cards and the upgrade when RAM is full. The player takes one or skips. Every offer is a Download: it adds to what you have. The deck view (board, reward screen, Market) lists every card by protocol and never shows draw order.
+
+A Script upgrade adds 20 Points and 3 Mult to the base of one Script for the rest of the Job. It is always for the Script the player has run most (on a tie, the stronger one). Upgrades stack, with 3 per Job over all Scripts. The offer shows the exact change. After that the board, the count-up, the Script Library and Run History show the level, such as `Echo Lv 2`.
 
 ## 4. Scoring presentation
 
@@ -157,7 +159,7 @@ The resolver still computes Points, Mult, and Power. Hiding them is a presentati
 |---|---|---|
 | Before commit | Script name, known threats, Trace cost and its sources, qualitative strength | Points, Mult, Power, protocol bonus digits |
 | After commit | `+` and `×` in order, running Points and Mult | The product |
-| Slam | Final Power, then the hit | A second full formula |
+| Slam | Final Power, then the hit. From 500, 1,000 and 2,000 Power the number counts up for longer, lands bigger and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
 | After the hit | Run History as the optional breakdown | Nothing required |
 
 Strength is qualitative and target-relative:
@@ -178,14 +180,14 @@ Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalti
 
 | Layer | Target | Rule | Main ICE | Security on Run 3 |
 |---|---|---|---|---|
-| Public Gateway | 445 | None | None | None |
-| Transaction Network | 770 | 2 discards | 1 tier I | Lose 1 discard |
-| Secure Archives | 1,405 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
-| Central Vault | 1,555 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
+| Public Gateway | 400 | None | None | None |
+| Transaction Network | 900 | 2 discards | 1 tier I | Lose 1 discard |
+| Secure Archives | 1,800 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
+| Central Vault | 2,800 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
 
-A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 6, then 14. Starting Creds: 4.
+A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 10, then 14. Starting Creds: 4.
 
-Live targets are 148% of the level table, to offset the extra build choices. Scrape Costs and Database Defense scale with the target.
+Live targets climb faster than a starting deck can follow, so the build has to grow: a novice's best hand should be about three times larger on Central Vault than on Public Gateway. Scrape Costs and Database Defense scale with the target.
 
 ## 6. Databases
 
@@ -203,7 +205,7 @@ A Database has Defense. If remaining Power meets Defense, the breach succeeds, o
 | II | 35% | 55 / 34 / 11 |
 | III | 55% | 42 / 38 / 20 |
 
-Defense for targets 445 / 770 / 1,405 / 1,555: 90/155/245, 155/270/425, 280/490/775, 310/545/855. The Database marked SECURITY has 50% more (section 8).
+Defense for targets 400 / 900 / 1,800 / 2,800: 80/140/220, 180/315/495, 360/630/990, 560/980/1,540. The Database marked SECURITY has 50% more (section 8).
 
 Each Server has 3 Databases on the first two layers and 4 on the last two: one Visible, one Encrypted and the rest Hidden.
 
@@ -215,19 +217,19 @@ ICE guard a target. On the live demo, Scrape is paid before the Run. Paid ICE ar
 
 The board and Inspect ICE keep subroutines unread until a Run. The Scrape encounter shows the effects before commit. Inspect ICE after that Run still reports the ICE name, Scrape cost, and whether it may drop a card.
 
-| ICE | Role | Effects | Scrape on 445 / 770 / 1,405 / 1,555 | May guard Main |
+| ICE | Role | Effects | Scrape on 400 / 900 / 1,800 / 2,800 | May guard Main |
 |---|---|---|---|---|
-| Tripwire | Firewall | Last scoring card loses 5 points | 35 / 60 / 110 / 125 | Yes |
-| Sentry | Hunter | Mult −1, min 1; adds 2 extra Trace | 35 / 60 / 110 / 125 | Yes |
-| Tarpit | Leech | Lose 1 discard | 45 / 75 / 140 / 155 | Yes |
-| Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 40 / 70 / 125 / 140 | Yes |
-| Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 40 / 70 / 125 / 140 | Yes |
-| Leech | Leech | Lose 3 Creds; Power −10% | 35 / 60 / 110 / 125 | Yes |
-| Wraith | Scrambler | Disable card effects this Run; halve base Points | 100 / 170 / 310 / 340 | No |
-| Kill Switch | Black ICE Firewall | End the Run if Power is below 30% of the target | 100 / 170 / 310 / 340 | No |
-| Black Ice | Black ICE Scrambler | Remove the last scoring card until the next Server; Power −10% | 60 / 110 / 195 / 220 | Boss only |
+| Tripwire | Firewall | Last scoring card loses 5 points | 30 / 70 / 145 / 225 | Yes |
+| Sentry | Hunter | Mult −1, min 1; adds 2 extra Trace | 30 / 70 / 145 / 225 | Yes |
+| Tarpit | Leech | Lose 1 discard | 40 / 90 / 180 / 280 | Yes |
+| Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 35 / 80 / 160 / 250 | Yes |
+| Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 35 / 80 / 160 / 250 | Yes |
+| Leech | Leech | Lose 3 Creds; Power −10% | 30 / 70 / 145 / 225 | Yes |
+| Wraith | Scrambler | Disable card effects this Run; halve base Points | 90 / 200 / 395 / 615 | No |
+| Kill Switch | Black ICE Firewall | End the Run if Power is below 30% of the target | 90 / 200 / 395 / 615 | No |
+| Black Ice | Black ICE Scrambler | Remove the last scoring card until the next Server; Power −10% | 55 / 125 / 250 / 390 | Boss only |
 
-Kill Switch thresholds: 135 / 230 / 420 / 465. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
+Kill Switch thresholds: 120 / 270 / 540 / 840. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
 
 The role label sits beside the name. Black ICE is a severity tag on a role. Subroutines stay unknown until the ICE fires, then Inspect ICE lists them.
 
@@ -262,8 +264,9 @@ The Market opens once, after Transaction Network, if the player Goes Deeper. It 
 
 | Offer | Current stock |
 |---|---|
-| Daemons | 2, from the starting unlock pool |
+| Daemons | 2, from the demo pool |
 | Cards | 1. 50% special. Special rarity 45 / 35 / 20 |
+| Script upgrade | 1 for the most played Script, 5 Creds |
 | Hardware | Signal Filter and Packet Buffer |
 | Refresh | Replaces Daemons and cards. 3 Creds, then +1 each Refresh this visit |
 | Cooling | Once, 4 Creds, up to 15 Trace |
@@ -280,7 +283,7 @@ Card prices: regular 2, Common special 4, Uncommon special 6, Rare special 9. Th
 
 The player starts with 3 RAM. Each Daemon uses 1 RAM. Daemons cannot be installed twice. Selling pays half, rounded down.
 
-Starting pool:
+Demo pool:
 
 | Daemon | Price | Effect |
 |---|---|---|
@@ -290,15 +293,15 @@ Starting pool:
 | Force Amplifier | 6 | Each scoring Force gives +2 Mult |
 | Crowbar | 9 | Scrape Costs −40%, round down to 5 |
 | Backdoor | 9 | Database Defense −40% |
+| Overdrive | 11 | ×1.75 Mult |
+| Ghost Protocol | 10 | Interrupt the first 3 ICE effects each Run |
 
-Locked catalogue, outside the starting pool:
+Catalogue content, outside the demo:
 
 | Daemon | Price | Effect |
 |---|---|---|
 | Spillway | 9 | Database overflow ×2.6 |
 | Laundromat | 9 | +5 Creds at the end of every Server |
-| Overdrive | 11 | ×1.75 Mult |
-| Ghost Protocol | 10 | Interrupt the first 3 ICE effects each Run |
 
 Payout is the sum of clear rewards plus the Creds still held. A clear reward is also paid in Creds, so it counts twice until those Creds are spent. Spending at the Market buys power with Payout. Jack Out or a Central Vault win secures it. A loss forfeits it.
 
@@ -318,7 +321,7 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), Phase 3 (Security counterplay), and Phase 4 (Extraction stakes) are in the sections above. Of Phase 5a, the special card check and Purge in the Market are done. Patch and Overwrite wait for a playtest of their debug version.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), Phase 3 (Security counterplay), and Phase 4 (Extraction stakes) are in the sections above. Of Phase 5a, the special card check and Purge in the Market are done. Patch and Overwrite are left out of the playtest demo. Step P1 (Script upgrades, Daemon picks and climbing targets) is in the sections above, with its reports in `baselines/p1/`.
 
 ### Later planned work
 

@@ -454,7 +454,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 	_hand_name.show_preview(_preview.title if _preview != null else "", gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
-		_shell.sync(_live.job, combo if has_hand else "")
+		_shell.sync(_live.job, combo if has_hand else "", preview_id() if has_hand else -1)
 		_terminal.show_signal(signal_comp, maxi(remaining, 1), breach, database)
 		_show_forecast(level, t, signal_comp)
 	else:

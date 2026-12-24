@@ -166,7 +166,7 @@ func build(job: JobState) -> void:
 				effect, Economy.card_price(id), job, Commands.buy_card(i))
 	if upgrades:
 		_upgrade(_slot(slots - 2, slots, 319, 110), job)
-	purge = _offer(_slot(slots - 1, slots, 319, 110), "Purge a card", "Remove 1 card from your deck. The next Purge costs %d more." % Economy.PURGE_PRICE_STEP,
+	purge = _offer(_slot(slots - 1, slots, 319, 110), "Purge a card", "Remove 1 card. The next Purge costs %d more." % Economy.PURGE_PRICE_STEP,
 		ShopGenerator.purge_price(job), job, null, ShopGenerator.purge_block(job))
 	_offer(Rect2(LEFT + WIDTH - 206, 440, 206, 80), "Refresh stock", "Cards and Daemons only", shop.reroll_price(), job, Commands.reroll())
 	if not job.daemons.is_empty():

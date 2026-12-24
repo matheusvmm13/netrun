@@ -113,6 +113,19 @@ func test_the_board_shows_the_script_level() -> void:
 		job.script_levels[combo] = 1
 	flow._game._board.hand_cards()[0].activate()
 	assert_str(flow._game._hand_name._hand_name.text).ends_with("Lv 2")
+	assert_str(flow._game._shell.level_tag).is_equal("LV 2")
+	job.script_levels.clear()
+	flow._game.preview_scrape()
+	assert_str(flow._game._shell.level_tag).is_empty()
+
+
+func test_the_count_up_does_not_cover_the_selected_cards() -> void:
+	var flow := await _flow()
+	TestFixtures.start_past_jack_in(flow, 15)
+	var card := flow._game._board.hand_cards()[0]
+	card.activate()
+	await get_tree().create_timer(0.5).timeout
+	assert_bool(flow._game._cascade.get_global_rect().intersects(card.get_global_rect())).is_false()
 
 
 func test_the_library_counts_upgrades_in_base_scoring() -> void:

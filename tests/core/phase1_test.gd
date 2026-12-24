@@ -2,14 +2,18 @@ extends GdUnitTestSuite
 ## Phase 1: Database categories, reward offers, build choices and ICE roles (demo route version 5).
 
 
+## The last version with a card, a Daemon and Creds at Jack In, and three cards per clear.
+const CARD_OFFERS := ScriptUpgrades.VERSION - 1
+
+
 func _config(seed_value: int = 1, version: int = NetworkRoutes.VERSION) -> Dictionary:
 	return {"seed": seed_value, "protocols": true, "rig": true, "routes": true, "route_version": version,
 		"unlock_all": false, "starter_deck": &"standard_issue"}
 
 
 ## A demo Job past the Jack In pick (skipped).
-func _job(seed_value: int = 1) -> JobEngine:
-	var eng := JobEngine.create(_config(seed_value))
+func _job(seed_value: int = 1, version: int = NetworkRoutes.VERSION) -> JobEngine:
+	var eng := JobEngine.create(_config(seed_value, version))
 	eng.start()
 	eng.apply(Commands.pick_data(-1))
 	return eng
@@ -39,7 +43,7 @@ func _breach(eng: JobEngine, db: TargetNode) -> void:
 
 
 func test_jack_in_offers_three_downloads_before_the_first_server() -> void:
-	var eng := JobEngine.create(_config())
+	var eng := JobEngine.create(_config(1, CARD_OFFERS))
 	eng.start()
 	assert_int(eng.job.phase).is_equal(JobState.Phase.AWAITING_DATA)
 	assert_object(eng.job.level).is_null()
@@ -52,7 +56,7 @@ func test_jack_in_offers_three_downloads_before_the_first_server() -> void:
 
 
 func test_jack_in_card_joins_the_deck_before_level_one_is_dealt() -> void:
-	var eng := JobEngine.create(_config())
+	var eng := JobEngine.create(_config(1, CARD_OFFERS))
 	eng.start()
 	var card: CardInstance = eng.job.pending_data.options[0].card
 	eng.apply(Commands.pick_data(0))
@@ -109,7 +113,7 @@ func test_encrypted_database_offers_a_daemon_from_the_demo_pool() -> void:
 	var eng := _job()
 	_breach(eng, _database(eng, TargetNode.ENCRYPTED))
 	var option: Dictionary = eng.job.pending_data.options[0]
-	assert_bool(DemoPool.DAEMONS.has(option.daemon)).is_true()
+	assert_bool(DemoPool.daemons(NetworkRoutes.VERSION).has(option.daemon)).is_true()
 	eng.apply(Commands.pick_data(0))
 	assert_array(eng.job.daemons).contains_exactly([option.daemon])
 
@@ -134,7 +138,7 @@ func test_hidden_database_offers_creds_or_trace_recovery() -> void:
 
 
 func test_clearing_a_server_offers_three_cards_before_the_extraction_choice() -> void:
-	var eng := _job()
+	var eng := _job(1, CARD_OFFERS)
 	_clear(eng)
 	assert_int(eng.job.phase).is_equal(JobState.Phase.AWAITING_DATA)
 	assert_str(String(eng.job.pending_data.source)).is_equal("clear")
@@ -179,7 +183,7 @@ func _clear_by_play(eng: JobEngine) -> void:
 
 
 func test_demo_targets_are_raised_to_offset_the_rewards() -> void:
-	assert_int(_job().job.level.target_score).is_equal(LevelTable.target_of(1, Rewards.TARGET_PCT))
+	assert_int(_job(1, CARD_OFFERS).job.level.target_score).is_equal(LevelTable.target_of(1, Rewards.TARGET_PCT))
 	var old := JobEngine.create(_config(1, 4))
 	old.start()
 	assert_int(old.job.level.target_score).is_equal(300)

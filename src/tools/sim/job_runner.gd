@@ -215,7 +215,7 @@ static func _begin_level(job: JobState) -> Dictionary:
 		for i in d.ice:
 			ice_db.append(String(i.ice_id))
 	return {"index": level.index, "target": level.target_score, "runs_total": level.runs_total, "main_ice": ice_main, "db_ice": ice_db,
-		"db_count": level.databases.size(), "daemons": job.daemons.size(), "security": "", "hand_scores": [], "breaches": 0, "main_runs": 0, "db_runs": 0,
+		"db_count": level.databases.size(), "daemons": job.daemons.size(), "security": "", "hand_scores": [], "main_scores": [], "breaches": 0, "main_runs": 0, "db_runs": 0,
 		"paid_main": false, "ice_runs": 0, "floor_runs": 0, "loss_sum": 0.0}
 
 static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
@@ -259,6 +259,8 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 				rec["salvage_played"] += int(pre.get("salvage_played", 0))
 			&"HandScored":
 				cur["hand_scores"].append(int(e.data["hand_score"]))
+				if pre.get("target_main", true):
+					cur["main_scores"].append(int(e.data["hand_score"]))
 				if not (pre.get("ice", []) as Array).is_empty():
 					cur["ice_runs"] += 1
 					var ung: int = int(e.data["unguarded"])

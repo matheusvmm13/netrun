@@ -30,6 +30,8 @@ const GLYPHS := {
 
 var handle := ""
 var combo := ""
+## "LV 2" for an upgraded Script, otherwise empty.
+var level_tag := ""
 var score := 0
 var trace := 0
 var trace_forecast := 0
@@ -62,8 +64,10 @@ func show_focus(on: bool) -> void:
 	queue_redraw()
 
 
-func sync(job: JobState, script_name: String) -> void:
+## combo_id: the selected Script, so its upgrade level shows beside the name.
+func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 	_job = job
+	level_tag = "LV %d" % (ScriptUpgrades.upgrades(job, combo_id) + 1) if combo_id >= 0 and ScriptUpgrades.upgrades(job, combo_id) > 0 else ""
 	score = job.level.score
 	trace = job.trace
 	_damage = 0
@@ -203,6 +207,8 @@ func _draw_script(target: int) -> void:
 	var t := _clock
 	if t < 54:
 		_text(22, 208, "> script" if t < 29 else "> run", grey)
+		if not level_tag.is_empty():
+			_text(226, 208, level_tag, gold, 90, true)
 	var morph := smoothstep(29., 41., t)
 	var ink := cyan.lerp(gold, morph).lerp(ivory, .65 * maxf(0., 1. - absf(t - 41.) / 5.))
 	var width := mini(4, 225 / (combo.length() * 8 + 3))

@@ -218,7 +218,7 @@ func _render_power(jobs: float) -> void:
 		var k := str(li)
 		bests.append("L%d %d" % [li, int(_q(best.get(k, []), 0.5))])
 		quick.append("L%d %s" % [li, _pct(_g(one_run, k), _g(_sub("cleared"), k))])
-	lines.append("- Best Hand Score per Server (median): %s, so L4 is **%.1fx** L1" % [", ".join(bests),
+	lines.append("- Best Hand Score on the Main Server (median): %s, so L4 is **%.1fx** L1" % [", ".join(bests),
 		_q(best.get("4", []), 0.5) / maxf(1.0, _q(best.get("1", []), 0.5))])
 	var steps: PackedStringArray = []
 	for step in ["500", "1000", "2000"]:

@@ -27,6 +27,7 @@ func show_beat(beat: Dictionary) -> void:
 	_operator.show()
 	_source.show()
 	_running.show()
+	_hint.show()
 	_operator.text = str(beat.get("operator", ""))
 	_source.text = str(beat.get("source", ""))
 	_running.text = str(beat.get("running", ""))
@@ -48,12 +49,12 @@ func show_slam(power: int, loud: bool, tier := 0, best := false) -> void:
 	_operator.hide()
 	_source.hide()
 	_running.hide()
+	_hint.hide()
 	_slam.show()
 	_stamp.visible = best
 	_stamp.text = "NEW BEST HAND"
 	_slam.add_theme_font_size_override("font_size", maxi(TIER_SIZES[tier], 48 if loud else 36))
 	_slam.add_theme_color_override("font_color", DemoPalette.CREAM if tier >= 3 else DemoPalette.GOLD)
-	_hint.text = "Space   /   Skip"
 	_stop_count()
 	if tier > 0 and Juice.on():
 		_show_power(0)

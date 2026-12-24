@@ -155,7 +155,7 @@ func _boon(option: Dictionary, index: int) -> Button:
 	elif option.has("script"):
 		title = "Upgrade %s" % Protocols.SCRIPTS[option.script]
 		var level := ScriptUpgrades.upgrades(_job, option.script) + 1
-		body = "Lv %d to Lv %d    ·    your most played Script\n\n%s" % [level, level + 1, ScriptUpgrades.change(_job, option.script)]
+		body = "Lv %d to Lv %d    ·    your most played Script\n\n%s" % [level, level + 1, ScriptUpgrades.change(_job, option.script).replace(" becomes ", "\nbecomes\n")]
 	elif option.has("creds"):
 		title = "+%d Creds" % option.creds
 		body = "Spend them at the Market."

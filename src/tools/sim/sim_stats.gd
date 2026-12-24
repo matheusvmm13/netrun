@@ -93,8 +93,8 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 	if rec.get("demo", false):
 		var power: Dictionary = _sub(stats, "power")
 		for lv: Dictionary in rec["levels"]:
-			if not (lv["hand_scores"] as Array).is_empty():
-				_arr(_sub(power, "best"), str(lv["index"])).append(lv["hand_scores"].max())
+			if not (lv["main_scores"] as Array).is_empty():
+				_arr(_sub(power, "best"), str(lv["index"])).append(lv["main_scores"].max())
 			if lv["cleared"] and lv["runs_used"] == 1:
 				_inc(_sub(power, "one_run"), str(lv["index"]))
 		for step in [500, 1000, 2000]:
