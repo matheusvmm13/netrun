@@ -21,7 +21,8 @@ var _haul := 0
 var _peak := 0
 var _breaches := 0
 var _interrupts := 0
-## ICE that has fired this Job, by uid. Its seeded protocol is no longer a secret.
+## ICE that has fired on this Server, by uid. Every Server counts its uids from the same number.
+## Its seeded protocol is no longer a secret.
 var _fired_ice := {}
 var _runs := 0
 @onready var _recap := Label.new()
@@ -143,7 +144,6 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 	_hub_history.hide()
 	engine.start()
 	_runs = 0
-	_fired_ice.clear()
 	_interrupts = 0
 	_breaches = 0
 	_peak = 0
@@ -180,6 +180,7 @@ func _close_deck() -> void:
 
 func _open_level() -> void:
 	_route_receipt = ""
+	_fired_ice.clear()
 	_map.hide()
 	_relay.hide()
 	_reward.visible = false
