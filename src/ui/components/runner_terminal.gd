@@ -36,6 +36,11 @@ var score := 0
 var trace := 0
 var trace_forecast := 0
 var trace_hint := ""
+## Signal meter: how the selected Script reads against its target, 0 (nothing selected) to 5. Never a number.
+var signal_tier := 0
+## The target has ICE the player has not read, so the meter leaves it out and says so.
+var signal_unread := false
+var _pop := 0.0
 var _job: JobState
 var _source: Array[Vector2] = []
 var _digits: Array[Vector2] = []
@@ -76,6 +81,31 @@ func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 		combo = script_name
 		_source = _dots(combo)
 	queue_redraw()
+
+
+func set_signal(tier: int, unread: bool) -> void:
+	var rose := tier > signal_tier
+	signal_tier = tier
+	signal_unread = unread and tier > 0
+	accessibility_description = "" if tier == 0 else "Signal: %s. %s%s" % [ScorePlayback.strength_word(tier),
+		ScorePlayback.STRENGTH_NOTES[tier], " ICE unread." if signal_unread else ""]
+	if rose:
+		_pop = 1.0
+		var tween := Juice.tween(self)
+		if tween == null:
+			_pop = 0.0
+		else:
+			tween.tween_method(_set_pop, 1.0, 0.0, 0.22)
+	queue_redraw()
+
+
+func _set_pop(value: float) -> void:
+	_pop = value
+	queue_redraw()
+
+
+func signal_word() -> String:
+	return "" if signal_tier == 0 else ScorePlayback.strength_word(signal_tier).to_upper()
 
 
 func begin_transfer(job: JobState, script_name: String, previous: int) -> void:
@@ -203,8 +233,24 @@ func _draw() -> void:
 	_text(228, 474, "DISCARD [%d]" % level.discard_pile.size(), ivory, 104, true)
 
 
+func _draw_signal() -> void:
+	var ink: Color = [grey, grey, cyan, cyan, gold, red][signal_tier]
+	_text(22, 317, "SIGNAL", grey)
+	_text(226, 317, signal_word(), ink.lerp(ivory, _pop), 130, true)
+	for i in 5:
+		var on := i < signal_tier
+		var lift := roundi(4 * _pop) if on and i == signal_tier - 1 else 0
+		_box(22 + i * 42, 323 - lift, 36, 10 + lift, ink.lerp(ivory, _pop) if on else low)
+		if on:
+			_box(22 + i * 42, 331, 36, 2, ink.darkened(.3))
+	if signal_unread:
+		_text(22, 351, "+ ICE UNREAD", red)
+
+
 func _draw_script(target: int) -> void:
 	var t := _clock
+	if t == 0 and signal_tier > 0:
+		_draw_signal()
 	if t < 54:
 		_text(22, 208, "> script" if t < 29 else "> run", grey)
 		if not level_tag.is_empty():

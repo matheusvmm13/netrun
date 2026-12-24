@@ -162,17 +162,19 @@ The resolver still computes Points, Mult, and Power. Hiding them is a presentati
 | Slam | Final Power, then the hit. From 500, 1,000 and 2,000 Power the number counts up for longer, lands bigger and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
 | After the hit | Run History as the optional breakdown | Nothing required |
 
-Strength is qualitative and target-relative:
+The terminal shows strength as a Signal meter: a word and up to five lit blocks under the Script name. It compares the selected hand with what the selected target still needs, and it never shows a number.
 
-| Read | Meaning |
+| Signal | Meaning |
 |---|---|
-| Weak | Below 25% of the selected objective |
-| Stable | From 25% |
-| Strong | From 60% |
-| Critical | From 100% |
-| Overkill | From 150% |
+| Weak | Below 25% of what the target still needs |
+| Steady | From 25% |
+| Close | From 60% |
+| Strong | From 100%: this Run should break it |
+| Overload | From 150% |
 
-Unread ICE or a conditional cut makes the read uncertain, and the board says so. Space skips playback. Reduced motion skips it. Generated Power, Scrape spend, and damage that reaches the target stay distinct.
+The meter counts everything the player can already see: cards, Script, Daemons, upgrades, and ICE that has been read. Unread ICE never moves it. The meter says `+ ICE UNREAD` instead, so the mystery is the ICE and the answer is to scout. Rules are never hidden: every Script, card, and Daemon explains itself. There is no exact Power preview.
+
+Space skips playback. Reduced motion skips it. Generated Power, Scrape spend, and damage that reaches the target stay distinct.
 
 Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalties cannot push Power below 25% of the unguarded result, except Kill Switch, which can end the Run.
 

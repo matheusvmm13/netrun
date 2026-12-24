@@ -3,7 +3,10 @@ extends RefCounted
 ## Pure presentation of committed events, including any later Scrape settlement.
 ## The resolver stays authoritative. Hiding the product is a presentation rule.
 
-const STRENGTH_WORDS := ["Awaiting input", "Weak", "Stable", "Strong", "Critical", "Overkill"]
+## The signal meter's words, by TerminalTarget.signal_tier.
+const STRENGTH_WORDS := ["Awaiting input", "Weak", "Steady", "Close", "Strong", "Overload"]
+const STRENGTH_NOTES := ["", "Below 25% of what the target needs.", "At least 25% of what the target needs.",
+	"At least 60% of what the target needs.", "Reaches the target before ICE.", "At least 150% of what the target needs."]
 
 
 static func subtotal(step: Dictionary) -> String:
@@ -245,7 +248,7 @@ static func trace_note(parts: Array, unread := false) -> String:
 
 
 static func precommit_lines(script_name: String, threats: PackedStringArray, trace_cost: int,
-		strength: String, uncertain: String, trace_reason := "") -> PackedStringArray:
+		uncertain: String, trace_reason := "") -> PackedStringArray:
 	var lines := PackedStringArray()
 	if not script_name.is_empty():
 		lines.append(script_name.to_upper())
@@ -255,8 +258,6 @@ static func precommit_lines(script_name: String, threats: PackedStringArray, tra
 		lines.append("Trace cost   +%d" % trace_cost)
 		if not trace_reason.is_empty():
 			lines.append(trace_reason)
-	if not strength.is_empty():
-		lines.append(strength)
 	if not uncertain.is_empty():
 		lines.append(uncertain)
 	return lines

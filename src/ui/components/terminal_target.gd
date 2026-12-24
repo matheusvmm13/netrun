@@ -247,7 +247,7 @@ func show_signal(comp: RunComputation, goal: int, breach: bool, database: bool) 
 				blocked += 1
 	_status.text = "SELECT 1–5 CARDS" if comp == null else "SCRIPT READY"
 	var ink: Color = [DemoPalette.TEXT_DIM, DemoPalette.TEXT_DIM, DemoPalette.TEAL, DemoPalette.GREEN, DemoPalette.GOLD, DemoPalette.CREAM][strength]
-	_output.text = ["Awaiting input", "Weak", "Stable", "Strong", "Critical", "Overkill"][strength]
+	_output.text = ScorePlayback.strength_word(strength)
 	_output.add_theme_color_override("font_color", ink)
 	_breach.text = "READY" if comp == null else ("BREACH" if breach else "DEFENDED") if database else ("CLEAR" if strength >= 4 else "LINK ACTIVE")
 	if comp != null and comp.severed:
