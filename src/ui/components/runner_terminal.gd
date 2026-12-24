@@ -154,6 +154,18 @@ func _meter(y: int, amount: int, total: int, color: Color) -> void:
 			_box(22 + offset, y + 8, lit, 4, color.darkened(.24))
 
 
+## What the selected Run would add, as a dim lower half after the current fill.
+func _projected(y: int, from: int, to: int, total: int, color: Color) -> void:
+	var start := roundi(204. * clampi(from, 0, total) / total)
+	var stop := roundi(204. * clampi(to, 0, total) / total)
+	for offset in range(0, 204, 12):
+		var left := maxi(offset, start)
+		var right := mini(offset + 10, stop)
+		if right > left:
+			_box(22 + left, y - 4, right - left, 16, color.darkened(.55))
+			_box(22 + left, y + 4, right - left, 4, color.lightened(.2))
+
+
 func _draw() -> void:
 	if not _job:
 		return
@@ -182,6 +194,7 @@ func _draw() -> void:
 	if _job.rig:
 		_text(20, 388, "TRACE", red)
 		_meter(407, trace, RigRules.LIMIT, red)
+		_projected(407, trace, trace_forecast, RigRules.LIMIT, red)
 	_text(20, 474, "DECK [%d]" % level.draw_pile.size(), ivory, 90)
 	_text(228, 474, "DISCARD [%d]" % level.discard_pile.size(), ivory, 104, true)
 

@@ -113,9 +113,9 @@ func _show_page(rows: Array) -> void:
 
 
 func _draw() -> void:
-	# Two columns fit above the highest targeting brackets without covering the menu.
-	var width := 410 if _resolving else 268
+	# Two columns fit above the highest targeting brackets without covering VIEW DECK or the menu.
 	var cols := mini(2, _strips.size())
+	var width := (370 if cols == 2 else 410) if _resolving else 268
 	var start := 272 if cols == 2 else 640 - width / 2
 	for i in _strips.size():
 		var strip: Array = _strips[i]

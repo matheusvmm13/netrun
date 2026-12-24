@@ -25,7 +25,7 @@ The icon strip occupies rows 18–27 of the 40 × 56 body. Keep it directly unde
 
 | Symbol | Meaning |
 | --- | --- |
-| Cyan key | Breaker, including Ghost Key |
+| Cyan key | Breaker |
 | Purple plus | Other modifier |
 | Gold hourglass | Single use |
 

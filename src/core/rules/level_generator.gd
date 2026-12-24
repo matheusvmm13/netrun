@@ -168,6 +168,8 @@ static func _make_ice(job: JobState, level: LevelState, spec: Dictionary) -> Ice
 		if sub["id"] == &"SUIT_LOCK":
 			copy["suit"] = spec["suit"]
 		ice.subs.append(copy)
+	if d.has("hunt") and Protocols.scoring_only(job):
+		ice.subs.append({"id": IceCatalogue.HUNT, "n": int(d["hunt"])})
 	var sal: Dictionary = d["salvage"]
 	ice.may_drop = int(sal["chance"]) > 0
 	if ice.may_drop and job.rng.chance(&"salvage", int(sal["chance"])):

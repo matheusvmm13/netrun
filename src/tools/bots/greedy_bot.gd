@@ -9,7 +9,7 @@ func _init(p_seed: int = 1) -> void:
 
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
-	var plays: Array = PlayFinder.best_plays(job, job.level.main, PlayFinder.subsets(PlayFinder.pool(job.level), job.protocols))
+	var plays: Array = PlayFinder.best_plays(job, job.level.main, PlayFinder.subsets(PlayFinder.pool(job.level), job.protocols, Protocols.scoring_only(job)))
 	return Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(plays[0]["cards"]))
 
 func shop_turn(engine: JobEngine) -> Command:

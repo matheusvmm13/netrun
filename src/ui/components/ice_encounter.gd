@@ -28,6 +28,8 @@ var _row := 0
 var _guard: IceInstance
 var _title := ""
 var _effects := PackedStringArray()
+var _stopped: Array[bool] = []
+var _trace_line := ""
 
 
 func _ready() -> void:
@@ -106,6 +108,7 @@ func choose(job: JobState, target: TargetNode, cards: Array) -> Array[int]:
 			_effects.append(TooltipContent.routine(sub, job.level.target_score))
 		scrape.text = "SCRAPE  -%d POWER" % (total - spent) if total > spent else "SCRAPE  FREE"
 		scrape.disabled = total > budget.hand_score
+		_read_run(job, target, cards, paid, guard)
 		for button in [skip, scrape]:
 			var other: Button = skip if scrape.disabled or button == scrape else scrape
 			var path: NodePath = button.get_path_to(other)
@@ -124,6 +127,35 @@ func choose(job: JobState, target: TargetNode, cards: Array) -> Array[int]:
 			ids.append(guard.uid)
 	hide()
 	return ids
+
+
+## Which effects this Run would interrupt, and what destroying the ICE does to Trace.
+## ICE further in has not been met yet, so its Trace is left out and the line says "so far".
+func _read_run(job: JobState, target: TargetNode, cards: Array, paid: Array[IceInstance], guard: IceInstance) -> void:
+	var rest := TargetNode.new()
+	rest.uid = target.uid
+	rest.is_main = target.is_main
+	for ice in target.ice:
+		if not paid.has(ice):
+			rest.ice.append(ice)
+	var kept := RunResolver.compute(job, job.level, rest, cards)
+	_stopped.clear()
+	for routine in kept.fired:
+		if routine.ice_uid == guard.uid:
+			_stopped.append(routine.broken)
+	_trace_line = ""
+	if not job.rig:
+		return
+	var ahead := target.ice.slice(target.ice.find(guard) + 1)
+	var gain := kept.trace_gain - RigRules.ice_trace(kept, ahead)
+	rest.ice.erase(guard)
+	var gone := RunResolver.compute(job, job.level, rest, cards)
+	var spared := gone.trace_gain - RigRules.ice_trace(gone, ahead)
+	_trace_line = "Trace +%d%s" % [gain, " so far" if not ahead.is_empty() else ""]
+	if not scrape.disabled and spared != gain:
+		_trace_line += "     +%d if destroyed" % spared
+	if job.trace + gain >= RigRules.LIMIT:
+		_trace_line += "     ENDS THE JOB"
 
 
 func _cut(rect: Rect2, ink: Color) -> void:
@@ -158,8 +190,12 @@ func _draw() -> void:
 		for j in 4:
 			draw_rect(Rect2(531 + 2 * j, y - 11 + 2 * j, 3, 3), PINK)
 			draw_rect(Rect2(531 + 2 * j, y + 1 - 2 * j, 3, 3), PINK)
-		_text(548, y, _effects[i], IVORY, 32, 426)
+		if i < _stopped.size() and _stopped[i]:
+			_text(548, y, "Interrupted: " + _effects[i], DemoPalette.ICE_MINT, 32, 426)
+		else:
+			_text(548, y, _effects[i], IVORY, 32, 426)
+	_text(520, 208, _trace_line, PINK, 24, 454 if not scrape.disabled else 240)
 	if scrape.disabled:
-		_text(766, 208, "Insufficient Power", GOLD, 24)
+		_text(804, 208, "Insufficient Power", GOLD, 24)
 	draw_rect(Rect2(296, 218, 688, 2), DemoPalette.ICE_DIVIDER)
 	_text(300, 255, "Destroy %s?" % _title, IVORY, 36, 284)

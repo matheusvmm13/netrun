@@ -153,9 +153,7 @@ func build(job: JobState) -> void:
 		else:
 			var card := CardCatalogue.make_card(id, 0)
 			var effect := TooltipContent.command_effect(card)
-			if Protocols.BREAKERS.has(card.effect_id):
-				effect = "Interrupt one ICE effect." + (" Shields itself." if card.effect_id == &"shielded" else "")
-			_offer(_slot(i, shop.card_slots.size(), 319, 110), TooltipContent.command_title(card),
+			_offer(_slot(i, shop.card_slots.size(), 319, 110), TooltipContent.command_title(card) + ("" if not card.has_effect() else "   ·   " + TooltipContent.special_name(card)),
 				effect, Economy.card_price(id), job, Commands.buy_card(i))
 	_offer(Rect2(LEFT + WIDTH - 206, 440, 206, 80), "Refresh stock", "Cards and Daemons only", shop.reroll_price(), job, Commands.reroll())
 	if not job.daemons.is_empty():

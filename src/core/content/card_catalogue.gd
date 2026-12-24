@@ -10,7 +10,7 @@ static var EFFECTS: Dictionary = {
 	&"lockpick": {"rarity": 0, "hook": &"scrape_discount", "n": 10, "text": "Total Scrape Cost paid this Run -10 (once, min 0)."},
 	&"payload": {"rarity": 0, "hook": &"breach_creds", "n": 2, "text": "+2 Creds if the Run breaches a Database."},
 	&"shielded": {"rarity": 1, "hook": &"shield", "n": 0, "text": "ICE cannot modify this card."},
-	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "If the Script contains a Pair, interrupt the first ICE effect this Run."},
+	&"breaker": {"rarity": 1, "hook": &"break_first", "n": 1, "text": "Interrupt one ICE effect when this card scores."},
 	&"wide_net": {"rarity": 1, "hook": &"extra_data", "n": 1, "text": "If this Run breaches a Database, reveal 1 extra data card."},
 	&"surge": {"rarity": 1, "hook": &"add_mult", "n": 1, "text": "+1 Mult."},
 	&"chameleon": {"rarity": 2, "hook": &"wild_suit", "n": 0, "text": "Wild for matching suits and Daemon bonuses."},

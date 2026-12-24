@@ -15,6 +15,7 @@ const DRAIN: StringName = &"DRAIN"
 const LOCKOUT: StringName = &"LOCKOUT"
 const SEVER: StringName = &"SEVER"
 const QUARANTINE: StringName = &"QUARANTINE"
+const HUNT: StringName = &"HUNT"
 
 const ROLE_LABELS := {&"firewall": "Firewall", &"hunter": "Hunter", &"scrambler": "Scrambler", &"leech": "Leech"}
 
@@ -31,14 +32,16 @@ const SUBROUTINES: Dictionary = {
 	&"LOCKOUT": {"code": "SR-10", "text": "Lose 1 discard."},
 	&"SEVER": {"code": "SR-11", "text": "End Run below T% of the target Power."},
 	&"QUARANTINE": {"code": "SR-12", "text": "Remove the last scoring card until the next Server."},
+	&"HUNT": {"code": "SR-13", "text": "Add N extra Trace."},
 }
 
 # Salvage pool kinds: "regular" (rank band, any suit) or "special" (catalogue rarity band).
+# hunt: extra Trace a Hunter adds when its second effect fires (demo route version 6).
 # scrape_pct: percent of the level target, rounded to 5. guards_main: may guard the Main Server.
 static var DEFS: Dictionary = {
 	&"tripwire": {"name": "Tripwire", "tier": 1, "role": &"firewall", "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"SHRED", "x": 5}],
 		"salvage": {"chance": 0}},
-	&"sentry": {"name": "Sentry", "tier": 1, "role": &"hunter", "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"THROTTLE"}],
+	&"sentry": {"name": "Sentry", "tier": 1, "role": &"hunter", "hunt": 2, "scrape_pct": 8, "guards_main": true, "subs": [{"id": &"THROTTLE"}],
 		"salvage": {"chance": 50, "kind": &"regular", "rank_lo": 4, "rank_hi": 8}},
 	&"tarpit": {"name": "Tarpit", "tier": 1, "role": &"leech", "scrape_pct": 10, "guards_main": true, "subs": [{"id": &"LOCKOUT"}],
 		"salvage": {"chance": 100, "kind": &"regular", "rank_lo": 4, "rank_hi": 8}},

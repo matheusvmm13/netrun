@@ -123,6 +123,7 @@ func _render(bot_name: String) -> void:
 	lines.append("")
 	_render_extraction()
 	_render_builds()
+	_render_intrusion()
 	_render_usage(jobs, wins)
 	_render_ice(jobs)
 	_render_flow(jobs)
@@ -208,6 +209,33 @@ func _render_builds() -> void:
 	var breached: Dictionary = b.get("breached", {})
 	lines.append("- Databases breached per Job: visible %.2f, encrypted %.2f, hidden %.2f" % [
 		_g(breached, "visible") / n, _g(breached, "encrypted") / n, _g(breached, "hidden") / n])
+	lines.append("")
+
+
+## Demo Jobs: where Trace came from, and how many Interrupts did something.
+func _render_intrusion() -> void:
+	var d: Dictionary = _sub("intrusion")
+	var runs: Dictionary = d.get("runs", {})
+	if runs.is_empty():
+		return
+	var n: float = _g(d, "jobs")
+	var by_level: Dictionary = d.get("trace_by_level", {})
+	var by_source: Dictionary = d.get("trace_by_source", {})
+	var levels: PackedStringArray = []
+	for li in range(1, LevelTable.FINAL_LEVEL + 1):
+		var k: String = str(li)
+		levels.append("L%d %.1f per Run, %.1f per Server" % [li, _g(by_level, k) / maxf(1.0, _g(runs, k)),
+			_g(by_level, k) / maxf(1.0, _g(_sub("reached"), k))])
+	var sources: PackedStringArray = []
+	for source in by_source:
+		sources.append("%s %+.1f" % [source, float(by_source[source]) / n])
+	lines.append("**Trace and Interrupts**")
+	lines.append("")
+	lines.append("- Trace from Runs: %s" % ", ".join(levels))
+	lines.append("- Trace per Job by source (discards, rewards and cooling not included): %s" % ", ".join(sources))
+	lines.append("- Interrupts per Job: %.1f granted, %.1f used on an ICE effect, %.2f suppressed by ICE" % [
+		_g(d, "breaks_granted") / n, _g(d, "breaks_used") / n, _g(d, "breaks_suppressed") / n])
+	lines.append("- ICE destroyed with Scrape per Job: %.2f" % (_g(s, "pays") / n))
 	lines.append("")
 
 

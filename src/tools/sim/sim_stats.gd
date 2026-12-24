@@ -63,6 +63,16 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 			_inc(_sub(builds, "offered"), source)
 		for source in rec["picks"]:
 			_inc(_sub(builds, "taken"), source)
+	if rec.get("demo", false):
+		var intrusion: Dictionary = _sub(stats, "intrusion")
+		_inc(intrusion, "jobs")
+		for key in ["breaks_granted", "breaks_used", "breaks_suppressed"]:
+			_inc(intrusion, key, rec.get(key, 0))
+		for run: Dictionary in rec.get("run_trace", []):
+			_inc(_sub(intrusion, "runs"), run["level"])
+			for part: Dictionary in run["parts"]:
+				_inc(_sub(intrusion, "trace_by_source"), part["source"], part["amount"])
+				_inc(_sub(intrusion, "trace_by_level"), run["level"], part["amount"])
 	_inc(stats, "rejected_commands", rec["rejected"])
 	_inc(stats, "commands", rec["commands"])
 	var win_scores: Array = []

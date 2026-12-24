@@ -29,7 +29,7 @@ func _init(p_seed: int = 1) -> void:
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols)
+	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols, Protocols.scoring_only(job))
 	var main_plays: Array = PlayFinder.best_plays(job, as_read(job, level.main), cands)
 	var best_main: Dictionary = main_plays[0]
 	var main_score: int = best_main["comp"].hand_score

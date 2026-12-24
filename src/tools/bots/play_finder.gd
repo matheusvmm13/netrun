@@ -34,28 +34,33 @@ static func _estimate(cards: Array, cr: ComboResult, protocols: bool) -> int:
 		mult += 1
 	return pts * mult * x
 
-## Rank subsets before ICE. Keep spare cards only when they can interrupt.
-static func subsets(cards: Array, protocols := false) -> Array:
+## Rank subsets before ICE. Keep spare cards only when they can interrupt (older rules).
+static func subsets(cards: Array, protocols := false, scoring_only := false) -> Array:
 	var out: Array = []
 	var n: int = cards.size()
 	var idx: Array[int] = []
-	_gen(cards, n, 0, idx, out, protocols)
+	_gen(cards, n, 0, idx, out, protocols, scoring_only)
 	return out
 
-static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, protocols: bool) -> void:
+static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, protocols: bool, scoring_only: bool) -> void:
 	if not idx.is_empty():
 		var chosen: Array = []
 		for i in idx:
 			chosen.append(cards[i])
 		var cr: ComboResult = Protocols.evaluate(chosen) if protocols else HandEvaluator.evaluate(chosen)
-		var interrupts := Protocols.break_count(chosen, cr.combo) if protocols else 0
-		if cr.scoring.size() == chosen.size() or interrupts > 0:
+		var interrupts := 0
+		if scoring_only:
+			interrupts = Protocols.scoring_breaks(chosen, cr.scoring, cr.combo)
+		elif protocols:
+			interrupts = Protocols.break_count(chosen, cr.combo)
+		# Spare cards help only under the older rules, where they can interrupt.
+		if cr.scoring.size() == chosen.size() or (interrupts > 0 and not scoring_only):
 			out.append({"cards": chosen, "estimate": _estimate(chosen, cr, protocols), "interrupts": interrupts, "combo": cr.combo})
 	if idx.size() == LevelTable.MAX_PLAY_CARDS:
 		return
 	for i in range(start, n):
 		idx.append(i)
-		_gen(cards, n, i + 1, idx, out, protocols)
+		_gen(cards, n, i + 1, idx, out, protocols, scoring_only)
 		idx.pop_back()
 
 ## Best plays against a target by Hand Score, using the full pipeline on the top candidates.
