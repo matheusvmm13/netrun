@@ -130,6 +130,7 @@ func choose(job: JobState, target: TargetNode, cards: Array) -> Array[int]:
 
 
 ## Which effects this Run would interrupt, and what destroying the ICE does to Trace.
+## ICE further in has not been met yet, so its Trace is left out and the line says "so far".
 func _read_run(job: JobState, target: TargetNode, cards: Array, paid: Array[IceInstance], guard: IceInstance) -> void:
 	var rest := TargetNode.new()
 	rest.uid = target.uid
@@ -145,12 +146,15 @@ func _read_run(job: JobState, target: TargetNode, cards: Array, paid: Array[IceI
 	_trace_line = ""
 	if not job.rig:
 		return
+	var ahead := target.ice.slice(target.ice.find(guard) + 1)
+	var gain := kept.trace_gain - RigRules.ice_trace(kept, ahead)
 	rest.ice.erase(guard)
 	var gone := RunResolver.compute(job, job.level, rest, cards)
-	_trace_line = "Trace +%d" % kept.trace_gain
-	if not scrape.disabled and gone.trace_gain != kept.trace_gain:
-		_trace_line += "     +%d if destroyed" % gone.trace_gain
-	if job.trace + kept.trace_gain >= RigRules.LIMIT:
+	var spared := gone.trace_gain - RigRules.ice_trace(gone, ahead)
+	_trace_line = "Trace +%d%s" % [gain, " so far" if not ahead.is_empty() else ""]
+	if not scrape.disabled and spared != gain:
+		_trace_line += "     +%d if destroyed" % spared
+	if job.trace + gain >= RigRules.LIMIT:
 		_trace_line += "     ENDS THE JOB"
 
 

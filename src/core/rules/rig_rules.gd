@@ -45,10 +45,24 @@ static func trace_parts(job: JobState, level: LevelState, comp: RunComputation) 
 			parts.append(by_ice[uid])
 		if not routine.broken:
 			by_ice[uid].interrupted = false
-			by_ice[uid].amount += ICE_TRACE + (int(routine.effect.n) if routine.sub == IceCatalogue.HUNT else 0)
+			by_ice[uid].amount += _routine_trace(routine)
 	if not comp.pulse.is_empty():
 		parts.append({"source": "Security", "amount": SECURITY_TRACE, "interrupted": false})
 	return parts
+
+
+static func _routine_trace(routine: Dictionary) -> int:
+	return ICE_TRACE + (int(routine.effect.n) if routine.sub == IceCatalogue.HUNT else 0)
+
+
+## Trace that these ICE add to a computed Run.
+static func ice_trace(comp: RunComputation, guards: Array) -> int:
+	var uids := guards.map(func(guard: IceInstance) -> int: return guard.uid)
+	var total := 0
+	for routine in comp.fired:
+		if not routine.broken and uids.has(routine.ice_uid):
+			total += _routine_trace(routine)
+	return total
 
 
 static func run_trace(job: JobState, level: LevelState, comp: RunComputation) -> int:

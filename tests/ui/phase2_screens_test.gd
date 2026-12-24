@@ -99,3 +99,24 @@ func test_breaker_and_shielded_chip_have_one_name_and_one_rule() -> void:
 	var shield := TooltipContent.command_tip(CardCatalogue.make_card(&"shielded_chip", 2))
 	assert_str(shield.caption).is_equal("Shielded Chip")
 	assert_str(TooltipContent.command_effect(CardCatalogue.make_card(&"shielded_chip", 2))).is_equal("ICE cannot modify this card.")
+
+
+func test_encounter_leaves_out_ice_the_player_has_not_met() -> void:
+	var flow := await _flow()
+	var job := flow.engine.job
+	var guard := _guard(flow, &"sentry", 2)
+	guard.scrape_cost = 1
+	var second := IceInstance.new()
+	second.uid = job.new_uid()
+	second.ice_id = guard.ice_id
+	second.scrape_cost = 1
+	second.subs = guard.subs.duplicate(true)
+	job.level.main.ice.assign([guard, second])
+	var encounter := flow._game._encounter
+	# One Sentry adds 4: the first line must not reach the limit because of the second.
+	job.trace = RigRules.LIMIT - 10
+	encounter.choose(job, job.level.main, TestFixtures.cards(["7S"]))
+	assert_str(encounter._trace_line).is_equal("Trace +8 so far     +4 if destroyed")
+	encounter.skip.pressed.emit()
+	assert_str(encounter._trace_line).is_equal("Trace +12     +8 if destroyed     ENDS THE JOB")
+	encounter.cancel()
