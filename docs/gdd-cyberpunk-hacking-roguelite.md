@@ -202,7 +202,7 @@ A Database has Defense. If remaining Power meets Defense, the breach succeeds, o
 | II | 35% | 55 / 34 / 11 |
 | III | 55% | 42 / 38 / 20 |
 
-Defense for targets 445 / 770 / 1,405 / 1,555: 90/155/245, 155/270/425, 280/490/775, 310/545/855.
+Defense for targets 445 / 770 / 1,405 / 1,555: 90/155/245, 155/270/425, 280/490/775, 310/545/855. The Database marked SECURITY has 50% more (section 8).
 
 Each Server has 3 Databases on the first two layers and 4 on the last two: one Visible, one Encrypted and the rest Hidden.
 
@@ -250,6 +250,10 @@ Before commit, the board lists what the Run would add: the Server, each read ICE
 The live board keeps the current Trace number hidden during normal play. The meter with its projected rise, warning colour from a projected 75, and lethal confirmation remain. The Market can cool up to 15 Trace once per visit for 4 Creds.
 
 Security fires on Run 3 from Transaction Network onward, on any target. Interrupts and Scrape cannot stop it. The board names the upcoming penalty.
+
+There is one counterplay. From Transaction Network onward, Security runs from the Database that is open at the start, and the board marks it SECURITY. Breaching it with Run 1 or Run 2 cancels Security on that Server: no penalty and no extra Trace. The mark costs something: that Database has 50% more Defense, and the Run is aimed away from Main. It still pays its normal reward. A breach on Run 3 or later pays the reward but cancels nothing, and breaching another Database never cancels Security.
+
+The first marked Server explains this in full. After that the arrival report uses one line, the board shows how many Runs are left to act, and a short notice confirms the cancel.
 
 ## 9. Market, Daemons, and Hardware
 
@@ -307,13 +311,12 @@ Script Library records Scripts, plays, and preferences in `user://script_library
 
 Stop after each phase and wait for approval. Do not start later work from this document alone.
 
-Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery) and Phase 2 (readable Trace and scoring-only Interrupts) are in the sections above.
+Remaining work follows the [Demo v0.2 build phases](https://claude.ai/artifact/PctPjh8V5HmnK9nfbovJgw). Phase 0 (demo simulation, Jack Out policies and saved baseline reports in `baselines/phase0/`) measures the game without changing its rules. Phase 1 (Database categories, ICE roles and reward delivery), Phase 2 (readable Trace and scoring-only Interrupts), and Phase 3 (Security counterplay) are in the sections above.
 
 ### Later planned work
 
 | Work | Player experience |
 |---|---|
-| Security forecast and counterplay | Forecast Security before it fires, show the consequence, and allow counterplay: breach before activation, a Security Backdoor, or spending discards first. Full popup on first or dangerous responses. |
 | Extraction stakes | Go Deeper or Jack Out shows unsecured Payout, Trace, and the deeper reward. The vault reward should be large enough that going deeper is tempting. Early extraction stays valid. |
 | Power jumps | Player power can outrun resistance. Occasional one-Run clears and overwhelming ICE breaks are wanted. Do not raise enemy needs just because the player found a strong synergy. |
 | Strategy Daemons | After the loop is readable, prefer strategy Daemons and protocol builds over flat damage. Ghost can support stealth later. |

@@ -100,6 +100,8 @@ func build(job: JobState) -> void:
 	_label(self, Rect2(20, 190, 280, 24), "ICE revealed on connection", 16, DemoPalette.TEXT_DIM)
 	_label(self, Rect2(20, 232, 280, 24), "SECURITY    /    RUN 3", 15, DemoPalette.AMBER)
 	_label(self, Rect2(20, 258, 280, 28), Protocols.ALERTS[server - 1], 19, DemoPalette.TEXT)
+	if Protocols.counterplay(job):
+		_label(self, Rect2(20, 284, 290, 22), "Breach the marked Database to cancel", 14, DemoPalette.TEXT_DIM)
 	if job.rig:
 		var tint := DemoPalette.PINK if job.trace >= 75 else DemoPalette.TEAL
 		_label(self, Rect2(20, 310, 276, 28), "Trace   %d / 100" % job.trace, 19, tint)

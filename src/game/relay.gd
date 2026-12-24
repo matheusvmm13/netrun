@@ -157,9 +157,12 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null, 
 	_scroll.scroll_vertical = 0
 	var level := job.level
 	_line(node.node_name if node == level.main else "Database", ProtocolFace.corp_ink(level.index), 30)
-	if level.index > 1 and level.runs_total - level.runs_left <= 2:
+	if level.security_cancelled:
+		_line("Security cancelled on this Server", DemoPalette.TEAL, 19)
+	elif level.index > 1 and level.runs_total - level.runs_left <= 2:
 		var when := "Next Run" if Protocols.pulse(level) else "Run 3"
 		_line("Security    /    %s    ·    %s" % [when, Protocols.ALERTS[level.index - 1]], DemoPalette.AMBER, 19)
+		_counterplay(level, profile)
 	if level.boss:
 		_line("Repeat a Script and lose 1 base Mult (minimum 1).", DemoPalette.PINK)
 	elif level.rule == &"rationed_net":
@@ -191,6 +194,19 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null, 
 		help.text = "Hide help" if open else "How do I stop ICE?")
 	_back = _button("RETURN TO BOARD", closed.emit, false, true)
 	_back.grab_focus()
+
+
+## Full explanation the first time a marked Database appears, one line after that.
+func _counterplay(level: LevelState, profile: DiscoveryProfile) -> void:
+	var node := Protocols.security_node(level)
+	if node == null:
+		return
+	if profile == null or profile.data.has_section_key("tips", "counterplay"):
+		_line("Breach the marked Database before Run 3 to cancel Security.", DemoPalette.TEAL)
+		return
+	_line("The Database marked SECURITY runs this Server's defense. Breach it with Run 1 or Run 2 and Security never fires here: no penalty and no extra %d Trace." % RigRules.SECURITY_TRACE, DemoPalette.TEAL)
+	_line("It costs a Run aimed away from Main, and Security raises its Defense by half. Only Power above its Defense reaches Main, and a failed breach adds nothing. Interrupts and Scrape cannot stop Security.", DemoPalette.TEXT)
+	profile.remember("tips", "counterplay")
 
 
 func guide(profile: DiscoveryProfile, selected := -1) -> void:

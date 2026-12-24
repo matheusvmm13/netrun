@@ -88,12 +88,46 @@ static func break_count(cards: Array, combo: int, report: RunComputation = null)
 		count += 1
 	return count
 
+## Security fires on this Run.
+const SECURITY_RUN := 3
+## Security hardens the Database that runs it, so cancelling it costs Power.
+static var MARKED_DEFENSE_PCT := 150
+
+
+## Route version 7: one Database per Server can cancel Security.
+static func counterplay(job: JobState) -> bool:
+	return Rewards.active(job) and job.route_version >= 7
+
+
+## Marks the Database that is open from the start, so the counterplay is always within reach.
+static func mark_security(level: LevelState) -> void:
+	if level.index == 1:
+		return
+	for db in level.databases:
+		if db.is_open():
+			db.marked = true
+			db.defense = IceCatalogue.round5(db.defense * MARKED_DEFENSE_PCT)
+			return
+
+
+## The marked Database while breaching it still cancels Security, or null.
+static func security_node(level: LevelState) -> TargetNode:
+	if level.security_cancelled or level.runs_total - level.runs_left >= SECURITY_RUN - 1:
+		return null
+	for db in level.databases:
+		if db.marked and db.is_open():
+			return db
+	return null
+
+
 static func pulse(level: LevelState) -> bool:
-	return level.index > 1 and level.runs_total - level.runs_left == 2
+	return level.index > 1 and not level.security_cancelled and level.runs_total - level.runs_left == SECURITY_RUN - 1
 
 static func forecast(level: LevelState) -> String:
 	if level.index == 1:
 		return "Hidden Databases boot when you meet their condition."
+	if level.security_cancelled:
+		return "Security cancelled"
 	if level.runs_total - level.runs_left > 2:
 		return "Security resolved"
 	return ("SECURITY · NEXT RUN\n" if pulse(level) else "SECURITY · RUN 3\n") + ALERTS[level.index - 1]

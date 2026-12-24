@@ -235,6 +235,13 @@ func _render_intrusion() -> void:
 	lines.append("- Trace per Job by source (discards, rewards and cooling not included): %s" % ", ".join(sources))
 	lines.append("- Interrupts per Job: %.1f granted, %.1f used on an ICE effect, %.2f suppressed by ICE" % [
 		_g(d, "breaks_granted") / n, _g(d, "breaks_used") / n, _g(d, "breaks_suppressed") / n])
+	var security: PackedStringArray = []
+	for li in range(2, LevelTable.FINAL_LEVEL + 1):
+		var outcomes: Dictionary = _sub("security").get(str(li), {})
+		var total: float = _g(outcomes, "fired") + _g(outcomes, "cancelled") + _g(outcomes, "ended_early")
+		security.append("L%d fired %s, cancelled %s, over before Run 3 %s" % [li, _pct(_g(outcomes, "fired"), total),
+			_pct(_g(outcomes, "cancelled"), total), _pct(_g(outcomes, "ended_early"), total)])
+	lines.append("- Security: %s" % "; ".join(security))
 	lines.append("- ICE destroyed with Scrape per Job: %.2f" % (_g(s, "pays") / n))
 	lines.append("")
 

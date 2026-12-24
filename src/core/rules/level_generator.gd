@@ -213,6 +213,8 @@ static func _instantiate(job: JobState, ldef: Dictionary, index: int, plan: Arra
 	_apply_probe(level, ldef)
 	if DiscoveryRules.active(job):
 		DiscoveryRules.assign(job, level)
+	if Protocols.counterplay(job):
+		Protocols.mark_security(level)
 	return level
 
 

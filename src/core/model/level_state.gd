@@ -28,6 +28,7 @@ var used_combos: Dictionary = {}
 var drain_pending: int = 0
 var cleared: bool = false
 var breaches: int = 0
+var security_cancelled: bool = false
 var next_ice_uid: int = 100
 
 func target(target_id: int) -> TargetNode:

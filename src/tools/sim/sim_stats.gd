@@ -81,6 +81,9 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		var li: String = str(lv["index"])
 		_arr(_sub(stats, "trace_by_server"), li).append(lv.get("trace_end", 0))
 		_inc(_sub(stats, "reached"), li)
+		if rec.get("demo", false) and lv["index"] > 1:
+			var outcome: String = lv.get("security", "")
+			_inc(_sub(_sub(stats, "security"), li), outcome if outcome != "" else "ended_early")
 		if lv["cleared"]:
 			_inc(_sub(stats, "cleared"), li)
 			_inc(_sub(_sub(stats, "runs_used_cleared"), li), lv["runs_used"])
