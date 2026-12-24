@@ -159,7 +159,7 @@ func test_contextual_help_retires_and_resets_without_erasing_discoveries() -> vo
 	assert_int(flow.profile.count(Combos.HIGH_CARD)).is_equal(2)
 
 
-func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void:
+func test_overload_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void:
 	var flow := await _flow()
 	var game := flow._game
 	game._board.set_selection([0])
@@ -167,11 +167,11 @@ func test_overkill_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 	var level := flow.engine.job.level
 	level.score = level.target_score - score
 	game.preview_scrape()
-	assert_str(game._terminal._output.text).is_equal("Critical")
+	assert_str(game._terminal._output.text).is_equal("Strong")
 	assert_int(game._board.signal_cells).is_equal(25)
 	level.score = level.target_score - 1
 	game.preview_scrape()
-	assert_str(game._terminal._output.text).is_equal("Overkill")
+	assert_str(game._terminal._output.text).is_equal("Overload")
 	assert_int(game._board.signal_cells).is_equal(30)
 	assert_bool(game._terminal._base_chip.visible).is_false()
 

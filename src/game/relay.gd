@@ -243,7 +243,7 @@ func guide(profile: DiscoveryProfile, selected := -1, job: JobState = null) -> v
 	column.add_child(_details)
 	_line("Scoring Force, Logic and Cache cards can add protocol bonuses. Only scoring cards earn these.")
 	_line("A Breaker, two Ghosts or all four protocols grant an Interrupt when they score. Spare cards do not count.")
-	_line("Critical reaches the target before Scrape. Overkill reaches 150%. Trace 100 ends the Job.", DemoPalette.GOLD)
+	_line("Signal    /    Steady from 25% of the target, Close from 60%, Strong from 100%, Overload from 150%. Unread ICE is not counted.", DemoPalette.GOLD)
 	var settings := _library_row()
 	for key in ["reveal", "math", "hints"]:
 		_options[key] = _tile(settings, _toggle.bind(key), 240)

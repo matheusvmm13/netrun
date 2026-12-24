@@ -73,9 +73,9 @@ func test_unread_ice_marks_the_strength_read_uncertain() -> void:
 	decoded.fired.append({"sub": &"SEVER", "broken": false})
 	assert_str(ScorePlayback.read_uncertain(node, true, decoded)).contains("Cut depends")
 	assert_str("\n".join(ScorePlayback.known_threats(node, false, "SECURITY · RUN 3\nDraw 1 fewer card"))).contains("Sentry")
-	assert_str("\n".join(ScorePlayback.precommit_lines("Echo", PackedStringArray(["Sentry    /    unread"]), 4, "Strong",
+	assert_str("\n".join(ScorePlayback.precommit_lines("Echo", PackedStringArray(["Sentry    /    unread"]), 4,
 		"ICE unread. Strength is uncertain."))).contains("Trace cost   +4")
-	assert_str("\n".join(ScorePlayback.precommit_lines("Echo", PackedStringArray(), 4, "Strong", ""))).not_contains("Power")
+	assert_str("\n".join(ScorePlayback.precommit_lines("Echo", PackedStringArray(), 4, ""))).not_contains("Power")
 
 
 func test_first_job_hints_explain_runs_and_trace() -> void:

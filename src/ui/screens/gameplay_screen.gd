@@ -1328,14 +1328,12 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	var signal_comp := comp
 	if signal_comp != null and node != null and not node.ice.is_empty() and not ice_decoded:
 		signal_comp = ScrapeRules.budget(job, node, signal_comp.cards)
-	var strength := ""
-	if signal_comp != null:
-		strength = ScorePlayback.strength_word(TerminalTarget.signal_tier(signal_comp, maxi(remaining, 1)))
+	_shell.set_signal(TerminalTarget.signal_tier(signal_comp, maxi(remaining, 1)), _ice_unread(node))
 	var preview_comp := _preview.computation if _preview != null else comp
 	var uncertain := ScorePlayback.read_uncertain(node, ice_decoded, preview_comp)
 	var script_name := _preview.title if _preview != null else ""
 	var trace_cost := known.trace_gain if known != null else 0
-	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, strength, uncertain, trace_note)
+	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, uncertain, trace_note)
 	if lines.is_empty():
 		lines.append(Protocols.forecast(level))
 	_hint_key = profile.hint_key(job, node, signal_comp if signal_comp != null else preview_comp)
