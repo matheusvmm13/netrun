@@ -159,3 +159,50 @@ func test_the_locked_notice_goes_away_when_the_database_opens() -> void:
 	notice._locked(level).locked = false
 	notice.forecast(level)
 	assert_bool(notice._strips.any(func(strip: Array) -> bool: return strip[0] == "ENCRYPTED")).is_false()
+
+
+## Shows the tip of the first deck card with an effect and returns the tooltip once it is placed.
+func _deck_tip(flow: RunFlow) -> GameTooltip:
+	var tip := flow._deck_view.find_children("*", "TipSource", true, false)[0] as TipSource
+	tip.grab_focus()
+	for i in 4:
+		await get_tree().process_frame
+	for shown: GameTooltip in flow.find_children("*", "GameTooltip", true, false):
+		if shown.source == tip and shown._frame.is_visible_in_tree():
+			return shown
+	return null
+
+
+func test_deck_cards_show_their_tip_over_the_deck_view_from_any_screen() -> void:
+	var flow := await _flow()
+	# The Jack In offer: the board, and its tooltip, are hidden.
+	flow._open_deck(flow._reward)
+	var shown := await _deck_tip(flow)
+	assert_object(shown).is_not_null()
+	assert_bool(flow._deck_view.is_ancestor_of(shown)).is_true()
+	flow._deck_view.close()
+	flow._on_picked(-1)
+	if flow._relay.visible:
+		flow._relay.closed.emit()
+	flow._open_deck(flow._game)
+	shown = await _deck_tip(flow)
+	assert_bool(flow._deck_view.is_ancestor_of(shown)).is_true()
+
+
+func test_board_tips_still_work_after_the_deck_view_closes() -> void:
+	var flow := await _flow()
+	flow._on_picked(-1)
+	var board_tip := flow._game.find_child("Tooltip", true, false) as GameTooltip
+	assert_bool(board_tip.is_visible_in_tree()).is_true()
+	flow._open_deck(flow._game)
+	flow._deck_view.close()
+	assert_bool(board_tip.is_visible_in_tree()).is_true()
+
+
+func test_ice_that_fired_on_one_server_does_not_reveal_the_next() -> void:
+	var flow := await _flow()
+	flow._on_picked(-1)
+	flow._fired_ice[100] = true
+	flow.engine._start_level(2, [] as Array[GameEvent])
+	flow._open_level()
+	assert_dict(flow._fired_ice).is_empty()
