@@ -4,6 +4,8 @@ extends RefCounted
 ## refer to the original ICE order, whereas PreviewBuilder takes ICE identifiers.
 
 var combo := "No Script"
+## The Script with its level, such as "Echo Lv 2".
+var title := "No Script"
 var points := 0
 var mult := 1.0
 var hand_score := 0
@@ -18,6 +20,7 @@ func _init(job: JobState, target: TargetNode, cards: Array) -> void:
 	_options = PreviewBuilder.build_for_cards(job, target, cards)
 	computation = _options["computation"]
 	combo = Protocols.SCRIPTS[computation.combo] if job.protocols else Combos.combo_name(computation.combo)
+	title = ScriptUpgrades.title(job, computation.combo)
 	points = computation.points
 	mult = computation.mult
 	hand_score = computation.hand_score

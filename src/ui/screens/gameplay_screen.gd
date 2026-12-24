@@ -17,6 +17,8 @@ var _live: JobEngine
 
 signal contact_requested(node: TargetNode)
 var _seen: Dictionary = {}
+## Best Power of this Job, for the "new best hand" stamp.
+var _best_hand := 0
 @onready var _field := NetworkField.new()
 @onready var _shell := RunnerTerminal.new()
 @onready var _hardware_dock := Control.new()
@@ -254,6 +256,8 @@ func bind_live(engine: JobEngine) -> void:
 		_encounter.cancel()
 	_security.reset()
 	_brief.hide()
+	if _live != engine:
+		_best_hand = 0
 	_live = engine
 	_seen.clear()
 	_revealed_ice.clear()
@@ -447,10 +451,10 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 			signal_comp = ScrapeRules.budget(_live.job, t, signal_comp.cards)
 		gain = signal_comp.hand_score if signal_comp != null else 0
 	_board.set_signal_strength(TerminalTarget.signal_tier(signal_comp, remaining) if selected_n else 0)
-	_hand_name.show_preview(combo, gain, remaining)
+	_hand_name.show_preview(_preview.title if _preview != null else "", gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
-		_shell.sync(_live.job, combo if has_hand else "")
+		_shell.sync(_live.job, combo if has_hand else "", preview_id() if has_hand else -1)
 		_terminal.show_signal(signal_comp, maxi(remaining, 1), breach, database)
 		_show_forecast(level, t, signal_comp)
 	else:
@@ -1230,11 +1234,17 @@ func _play_script(events: Array, remaining_before: int) -> void:
 	if not scored.is_empty() and not cut:
 		var intensity := ScorePlayback.hit_intensity(int(scored.hand_score), _pacing_remaining)
 		var ordinary_slam := intensity < 0.25 and not ice_tax
+		var power := int(scored.hand_score)
 		if not _fast_forward:
-			_cascade.show_slam(int(scored.hand_score), intensity >= 0.6 or ScorePlayback.has_multiply(scored.steps))
-			await get_tree().create_timer(ScorePlayback.slam_seconds(ordinary_slam, intensity)).timeout
+			var tier := ScorePlayback.slam_tier(power)
+			_cascade.show_slam(power, intensity >= 0.6 or ScorePlayback.has_multiply(scored.steps), tier,
+				ScorePlayback.is_new_best(power, _best_hand))
+			if tier >= 2:
+				Juice.shake(self, _home, 2.0 * tier, 0.12 * tier)
+			await _slam_wait(ScorePlayback.slam_seconds(ordinary_slam, intensity, tier))
 		else:
-			_cascade.show_slam(int(scored.hand_score), false)
+			_cascade.show_slam(power, false)
+		_best_hand = maxi(_best_hand, power)
 	_cascade.hide_cascade()
 	_brief.visible = cut and not _fast_forward
 	_brief.text = "CUT" if cut else ""
@@ -1242,6 +1252,14 @@ func _play_script(events: Array, remaining_before: int) -> void:
 		await get_tree().create_timer(0.20).timeout
 	_brief.hide()
 	_playing_score = false
+
+
+## The longer count-up of a big hand can still be skipped.
+func _slam_wait(seconds: float) -> void:
+	var elapsed := 0.0
+	while elapsed < seconds and not _fast_forward:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
 
 
 func _offer_breakdown() -> void:
@@ -1297,7 +1315,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 			_shell.trace_hint = "JOB LOST without Scrape." if trace_depends_on_ice() else "JOB LOST if this run executes."
 		elif known != null and _unread_ice_could_trace(known):
 			_shell.trace_hint = "Unread ICE could push Trace to the limit."
-	_field.sync(level, _database_nodes(), comp.cards.size() if comp != null else 0,
+	_field.sync(job, _database_nodes(), comp.cards.size() if comp != null else 0,
 		job.rig and _shell.trace_forecast >= 75, job.trace if job.rig else 0,
 		comp.combo if comp != null else -1)
 	var ice_decoded := node != null and _ice_decoded.has(node.uid)
@@ -1315,7 +1333,7 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		strength = ScorePlayback.strength_word(TerminalTarget.signal_tier(signal_comp, maxi(remaining, 1)))
 	var preview_comp := _preview.computation if _preview != null else comp
 	var uncertain := ScorePlayback.read_uncertain(node, ice_decoded, preview_comp)
-	var script_name := _preview.combo if _preview != null else ""
+	var script_name := _preview.title if _preview != null else ""
 	var trace_cost := known.trace_gain if known != null else 0
 	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, strength, uncertain, trace_note)
 	if lines.is_empty():

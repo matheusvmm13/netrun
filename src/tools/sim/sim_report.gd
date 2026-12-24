@@ -122,6 +122,7 @@ func _render(bot_name: String) -> void:
 	lines.append("Cumulative job win from per-level rates: %s" % _pct(wins, jobs))
 	lines.append("")
 	_render_extraction()
+	_render_power(jobs)
 	_render_builds()
 	_render_intrusion()
 	_render_usage(jobs, wins)
@@ -201,6 +202,41 @@ func _render_extraction() -> void:
 			continue
 		lines.append("- Cleared L%d after going deeper, by Trace at the hub: %s" % [li + 1, ", ".join(cells)])
 	lines.append("")
+
+## Demo Jobs: whether the build grows into big hands.
+func _render_power(jobs: float) -> void:
+	var d: Dictionary = _sub("power")
+	if d.is_empty():
+		return
+	lines.append("**Growth**")
+	lines.append("")
+	var best: Dictionary = d.get("best", {})
+	var one_run: Dictionary = d.get("one_run", {})
+	var bests: PackedStringArray = []
+	var quick: PackedStringArray = []
+	for li in range(1, LevelTable.FINAL_LEVEL + 1):
+		var k := str(li)
+		bests.append("L%d %d" % [li, int(_q(best.get(k, []), 0.5))])
+		quick.append("L%d %s" % [li, _pct(_g(one_run, k), _g(_sub("cleared"), k))])
+	lines.append("- Best Hand Score on the Main Server (median): %s, so L4 is **%.1fx** L1" % [", ".join(bests),
+		_q(best.get("4", []), 0.5) / maxf(1.0, _q(best.get("1", []), 0.5))])
+	var steps: PackedStringArray = []
+	for step in ["500", "1000", "2000"]:
+		steps.append("%s+ in %s" % [step, _pct(_g(d.get("reached", {}), step), jobs)])
+	lines.append("- Jobs with a hand of: %s" % ", ".join(steps))
+	lines.append("- Clears that took one Run: %s" % ", ".join(quick))
+	var b: Dictionary = _sub("builds")
+	var upgraded: Dictionary = b.get("upgraded", {})
+	if not upgraded.is_empty():
+		var total := 0.0
+		var shares: PackedStringArray = []
+		for script: String in Protocols.SCRIPTS:
+			total += _g(upgraded, script)
+			if upgraded.has(script):
+				shares.append("%s %s" % [script, _pct(_g(b.get("upgraded_won", {}), script), _g(s, "wins"))])
+		lines.append("- Script upgrades per Job: **%.2f**. Winning Jobs that upgraded: %s" % [total / jobs, ", ".join(shares)])
+	lines.append("")
+
 
 ## Demo Jobs with reward offers: how often the player shapes the build.
 func _render_builds() -> void:

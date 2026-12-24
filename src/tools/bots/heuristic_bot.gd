@@ -31,7 +31,7 @@ func _init(p_seed: int = 1) -> void:
 func level_turn(engine: JobEngine) -> Command:
 	var job: JobState = engine.job
 	var level: LevelState = job.level
-	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols, Protocols.scoring_only(job))
+	var cands: Array = PlayFinder.subsets(PlayFinder.pool(level), job.protocols, Protocols.scoring_only(job), job.script_levels)
 	var main_plays: Array = PlayFinder.best_plays(job, as_read(job, level.main), cands)
 	var best_main: Dictionary = main_plays[0]
 	var main_score: int = best_main["comp"].hand_score
@@ -103,10 +103,10 @@ func _best_database_run(job: JobState, level: LevelState, cands: Array, main_sco
 			break
 	return best
 
-func _best_estimate(cards: Array, protocols: bool) -> int:
+func _best_estimate(cards: Array, protocols: bool, levels := {}) -> int:
 	if protocols:
 		var best := 0
-		for candidate in PlayFinder.subsets(cards, true):
+		for candidate in PlayFinder.subsets(cards, true, false, levels):
 			best = maxi(best, candidate.estimate)
 		return best
 	return QuickScore.best(cards)
@@ -117,10 +117,10 @@ func choose_discard(job: JobState, hand: Array) -> Array:
 	var source: Array = level.draw_pile if level.draw_pile.size() >= 5 else level.draw_pile + level.discard_pile
 	if source.is_empty():
 		return []
-	var current: int = _best_estimate(hand, job.protocols)
+	var current: int = _best_estimate(hand, job.protocols, job.script_levels)
 	var best_discard: Array = []
 	var best_mean: float = float(current) * (1.0 + discard_gain)
-	for keep in PlayFinder.keep_sets(hand, job.protocols):
+	for keep in PlayFinder.keep_sets(hand, job.protocols, job.script_levels):
 		var rest: Array = hand.filter(func(c: CardInstance) -> bool: return not keep.has(c))
 		rest.sort_custom(func(a: CardInstance, b: CardInstance) -> bool: return a.points() < b.points())
 		var drop: Array = rest.slice(0, LevelTable.MAX_DISCARD_CARDS)
@@ -137,7 +137,7 @@ func choose_discard(job: JobState, hand: Array) -> Array:
 				pool.remove_at(pick)
 				if pool.is_empty():
 					break
-			total += float(_best_estimate(hand2 + level.salvage, job.protocols))
+			total += float(_best_estimate(hand2 + level.salvage, job.protocols, job.script_levels))
 		var mean: float = total / float(samples)
 		if mean > best_mean:
 			best_mean = mean
@@ -274,7 +274,9 @@ func choose_data(engine: JobEngine) -> int:
 		if option.has("card"):
 			sc = card_score(option.card, job.deck)
 		elif option.has("daemon"):
-			sc = 30.0 if job.daemons.size() < job.ram else 0.0
+			sc = _daemon_value(job, option.daemon) if job.daemons.size() < job.ram else 0.0
+		elif option.has("script"):
+			sc = 40.0
 		elif option.has("creds"):
 			sc = float(option.creds)
 		elif option.has("trace"):
@@ -284,6 +286,14 @@ func choose_data(engine: JobEngine) -> int:
 			best_score = sc
 			best = i
 	return best
+
+## Older offers hold one Daemon at most, so its worth never decided anything.
+func _daemon_value(job: JobState, id: StringName) -> float:
+	if not ScriptUpgrades.active(job):
+		return 30.0
+	var next_level := mini(job.level_number + 1, LevelTable.FINAL_LEVEL)
+	var scores := DaemonValuator.score_sets(job, [job.daemons.duplicate(), job.daemons + [id]], rng, valuation_hands, next_level)
+	return 30.0 + 100.0 * (scores[1] / maxf(1.0, scores[0]) - 1.0)
 
 ## Scores the current Daemon set against every affordable purchase (and, with RAM full, every swap) on shared
 ## sampled hands. Returns {slot, sell} for the best option that clears the margin, or an empty dictionary.
@@ -334,6 +344,8 @@ func shop_turn(engine: JobEngine) -> Command:
 			return Command.new(&"BuyHardware", {"id": "filter"})
 	var job: JobState = engine.job
 	var shop: ShopState = job.shop
+	if _can_buy_upgrade(job):
+		return Commands.buy_upgrade()
 	var plan: Dictionary = _daemon_plan(job)
 	if not plan.is_empty():
 		var price: int = int(DaemonCatalogue.DEFS[shop.daemon_slots[int(plan["slot"])]]["price"])

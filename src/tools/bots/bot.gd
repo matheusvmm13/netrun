@@ -59,3 +59,6 @@ func choose_data(_engine: JobEngine) -> int:
 
 func shop_turn(_engine: JobEngine) -> Command:
 	return Commands.next_level()
+
+static func _can_buy_upgrade(job: JobState) -> bool:
+	return ScriptUpgrades.can_upgrade(job) and job.shop.upgrade_available and job.creds >= ScriptUpgrades.PRICE

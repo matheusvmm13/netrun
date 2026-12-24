@@ -20,7 +20,7 @@ func open(job: JobState) -> void:
 		secured, job.clear_rewards, Extraction.unspent(job), "Cred" if Extraction.unspent(job) == 1 else "Creds"]
 	var next := job.level_number + 1
 	var lines := PackedStringArray([
-		"GO DEEPER  /  %s  /  TARGET %d" % [str(LevelTable.level(next).name).to_upper(), LevelTable.target_of(next, job.target_pct)],
+		"GO DEEPER  /  %s  /  TARGET %d" % [str(LevelTable.level(next).name).to_upper(), LevelTable.target_for(job, next)],
 		"The clear reward is worth %d Payout or more" % Extraction.next_gain(job),
 		"Creds you spend or lose to ICE and Security come off",
 		"Trace %d / %d now, then +%d each Run before ICE" % [job.trace, RigRules.LIMIT, RigRules.base_trace(job, next)],

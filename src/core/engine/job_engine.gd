@@ -20,7 +20,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	var unlock_all: bool = bool(p_config.get("unlock_all", true))
 	if Rewards.active(j):
 		j.unlocked_cards = DemoPool.cards(j.route_version)
-		j.unlocked_daemons = DemoPool.daemons()
+		j.unlocked_daemons = DemoPool.daemons(j.route_version)
 	else:
 		j.unlocked_cards = Unlocks.cards() if unlock_all else Unlocks.start_cards()
 		j.unlocked_daemons = Unlocks.daemons() if unlock_all else Unlocks.start_daemons()
@@ -29,6 +29,8 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.target_pct = int(deck_def.get("target_pct", 100))
 	if Rewards.active(j):
 		j.target_pct = Rewards.TARGET_PCT
+	if ScriptUpgrades.active(j):
+		j.targets = LevelTable.DEMO_TARGETS.duplicate()
 	for entry_id in deck_def["cards"]:
 		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
 	eng.job = j
@@ -78,6 +80,8 @@ func apply(cmd: Command) -> Array[GameEvent]:
 			err = _buy_card(cmd.args, events)
 		Commands.BUY_PACK:
 			err = _buy_pack(events)
+		Commands.BUY_UPGRADE:
+			err = _buy_upgrade(events)
 		Commands.SELL_DAEMON:
 			err = _sell_daemon(cmd.args, events)
 		Commands.PURGE:
@@ -246,6 +250,7 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 	if lost_creds > 0 or comp.lockout > 0 or comp.drain > 0:
 		events.append(GameEvent.new(&"PenaltiesApplied", {"creds_lost": lost_creds, "discards_lost": actual_lockout, "draw_penalty": comp.drain}))
 	level.used_combos[comp.combo] = true
+	job.script_plays[comp.combo] = int(job.script_plays.get(comp.combo, 0)) + 1
 	events.append(GameEvent.new(&"HandScored", {
 		"points": comp.points, "mult": comp.mult, "hand_score": comp.hand_score, "unguarded": comp.unguarded_score,
 		"force_points": comp.force_points, "ghost_interrupt": comp.ghost_interrupt,
@@ -543,6 +548,9 @@ func _take(option: Dictionary, source: StringName, events: Array[GameEvent]) -> 
 	if option.has("daemon"):
 		job.daemons.append(option["daemon"])
 		picked["daemon"] = String(option["daemon"])
+	elif option.has("script"):
+		picked["script"] = int(option["script"])
+		picked["level"] = ScriptUpgrades.apply(job, picked["script"])
 	elif option.has("creds"):
 		job.creds += int(option["creds"])
 		picked["creds"] = int(option["creds"])
@@ -589,6 +597,19 @@ func _buy_card(args: Dictionary, events: Array[GameEvent]) -> String:
 	job.deck.append(card)
 	job.shop.card_slots[slot] = &""
 	events.append(GameEvent.new(&"CardBought", {"card": card.uid, "entry": String(id), "price": price}))
+	return ""
+
+func _buy_upgrade(events: Array[GameEvent]) -> String:
+	if not _in_shop():
+		return "shop closed"
+	if not ScriptUpgrades.can_upgrade(job) or not job.shop.upgrade_available:
+		return "no Script upgrade for sale"
+	if job.creds < ScriptUpgrades.PRICE:
+		return "not enough Creds"
+	job.creds -= ScriptUpgrades.PRICE
+	job.shop.upgrade_available = false
+	var combo := ScriptUpgrades.favourite(job)
+	events.append(GameEvent.new(&"ScriptUpgraded", {"script": combo, "level": ScriptUpgrades.apply(job, combo), "price": ScriptUpgrades.PRICE}))
 	return ""
 
 func _buy_pack(events: Array[GameEvent]) -> String:
@@ -717,6 +738,8 @@ func digest() -> int:
 			parts.append("route_version|%d" % job.route_version)
 		if Extraction.active(job):
 			parts.append("clear_rewards|%d" % job.clear_rewards)
+		if ScriptUpgrades.active(job):
+			parts.append("scripts|%s|%s" % [job.script_levels, job.script_plays])
 		parts.append("routes|" + ",".join(job.route_history))
 	parts.append(JSON.stringify(job.rng.to_dict()))
 	return "\n".join(parts).hash()

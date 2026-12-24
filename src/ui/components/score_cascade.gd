@@ -8,6 +8,10 @@ extends Control
 @onready var _running: Label = $Running
 @onready var _slam: Label = $Slam
 @onready var _hint: Label = $Hint
+@onready var _stamp: Label = $Stamp
+
+const TIER_SIZES: Array[int] = [36, 48, 60, 76]
+var _count: Tween
 
 
 func _ready() -> void:
@@ -19,9 +23,11 @@ func _ready() -> void:
 func show_beat(beat: Dictionary) -> void:
 	show()
 	_slam.hide()
+	_stamp.hide()
 	_operator.show()
 	_source.show()
 	_running.show()
+	_hint.show()
 	_operator.text = str(beat.get("operator", ""))
 	_source.text = str(beat.get("source", ""))
 	_running.text = str(beat.get("running", ""))
@@ -37,20 +43,52 @@ func show_beat(beat: Dictionary) -> void:
 		Juice.pulse(_operator, 1.08, 0.12)
 
 
-func show_slam(power: int, loud: bool) -> void:
+## tier (0 to 3) sizes the hit by raw Power. From tier 1 the number counts up before it lands.
+func show_slam(power: int, loud: bool, tier := 0, best := false) -> void:
 	show()
 	_operator.hide()
 	_source.hide()
 	_running.hide()
+	_hint.hide()
 	_slam.show()
+	_stamp.visible = best
+	_stamp.text = "NEW BEST HAND"
+	_slam.add_theme_font_size_override("font_size", maxi(TIER_SIZES[tier], 48 if loud else 36))
+	_slam.add_theme_color_override("font_color", DemoPalette.CREAM if tier >= 3 else DemoPalette.GOLD)
+	_stop_count()
+	if tier > 0 and Juice.on():
+		_show_power(0)
+		_count = create_tween()
+		_count.tween_method(_show_power, 0, power, ScorePlayback.count_seconds(tier)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		_count.tween_callback(_land.bind(loud, tier))
+		return
+	_show_power(power)
+	_land(loud, tier)
+
+
+func _show_power(power: int) -> void:
 	_slam.text = "%d Power" % power
-	_slam.add_theme_font_size_override("font_size", 48 if loud else 36)
-	_slam.add_theme_color_override("font_color", DemoPalette.GOLD)
-	_hint.text = "Space   /   Skip"
-	Juice.pulse(_slam, 1.18 if loud else 1.08, 0.24)
+
+
+func _land(loud: bool, tier: int) -> void:
+	Juice.pulse(_slam, 1.18 if loud or tier > 0 else 1.08, 0.24)
+	if _stamp.visible:
+		Juice.pulse(_stamp, 1.3, 0.24)
 	AudioManager.sfx(&"score_pop")
+	if tier >= 2:
+		AudioManager.sfx(&"breach_hit")
+	if tier >= 3:
+		AudioManager.sfx(&"access_granted")
+
+
+func _stop_count() -> void:
+	if _count != null:
+		_count.kill()
+		_count = null
 
 
 func hide_cascade() -> void:
+	_stop_count()
 	hide()
 	_slam.hide()
+	_stamp.hide()

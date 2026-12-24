@@ -10,6 +10,7 @@ var board: Market
 
 var _selected_id := 0
 var _library: DiscoveryProfile
+var _library_job: JobState
 var _details: Label
 var _entries := {}
 var _options := {}
@@ -215,8 +216,9 @@ func _counterplay(level: LevelState, profile: DiscoveryProfile) -> void:
 	profile.remember("tips", "counterplay")
 
 
-func guide(profile: DiscoveryProfile, selected := -1) -> void:
+func guide(profile: DiscoveryProfile, selected := -1, job: JobState = null) -> void:
 	_reset()
+	_library_job = job
 	_library = profile
 	_line("SCRIPT LIBRARY     /     %02d of 14 discovered" % profile.discovered(), DemoPalette.CREAM, 30)
 	_line("Focus a tile for a clue. Execute a Script to save it. New discoveries are marked +.", DemoPalette.TEAL)
@@ -312,7 +314,9 @@ func _describe(id: int) -> void:
 	_details.text = "%s    /    %s\n%s    ·    %s\n%s" % [Protocols.SCRIPTS[id].to_upper(),
 		DiscoveryProfile.PATTERNS[id], DiscoveryProfile.EXAMPLES[id], DiscoveryProfile.effect(id), stats]
 	if _library.option("math"):
-		_details.text += "     /     Base %d points × %d Mult" % [Combos.base_points(id), Combos.base_mult(id)]
+		_details.text += "     /     Base %d points × %d Mult" % [
+			ScriptUpgrades.base_points(_library_job, id) if _library_job != null else Combos.base_points(id),
+			ScriptUpgrades.base_mult(_library_job, id) if _library_job != null else Combos.base_mult(id)]
 
 
 func warn_trace(current: int, gain: int, discard: bool, commit: Callable, guarded := false, unread := false) -> void:

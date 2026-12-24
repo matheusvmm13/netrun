@@ -8,9 +8,10 @@ const TOP_K: int = 8
 static func pool(level: LevelState) -> Array:
 	return level.hand + level.salvage
 
-static func _estimate(cards: Array, cr: ComboResult, protocols: bool) -> int:
-	var pts: int = Combos.base_points(cr.combo)
-	var mult: int = Combos.base_mult(cr.combo)
+static func _estimate(cards: Array, cr: ComboResult, protocols: bool, levels: Dictionary) -> int:
+	var upgrades: int = levels.get(cr.combo, 0)
+	var pts: int = Combos.base_points(cr.combo) + ScriptUpgrades.POINTS * upgrades
+	var mult: int = Combos.base_mult(cr.combo) + ScriptUpgrades.MULT * upgrades
 	var logic := 0
 	var x: int = 1
 	for i in cr.scoring:
@@ -34,15 +35,16 @@ static func _estimate(cards: Array, cr: ComboResult, protocols: bool) -> int:
 		mult += 1
 	return pts * mult * x
 
-## Rank subsets before ICE. Keep spare cards only when they can interrupt (older rules).
-static func subsets(cards: Array, protocols := false, scoring_only := false) -> Array:
+## Rank subsets before ICE. levels: the Job's Script upgrades (JobState.script_levels).
+## Keep spare cards only when they can interrupt (older rules).
+static func subsets(cards: Array, protocols := false, scoring_only := false, levels := {}) -> Array:
 	var out: Array = []
 	var n: int = cards.size()
 	var idx: Array[int] = []
-	_gen(cards, n, 0, idx, out, protocols, scoring_only)
+	_gen(cards, n, 0, idx, out, protocols, scoring_only, levels)
 	return out
 
-static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, protocols: bool, scoring_only: bool) -> void:
+static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, protocols: bool, scoring_only: bool, levels: Dictionary) -> void:
 	if not idx.is_empty():
 		var chosen: Array = []
 		for i in idx:
@@ -55,12 +57,12 @@ static func _gen(cards: Array, n: int, start: int, idx: Array[int], out: Array, 
 			interrupts = Protocols.break_count(chosen, cr.combo)
 		# Spare cards help only under the older rules, where they can interrupt.
 		if cr.scoring.size() == chosen.size() or (interrupts > 0 and not scoring_only):
-			out.append({"cards": chosen, "estimate": _estimate(chosen, cr, protocols), "interrupts": interrupts, "combo": cr.combo})
+			out.append({"cards": chosen, "estimate": _estimate(chosen, cr, protocols, levels), "interrupts": interrupts, "combo": cr.combo})
 	if idx.size() == LevelTable.MAX_PLAY_CARDS:
 		return
 	for i in range(start, n):
 		idx.append(i)
-		_gen(cards, n, i + 1, idx, out, protocols, scoring_only)
+		_gen(cards, n, i + 1, idx, out, protocols, scoring_only, levels)
 		idx.pop_back()
 
 ## Best plays against a target by Hand Score, using the full pipeline on the top candidates.
@@ -88,14 +90,14 @@ static func best_plays(job: JobState, target: TargetNode, candidates: Array, top
 	return results
 
 ## Candidate keep-sets: the best play, pairs/trips, a flush or straight draw, the two best cards.
-static func keep_sets(hand: Array, protocols := false) -> Array:
+static func keep_sets(hand: Array, protocols := false, levels := {}) -> Array:
 	var sets: Array = []
 	var by_rank: Dictionary = {}
 	var by_suit: Dictionary = {}
 	for c: CardInstance in hand:
 		by_rank[c.rank] = by_rank.get(c.rank, 0) + 1
 		by_suit[c.suit] = by_suit.get(c.suit, 0) + 1
-	var plays: Array = PlayFinder.subsets(hand, protocols)
+	var plays: Array = PlayFinder.subsets(hand, protocols, false, levels)
 	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	if not plays.is_empty():
 		sets.append(plays[0]["cards"])

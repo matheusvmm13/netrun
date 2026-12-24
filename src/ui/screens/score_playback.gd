@@ -162,10 +162,27 @@ static func beat_seconds(kind: StringName, ordinary: bool) -> float:
 	return 0.12 if kind != &"base" else 0.10
 
 
-static func slam_seconds(ordinary: bool, intensity: float) -> float:
-	if ordinary:
+static func slam_seconds(ordinary: bool, intensity: float, tier := 0) -> float:
+	if ordinary and tier == 0:
 		return 0.22
-	return 0.34 + 0.28 * clampf(intensity, 0.0, 1.5)
+	return 0.34 + 0.28 * clampf(intensity, 0.0, 1.5) + count_seconds(tier)
+
+
+## Power that earns a bigger moment, whatever the target is.
+const SLAM_STEPS: Array[int] = [500, 1000, 2000]
+
+
+static func slam_tier(power: int) -> int:
+	return SLAM_STEPS.filter(func(step: int) -> bool: return power >= step).size()
+
+
+static func count_seconds(tier: int) -> float:
+	return 0.2 * tier
+
+
+## A big hand that beats every earlier hand of the Job.
+static func is_new_best(power: int, best: int) -> bool:
+	return best > 0 and power > best and slam_tier(power) > 0
 
 
 static func hit_intensity(gain: int, remaining: int) -> float:

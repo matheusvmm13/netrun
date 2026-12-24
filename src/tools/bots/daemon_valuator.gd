@@ -36,7 +36,7 @@ static func score_sets(job: JobState, sets: Array, rng: Pcg32, hands: int, next_
 	var plain := TargetNode.new()
 	plain.is_main = true
 	var li: int = next_level
-	var next_target: int = LevelTable.target_of(li, job.target_pct)
+	var next_target: int = LevelTable.target_for(job, li)
 	var guarded_weight: float = GUARDED_WEIGHT_BY_LEVEL[li - 1]
 	var guarded: Array[TargetNode] = []
 	for ice_id in GUARD_REFERENCES:
@@ -47,7 +47,7 @@ static func score_sets(job: JobState, sets: Array, rng: Pcg32, hands: int, next_
 		node.ice.append(_ref_ice(ice_id, next_target))
 		guarded.append(node)
 	if li >= 2:
-		var boss_target: int = LevelTable.target_of(LevelTable.FINAL_LEVEL, job.target_pct)
+		var boss_target: int = LevelTable.target_for(job, LevelTable.FINAL_LEVEL)
 		for ice_id in GUARD_REFERENCES:
 			var boss_node := TargetNode.new()
 			boss_node.is_main = true
@@ -62,7 +62,7 @@ static func score_sets(job: JobState, sets: Array, rng: Pcg32, hands: int, next_
 	if job.level == null:
 		job.level = LevelState.new()
 	for n in hands:
-		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng), job.protocols, Protocols.scoring_only(job))
+		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng), job.protocols, Protocols.scoring_only(job), job.script_levels)
 		var ref: TargetNode = guarded[n % guarded.size()]
 		for k in sets.size():
 			job.daemons.assign(sets[k])

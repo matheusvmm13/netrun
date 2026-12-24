@@ -10,6 +10,7 @@ const PICK_DATA: StringName = &"PickData"
 const BUY_DAEMON: StringName = &"BuyDaemon"
 const BUY_CARD: StringName = &"BuyCard"
 const BUY_PACK: StringName = &"BuyPack"
+const BUY_UPGRADE: StringName = &"BuyUpgrade"
 const SELL_DAEMON: StringName = &"SellDaemon"
 const PURGE: StringName = &"Purge"
 const REROLL: StringName = &"Reroll"
@@ -48,6 +49,10 @@ static func buy_card(slot: int) -> Command:
 
 static func buy_pack() -> Command:
 	return Command.new(BUY_PACK)
+
+## Upgrades the most played Script.
+static func buy_upgrade() -> Command:
+	return Command.new(BUY_UPGRADE)
 
 static func sell_daemon(index: int) -> Command:
 	return Command.new(SELL_DAEMON, {"index": index})

@@ -221,9 +221,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 360.0
-offset_top = 268.0
+offset_top = 524.0
 offset_right = 920.0
-offset_bottom = 430.0
+offset_bottom = 652.0
 
 [node name="PayScrapePrompt" parent="OverlayLayer" instance=ExtResource("21_pay")]
 unique_name_in_owner = true

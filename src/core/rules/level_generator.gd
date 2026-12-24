@@ -8,7 +8,8 @@ const REFERENCE_HANDS: Array = [
 ]
 
 static func generate(job: JobState, index: int) -> LevelState:
-	var ldef: Dictionary = LevelTable.level_for(index, job.target_pct)
+	var ldef: Dictionary = LevelTable.level(index).duplicate()
+	ldef["target"] = LevelTable.target_for(job, index)
 	if DiscoveryRules.active(job):
 		ldef["db_count"] = LevelTable.DEMO_DB_COUNT[index - 1]
 		if index >= 3:

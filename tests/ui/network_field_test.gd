@@ -196,11 +196,11 @@ func test_mirror_distinguishes_adaptation_from_trace() -> void:
 	var game := flow._game
 	var field := game._field
 	assert_bool(field.MIRROR.get_size() == Vector2(320, 68)).is_true()
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_empty()
+	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_empty()
 	job.level.used_combos[Combos.HIGH_CARD] = true
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.HIGH_CARD)).is_empty()
+	assert_str(NetworkField._adaptive_cue(job, Combos.HIGH_CARD)).is_empty()
 	job.level.used_combos[Combos.PAIR] = true
-	assert_str(NetworkField._adaptive_cue(job.level, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 2 -> 1")
+	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 2 -> 1")
 	for pair in [[0, 0], [15, 1], [40, 2], [75, 3]]:
 		job.trace = pair[0]
 		game.preview_scrape()
@@ -224,14 +224,13 @@ func test_mirror_distinguishes_adaptation_from_trace() -> void:
 func test_network_heat_uses_actual_trace_and_reduced_motion_freezes_fans() -> void:
 	var flow := await _flow()
 	var field := flow._game._field
-	var level := flow.engine.job.level
 	var nodes := flow._game._database_nodes()
 	var before := flow.engine.digest()
-	field.sync(level, nodes, 4, true, 0)
+	field.sync(flow.engine.job, nodes, 4, true, 0)
 	assert_float(field._trace_heat).is_equal(0.0)
-	field.sync(level, nodes, 0, false, 70)
+	field.sync(flow.engine.job, nodes, 0, false, 70)
 	assert_float(field._trace_heat).is_equal(0.5)
-	field.sync(level, nodes, 0, true, RigRules.LIMIT)
+	field.sync(flow.engine.job, nodes, 0, true, RigRules.LIMIT)
 	assert_float(field._trace_heat).is_equal(1.0)
 	var original := Juice.reduced_motion
 	Juice.reduced_motion = false
