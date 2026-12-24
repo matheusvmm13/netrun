@@ -288,6 +288,8 @@ static func summarize(events: Array) -> PackedStringArray:
 				lines.append(payout)
 			&"DatabaseBreached":
 				lines.append("Breached    /    Defense %d    /    Overflow to Main +%d" % [data.defense, data.overflow])
+			&"SecurityCancelled":
+				lines.append("Security cancelled    /    %s" % data.alert)
 			&"BreachFailed":
 				lines.append("Defended    /    Defense %d    /    %d Power short    /    Main +0" % [data.defense, data.defense - data.net])
 			&"TraceChanged":

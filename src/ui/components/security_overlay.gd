@@ -36,15 +36,20 @@ func reset() -> void:
 
 func forecast(level: LevelState) -> void:
 	var spent := level.runs_total - level.runs_left
-	var key := str([level.index, spent])
+	var key := str([level.index, spent, level.security_cancelled])
 	if key == _last_preview:
 		return
 	_last_preview = key
 	var notice := []
-	if level.index > 1 and spent <= 2:
+	var counter := []
+	if level.security_cancelled and spent <= 2:
+		notice = ["SECURITY", "CANCELLED", "No penalty here", MINT]
+	elif level.index > 1 and spent <= 2:
 		var soon := Protocols.pulse(level)
 		notice = ["SECURITY", "NEXT RUN" if soon else "RUN 3",
 			Protocols.ALERTS[level.index - 1], PINK if soon else AMBER]
+		if Protocols.security_node(level) != null:
+			counter = ["COUNTER", "LAST RUN" if spent == 1 else "2 RUNS LEFT", "Breach marked DB", MINT]
 	elif level.index == 1 and _locked(level) != null:
 		notice = ["ENCRYPTED", "LOCKED", "Key: " + DiscoveryRules.partial(_locked(level).discover_when), AMBER]
 	elif level.index == 1 and level.next_undiscovered() != null:
@@ -59,9 +64,9 @@ func forecast(level: LevelState) -> void:
 	if _resolving:
 		# Do not replace the reveal with the next turn's forecast during a fast refill.
 		if not notice.is_empty():
-			_queue.append([notice])
+			_queue.append([notice, counter].filter(func(strip: Array) -> bool: return not strip.is_empty()))
 		return
-	_show_page([] if notice.is_empty() else [notice])
+	_show_page([notice, counter].filter(func(strip: Array) -> bool: return not strip.is_empty()))
 
 
 static func _locked(level: LevelState) -> TargetNode:
@@ -84,6 +89,8 @@ func resolve(events: Array) -> void:
 				if data.effect.id == &"QUARANTINE":
 					body = "Last scoring card out until next Server."
 				page.append([title, "BLOCKED" if broken else "FIRED", body, MINT if broken else PINK])
+			&"SecurityCancelled":
+				page.append(["SECURITY", "CANCELLED", str(event.data.alert), MINT])
 			&"SecurityPulse":
 				page.append(["SECURITY", "TRIGGERED", str(event.data.report).trim_prefix("Security / "), PINK])
 		if page.size() == PAGE_SIZE:

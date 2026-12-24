@@ -8,6 +8,7 @@ signal selected
 const OPEN := preload("res://assets/nodes/database_open.png")
 const GUARDED := preload("res://assets/nodes/database_guarded.png")
 const OFFLINE := preload("res://assets/nodes/database_offline.png")
+const PIXEL := preload("res://assets/fonts/m5x7.ttf")
 const TARGET_RECT := Rect2(22, 0, 96, 80)
 
 enum ProbeState { ONLINE, OFFLINE, LOCKED }
@@ -18,6 +19,11 @@ var live_defense := -1
 var probe_state: ProbeState = ProbeState.ONLINE
 ## The part of an Encrypted Database's condition the board shows.
 var lock_hint := ""
+## The Security penalty that breaching this Database still cancels. Empty when unmarked.
+var security_alert := "":
+	set(value):
+		security_alert = value
+		queue_redraw()
 var _discover_tween: Tween
 
 @export_range(1, 3) var tier := 1:
@@ -160,6 +166,20 @@ func _process(delta: float) -> void:
 	_glitch_left = maxf(0.0, _glitch_left - delta)
 	if is_visible_in_tree() and not is_offline():
 		_art.queue_redraw()
+
+
+## The mark sits above the art, inside the target brackets.
+func _draw() -> void:
+	if security_alert.is_empty() or is_offline() or is_locked():
+		return
+	var ink := DemoPalette.ICE_MINT
+	# The plate keeps the network cable from running through the word.
+	draw_rect(Rect2(32, -20, 76, 18), DemoPalette.ICE_BLOCKED)
+	draw_string(PIXEL, Vector2(0, -5), "SECURITY", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, ink)
+	for x in [30.0, 106.0]:
+		draw_rect(Rect2(x, 24, 4, 32), ink)
+		draw_rect(Rect2(x if x < 70 else x - 6, 24, 10, 4), ink)
+		draw_rect(Rect2(x if x < 70 else x - 6, 52, 10, 4), ink)
 
 
 func _draw_activity() -> void:

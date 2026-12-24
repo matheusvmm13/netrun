@@ -42,6 +42,7 @@ const TIPS := {
 	"blocked": "Interrupt stops an ICE effect and its Trace for one Run. Scrape destroys ICE before it fires.",
 	"database": "Breach for a card. Excess Power goes to Main.",
 	"pulse": "Security hits every target on Run 3. Interrupts only stop ICE.",
+	"counter": "Breach the marked Database before Run 3 to cancel Security.",
 	"trace": "Trace carries over. Cool it in the market.",
 }
 
@@ -122,6 +123,8 @@ func hint_key(job: JobState, node: TargetNode, comp: RunComputation) -> String:
 	var candidates: Array[String] = []
 	if job.rig and job.trace >= 75:
 		candidates.append("trace")
+	if Protocols.security_node(job.level) != null:
+		candidates.append("counter")
 	if Protocols.pulse(job.level):
 		candidates.append("pulse")
 	if comp != null and not comp.fired.is_empty():

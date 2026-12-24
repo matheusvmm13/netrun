@@ -320,11 +320,15 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 			for ice in target.ice:
 				vanished.append(ice.uid)
 			target.ice.clear()
+			var counters := Protocols.security_node(level) == target
 			target.consumed = true
 			level.breaches += 1
 			job.creds += st.creds_gain
 			events.append(GameEvent.new(&"DatabaseBreached", {
 				"target": target.uid, "defense": st.defense, "overflow": st.overflow, "ice_vanished": vanished, "creds": st.creds_gain}))
+			if counters:
+				level.security_cancelled = true
+				events.append(GameEvent.new(&"SecurityCancelled", {"target": target.uid, "alert": Protocols.ALERTS[level.index - 1]}))
 			if Rewards.active(job):
 				job.pending_data = Rewards.database(job, target, st.extra_data)
 			else:
@@ -702,6 +706,8 @@ func digest() -> int:
 				parts.append("discover|%d|%s" % [t.uid, t.discover_when])
 			if t.category != &"":
 				parts.append("category|%d|%s|%d" % [t.uid, t.category, 1 if t.locked else 0])
+		if lv.security_cancelled:
+			parts.append("security_cancelled")
 	if job.rig:
 		parts.append("rig|%d|%s|%d" % [job.trace, str(job.hardware), job.serviced_level])
 	if job.routes:

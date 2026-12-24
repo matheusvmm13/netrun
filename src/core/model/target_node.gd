@@ -23,6 +23,8 @@ var discover_when: String = ""
 var category: StringName = &""
 ## An Encrypted Database is on the board but cannot be targeted until its condition is met.
 var locked: bool = false
+## Breaching this Database before Run 3 cancels the Server's Security.
+var marked: bool = false
 
 
 func is_open() -> bool:

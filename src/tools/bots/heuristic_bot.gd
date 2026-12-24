@@ -5,6 +5,8 @@ extends Bot
 ## and picks cards by simple synergy rules.
 
 var use_databases: bool = true
+## Policy for Phase 3: breach the marked Database before Run 3 whenever a Script can.
+var cancel_security: bool = false
 var use_discards: bool = true
 var use_scrape: bool = true
 var max_breaches_per_level: int = 1
@@ -36,6 +38,10 @@ func level_turn(engine: JobEngine) -> Command:
 	var need: int = level.target_score - level.score
 	if main_score >= need:
 		return Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(best_main["cards"]))
+	if cancel_security:
+		var counter := _counter_run(job, level, cands)
+		if counter != null:
+			return counter
 	# Spend the last discard before Sweep takes it.
 	if job.protocols and Protocols.pulse(level) and level.index == 2 and use_discards and level.discards_left == 1:
 		var drop := choose_discard(job, level.hand)
@@ -51,6 +57,27 @@ func level_turn(engine: JobEngine) -> Command:
 		if not chosen.is_empty():
 			return Commands.discard(PlayFinder.uids(chosen))
 	return Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(best_main["cards"]))
+
+## The breach of the marked Database that sends most Power on to Main, or a discard towards one.
+func _counter_run(job: JobState, level: LevelState, cands: Array) -> Command:
+	var node := Protocols.security_node(level)
+	if node == null:
+		return null
+	var seen := as_read(job, node)
+	var best: Dictionary = {}
+	var best_gain := -1
+	for play in PlayFinder.best_plays(job, seen, cands):
+		var st := ScrapeRules.settle(job, play["comp"], seen, [])
+		if st.breach and st.main_gain > best_gain:
+			best_gain = st.main_gain
+			best = play
+	if not best.is_empty():
+		return Commands.run(node.uid, PlayFinder.uids(best["cards"]))
+	if level.discards_left > 0:
+		var drop := choose_discard(job, level.hand)
+		if not drop.is_empty():
+			return Commands.discard(PlayFinder.uids(drop))
+	return null
 
 func _best_database_run(job: JobState, level: LevelState, cands: Array, main_score: int) -> Dictionary:
 	var best: Dictionary = {}

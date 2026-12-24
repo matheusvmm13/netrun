@@ -71,7 +71,7 @@ func content() -> Dictionary:
 			return TooltipContent.for_offline_database()
 		if db.is_locked():
 			return TooltipContent.for_locked_database(db.lock_hint)
-		return TooltipContent.for_database(db.defense(), db.scrape_costs)
+		return TooltipContent.for_database(db.defense(), db.scrape_costs, db.security_alert)
 	return TooltipContent.empty()
 
 

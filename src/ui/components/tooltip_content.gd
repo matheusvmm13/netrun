@@ -115,12 +115,14 @@ static func for_hardware(id: StringName) -> Dictionary:
 
 
 ## A Database: its defense, and one "ICE Scrape" line per guarding ICE with that ICE's exact cost.
-static func for_database(defense: int, scrape_costs: Array = []) -> Dictionary:
+static func for_database(defense: int, scrape_costs: Array = [], security_alert := "") -> Dictionary:
 	var out := empty()
 	out["name"] = "Defense %d" % defense
 	var lines: Array[String] = []
 	for cost: int in scrape_costs:
 		lines.append("ICE Scrape " + color(str(cost), Palette.GOLD))
+	if not security_alert.is_empty():
+		lines.append("Runs Security. Breach before Run 3 to cancel: %s." % security_alert)
 	out["body"] = "\n".join(lines)
 	return out
 

@@ -191,7 +191,7 @@ static func _begin_level(job: JobState) -> Dictionary:
 		for i in d.ice:
 			ice_db.append(String(i.ice_id))
 	return {"index": level.index, "target": level.target_score, "runs_total": level.runs_total, "main_ice": ice_main, "db_ice": ice_db,
-		"db_count": level.databases.size(), "daemons": job.daemons.size(), "hand_scores": [], "breaches": 0, "main_runs": 0, "db_runs": 0,
+		"db_count": level.databases.size(), "daemons": job.daemons.size(), "security": "", "hand_scores": [], "breaches": 0, "main_runs": 0, "db_runs": 0,
 		"paid_main": false, "ice_runs": 0, "floor_runs": 0, "loss_sum": 0.0}
 
 static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
@@ -220,7 +220,10 @@ static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
 static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Command, events: Array[GameEvent], job: JobState) -> void:
 	for e in events:
 		match e.type:
+			&"SecurityCancelled":
+				cur["security"] = "cancelled"
 			&"SecurityPulse":
+				cur["security"] = "fired"
 				rec.get_or_add("pulses", []).append(e.data.name)
 			&"RunCommitted":
 				if job.protocols:
