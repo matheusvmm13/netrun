@@ -4,6 +4,13 @@ extends Control
 const PIXEL = preload("res://assets/fonts/m5x7.ttf")
 const TRACE_AREA := Rect2(16, 368, 216, 64)
 const END := 103.0
+## The transfer clock starts here when the Power is already on screen.
+const POWER_TICK := 46.0
+const TRANSFER_TICKS := END - POWER_TICK
+## Where the two charging numbers and the end of the Breach bar sit, for effects that fly there.
+const POINTS_AT := Vector2(64, 268)
+const MULT_AT := Vector2(182, 268)
+const BAR := Rect2(22, 140, 204, 16)
 const GLYPHS := {
 	"A":"3e43637f436363", "B":"7e63637e63637e", "C":"3f60606060603f",
 	"D":"7c66636363667c", "E":"7f60607e60607f", "F":"7f60607e606060",
@@ -16,7 +23,7 @@ const GLYPHS := {
 	"0":"3e63636363633e", "1":"0c1c3c0c0c0c3f", "2":"3e63030e38607f",
 	"3":"7e03031e03633e", "4":"060e1e36667f06", "5":"7f60607e03633e",
 	"6":"3e60607e63633e", "7":"7f03060c183030", "8":"3e63633e63633e",
-	"9":"3e63633f03033e"
+	"9":"3e63633f03033e", ".":"00000000001818"
 }
 
 @export var ivory := DemoPalette.CREAM
@@ -26,6 +33,7 @@ const GLYPHS := {
 @export var low := DemoPalette.RIG_UNLIT
 @export var dark := DemoPalette.TERMINAL_INK
 @export var red := DemoPalette.TERMINAL_ALERT
+@export var mult_color := DemoPalette.SERVER_LED_PINK
 @export var title_color := DemoPalette.SOCKET_BG
 
 var handle := ""
@@ -40,6 +48,16 @@ var trace_hint := ""
 var signal_tier := 0
 ## The target has ICE the player has not read, so the meter leaves it out and says so.
 var signal_unread := false
+## Scoring stage: "" at rest, then commit, charge, crash and power.
+var stage := &""
+var points := 0
+var mult := 0.0
+var power := 0
+## 0 to 1 within the commit flicker and the crash.
+var progress := 0.0
+var _points_pop := 0.0
+var _mult_pop := 0.0
+var _ice_hit := false
 var _pop := 0.0
 var _job: JobState
 var _source: Array[Vector2] = []
@@ -77,6 +95,7 @@ func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 	trace = job.trace
 	_damage = 0
 	_clock = 0
+	stage = &""
 	if combo != script_name:
 		combo = script_name
 		_source = _dots(combo)
@@ -108,12 +127,58 @@ func signal_word() -> String:
 	return "" if signal_tier == 0 else ScorePlayback.strength_word(signal_tier).to_upper()
 
 
+## The Signal word flickers out while the Run commits.
+func commit(amount: float) -> void:
+	stage = &"commit"
+	progress = amount
+	if amount >= 1.0:
+		signal_tier = 0
+		signal_unread = false
+		stage = &"charge"
+		points = 0
+		mult = 0.0
+		power = 0
+	queue_redraw()
+
+
+## The running numbers. Whatever changed jumps.
+func charge(points_now: int, mult_now: float, from_ice := false) -> void:
+	stage = &"charge"
+	_ice_hit = from_ice
+	_points_pop = 1.0 if points_now != points else 0.0
+	_mult_pop = 1.0 if not is_equal_approx(mult_now, mult) else 0.0
+	points = points_now
+	mult = mult_now
+	queue_redraw()
+
+
+## Lets the last jump settle. amount runs from 1 to 0.
+func settle(amount: float) -> void:
+	_points_pop = minf(_points_pop, amount)
+	_mult_pop = minf(_mult_pop, amount)
+	queue_redraw()
+
+
+## Points and Mult rush at each other.
+func crash(amount: float) -> void:
+	stage = &"crash"
+	progress = amount
+	queue_redraw()
+
+
+func show_power(value: int, pop := 0.0) -> void:
+	stage = &"power"
+	power = value
+	_pop = pop
+	queue_redraw()
+
+
 func begin_transfer(job: JobState, script_name: String, previous: int) -> void:
 	sync(job, script_name)
 	_start = previous
 	_damage = maxi(0, score - previous)
 	_digits = _dots(str(_damage))
-	advance(29.0)
+	advance(POWER_TICK)
 
 
 func advance(t: float) -> void:
@@ -220,7 +285,9 @@ func _draw() -> void:
 	_text(20, 126, "BREACH", gold)
 	_text(228, 126, "%d / %d" % [score, target], gold if _clock >= 72 else ivory, 134, true)
 	_meter(144, score, target, gold)
-	if _source.is_empty() or _clock >= END:
+	if stage in [&"charge", &"crash", &"power"]:
+		_draw_charge()
+	elif _source.is_empty() or _clock >= END:
 		_text(22, 208, "> ready", grey)
 		_box(22, 222, 10, 18, cyan)
 	else:
@@ -233,7 +300,54 @@ func _draw() -> void:
 	_text(228, 474, "DISCARD [%d]" % level.discard_pile.size(), ivory, 104, true)
 
 
+## A number in the terminal's own dots, centred on a point and never wider than its half of the well.
+func _number(text: String, center: Vector2, color: Color, limit: int, pop := 0.0) -> void:
+	# A dot takes less room, so 17.5 stays as large as 100.
+	var cells := text.length() * 8 - 1 - text.count(".") * 4
+	var w := clampi(limit / maxi(1, cells), 2, 4)
+	var h := w * 2 + (1 if pop > 0.5 else 0)
+	var left := roundi(center.x - cells * w / 2.0)
+	var top := roundi(center.y - 3.5 * h - 6.0 * pop)
+	for layer in [1, 0]:
+		var ink := color.darkened(.65) if layer else color.lerp(ivory, pop)
+		var column := 0
+		for letter in text:
+			var glyph: String = GLYPHS.get(letter, GLYPHS[" "])
+			var inset := 2 if letter == "." else 0
+			for row in 7:
+				var bits := glyph.substr(row * 2, 2).hex_to_int()
+				for b in 7:
+					if bits & (1 << (6 - b)):
+						_box(left + (column + b - inset) * w, top + row * h + layer * 3, w, h, ink)
+			column += 4 if letter == "." else 8
+
+
+func _draw_charge() -> void:
+	_text(22, 208, combo.to_upper(), gold, 140)
+	if not level_tag.is_empty():
+		_text(226, 208, level_tag, gold, 70, true)
+	if stage == &"power":
+		_number(str(power), Vector2(124, 268), gold, 204, _pop)
+		_text(124 - 32, 334, "POWER", ivory)
+		return
+	if points == 0 and is_zero_approx(mult):
+		return
+	var rush := progress * progress if stage == &"crash" else 0.0
+	var mult_ink := red if _ice_hit and _mult_pop > 0.0 else mult_color
+	var points_ink := red if _ice_hit and _points_pop > 0.0 else cyan
+	_number(str(points), POINTS_AT.lerp(Vector2(112, 268), rush), points_ink, 92, _points_pop)
+	var mult_now := ScorePlayback.mult_text(mult)
+	_number(mult_now.trim_suffix("0") if mult_now.contains(".") else mult_now,
+		MULT_AT.lerp(Vector2(136, 268), rush), mult_ink, 106, _mult_pop)
+	if stage == &"charge":
+		_number("X", Vector2(121, 270), ivory, 14)
+		_text(64 - 32, 334, "POINTS", cyan, 76)
+		_text(182 - 24, 334, "MULT", mult_color, 60)
+
+
 func _draw_signal() -> void:
+	if stage == &"commit" and int(progress * 6.0) % 2 == 1:
+		return
 	var ink: Color = [grey, grey, cyan, cyan, gold, red][signal_tier]
 	_text(22, 317, "SIGNAL", grey)
 	_text(226, 317, signal_word(), ink.lerp(ivory, _pop), 130, true)
@@ -252,7 +366,7 @@ func _draw_script(target: int) -> void:
 	if t == 0 and signal_tier > 0:
 		_draw_signal()
 	if t < 54:
-		_text(22, 208, "> script" if t < 29 else "> run", grey)
+		_text(22, 208, "> script" if t < 29 else ("> run" if power == 0 or power == _damage else "> to main server"), grey)
 		if not level_tag.is_empty():
 			_text(226, 208, level_tag, gold, 90, true)
 	var morph := smoothstep(29., 41., t)

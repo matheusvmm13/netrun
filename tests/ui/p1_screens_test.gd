@@ -162,18 +162,14 @@ func test_bigger_hands_get_a_longer_and_louder_count_up() -> void:
 	assert_float(ScorePlayback.slam_seconds(true, 0.1, 2)).is_greater(ScorePlayback.slam_seconds(true, 0.1))
 
 
-func test_the_count_up_ends_on_the_real_number() -> void:
+func test_a_new_best_hand_is_stamped() -> void:
 	var cascade := auto_free(load("res://src/ui/components/score_cascade.tscn").instantiate()) as ScoreCascade
 	add_child(cascade)
-	cascade.show_slam(1234, true, 2, true)
+	cascade.show_stamp("NEW BEST HAND", 2)
 	assert_bool(cascade._stamp.visible).is_true()
 	assert_str(cascade._stamp.text).is_equal("NEW BEST HAND")
-	assert_str(cascade._slam.text).is_not_equal("1234 Power")
-	await get_tree().create_timer(ScorePlayback.count_seconds(2) + 0.1).timeout
-	assert_str(cascade._slam.text).is_equal("1234 Power")
-	cascade.show_slam(80, false)
+	cascade.show_beat({"operator": "+10 Points", "source": "Ghost 10"})
 	assert_bool(cascade._stamp.visible).is_false()
-	assert_str(cascade._slam.text).is_equal("80 Power")
 
 
 func test_a_new_best_hand_needs_an_earlier_one_to_beat() -> void:
