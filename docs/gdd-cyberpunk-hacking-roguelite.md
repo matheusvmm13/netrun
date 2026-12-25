@@ -158,8 +158,8 @@ The resolver still computes Points, Mult, and Power. Hiding them is a presentati
 | Moment | Show | Hide |
 |---|---|---|
 | Before commit | Script name, known threats, Trace cost and its sources, qualitative strength | Points, Mult, Power, protocol bonus digits |
-| After commit | `+` and `×` in order, running Points and Mult | The product |
-| Slam | Final Power, then the hit. From 500, 1,000 and 2,000 Power the number counts up for longer, lands bigger and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
+| After commit | Points and Mult charge up in the terminal, one source at a time | The product |
+| Slam | Points and Mult crash into the final Power, which then fires at the target. From 500, 1,000 and 2,000 Power the number counts up for longer and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
 | After the hit | Run History as the optional breakdown | Nothing required |
 
 The terminal shows strength as a Signal meter: a word and up to five lit blocks under the Script name. It compares the selected hand with what the selected target still needs, and it never shows a number.
@@ -174,7 +174,17 @@ The terminal shows strength as a Signal meter: a word and up to five lit blocks 
 
 The meter counts everything the player can already see: cards, Script, Daemons, upgrades, and ICE that has been read. Unread ICE never moves it. The meter says `+ ICE UNREAD` instead, so the mystery is the ICE and the answer is to scout. Rules are never hidden: every Script, card, and Daemon explains itself. There is no exact Power preview.
 
-Space skips playback. Reduced motion skips it. Generated Power, Scrape spend, and damage that reaches the target stay distinct.
+The sequence follows the real scoring order:
+
+1. **Commit.** The cards slam, the other controls dim, the music dips, and the Signal word flickers out.
+2. **Load.** The terminal shows the Script's base Points and Mult, in two colours.
+3. **Cards, protocols, and Daemons.** Each one jumps in turn and its number flies into the total. Each tick sounds a little higher.
+4. **ICE.** What ICE took drops the number in red. The ICE pop-up before the Run is separate and does not change.
+5. **Last multiplier.** A short silence, then the heaviest hit.
+6. **Fire.** Points and Mult crash into Power, which shoots into the target and fills the Breach bar. A broken Server is stamped, and 150% or more is an Overload.
+7. **Trace.** Trace moves last, so the tension comes back after the hit.
+
+Only one thing moves at a time. A plain hand takes about 2 seconds and a huge one stays under 5. Hard shakes and the loudest sounds are only for big hands. The first tap, click, or Space plays the rest three times faster, and a second one ends it. Reduced motion skips the sequence. Generated Power, Scrape spend, and damage that reaches the target stay distinct.
 
 Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalties cannot push Power below 25% of the unguarded result, except Kill Switch, which can end the Run.
 

@@ -17,6 +17,9 @@ var _music_now: StringName = &""
 var _active: AudioStreamPlayer
 var _fade: Tween
 var _next_voice := 0
+## Music level the current moment asks for, in dB. 0 is normal.
+var ducked_to := 0.0
+var _duck: Tween
 
 
 func _ready() -> void:
@@ -80,6 +83,9 @@ func play_music(track: StringName) -> void:
 	_active = to
 	if _fade:
 		_fade.kill()
+	if _duck:
+		_duck.kill()
+	ducked_to = 0.0
 	if stream == null and not from.playing:
 		return
 	_fade = create_tween().set_parallel(true)
@@ -110,6 +116,20 @@ func stop_all() -> void:
 	_next_voice = 0
 
 
+## Lowers the music under a big moment. duck(0.0) brings it back. A crossfade always wins.
+static func duck(db: float, seconds := 0.08) -> void:
+	var a := instance()
+	if a == null or is_equal_approx(a.ducked_to, db):
+		return
+	a.ducked_to = db
+	if a._duck:
+		a._duck.kill()
+	if a._active == null or (a._fade and a._fade.is_running()):
+		return
+	a._duck = a.create_tween()
+	a._duck.tween_property(a._active, "volume_db", db, seconds)
+
+
 func current_music() -> StringName:
 	return _music_now
 
@@ -117,4 +137,4 @@ func current_music() -> StringName:
 static func note(step: int) -> void:
 	var manager := instance()
 	if manager != null:
-		manager.play_sfx(&"score_tick", 0.0, 0.8 + 0.12 * mini(step, 8))
+		manager.play_sfx(&"score_tick", 0.0, 0.8 + 0.1 * mini(step, 12))

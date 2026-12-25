@@ -3,6 +3,8 @@ extends RefCounted
 ## Pure presentation of committed events, including any later Scrape settlement.
 ## The resolver stays authoritative. Hiding the product is a presentation rule.
 
+const RunnerTerminal = preload("res://src/ui/components/runner_terminal.gd")
+
 ## The signal meter's words, by TerminalTarget.signal_tier.
 const STRENGTH_WORDS := ["Awaiting input", "Weak", "Steady", "Close", "Strong", "Overload"]
 const STRENGTH_NOTES := ["", "Below 25% of what the target needs.", "At least 25% of what the target needs.",
@@ -99,47 +101,38 @@ static func operator_beat(previous: Dictionary, step: Dictionary) -> Dictionary:
 	}
 
 
-static func cascade_beats(steps: Array, ordinary: bool) -> Array:
+## One beat per step that changed something. The last multiplier waits for a short silence.
+static func cascade_beats(steps: Array) -> Array:
 	var beats: Array = []
 	var previous := {}
-	var grouped_points := 0
-	var grouped_last := {}
+	var last_multiply := -1
 	for step in steps:
 		var beat := operator_beat(previous, step)
-		var rank_tick: bool = ordinary and beat.kind == &"add_points" and int(step.get("card_uid", -1)) >= 0 \
-			and StringName(step.get("daemon", &"")) == &""
-		if rank_tick:
-			grouped_points += int(step.points) - int(previous.points)
-			grouped_last = step
-			previous = step
+		previous = step
+		if beat.kind == &"none":
 			continue
-		if grouped_points != 0:
-			beats.append({
-				"kind": &"add_points",
-				"operator": "%+d Points" % grouped_points,
-				"source": "Scoring cards",
-				"running": running_pair(grouped_last),
-				"loud": false,
-				"card_uid": -1,
-				"daemon": &"",
-			})
-			grouped_points = 0
-			grouped_last = {}
+		if str(step.source).begins_with("ICE · "):
+			beat.kind = &"ice"
+		if beat.kind == &"multiply":
+			last_multiply = beats.size()
+		beat["points"] = int(step.points)
+		beat["mult"] = float(step.mult)
 		beat["card_uid"] = int(step.get("card_uid", -1))
 		beat["daemon"] = step.get("daemon", &"")
+		beat["hush"] = false
 		beats.append(beat)
-		previous = step
-	if grouped_points != 0:
-		beats.append({
-			"kind": &"add_points",
-			"operator": "%+d Points" % grouped_points,
-			"source": "Scoring cards",
-			"running": running_pair(grouped_last),
-			"loud": false,
-			"card_uid": -1,
-			"daemon": &"",
-		})
+	if last_multiply >= 0:
+		beats[last_multiply].hush = true
 	return beats
+
+
+## Why the Power is not simply Points times Mult, as one more beat. Empty when it is.
+static func power_note(scored: Dictionary) -> Dictionary:
+	if bool(scored.get("floor_applied", false)):
+		return {"kind": &"ice", "operator": "Minimum Power"}
+	if int(scored.get("feedback_loss", 0)) > 0:
+		return {"kind": &"ice", "operator": "-%d Power" % scored.feedback_loss}
+	return {}
 
 
 static func has_multiply(steps: Array) -> bool:
@@ -157,12 +150,57 @@ static func is_ordinary(steps: Array, ice_tax: bool, hand_score: int, remaining:
 	return hand_score * 100 < maxi(remaining, 1) * 25
 
 
-static func beat_seconds(kind: StringName, ordinary: bool) -> float:
-	if kind == &"multiply":
-		return 0.28
-	if ordinary:
-		return 0.06
-	return 0.12 if kind != &"base" else 0.10
+## Seconds of the sequence outside the beats: the commit, the crash into Power, the shot and the Trace tick.
+const COMMIT := 0.12
+const CRASH := 0.14
+const SHOT := 0.12
+const TRACE := 0.2
+const HUSH := 0.26
+const MULTIPLY := 0.36
+## Longest build-up before the last multiplier, by slam tier. Longer lists of beats play faster.
+const BEAT_BUDGET: Array[float] = [1.0, 1.1, 1.25, 1.4]
+const ORDINARY_BUDGET := 0.7
+
+
+static func beat_seconds(kind: StringName) -> float:
+	match kind:
+		&"base":
+			return 0.24
+		&"ice":
+			return 0.34
+		&"multiply":
+			return MULTIPLY
+	return 0.2
+
+
+## Seconds for each beat, without the silence before the last multiplier.
+static func beat_plan(beats: Array, tier: int, ordinary: bool) -> Array[float]:
+	var total := 0.0
+	for beat in beats:
+		if not beat.hush:
+			total += beat_seconds(beat.kind)
+	var budget := ORDINARY_BUDGET if ordinary else BEAT_BUDGET[tier]
+	var pace := minf(1.0, budget / maxf(total, 0.01))
+	var plan: Array[float] = []
+	for beat in beats:
+		plan.append(beat_seconds(beat.kind) * (1.0 if beat.hush else pace))
+	return plan
+
+
+## Terminal clock ticks per second while the Power flies into the Breach bar.
+static func transfer_speed(intensity: float) -> float:
+	return 100.0 if intensity < 0.25 else (84.0 if intensity < 1.0 else 58.0)
+
+
+## The whole sequence at normal speed, from RUN to the Trace tick.
+static func sequence_seconds(beats: Array, power: int, ordinary: bool, intensity: float) -> float:
+	var tier := slam_tier(power)
+	var total := COMMIT + CRASH + SHOT + TRACE + slam_seconds(ordinary, intensity, tier)
+	for seconds in beat_plan(beats, tier, ordinary):
+		total += seconds
+	if beats.any(func(beat: Dictionary) -> bool: return beat.hush):
+		total += HUSH
+	return total + RunnerTerminal.TRANSFER_TICKS / transfer_speed(intensity)
 
 
 static func slam_seconds(ordinary: bool, intensity: float, tier := 0) -> float:

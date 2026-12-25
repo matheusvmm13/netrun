@@ -38,6 +38,7 @@ func test_skip_and_browse_do_not_spend_another_run() -> void:
 	key.keycode = KEY_SPACE
 	key.pressed = true
 	game._input(key)
+	game._input(key)
 	assert_bool(game._fast_forward).is_true()
 	for frame in 300:
 		if not game.action_busy():

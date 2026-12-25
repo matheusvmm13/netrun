@@ -38,7 +38,12 @@ var _next_sort_by_protocol := false
 @onready var _hint := Label.new()
 signal history_requested
 var _playing_score := false
-var _fast_forward := false
+var _fast_forward: bool:
+	get:
+		return _sequence.skipped
+	set(value):
+		_sequence.skipped = value
+@onready var _sequence := ScoreSequence.new()
 var _pacing_remaining := 1
 @onready var history_button := Button.new()
 @onready var deck_button := Button.new()
@@ -180,6 +185,10 @@ func _ready() -> void:
 	_brief.hide()
 	$HUD.add_child(_brief)
 	$HUD.add_child(_security)
+	_sequence.shell = _shell
+	_sequence.cascade = _cascade
+	_sequence.screen = self
+	$OverlayLayer.add_child(_sequence)
 	$OverlayLayer.add_child(_encounter)
 	for button in [_pad.run_button, _inspect]:
 		button.mouse_entered.connect(_update_details)
@@ -207,6 +216,7 @@ func _ready() -> void:
 		DemoPalette.secondary(utility)
 	_main_hud.main_selected.connect(_select_target.bind(TargetNode.MAIN_ID))
 	_home = position
+	_sequence.home = _home
 	_net_log.copy = copy
 	_net_log.terminal = _terminal
 	_run_fx.overlay = _overlay
@@ -344,8 +354,13 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := Han
 
 func _input(event: InputEvent) -> void:
 	if _playing_score and event is InputEventKey and event.keycode == KEY_SPACE:
+		if event.pressed and not event.echo:
+			_sequence.hurry()
+		get_viewport().set_input_as_handled()
+		return
+	if _playing_score and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_fast_forward = true
+			_sequence.hurry()
 		get_viewport().set_input_as_handled()
 		return
 	if _pay_scrape_open or _window.is_open():
@@ -829,7 +844,7 @@ func _resolve_live_run(confirmed := false) -> void:
 	AudioManager.sfx(&"card_play")
 	if _live.job.protocols:
 		_board.interaction_locked = true
-		await _play_script(events, remaining_before)
+		await _play_script(events, remaining_before, _target_anchor(target_uid))
 		_board.interaction_locked = false
 	var breached := _run_fx.play_run_feedback(events, target_uid, _target_anchor, _database_view)
 	if GameEvents.has(events, &"PaymentOffered"):
@@ -1156,25 +1171,31 @@ func _break_mirror() -> void:
 
 func _transfer_damage(script_name: String, previous_score: int) -> void:
 	var job := _live.job
-	if job.level.score > previous_score and not _fast_forward and Juice.on():
-		_playing_score = true
+	var trace_before := _shell.trace
+	_playing_score = true
+	if job.level.score > previous_score and not _fast_forward:
 		_brief.text = ""
 		_shell.begin_transfer(job, script_name, previous_score)
+		_shell.trace = trace_before
 		var gain := job.level.score - previous_score
 		var remaining := maxi(1, job.level.target_score - previous_score)
 		var intensity := ScorePlayback.hit_intensity(gain, remaining)
-		var speed := 42.0 if intensity < 0.25 else (30.0 if intensity < 1.0 else 22.0)
-		var tick := 29.0
-		while tick < RunnerTerminal.END and not _fast_forward and Juice.on():
-			await get_tree().process_frame
-			if _fast_forward:
-				break
-			tick += get_process_delta_time() * speed
-			_shell.advance(tick)
-		if intensity >= 0.6:
+		await _sequence.during(RunnerTerminal.TRANSFER_TICKS / ScorePlayback.transfer_speed(intensity),
+			func(amount: float) -> void: _shell.advance(lerpf(RunnerTerminal.POWER_TICK, RunnerTerminal.END, amount)))
+		if gain >= remaining:
+			await _sequence.burst(intensity >= 1.5)
+		elif intensity >= 0.6 and not _fast_forward:
 			Juice.shake(self, _home, 2.0 + intensity * 3.0, 0.16 + intensity * 0.08)
-		_playing_score = false
 	_shell.sync(job, "")
+	# Trace comes last, so the tension returns after the hit.
+	if job.rig and job.trace != trace_before and not _fast_forward:
+		AudioManager.sfx(&"probe_reveal")
+		await _sequence.during(ScorePlayback.TRACE, func(amount: float) -> void:
+			_shell.trace = roundi(lerpf(trace_before, job.trace, amount))
+			_shell.queue_redraw())
+	_shell.trace = job.trace
+	_sequence.finish()
+	_playing_score = false
 
 
 func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
@@ -1183,18 +1204,19 @@ func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
 	return maxi(1, _live.job.level.target_score - previous_score)
 
 
-func _play_script(events: Array, remaining_before: int) -> void:
+func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> void:
 	_playing_score = true
 	_brief.hide()
 	_security.resolve(events)
-	_fast_forward = not Juice.on()
+	_sequence.start()
+	_sequence.dim([_pad, _guide, _inspect, history_button, deck_button] + _sort_buttons)
 	_pacing_remaining = maxi(1, remaining_before)
+	await _sequence.commit(_board.selected_cards())
 	var cards := {}
 	for view in _board.selected_cards():
 		cards[_board.uid_of(view)] = view
 	var cut := GameEvents.has(events, &"RunCancelled")
 	var ice_tax := false
-	var note := 0
 	var scored: Dictionary = {}
 	for ev in events:
 		match ev.type:
@@ -1210,56 +1232,39 @@ func _play_script(events: Array, remaining_before: int) -> void:
 				if not _fast_forward:
 					AudioManager.sfx(&"breach_hit")
 					_field.show_security_loss(int(ev.data.get("loss", 0)))
-					await get_tree().create_timer(0.38).timeout
+					await _sequence.during(0.38)
 					_field.show_security_loss(0)
 			&"CachePaid":
 				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
 			&"HandScored":
 				scored = ev.data
-				var ordinary := ScorePlayback.is_ordinary(ev.data.steps, ice_tax, int(ev.data.hand_score),
-					_pacing_remaining, cut)
-				var beats := ScorePlayback.cascade_beats(ev.data.steps, ordinary)
-				for beat in beats:
-					if _fast_forward:
-						break
-					if cards.has(beat.card_uid):
-						Juice.flash(cards[beat.card_uid], Juice.bright())
-					var slot := _live.job.daemons.find(beat.daemon)
-					if slot >= 0:
-						Juice.pulse(_system.get_node("DaemonSlot%d/Mark" % (slot + 1)), 1.28 if beat.loud else 1.2)
-					note += 1
-					AudioManager.note(note + (2 if beat.loud else 0))
-					_cascade.show_beat(beat)
-					await get_tree().create_timer(ScorePlayback.beat_seconds(beat.kind, ordinary)).timeout
-	if not scored.is_empty() and not cut:
-		var intensity := ScorePlayback.hit_intensity(int(scored.hand_score), _pacing_remaining)
-		var ordinary_slam := intensity < 0.25 and not ice_tax
+	if not scored.is_empty():
 		var power := int(scored.hand_score)
-		if not _fast_forward:
-			var tier := ScorePlayback.slam_tier(power)
-			_cascade.show_slam(power, intensity >= 0.6 or ScorePlayback.has_multiply(scored.steps), tier,
-				ScorePlayback.is_new_best(power, _best_hand))
-			if tier >= 2:
-				Juice.shake(self, _home, 2.0 * tier, 0.12 * tier)
-			await _slam_wait(ScorePlayback.slam_seconds(ordinary_slam, intensity, tier))
-		else:
-			_cascade.show_slam(power, false)
-		_best_hand = maxi(_best_hand, power)
+		var tier := ScorePlayback.slam_tier(power)
+		var intensity := ScorePlayback.hit_intensity(power, _pacing_remaining)
+		var ordinary := ScorePlayback.is_ordinary(scored.steps, ice_tax, power, _pacing_remaining, cut)
+		var beats := ScorePlayback.cascade_beats(scored.steps)
+		await _sequence.charge(beats, ScorePlayback.beat_plan(beats, tier, ordinary), _beat_origin.bind(cards))
+		if not cut:
+			var stamp := "NEW BEST HAND" if ScorePlayback.is_new_best(power, _best_hand) else ""
+			await _sequence.crash(power, tier, ScorePlayback.slam_seconds(ordinary, intensity, tier), stamp,
+				ScorePlayback.power_note(scored))
+			await _sequence.fire(target_at, tier)
+			_best_hand = maxi(_best_hand, power)
 	_cascade.hide_cascade()
-	_brief.visible = cut and not _fast_forward
-	_brief.text = "CUT" if cut else ""
 	if cut and not _fast_forward:
-		await get_tree().create_timer(0.20).timeout
+		_brief.text = "CUT"
+		_brief.show()
+		await _sequence.during(0.20)
 	_brief.hide()
-	_playing_score = false
 
 
-## The longer count-up of a big hand can still be skipped.
-func _slam_wait(seconds: float) -> void:
-	var elapsed := 0.0
-	while elapsed < seconds and not _fast_forward:
-		await get_tree().process_frame
-		elapsed += get_process_delta_time()
+## Where a beat comes from: a card, a Daemon, or nothing for the Script, protocols and ICE.
+func _beat_origin(beat: Dictionary, cards: Dictionary) -> Control:
+	if cards.has(beat.card_uid):
+		return cards[beat.card_uid]
+	var slot := _live.job.daemons.find(beat.daemon)
+	return _system.get_node_or_null("DaemonSlot%d/Mark" % (slot + 1)) if slot >= 0 else null
 
 
 func _offer_breakdown() -> void:

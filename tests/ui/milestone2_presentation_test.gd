@@ -8,7 +8,7 @@ func test_cascade_hides_the_product_and_makes_multiply_louder() -> void:
 		{"source": "Logic", "points": 17, "mult": 3.0, "card_uid": -1, "daemon": &""},
 		{"source": "Overdrive", "points": 17, "mult": 5.25, "card_uid": -1, "daemon": &"overdrive"},
 	]
-	var beats := ScorePlayback.cascade_beats(steps, false)
+	var beats := ScorePlayback.cascade_beats(steps)
 	assert_str(beats[0].operator).is_equal("BASE")
 	assert_str(beats[1].operator).is_equal("+7 Points")
 	assert_str(beats[2].operator).is_equal("+1 Mult")
@@ -21,24 +21,20 @@ func test_cascade_hides_the_product_and_makes_multiply_louder() -> void:
 		assert_str(str(beat.running)).contains("Points")
 		assert_str(str(beat.running)).contains("Mult")
 	assert_bool(ScorePlayback.is_ordinary(steps, false, 20, 300, false)).is_false()
-	assert_float(ScorePlayback.beat_seconds(&"multiply", false)).is_greater(ScorePlayback.beat_seconds(&"add_points", true))
+	assert_float(ScorePlayback.beat_seconds(&"multiply")).is_greater(ScorePlayback.beat_seconds(&"add_points"))
 
 
-func test_ordinary_runs_group_rank_ticks_and_stay_short() -> void:
+func test_ordinary_runs_tick_each_card_and_stay_short() -> void:
 	var steps := [
 		{"source": "Script base", "points": 10, "mult": 2.0, "card_uid": -1, "daemon": &""},
 		{"source": "Force 4", "points": 14, "mult": 2.0, "card_uid": 1, "daemon": &""},
 		{"source": "Ghost 5", "points": 19, "mult": 2.0, "card_uid": 2, "daemon": &""},
 	]
 	assert_bool(ScorePlayback.is_ordinary(steps, false, 38, 300, false)).is_true()
-	var beats := ScorePlayback.cascade_beats(steps, true)
-	assert_int(beats.size()).is_equal(2)
-	assert_str(beats[1].operator).is_equal("+9 Points")
-	assert_str(beats[1].source).is_equal("Scoring cards")
-	var total := ScorePlayback.slam_seconds(true, 0.1)
-	for beat in beats:
-		total += ScorePlayback.beat_seconds(beat.kind, true)
-	assert_float(total).is_less(1.0)
+	var beats := ScorePlayback.cascade_beats(steps)
+	assert_int(beats.size()).is_equal(3)
+	assert_str(beats[1].operator).is_equal("+4 Points")
+	assert_float(ScorePlayback.sequence_seconds(beats, 38, true, 0.1)).is_less(2.2)
 
 
 func test_history_breakdown_uses_operators_then_power_after_the_hit() -> void:
