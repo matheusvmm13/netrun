@@ -279,8 +279,8 @@ The Market opens once, after Transaction Network, if the player Goes Deeper. It 
 | Offer | Current stock |
 |---|---|
 | Daemons | 2, from the demo pool |
-| Cards | 1. 50% special. Special rarity 45 / 35 / 20 |
-| Script upgrade | 1 for the most played Script, 5 Creds |
+| Cards | 2. 50% special. Special rarity 45 / 35 / 20 |
+| Build upgrade | 1 for the build of the most played Script, 5 Creds |
 | Hardware | Signal Filter and Packet Buffer |
 | Refresh | Replaces Daemons and cards. 3 Creds, then +1 each Refresh this visit |
 | Cooling | Once, 4 Creds, up to 15 Trace |
