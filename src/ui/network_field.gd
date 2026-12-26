@@ -14,7 +14,7 @@ const CABLE := [
 	Vector2(204, 34), Vector2(201, 32),
 ]
 const MAIN_RECT := Rect2(582, 120, 156, 156)
-const NODE_CENTERS := [[410, 900], [346, 500, 900], [300, 500, 700, 900]]
+const NODE_CENTERS := [[410, 900], [346, 500, 900], [338, 486, 838, 986]]
 const SIDES := [4, 6, 3, 8]
 
 const AUDITOR = preload("res://assets/ui/corporations/night_auditor.png")
@@ -164,9 +164,9 @@ func _draw() -> void:
 		var ink := accent if active else DemoPalette.TEAL
 		var end := socket + Vector2(signf(CORE.x - socket.x) * 36, 0)
 		var path := PackedVector2Array([CORE, end])
-		if _three_nodes and socket.x < 400:
+		if _three_nodes and absf(socket.x - CORE.x) > 260.0:
 			# Pass above the inner node, including its selection brackets.
-			path = PackedVector2Array([CORE, Vector2(586, 116), Vector2(socket.x, 116), socket - Vector2(0, 32)])
+			path = PackedVector2Array([CORE, Vector2(CORE.x + signf(socket.x - CORE.x) * 74.0, 116), Vector2(socket.x, 116), socket - Vector2(0, 32)])
 		draw_polyline(path, DemoPalette.with_alpha(ink, 0.12 if active else 0.055), 6.0, true)
 		draw_polyline(path, DemoPalette.with_alpha(ink, 0.95 if active else 0.38), 1.4, true)
 		if active and packets > 0:

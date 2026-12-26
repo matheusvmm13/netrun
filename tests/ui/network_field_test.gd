@@ -17,7 +17,7 @@ func test_main_and_database_hit_areas_clear_trace_and_cards() -> void:
 	var field := game._field
 	assert_bool(field.is_visible_in_tree()).is_true()
 	var main := field.get_node("MainTarget") as Button
-	for count in [2, 3]:
+	for count in [2, 3, 4]:
 		field.place_nodes(nodes, count)
 		var bounds := [main.get_global_rect(), game._shell.get_global_rect(),
 			game._board.get_global_rect()]

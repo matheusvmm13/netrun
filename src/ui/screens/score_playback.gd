@@ -122,6 +122,7 @@ static func cascade_beats(steps: Array) -> Array:
 		beat["card_uid"] = int(step.get("card_uid", -1))
 		beat["daemon"] = step.get("daemon", &"")
 		beat["protocol"] = int(step.get("protocol", -1))
+		beat["lit"] = step.get("lit", [])
 		beat["hush"] = false
 		beats.append(beat)
 	if last_multiply >= 0:

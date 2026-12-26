@@ -4,6 +4,7 @@ extends RefCounted
 ## refer to the original ICE order, whereas PreviewBuilder takes ICE identifiers.
 
 var combo := "No Script"
+var combo_id := -1
 ## The Script with its level, such as "Echo Lv 2".
 var title := "No Script"
 var points := 0
@@ -14,13 +15,17 @@ var _options: Dictionary
 var _ice_uids: Array[int] = []
 
 
-func _init(job: JobState, target: TargetNode, cards: Array) -> void:
+## ICE can take a wild card's protocol away and so change the Script. While the ICE is unread, hide_ice names the
+## Script without it.
+func _init(job: JobState, target: TargetNode, cards: Array, hide_ice := false) -> void:
 	if cards.is_empty() or cards.size() > LevelTable.MAX_PLAY_CARDS:
 		return
 	_options = PreviewBuilder.build_for_cards(job, target, cards)
 	computation = _options["computation"]
-	combo = Protocols.SCRIPTS[computation.combo] if job.protocols else Combos.combo_name(computation.combo)
-	title = ScriptUpgrades.title(job, computation.combo)
+	var named := ScrapeRules.budget(job, target, cards) if hide_ice and not target.ice.is_empty() else computation
+	combo_id = named.combo
+	combo = Protocols.SCRIPTS[combo_id] if job.protocols else Combos.combo_name(combo_id)
+	title = ScriptUpgrades.title(job, combo_id)
 	points = computation.points
 	mult = computation.mult
 	hand_score = computation.hand_score

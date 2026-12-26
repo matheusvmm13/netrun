@@ -171,3 +171,22 @@ func test_music_dips_and_returns() -> void:
 	assert_float(audio.ducked_to).is_equal(-18.0)
 	AudioManager.duck(0.0)
 	assert_float(audio.ducked_to).is_equal(0.0)
+
+
+## A kicker of the same protocol does not count, so it must not light up with the cards that do.
+func test_a_protocol_beat_names_only_the_cards_that_counted() -> void:
+	var flow := await _flow()
+	var job := flow.engine.job
+	var comp := RunResolver.compute(job, job.level, job.level.main, TestFixtures.cards(["9S", "9S", "2S"]), true)
+	var beats := ScorePlayback.cascade_beats(comp.steps).filter(func(b: Dictionary) -> bool: return b.protocol == CardInstance.SPADES)
+	assert_int(beats.size()).is_equal(1)
+	assert_array(beats[0].lit).contains_exactly_in_any_order([1, 2])
+
+
+func test_the_level_stays_while_power_moves_to_the_server() -> void:
+	var flow := await _flow()
+	var shell := flow._game._shell
+	flow.engine.job.script_levels = {Combos.PAIR: 1}
+	shell.sync(flow.engine.job, "Echo", Combos.PAIR)
+	shell.begin_transfer(flow.engine.job, "Echo", 0)
+	assert_str(shell.level_tag).is_equal("LV 2")

@@ -169,3 +169,11 @@ func test_a_card_that_weakens_the_script_is_not_a_boost() -> void:
 	# A third Force card would not score next to a pair.
 	var selected := TestFixtures.cards(["9S", "9S"])
 	assert_array(ProtocolPower.boosts(job, selected, TestFixtures.cards(["4S"]))).is_empty()
+
+
+func test_upgrading_another_script_of_the_build_adds_one_level() -> void:
+	var job := _engine().job
+	for bought: Array in [[Combos.PAIR, 2], [Combos.THREE_OF_A_KIND, 3], [Combos.FULL_HOUSE, 4]]:
+		assert_int(ScriptUpgrades.apply(job, bought[0])).is_equal(bought[1])
+	assert_int(ScriptUpgrades.total(job)).is_equal(3)
+	assert_int(ScriptUpgrades.upgrades(job, Combos.PAIR)).is_equal(3)

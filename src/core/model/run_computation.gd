@@ -75,8 +75,8 @@ var capture_steps := false
 var steps: Array[Dictionary] = []
 
 
-func checkpoint(source: String, points_now: int, mult_now: float, uid := -1, daemon := &"", suit := -1) -> void:
+func checkpoint(source: String, points_now: int, mult_now: float, uid := -1, daemon := &"", suit := -1, lit: Array[int] = []) -> void:
 	if not capture_steps:
 		return
 	steps.append({"source": source, "points": points_now, "mult": mult_now,
-		"card_uid": uid, "daemon": daemon, "protocol": suit})
+		"card_uid": uid, "daemon": daemon, "protocol": suit, "lit": lit})

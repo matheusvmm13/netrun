@@ -128,3 +128,25 @@ func test_encounter_leaves_out_ice_the_player_has_not_met() -> void:
 	encounter.skip.pressed.emit()
 	assert_str(encounter._trace_line).is_equal("Trace +12     +8 if destroyed     ENDS THE JOB")
 	encounter.cancel()
+
+
+## Unread ICE that suppresses a Chameleon changes the Script. The name shown before the Run must not show that.
+func test_script_name_does_not_give_unread_ice_away() -> void:
+	var flow := await _flow()
+	var game := flow._game
+	var wraith := TestFixtures.ice(&"wraith", 351, 400)
+	flow.engine.job.level.main.ice.append(wraith)
+	var hand := flow.engine.job.level.hand
+	var specs := TestFixtures.cards(["2D", "4D", "6D", "8D", "3C:chameleon"])
+	for i in specs.size():
+		hand[i].rank = specs[i].rank
+		hand[i].suit = specs[i].suit
+		hand[i].effect_id = specs[i].effect_id
+	game._board.set_selection([0, 1, 2, 3, 4])
+	assert_str(game._preview.combo).is_equal("Bandwidth")
+	assert_str(game._preview.title).is_equal("Bandwidth")
+	assert_int(game.preview_id()).is_equal(Combos.FLUSH)
+	game._ice_decoded[TargetNode.MAIN_ID] = true
+	game._board.set_selection([])
+	game._board.set_selection([0, 1, 2, 3, 4])
+	assert_str(game._preview.combo).is_not_equal("Bandwidth")

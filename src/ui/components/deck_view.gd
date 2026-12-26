@@ -107,9 +107,11 @@ func open(job: JobState) -> void:
 	var in_server := level != null and not level.cleared
 	_counts.text = "Grouped by protocol. Draw order stays hidden."
 	if in_server:
-		spent = level.discard_pile
+		spent = level.discard_pile + level.exiled
 		_counts.text = "Hand %d    ·    Draw %d    ·    Discard %d (dimmed)" % [
 			level.hand.size(), level.draw_pile.size(), level.discard_pile.size()]
+		if not level.exiled.is_empty():
+			_counts.text += "    ·    Quarantined %d (dimmed)" % level.exiled.size()
 	for suit in 4:
 		var row := job.deck.filter(func(c: CardInstance) -> bool: return c.suit == suit)
 		row.sort_custom(func(a: CardInstance, b: CardInstance) -> bool:

@@ -107,3 +107,16 @@ func test_a_mouse_click_picks_the_card_to_purge() -> void:
 		get_viewport().push_input(click, true)
 	assert_bool(view.selected).is_true()
 	assert_int(flow._deck_view._choice).is_equal(uid)
+
+
+func test_the_deck_view_dims_quarantined_cards() -> void:
+	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
+	add_child(flow)
+	await get_tree().process_frame
+	TestFixtures.start_past_jack_in(flow, 15)
+	var level := flow.engine.job.level
+	var gone: CardInstance = level.draw_pile.pop_back()
+	level.exiled.append(gone)
+	flow._deck_view.open(flow.engine.job)
+	assert_float(flow._deck_view._shown[gone.uid].view.modulate.a).is_less(1.0)
+	assert_str(flow._deck_view._counts.text).contains("Quarantined 1")

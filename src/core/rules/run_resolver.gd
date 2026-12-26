@@ -61,7 +61,12 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 			elif report != null and suit == CardInstance.DIAMONDS:
 				report.logic_bonus = gain
 			if capture and (add > 0 or gain > 0):
-				report.checkpoint("%s x%d" % [Protocols.NAMES[suit], counts[suit]], points, mult, -1, &"", suit)
+				var lit: Array[int] = []
+				for k in s:
+					var counted: CardInstance = cards[scoring[k]]
+					if counted.suit == suit and (locked.is_empty() or not locked[k]):
+						lit.append(counted.uid)
+				report.checkpoint("%s x%d" % [Protocols.NAMES[suit], counts[suit]], points, mult, -1, &"", suit, lit)
 	elif job.protocols:
 		var logic := 0
 		for k in s:
