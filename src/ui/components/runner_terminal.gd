@@ -8,8 +8,9 @@ const END := 103.0
 const POWER_TICK := 46.0
 const TRANSFER_TICKS := END - POWER_TICK
 ## Where the two charging numbers and the end of the Breach bar sit, for effects that fly there.
-const POINTS_AT := Vector2(64, 268)
-const MULT_AT := Vector2(182, 268)
+const POINTS_AT := Vector2(66, 292)
+const MULT_AT := Vector2(182, 292)
+const BOXES := Vector2(94, 56)
 const BAR := Rect2(22, 140, 204, 16)
 const GLYPHS := {
 	"A":"3e43637f436363", "B":"7e63637e63637e", "C":"3f60606060603f",
@@ -38,21 +39,20 @@ const GLYPHS := {
 
 var handle := ""
 var combo := ""
-## "LV 2" for an upgraded Script, otherwise empty.
+## The Script's level, such as "LV 2".
 var level_tag := ""
 var score := 0
 var trace := 0
 var trace_forecast := 0
 var trace_hint := ""
-## Signal meter: how the selected Script reads against its target, 0 (nothing selected) to 5. Never a number.
-var signal_tier := 0
-## The target has ICE the player has not read, so the meter leaves it out and says so.
-var signal_unread := false
 ## Scoring stage: "" at rest, then commit, charge, crash and power.
 var stage := &""
 var points := 0
 var mult := 0.0
 var power := 0
+## What this Run needs to break the Server on its own, or 0. From there on the boxes burn.
+var need := 0
+var burning := false
 ## 0 to 1 within the commit flicker and the crash.
 var progress := 0.0
 var _points_pop := 0.0
@@ -90,7 +90,7 @@ func show_focus(on: bool) -> void:
 ## combo_id: the selected Script, so its upgrade level shows beside the name.
 func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 	_job = job
-	level_tag = "LV %d" % (ScriptUpgrades.upgrades(job, combo_id) + 1) if combo_id >= 0 and ScriptUpgrades.upgrades(job, combo_id) > 0 else ""
+	level_tag = "LV %d" % (ScriptUpgrades.upgrades(job, combo_id) + 1) if combo_id >= 0 else ""
 	score = job.level.score
 	trace = job.trace
 	_damage = 0
@@ -102,41 +102,22 @@ func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 	queue_redraw()
 
 
-func set_signal(tier: int, unread: bool) -> void:
-	var rose := tier > signal_tier
-	signal_tier = tier
-	signal_unread = unread and tier > 0
-	accessibility_description = "" if tier == 0 else "Signal: %s. %s%s" % [ScorePlayback.strength_word(tier),
-		ScorePlayback.STRENGTH_NOTES[tier], " ICE unread." if signal_unread else ""]
-	if rose:
-		_pop = 1.0
-		var tween := Juice.tween(self)
-		if tween == null:
-			_pop = 0.0
-		else:
-			tween.tween_method(_set_pop, 1.0, 0.0, 0.22)
+## The Script's own Points and Mult, before any card scores. Zero means that nothing is selected.
+func show_base(points_now: int, mult_now: float) -> void:
+	points = points_now
+	mult = mult_now
+	burning = false
+	accessibility_description = "" if combo.is_empty() else "%s, level %s. %d Points times %s Mult." % [
+		combo, level_tag.trim_prefix("LV "), points, ScorePlayback.mult_text(mult)]
 	queue_redraw()
 
 
-func _set_pop(value: float) -> void:
-	_pop = value
-	queue_redraw()
-
-
-func signal_word() -> String:
-	return "" if signal_tier == 0 else ScorePlayback.strength_word(signal_tier).to_upper()
-
-
-## The Signal word flickers out while the Run commits.
+## The boxes flash while the Run commits, then the count starts from the Script's own numbers.
 func commit(amount: float) -> void:
 	stage = &"commit"
 	progress = amount
 	if amount >= 1.0:
-		signal_tier = 0
-		signal_unread = false
 		stage = &"charge"
-		points = 0
-		mult = 0.0
 		power = 0
 	queue_redraw()
 
@@ -149,6 +130,7 @@ func charge(points_now: int, mult_now: float, from_ice := false) -> void:
 	_mult_pop = 1.0 if not is_equal_approx(mult_now, mult) else 0.0
 	points = points_now
 	mult = mult_now
+	burning = need > 0 and floori(points * mult) >= need
 	queue_redraw()
 
 
@@ -170,6 +152,7 @@ func show_power(value: int, pop := 0.0) -> void:
 	stage = &"power"
 	power = value
 	_pop = pop
+	burning = need > 0 and value >= need
 	queue_redraw()
 
 
@@ -285,8 +268,8 @@ func _draw() -> void:
 	_text(20, 126, "BREACH", gold)
 	_text(228, 126, "%d / %d" % [score, target], gold if _clock >= 72 else ivory, 134, true)
 	_meter(144, score, target, gold)
-	if stage in [&"charge", &"crash", &"power"]:
-		_draw_charge()
+	if stage != &"" or (_clock == 0 and not combo.is_empty()):
+		_draw_scoring()
 	elif _source.is_empty() or _clock >= END:
 		_text(22, 208, "> ready", grey)
 		_box(22, 222, 10, 18, cyan)
@@ -301,10 +284,10 @@ func _draw() -> void:
 
 
 ## A number in the terminal's own dots, centred on a point and never wider than its half of the well.
-func _number(text: String, center: Vector2, color: Color, limit: int, pop := 0.0) -> void:
+func _number(text: String, center: Vector2, color: Color, limit: int, pop := 0.0, largest := 4) -> void:
 	# A dot takes less room, so 17.5 stays as large as 100.
 	var cells := text.length() * 8 - 1 - text.count(".") * 4
-	var w := clampi(limit / maxi(1, cells), 2, 4)
+	var w := clampi(limit / maxi(1, cells), 1, largest)
 	var h := w * 2 + (1 if pop > 0.5 else 0)
 	var left := roundi(center.x - cells * w / 2.0)
 	var top := roundi(center.y - 3.5 * h - 6.0 * pop)
@@ -322,49 +305,55 @@ func _number(text: String, center: Vector2, color: Color, limit: int, pop := 0.0
 			column += 4 if letter == "." else 8
 
 
-func _draw_charge() -> void:
-	_text(22, 208, combo.to_upper(), gold, 140)
-	if not level_tag.is_empty():
-		_text(226, 208, level_tag, gold, 70, true)
+## Script name and level on top, and the Points and Mult boxes below, before and while the hand scores.
+func _draw_scoring() -> void:
 	if stage == &"power":
+		_text(22, 208, combo.to_upper(), gold, 140)
+		if burning:
+			_flames(Rect2(40, 236, 168, 64), gold)
 		_number(str(power), Vector2(124, 268), gold, 204, _pop)
 		_text(124 - 32, 334, "POWER", ivory)
 		return
-	if points == 0 and is_zero_approx(mult):
-		return
+	_number(combo.to_upper(), Vector2(124, 209), cyan, 208, 0.0, 3)
+	if not burning:
+		_text(124 - roundi(PIXEL.get_string_size(level_tag, 0, -1, 32).x / 2.0), 254, level_tag, gold)
 	var rush := progress * progress if stage == &"crash" else 0.0
-	var mult_ink := red if _ice_hit and _mult_pop > 0.0 else mult_color
-	var points_ink := red if _ice_hit and _points_pop > 0.0 else cyan
-	_number(str(points), POINTS_AT.lerp(Vector2(112, 268), rush), points_ink, 92, _points_pop)
+	var lit := stage == &"commit" and int(progress * 6.0) % 2 == 1
 	var mult_now := ScorePlayback.mult_text(mult)
-	_number(mult_now.trim_suffix("0") if mult_now.contains(".") else mult_now,
-		MULT_AT.lerp(Vector2(136, 268), rush), mult_ink, 106, _mult_pop)
-	if stage == &"charge":
-		_number("X", Vector2(121, 270), ivory, 14)
-		_text(64 - 32, 334, "POINTS", cyan, 76)
-		_text(182 - 24, 334, "MULT", mult_color, 60)
+	_score_box(str(points), POINTS_AT.lerp(Vector2(112, POINTS_AT.y), rush), red if _ice_hit and _points_pop > 0.0 else cyan, _points_pop, lit)
+	_score_box(mult_now.trim_suffix("0") if mult_now.contains(".") else mult_now,
+		MULT_AT.lerp(Vector2(136, MULT_AT.y), rush), red if _ice_hit and _mult_pop > 0.0 else mult_color, _mult_pop, lit)
+	if stage != &"crash":
+		_number("X", Vector2(124, POINTS_AT.y), ivory, 16)
+		_text(roundi(POINTS_AT.x) - 34, 346, "POINTS", cyan, 76)
+		_text(roundi(MULT_AT.x) - 22, 346, "MULT", mult_color, 60)
 
 
-func _draw_signal() -> void:
-	if stage == &"commit" and int(progress * 6.0) % 2 == 1:
-		return
-	var ink: Color = [grey, grey, cyan, cyan, gold, red][signal_tier]
-	_text(22, 317, "SIGNAL", grey)
-	_text(226, 317, signal_word(), ink.lerp(ivory, _pop), 130, true)
-	for i in 5:
-		var on := i < signal_tier
-		var lift := roundi(4 * _pop) if on and i == signal_tier - 1 else 0
-		_box(22 + i * 42, 323 - lift, 36, 10 + lift, ink.lerp(ivory, _pop) if on else low)
-		if on:
-			_box(22 + i * 42, 331, 36, 2, ink.darkened(.3))
-	if signal_unread:
-		_text(22, 351, "+ ICE UNREAD", red)
+func _score_box(text: String, center: Vector2, color: Color, pop: float, lit: bool) -> void:
+	var grow := roundf(4.0 * pop)
+	var bounds := Rect2((center - BOXES / 2.0).round(), BOXES).grow(grow)
+	if burning:
+		_flames(bounds, color)
+	_plate(bounds, color.lerp(ivory, 0.6) if lit else color, 2)
+	_plate(bounds.grow(-4), color.darkened(0.72), 2)
+	_number(text, center, ivory, 80, pop, 3)
+
+
+## Pixel flames that rise from the top edge of a box.
+func _flames(bounds: Rect2, color: Color) -> void:
+	var tick := Time.get_ticks_msec() / 70
+	for column in int(bounds.size.x / 6.0):
+		var tall := 8 + (column * 37 + tick * (3 + column % 3) * 5) % 22
+		var x := bounds.position.x + column * 6
+		_box(x, bounds.position.y - tall, 6, tall + 4, red)
+		_box(x, bounds.position.y - tall * 0.6, 6, tall * 0.6 + 4, gold)
+		if column % 2 == 0:
+			_box(x, bounds.position.y - tall * 0.3, 6, tall * 0.3 + 4, ivory)
+			_box(x + 2, bounds.position.y - tall - 6 - tick % 4 * 2, 2, 2, color)
 
 
 func _draw_script(target: int) -> void:
 	var t := _clock
-	if t == 0 and signal_tier > 0:
-		_draw_signal()
 	if t < 54:
 		_text(22, 208, "> script" if t < 29 else ("> run" if power == 0 or power == _damage else "> to main server"), grey)
 		if not level_tag.is_empty():

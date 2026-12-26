@@ -116,7 +116,7 @@ func test_the_board_shows_the_script_level() -> void:
 	assert_str(flow._game._shell.level_tag).is_equal("LV 2")
 	job.script_levels.clear()
 	flow._game.preview_scrape()
-	assert_str(flow._game._shell.level_tag).is_empty()
+	assert_str(flow._game._shell.level_tag).is_equal("LV 1")
 
 
 func test_the_count_up_does_not_cover_the_selected_cards() -> void:

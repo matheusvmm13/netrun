@@ -2,6 +2,14 @@ extends GdUnitTestSuite
 ## Phase 1 screens: Jack In and Server-clear offers, the locked Database and the deck view.
 
 
+func before() -> void:
+	GameSettings.timing_games = false
+
+
+func after() -> void:
+	GameSettings.timing_games = true
+
+
 func _flow(seed_value: int = 15) -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)

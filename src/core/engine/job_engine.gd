@@ -223,11 +223,16 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 			prepaid = ScrapeRules.total_cost(job, budget, removed)
 			if prepaid > budget.hand_score:
 				return "payment exceeds the Hand Score"
+	var timing := StringName(str(args.get("timing", TimingRules.NONE)))
+	if not TimingRules.RESULTS.has(timing):
+		return "unknown timing result"
 	# Validate the entire purchase before changing any state. Removed guards consume no interrupts.
 	level.selected_target = target.uid
 	for guard in removed:
 		target.ice.erase(guard)
 	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols)
+	if TimingRules.active(job):
+		TimingRules.apply(job, comp, timing)
 	events.append(GameEvent.new(&"RunCommitted", {
 		"target": target.uid, "target_name": target.node_name, "cards": _uids(comp.cards),
 		"combo": comp.combo, "combo_name": Protocols.SCRIPTS[comp.combo] if job.protocols else Combos.combo_name(comp.combo),

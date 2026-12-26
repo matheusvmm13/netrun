@@ -1,6 +1,14 @@
 extends GdUnitTestSuite
 
 
+func before() -> void:
+	GameSettings.timing_games = false
+
+
+func after() -> void:
+	GameSettings.timing_games = true
+
+
 func test_cascade_hides_the_product_and_makes_multiply_louder() -> void:
 	var steps := [
 		{"source": "Script base", "points": 10, "mult": 2.0, "card_uid": -1, "daemon": &""},

@@ -4,6 +4,14 @@ extends GdUnitTestSuite
 const FLOW := "res://src/game/run_flow.tscn"
 
 
+func before() -> void:
+	GameSettings.timing_games = false
+
+
+func after() -> void:
+	GameSettings.timing_games = true
+
+
 func _flow() -> RunFlow:
 	var flow := auto_free(load(FLOW).instantiate()) as RunFlow
 	flow.enable_rig = false
