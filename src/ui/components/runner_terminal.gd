@@ -157,7 +157,9 @@ func show_power(value: int, pop := 0.0) -> void:
 
 
 func begin_transfer(job: JobState, script_name: String, previous: int) -> void:
+	var tag := level_tag
 	sync(job, script_name)
+	level_tag = tag
 	_start = previous
 	_damage = maxi(0, score - previous)
 	_digits = _dots(str(_damage))

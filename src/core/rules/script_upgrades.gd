@@ -99,5 +99,6 @@ static func can_upgrade(job: JobState) -> bool:
 
 ## Adds one level and returns the Script's new level (a Script starts at level 1).
 static func apply(job: JobState, combo: int) -> int:
-	job.script_levels[combo] = upgrades(job, combo) + 1
+	# Stored per Script: upgrades() adds up the build.
+	job.script_levels[combo] = int(job.script_levels.get(combo, 0)) + 1
 	return upgrades(job, combo) + 1

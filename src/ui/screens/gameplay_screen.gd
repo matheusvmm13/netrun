@@ -435,7 +435,7 @@ func _rebuild_preview() -> void:
 	else:
 		# A consumed Database leaves no target. Previewing that with a hand crashes the resolver.
 		node = (sample["level"] as LevelState).main
-	_preview = HandPreview.new(sample["job"], node, cards)
+	_preview = HandPreview.new(sample["job"], node, cards, _live != null and _ice_unread(node))
 
 
 func _on_selection_changed(uids: Array[int]) -> void:
@@ -867,7 +867,8 @@ func _resolve_live_run(confirmed := false) -> void:
 			return
 	_hint.hide()
 	var committed_preview := _preview.computation
-	var script_name := _preview.combo
+	# After the commit the ICE has fired, so the playback names the Script that really scores.
+	var script_name: String = Protocols.SCRIPTS[committed_preview.combo] if _live.job.protocols else _preview.combo
 	var previous_score := level.score
 	_busy = true
 	_refresh_pad(uids.size())
@@ -1329,12 +1330,12 @@ func _beat_origin(beat: Dictionary, cards: Dictionary) -> Control:
 	if str(beat.source) in TimingRules.NAMES.values():
 		return _marker
 	if beat.protocol >= 0:
-		# Every card of the protocol lights up, and the number leaves from the last one.
+		# Every card that counted lights up, and the number leaves from the last one. Kickers stay dark.
 		var last: CardView = null
-		for view: CardView in cards.values():
-			if view.get_node_or_null("Protocol") is ProtocolFace and view.get_node("Protocol").card.suit == beat.protocol:
-				Juice.flash(view, Juice.bright())
-				last = view
+		for uid: int in cards:
+			if beat.lit.has(uid):
+				Juice.flash(cards[uid], Juice.bright())
+				last = cards[uid]
 		return last
 	var slot := _live.job.daemons.find(beat.daemon)
 	return _system.get_node_or_null("DaemonSlot%d/Mark" % (slot + 1)) if slot >= 0 else null
@@ -1363,7 +1364,7 @@ func _sort_hand(by_protocol: bool) -> void:
 	_link_focus()
 
 func preview_id() -> int:
-	return _preview.computation.combo if _preview != null and _preview.computation != null else -1
+	return _preview.combo_id if _preview != null else -1
 
 
 func commit_after_warning(discard: bool) -> void:
