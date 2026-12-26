@@ -52,7 +52,18 @@ func content() -> Dictionary:
 		Kind.HARDWARE:
 			return TooltipContent.for_hardware(entry_id)
 	if parent is CardView and parent.has_node("Protocol"):
-		return TooltipContent.command_tip(parent.get_node("Protocol").card)
+		var chip: CardInstance = parent.get_node("Protocol").card
+		var tip := TooltipContent.command_tip(chip)
+		var pilot := get_tree().get_first_node_in_group(&"aurum_pilot") if is_inside_tree() else null
+		if pilot != null and pilot.is_ancestor_of(self):
+			var identity: String = [
+				"Force: one scores +5 Points.",
+				"Ghost: one cuts 1 Trace against ICE. Two can interrupt.",
+				"Logic: one adds +1 Mult.",
+				"Cache: one adds a Point per 3 Creds, up to 5.",
+			][chip.suit]
+			tip.body = str(tip.body).replace(TooltipContent.protocol_identity(chip.suit), identity)
+		return tip
 	if parent is CardView and parent.has_meta("salvage"):
 		var view := parent as CardView
 		var copy := view.to_instance(0)
@@ -73,6 +84,11 @@ func content() -> Dictionary:
 			return TooltipContent.for_offline_database()
 		if db.is_locked():
 			return TooltipContent.for_locked_database(db.lock_hint)
+		if not db.pilot_label.is_empty():
+			var tip := TooltipContent.for_database(db.defense())
+			tip.name = db.pilot_label
+			tip.body = "Break in one Run. " + db.pilot_hint
+			return tip
 		return TooltipContent.for_database(db.defense(), db.scrape_costs, db.security_alert)
 	return TooltipContent.empty()
 

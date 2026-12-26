@@ -15,6 +15,8 @@ static func ice_cost(job: JobState, ice: IceInstance) -> int:
 
 static func defense_of(job: JobState, node: TargetNode) -> int:
 	var def: int = node.defense
+	if node.kind != &"database":
+		return def
 	for daemon_id in job.daemons:
 		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		if d["hook"] == &"defense_discount_pct":
@@ -42,7 +44,7 @@ static func budget(job: JobState, target: TargetNode, cards: Array) -> RunComput
 	var open := TargetNode.new()
 	open.uid = target.uid
 	open.is_main = target.is_main
-	return RunResolver.compute(job, job.level, open, cards)
+	return RunResolver.compute(job, job.level, open, cards, false, not target.ice.is_empty())
 
 ## ICE of the target that the Hand Score covers individually (the prompt condition).
 static func payable_ice(job: JobState, comp: RunComputation, target: TargetNode) -> Array[IceInstance]:
@@ -88,6 +90,7 @@ static func settle(job: JobState, comp: RunComputation, target: TargetNode, paid
 		st.breach = true
 		st.overflow = overflow_of(job, st.net - st.defense)
 		st.main_gain = st.overflow
-		st.creds_gain = comp.payload_creds
-		st.extra_data = comp.extra_data
+		if target.kind == &"database":
+			st.creds_gain = comp.payload_creds
+			st.extra_data = comp.extra_data
 	return st

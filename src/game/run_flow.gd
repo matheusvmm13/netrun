@@ -2,6 +2,8 @@ class_name RunFlow
 extends Control
 ## One four-server contract. The relay only dispatches commands and displays live state.
 
+@export var pilot := false
+var _compiler: Control
 var engine: JobEngine
 @onready var _relay := preload("res://src/game/relay.gd").new()
 @onready var _map := NetworkMap.new()
@@ -48,6 +50,12 @@ func _ready() -> void:
 			tree.auto_accept_quit = false
 			tree.root.close_requested.connect(_close_game, CONNECT_ONE_SHOT)
 			tree_exiting.connect(func() -> void: tree.auto_accept_quit = true, CONNECT_ONE_SHOT)
+	if pilot:
+		add_to_group(&"aurum_pilot")
+		profile = DiscoveryProfile.new("user://aurum_pilot.cfg")
+		_compiler = preload("res://src/ui/components/compiler_picker.gd").new()
+		add_child(_compiler)
+		_compiler.picked.connect(_on_picked)
 	_game.profile = profile
 	_best = profile.best_payout()
 	add_child(_relay)
@@ -139,6 +147,7 @@ func start_job(seed_value: int = -1, use_rig := true) -> void:
 		"rig": use_rig and enable_rig,
 		"routes": true,
 		"route_version": NetworkRoutes.VERSION,
+		"pilot": pilot,
 	})
 	_notice.hide()
 	_at_market = false
@@ -226,13 +235,19 @@ func _on_data_offered() -> void:
 	_notice.hide()
 	_game.process_mode = Node.PROCESS_MODE_DISABLED
 	_summary = _game.last_summary if engine.job.pending_data.source == &"clear" else {}
+	if engine.job.pending_data.get("operation", &"") == PilotRules.COMPILER:
+		_compiler.open(engine.job)
+		return
 	_reward.visible = true
 	_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
 
 
 func _on_picked(index: int) -> void:
 	var source: StringName = engine.job.pending_data.get("source", &"")
+	var editing: bool = engine.job.pending_data.get("operation", &"") == PilotRules.COMPILER
 	var events := engine.apply(Commands.pick_data(index))
+	if editing and not GameEvents.is_rejected(events):
+		_game.refresh_compiled_hand()
 	if GameEvents.is_rejected(events):
 		if not engine.job.pending_data.is_empty():
 			_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
@@ -242,6 +257,7 @@ func _on_picked(index: int) -> void:
 		_summary = GameEvents.level_summary(events, engine.job.level)
 	# A breach that also clears the Server offers both rewards, one after the other.
 	if not engine.job.pending_data.is_empty():
+		_reward.show()
 		_reward.show_pending(engine.job.pending_data, _game.last_breach_name, engine.job)
 		return
 	_reward.visible = false
@@ -271,6 +287,8 @@ func _finish(summary: Dictionary) -> void:
 	AudioManager.music(&"hub", self)
 	_hub.visible = true
 	summary["servers_cleared"] = engine.job.levels_cleared
+	if pilot:
+		summary["server_count"] = 2
 	if bool(summary.get("job_lost", false)):
 		if engine.job.rig and engine.job.trace >= RigRules.LIMIT:
 			summary["lose_reason"] = "trace"
@@ -344,7 +362,7 @@ func _go_deeper() -> void:
 
 
 func _show_database_discovery(label: String) -> void:
-	_notice.text = "DATABASE ONLINE\n%s" % label
+	_notice.text = ("COMPILER ONLINE\nRewrite one chip" if pilot and label == "First Script executed" else "DATABASE ONLINE\n%s" % label)
 	_notice.show()
 	_notice_timer.start(3.0)
 	AudioManager.sfx(&"probe_reveal")
@@ -447,7 +465,7 @@ func _cash_out() -> void:
 	var servers := engine.job.levels_cleared if engine != null else 0
 	_bank()
 	_hub.get_node("%Verdict").text = "EXTRACTED"
-	_hub.get_node("%Status").text += "\nServers breached  %d / 4" % servers
+	_hub.get_node("%Status").text += "\nServers breached  %d / %d" % [servers, 2 if pilot else 4]
 	_reset_hub()
 	engine = null
 	_hub.get_node("%NewJob").grab_focus()
@@ -464,6 +482,11 @@ func _reset_hub() -> void:
 	_hub.get_node("%NewJob").text = _hub.copy.hub_cta
 	_hub.get_node("%Tagline").text = "Match ranks or build a sequence. Reach the target in six Runs."
 	_hub.get_node("%NextTarget").text = "01 / 04     Public Gateway     ·     Target %d     ·     Best Payout %d" % [LevelTable.DEMO_TARGETS[0], _best]
+
+
+	if pilot:
+		_hub.get_node("%Tagline").text = "Two layers  /  Try pairing different tens, then breach the Compiler."
+		_hub.get_node("%NextTarget").text = "01 / 02     Public Gateway     ·     Target 450     ·     Best Payout %d" % _best
 
 
 func _setup_seed_entry(box: Node) -> void:
@@ -553,7 +576,7 @@ func _setup_notice() -> void:
 	plate.border_width_left = 4
 	plate.border_color = DemoPalette.TEAL
 	_notice.add_theme_stylebox_override("normal", plate)
-	_notice.position = Vector2(684, 650)
+	_notice.position = Vector2(878, 66) if pilot else Vector2(684, 650)
 	_notice.size = Vector2(370, 66)
 	_notice.hide()
 	add_child(_notice)

@@ -14,6 +14,8 @@ const TARGET_RECT := Rect2(22, 0, 96, 80)
 enum ProbeState { ONLINE, OFFLINE, LOCKED }
 
 ## Engine target uid once the sample wires the node (0 until then).
+var pilot_hint := ""
+var pilot_label := ""
 var target_uid := 0
 var live_defense := -1
 var probe_state: ProbeState = ProbeState.ONLINE
@@ -223,6 +225,11 @@ func _refresh() -> void:
 	_defense.add_theme_color_override("font_color", DemoPalette.ICE_GOLD)
 	_ice.text = "ICE x%d" % scrape_costs.size() if is_guarded() else "NO ICE"
 	_ice.add_theme_color_override("font_color", DemoPalette.DATABASE_GUARDED if is_guarded() else DemoPalette.DATABASE_OPEN)
+	if not pilot_label.is_empty():
+		_ice.text = pilot_label
+		_ice_costs.visible = false
+		_ice_costs.text = ""
+		return
 	var parts: PackedStringArray = []
 	for cost in scrape_costs:
 		parts.append(str(cost))

@@ -7,6 +7,8 @@ const VISIBLE: StringName = &"visible"
 const ENCRYPTED: StringName = &"encrypted"
 const HIDDEN: StringName = &"hidden"
 
+var kind: StringName = &"database"
+var sync_ready := false
 var uid: int = 0
 var is_main: bool = false
 var node_name: String = ""

@@ -6,6 +6,7 @@ const HIGH_TRACE := 40
 const DAMAGE := 100
 const LAYERS := ["Public Gateway", "Transaction Network", "Secure Archives", "Central Vault"]
 const CONDITIONS := {
+	"first_run": "First Script executed",
 	"echo": "Execute an Echo",
 	"damage": "Deal 100+ damage in one Run",
 	"stream": "Execute a Stream",
@@ -79,6 +80,8 @@ static func _categorize(level: LevelState) -> void:
 
 static func met(condition: String, job: JobState, comp: RunComputation) -> bool:
 	match condition:
+		"first_run":
+			return comp != null
 		"echo":
 			return comp != null and comp.combo == Combos.PAIR
 		"damage":

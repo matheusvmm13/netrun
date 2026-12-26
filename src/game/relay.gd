@@ -177,8 +177,13 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null, 
 	for ice in node.ice:
 		var drop := "    ·    May drop a card" if ice.may_drop else ""
 		var ice_label: String = ice.ice_name if not ice.ice_name.is_empty() else str(IceCatalogue.def(ice.ice_id).name)
-		_line("%s    /    %s    /    Scrape for %d Power%s" % [ice_label, IceCatalogue.role_label(ice.ice_id),
+		if job.pilot:
+			_line("ICE    /    Run to reveal%s" % drop, DemoPalette.TEAL, 18)
+		else:
+			_line("%s    /    %s    /    Scrape for %d Power%s" % [ice_label, IceCatalogue.role_label(ice.ice_id),
 			ScrapeRules.ice_cost(job, ice), drop], DemoPalette.TEAL, 18)
+		if job.pilot and not fired.has(ice.uid):
+			continue
 		if profile != null and profile.data.has_section_key("ice_sub", str(ice.ice_id)):
 			for effect in ice.subs:
 				if effect.id == IceCatalogue.SUIT_LOCK and not fired.has(ice.uid):
@@ -207,6 +212,10 @@ func contact(job: JobState, node: TargetNode, profile: DiscoveryProfile = null, 
 func _counterplay(level: LevelState, profile: DiscoveryProfile) -> void:
 	var node := Protocols.security_node(level)
 	if node == null:
+		return
+	if node.kind == PilotRules.SWITCH:
+		_line("Breach the Switch on Run 1 or 2 to prevent the penalty and +3 Trace.", DemoPalette.TEAL)
+		_line("Relay cools 8 Trace after Run costs. Its first attack offers optional SYNC. Aim for gold.", DemoPalette.TEXT)
 		return
 	if profile == null or profile.data.has_section_key("tips", "counterplay"):
 		_line("Breach the marked Database before Run 3 to cancel Security.", DemoPalette.TEAL)
@@ -241,7 +250,10 @@ func guide(profile: DiscoveryProfile, selected := -1, job: JobState = null) -> v
 	_details.add_theme_font_size_override("font_size", 19)
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
-	_line("Protocols start at 2 scoring cards and grow up to 5. Force adds Points, Logic adds Mult, Cache turns Creds into Points, Ghost interrupts ICE and cuts Trace.")
+	if job != null and job.pilot:
+		_line("One scoring chip: Force +5 Points, Logic +1 Mult, Ghost cuts 1 Trace against ICE, Cache +1 Point per 3 Creds (max 5). Match more to boost the effect.")
+	else:
+		_line("Protocols start at 2 scoring cards and grow up to 5. Force adds Points, Logic adds Mult, Cache turns Creds into Points, Ghost interrupts ICE and cuts Trace.")
 	_line("A Breaker, two Ghosts or all four protocols grant an Interrupt when they score. Spare cards do not count.")
 	_line("Signal    /    Steady from 25% of the target, Close from 60%, Strong from 100%, Overload from 150%. Unread ICE is not counted.", DemoPalette.GOLD)
 	var settings := _library_row()

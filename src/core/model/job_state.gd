@@ -3,6 +3,7 @@ extends RefCounted
 
 enum Phase { LEVEL, AWAITING_PAYMENT, AWAITING_DATA, SHOP, WON, LOST, ROUTE }
 
+var pilot := false
 var protocols := false
 var rig := false
 var routes := false

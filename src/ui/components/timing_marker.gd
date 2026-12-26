@@ -52,7 +52,7 @@ func aim(job: JobState, target: TargetNode, at: Vector2) -> void:
 	_key = key
 	var rng := RandomNumberGenerator.new()
 	rng.seed = key
-	board = TimingBoard.new(TimingRules.game_for(target), TimingRules.reds(target), rng)
+	board = TimingBoard.new(TimingRules.game_for(target), 0 if job.pilot else TimingRules.reds(target), rng)
 	pace = TimingRules.pace(job.level, target)
 	locked = false
 	queue_redraw()

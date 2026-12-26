@@ -54,6 +54,8 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 		for suit in 4:
 			var add := ProtocolPower.points(job, suit, counts[suit])
 			var gain := ProtocolPower.mult(suit, counts[suit])
+			if job.pilot and suit == CardInstance.DIAMONDS and counts[suit] == 1:
+				gain = 1
 			points += add
 			mult += gain
 			if report != null and suit == CardInstance.SPADES:
@@ -175,10 +177,10 @@ static func _live_breaks(target: TargetNode, cards: Array, cr: ComboResult, shie
 	return breaks
 
 
-static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array, capture_steps := false) -> RunComputation:
+static func compute(job: JobState, level: LevelState, target: TargetNode, play_cards: Array, capture_steps := false, guarded_before_scrape := false) -> RunComputation:
 	var cards: Array = normalize_play(play_cards)
 	var cr: ComboResult = Protocols.evaluate(cards) if job.protocols else HandEvaluator.evaluate(cards)
-	var comp := _compute(job, level, target, cards, cr, cr, capture_steps)
+	var comp := _compute(job, level, target, cards, cr, cr, capture_steps, guarded_before_scrape)
 	if not comp.wild_suppressed or not Protocols.wild_needs_effect(job):
 		return comp
 	var printed := Protocols.evaluate(cards, false)
@@ -186,7 +188,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 		return comp
 	# ICE took the wild protocol away, so the Script is only what the printed protocols make.
 	var granted := comp.breaks_available + comp.breaks_suppressed
-	comp = _compute(job, level, target, cards, printed, cr, capture_steps)
+	comp = _compute(job, level, target, cards, printed, cr, capture_steps, guarded_before_scrape)
 	comp.breaks_suppressed = granted - comp.breaks_available
 	comp.lost_combo = cr.combo
 	return comp
@@ -194,7 +196,7 @@ static func compute(job: JobState, level: LevelState, target: TargetNode, play_c
 
 ## open_cr is the Script without ICE. It only differs from cr when ICE suppressed a wild card.
 static func _compute(job: JobState, level: LevelState, target: TargetNode, cards: Array, cr: ComboResult,
-		open_cr: ComboResult, capture_steps: bool) -> RunComputation:
+		open_cr: ComboResult, capture_steps: bool, guarded_before_scrape: bool) -> RunComputation:
 	var comp := RunComputation.new()
 	comp.capture_steps = capture_steps
 	comp.target_id = target.uid
@@ -303,6 +305,8 @@ static func _compute(job: JobState, level: LevelState, target: TargetNode, cards
 			var counts := ProtocolPower.counts(job, cards, scoring, locked)
 			comp.cache_gain = ProtocolPower.CACHE_CREDS[counts[CardInstance.CLUBS]]
 			comp.ghost_trace = ProtocolPower.GHOST_TRACE[counts[CardInstance.HEARTS]]
+			if job.pilot and counts[CardInstance.HEARTS] == 1 and (guarded_before_scrape or not target.ice.is_empty()):
+				comp.ghost_trace = 1
 		# Network-wide security runs independently of target ICE.
 		if Protocols.pulse(level):
 			comp.pulse = Protocols.ALERTS[level.index - 1]

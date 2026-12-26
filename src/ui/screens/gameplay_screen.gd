@@ -343,7 +343,18 @@ func settle_score() -> void:
 
 
 ## After a data pick, the hand is unchanged; piles, Creds and the target ring may have moved.
+func refresh_compiled_hand() -> void:
+	_board.clear_cards()
+	_board.add_cards(_live.job.level.hand)
+	for view in _board.add_cards(_live.job.level.salvage):
+		view.modulate = DemoPalette.TEAL
+		view.set_meta("salvage", true)
+
+
 func resume_after_data() -> void:
+	if _live.job.pilot:
+		_timing = &""
+
 	_busy = false
 	_ensure_live_target()
 	_refresh_databases()
@@ -717,13 +728,14 @@ func scrape_is_open() -> bool:
 func _refresh_marker() -> void:
 	if _busy or not _timing.is_empty():
 		return
-	if _live == null or target() == null or not TimingMarker.wanted(_live.job):
+	if _live == null or target() == null or not TimingMarker.wanted(_live.job) \
+			or (_live.job.pilot and (not target().sync_ready or _board.selected_cards().is_empty())):
 		_marker.hide()
 		return
 	var comp := _preview.computation if _preview != null else null
 	_marker.slow = comp != null and TimingRules.running(_live.job, comp, CardInstance.DIAMONDS)
 	_marker.safe = comp != null and TimingRules.running(_live.job, comp, CardInstance.HEARTS)
-	_marker.coach = _live.job.level.index == 1 and not _board.selected_cards().is_empty()
+	_marker.coach = _live.job.pilot or (_live.job.level.index == 1 and not _board.selected_cards().is_empty())
 	_marker.aim(_live.job, target(), _marker_anchor(target().uid))
 
 
@@ -842,7 +854,7 @@ func trace_depends_on_ice() -> bool:
 		remaining.ice.assign(node.ice)
 		for guard in paid:
 			remaining.ice.erase(guard)
-		var result := RunResolver.compute(job, job.level, remaining, cards)
+		var result := RunResolver.compute(job, job.level, remaining, cards, false, true)
 		if job.trace + result.trace_gain < RigRules.LIMIT:
 			return true
 	return false
@@ -859,6 +871,8 @@ func _resolve_live_run(confirmed := false) -> void:
 		return
 	if _timing.is_empty() and _marker.visible:
 		_timing = _marker.lock()
+	elif _live.job.pilot and _timing.is_empty() and target().sync_ready:
+		_timing = PilotRules.AUTO
 	if not confirmed and _live.job.rig:
 		var known := _known_computation()
 		var lethal := _live.job.trace + known.trace_gain >= RigRules.LIMIT
@@ -890,7 +904,8 @@ func _resolve_live_run(confirmed := false) -> void:
 	if not _timing.is_empty():
 		_board.interaction_locked = true
 		# A moment to read the timing before the hand scores. Its bonus lands last.
-		await get_tree().create_timer(TIMING_BEAT).timeout
+		if _timing != PilotRules.AUTO:
+			await get_tree().create_timer(TIMING_BEAT).timeout
 		_board.interaction_locked = false
 		Commands.with_timing(command, _timing)
 		_timing = &""
@@ -1176,6 +1191,22 @@ func _refresh_chrome(reset_score := true) -> void:
 	for node in _database_nodes():
 		var db := level.target(node.target_uid)
 		if node.visible and db != null and not db.is_main:
+			node.pilot_label = ""
+			node.pilot_hint = ""
+			if job.pilot:
+				node.pilot_label = db.node_name.to_upper()
+				match db.kind:
+					PilotRules.COMPILER:
+						node.pilot_hint = "Rewrite a suit or copy another ordinary chip for this Job."
+					PilotRules.SWITCH:
+						node.pilot_hint = "Breach before Run 3 to prevent Security and +3 Trace."
+					PilotRules.RELAY:
+						node.pilot_label = "RELAY + SYNC" if db.sync_ready else "RELAY"
+						node.pilot_hint = "Cool 8 Trace after surviving Run costs."
+						if db.sync_ready:
+							node.pilot_hint += " Optional first attempt: press Run on gold for the strongest hit."
+					_:
+						node.pilot_hint = "Choose a special chip." if db.category == TargetNode.VISIBLE else "Recover Trace or collect Creds."
 			node.live_defense = ScrapeRules.defense_of(job, db)
 			var costs: Array[int] = []
 			for ice in db.ice:
@@ -1265,12 +1296,47 @@ func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
 	return maxi(1, _live.job.level.target_score - previous_score)
 
 
+func _acknowledge_security(data: Dictionary) -> void:
+	var shade := ColorRect.new()
+	shade.color = DemoPalette.ICE_SHADE
+	shade.size = Vector2(1280, 720)
+	$OverlayLayer.add_child(shade)
+	var ack := Button.new()
+	ack.name = "AcknowledgeSecurity"
+	ack.position = Vector2(300, 30)
+	ack.size = Vector2(680, 208)
+	ack.add_theme_font_override("font", DatabaseNode.PIXEL)
+	ack.add_theme_font_size_override("font_size", 32)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var panel := StyleBoxFlat.new()
+		panel.bg_color = DemoPalette.ICE_BLOCKED
+		panel.set_border_width_all(3)
+		panel.border_color = DemoPalette.ICE_GOLD if state == "normal" else DemoPalette.ICE_MINT
+		ack.add_theme_stylebox_override(state, panel)
+	for ink in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		ack.add_theme_color_override(ink, DemoPalette.ICE_GOLD)
+	ack.text = "SECURITY  /  RUN 3\n%s   ·   +3 Trace\nBreach the Switch before Run 3 to prevent this.\n\n[ ACKNOWLEDGE ]" % str(data.report).trim_prefix("Security / ")
+	shade.add_child(ack)
+	ack.focus_next = NodePath(".")
+	ack.focus_previous = NodePath(".")
+	for side in 4:
+		ack.set_focus_neighbor(side, NodePath("."))
+	ack.grab_focus()
+	await ack.pressed
+	shade.hide()
+	shade.queue_free()
+
+
 func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> void:
+	if _live.job.pilot:
+		for event in events:
+			if event.type == &"SecurityPulse":
+				await _acknowledge_security(event.data)
 	_playing_score = true
 	_brief.hide()
 	_protocol_line.text = ""
 	_board.show_boosts([])
-	_security.resolve(events)
+	_security.resolve(events.filter(func(e): return e.type != &"SecurityPulse") if _live.job.pilot else events)
 	_sequence.start()
 	_sequence.dim([_pad, _guide, _inspect, history_button, deck_button] + _sort_buttons)
 	_pacing_remaining = maxi(1, remaining_before)
@@ -1414,6 +1480,13 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		var rest: Array = (level.hand + level.salvage).filter(func(c: CardInstance) -> bool: return not comp.cards.has(c))
 		boosts = ProtocolPower.boosts(job, comp.cards, rest)
 		var line := ScorePlayback.protocol_line(ProtocolPower.outlook(job, comp.cards, rest))
+		if job.pilot:
+			var suits := PackedStringArray()
+			var counts := ProtocolPower.counts(job, comp.cards, comp.scoring)
+			for suit in 4:
+				if counts[suit] > 0:
+					suits.append("%s · %s" % [Protocols.NAMES[suit], ["Points", "Cover", "Mult", "Wallet"][suit]])
+			line = "     ".join(suits)
 		var idle := ProtocolPower.idle(job, comp.cards)
 		if line.is_empty() and idle >= 0:
 			line = ScorePlayback.idle_line(idle)
@@ -1425,6 +1498,8 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 		lines.append(Protocols.forecast(level))
 	_hint_key = profile.hint_key(job, node, signal_comp if signal_comp != null else preview_comp)
 	_hint.text = DiscoveryProfile.TIPS.get(_hint_key, "")
+	if job.pilot and _hint_key == "counter":
+		_hint.text = "Breach the Switch before Run 3 to prevent Security and +3 Trace."
 	_hint.visible = not _busy and not _pay_scrape_open
 	if signal_comp != null:
 		profile.recognized[signal_comp.combo] = true

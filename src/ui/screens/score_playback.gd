@@ -387,6 +387,7 @@ static func summarize(events: Array) -> PackedStringArray:
 static func outcome_lines(summary: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var servers := int(summary.get("servers_cleared", 0))
+	var total := int(summary.get("server_count", 4))
 	if bool(summary.get("job_lost", false)):
 		var reason := str(summary.get("lose_reason", ""))
 		if reason == "trace":
@@ -395,16 +396,16 @@ static func outcome_lines(summary: Dictionary) -> PackedStringArray:
 			lines.append("Out of Runs. The Server is still standing.")
 		else:
 			lines.append("The Job ended.")
-		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Servers breached  %d / %d" % [servers, total])
 		lines.append("Payout lost")
 	elif bool(summary.get("extracted", false)):
 		lines.append("Payout secured")
-		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Servers breached  %d / %d" % [servers, total])
 	elif bool(summary.get("job_won", false)):
-		lines.append("Central Vault breached")
-		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Transaction Network breached" if total == 2 else "Central Vault breached")
+		lines.append("Servers breached  %d / %d" % [servers, total])
 		lines.append("Payout secured")
 	elif bool(summary.get("cleared", false)):
-		lines.append("Servers breached  %d / 4" % servers)
+		lines.append("Servers breached  %d / %d" % [servers, total])
 		lines.append("Payout unsecured")
 	return lines

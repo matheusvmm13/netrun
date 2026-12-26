@@ -50,7 +50,7 @@ func forecast(level: LevelState) -> void:
 		notice = ["SECURITY", "NEXT RUN" if soon else "RUN 3",
 			Protocols.ALERTS[level.index - 1], PINK if soon else AMBER]
 		if Protocols.security_node(level) != null:
-			counter = ["COUNTER", "LAST RUN" if spent == 1 else "2 RUNS LEFT", "Breach marked DB", MINT]
+			counter = ["COUNTER", "LAST RUN" if spent == 1 else "2 RUNS LEFT", "Breach Switch" if Protocols.security_node(level).kind == PilotRules.SWITCH else "Breach marked DB", MINT]
 	elif level.index == 1 and _locked(level) != null:
 		notice = ["ENCRYPTED", "LOCKED", "Key: " + DiscoveryRules.partial(_locked(level).discover_when), AMBER]
 	elif level.index == 1 and level.next_undiscovered() != null:

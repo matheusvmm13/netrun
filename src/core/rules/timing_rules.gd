@@ -15,7 +15,7 @@ const PACKETS := &"packets"
 const PULSE := &"pulse"
 const FADE := &"fade"
 
-const NAMES := {GREEN: "Green timing", GOLD: "Gold timing"}
+const NAMES := {&"auto_sync": "Auto SYNC", GREEN: "Green timing", GOLD: "Gold timing"}
 static var GREEN_PCT := 10
 static var GOLD_PCT := 25
 static var RED_TRACE := 2
@@ -68,6 +68,8 @@ static func apply(job: JobState, comp: RunComputation, result: StringName) -> vo
 			comp.trace_gain += comp.timing_trace
 		return
 	var pct := bonus_pct(result)
+	if job.pilot:
+		pct = int({GOLD: 20, GREEN: 10, PilotRules.AUTO: 5}.get(result, 0))
 	if pct == 0 or comp.severed:
 		return
 	comp.hand_score = comp.hand_score * (100 + pct) / 100

@@ -104,6 +104,13 @@ func sync(job: JobState, script_name: String, combo_id := -1) -> void:
 
 ## The Script's own Points and Mult, before any card scores. Zero means that nothing is selected.
 func show_base(points_now: int, mult_now: float) -> void:
+	if _job != null and _job.pilot:
+		points = 0
+		mult = 0
+		burning = false
+		accessibility_description = combo
+		queue_redraw()
+		return
 	points = points_now
 	mult = mult_now
 	burning = false
@@ -314,11 +321,15 @@ func _draw_scoring() -> void:
 		if burning:
 			_flames(Rect2(40, 236, 168, 64), gold)
 		_number(str(power), Vector2(124, 268), gold, 204, _pop)
-		_text(124 - 32, 334, "POWER", ivory)
+		if not _job.pilot:
+			_text(124 - 32, 334, "POWER", ivory)
 		return
 	_number(combo.to_upper(), Vector2(124, 209), cyan, 208, 0.0, 3)
 	if not burning:
 		_text(124 - roundi(PIXEL.get_string_size(level_tag, 0, -1, 32).x / 2.0), 254, level_tag, gold)
+	if _job.pilot and stage == &"":
+		_text(22, 303, "> armed", cyan)
+		return
 	var rush := progress * progress if stage == &"crash" else 0.0
 	var lit := stage == &"commit" and int(progress * 6.0) % 2 == 1
 	var mult_now := ScorePlayback.mult_text(mult)

@@ -45,8 +45,10 @@ static func counts(job: JobState, cards: Array, scoring: Array[int], locked: Arr
 static func points(job: JobState, suit: int, count: int) -> int:
 	match suit:
 		CardInstance.SPADES:
-			return FORCE_POINTS[count]
+			return 5 if job.pilot and count == 1 else FORCE_POINTS[count]
 		CardInstance.CLUBS:
+			if job.pilot and count == 1:
+				return clampi(job.creds, 0, CACHE_CAP) / 3
 			return CACHE_RATE[count] * clampi(job.creds, 0, CACHE_CAP)
 	return 0
 

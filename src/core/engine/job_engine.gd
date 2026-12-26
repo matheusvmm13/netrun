@@ -14,6 +14,7 @@ static func create(p_config: Dictionary) -> JobEngine:
 	j.protocols = bool(p_config.get("protocols", false))
 	j.routes = j.rig and j.protocols and bool(p_config.get("routes", false))
 	j.route_version = int(p_config.get("route_version", 1))
+	j.pilot = j.routes and j.route_version == 12 and bool(p_config.get("pilot", false))
 	j.seed_value = int(p_config.get("seed", 1))
 	j.rng = SeededRng.new(j.seed_value)
 	j.starter_deck = StringName(p_config.get("starter_deck", "standard_issue"))
@@ -31,6 +32,8 @@ static func create(p_config: Dictionary) -> JobEngine:
 		j.target_pct = Rewards.TARGET_PCT
 	if ScriptUpgrades.active(j):
 		j.targets = LevelTable.DEMO_TARGETS.duplicate()
+		if j.pilot:
+			j.targets[1] = 1100
 	for entry_id in deck_def["cards"]:
 		j.deck.append(CardCatalogue.make_card(StringName(entry_id), j.new_uid()))
 	eng.job = j
@@ -119,6 +122,10 @@ func _start_level(index: int, events: Array[GameEvent]) -> void:
 	job.level = level
 	job.phase = JobState.Phase.LEVEL
 	CardPiles.start_level(job, level)
+	if job.pilot:
+		PilotRules.setup(level)
+		if index == 1:
+			PilotRules.force_tens(level)
 	var dbs: Array = []
 	for d in level.databases:
 		dbs.append({
@@ -224,13 +231,20 @@ func _run(args: Dictionary, events: Array[GameEvent]) -> String:
 			if prepaid > budget.hand_score:
 				return "payment exceeds the Hand Score"
 	var timing := StringName(str(args.get("timing", TimingRules.NONE)))
-	if not TimingRules.RESULTS.has(timing):
+	if job.pilot:
+		if not target.sync_ready and timing != TimingRules.NONE:
+			return "SYNC unavailable"
+		if timing == TimingRules.RED:
+			return "no red zone in pilot"
+	if not TimingRules.RESULTS.has(timing) and not (job.pilot and timing == PilotRules.AUTO):
 		return "unknown timing result"
 	# Validate the entire purchase before changing any state. Removed guards consume no interrupts.
 	level.selected_target = target.uid
+	var guarded := not target.ice.is_empty()
+	target.sync_ready = false
 	for guard in removed:
 		target.ice.erase(guard)
-	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols)
+	var comp: RunComputation = RunResolver.compute(job, level, target, cards, job.protocols, guarded)
 	if TimingRules.active(job):
 		TimingRules.apply(job, comp, timing)
 	events.append(GameEvent.new(&"RunCommitted", {
@@ -340,7 +354,9 @@ func _apply_settlement(comp: RunComputation, target: TargetNode, st: Settlement,
 			if counters:
 				level.security_cancelled = true
 				events.append(GameEvent.new(&"SecurityCancelled", {"target": target.uid, "alert": Protocols.ALERTS[level.index - 1]}))
-			if Rewards.active(job):
+			if target.kind != &"database":
+				pass # Utility targets resolve after card cleanup and Trace.
+			elif Rewards.active(job):
 				job.pending_data = Rewards.database(job, target, st.extra_data)
 			else:
 				var tdef: Dictionary = LevelTable.DB_TIERS[target.tier]
@@ -402,13 +418,26 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		else:
 			level.discard_pile.append(c)
 	level.runs_left -= 1
+	if job.pilot and level.runs_left == level.runs_total - 2:
+		for node in level.databases:
+			if node.kind == PilotRules.SWITCH:
+				node.consumed = true
 	if job.rig:
 		_change_trace(comp.trace_gain, events, RigRules.trace_parts(job, level, comp))
 		if job.is_over():
 			return
+		if st != null and st.breach and target.kind == PilotRules.RELAY:
+			var relief := mini(PilotRules.COOL, job.trace)
+			_change_trace(-relief, events, [{"source": "Relay", "amount": -relief, "interrupted": false}])
 		if DiscoveryRules.active(job):
 			_discover_by_condition(null, events)
 	var cleared: bool = level.score >= level.target_score
+	if st != null and st.breach and target.kind == PilotRules.COMPILER and (cleared or level.runs_left > 0):
+		# The player edits after cleanup, before seeing replacement cards.
+		_offer(PilotRules.compiler_offer(job), events)
+		return
+	if cleared and job.pilot and level.index == 2:
+		job.pending_data = {}
 	if cleared:
 		job.pending_run = {}
 		if not job.pending_data.is_empty():
@@ -417,10 +446,7 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 			_complete_level(events)
 		return
 	# Step 8 draws back to hand size before the lose check.
-	var n: int = maxi(0, level.hand_size - level.hand.size() - level.drain_pending)
-	level.drain_pending = 0
-	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
-	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+	_refill_after_run(level, events)
 	if level.runs_left <= 0:
 		job.pending_data = {}
 		job.phase = JobState.Phase.LOST
@@ -428,6 +454,13 @@ func _finish_run(comp: RunComputation, target: TargetNode, st: Settlement, event
 		return
 	if not job.pending_data.is_empty():
 		_offer(job.pending_data, events)
+
+func _refill_after_run(level: LevelState, events: Array[GameEvent]) -> void:
+	var n: int = maxi(0, level.hand_size - level.hand.size() - level.drain_pending)
+	level.drain_pending = 0
+	var drawn: Array[CardInstance] = CardPiles.draw(job, level, n)
+	events.append(GameEvent.new(&"CardsDrawn", {"cards": _uids(drawn)}))
+
 
 func _complete_level(events: Array[GameEvent]) -> void:
 	var level: LevelState = job.level
@@ -441,7 +474,7 @@ func _complete_level(events: Array[GameEvent]) -> void:
 	job.clear_rewards += reward
 	job.levels_cleared += 1
 	events.append(GameEvent.new(&"LevelCleared", {"level": level.index, "reward": reward, "unused_runs": level.runs_left, "score": level.score}))
-	if level.index >= LevelTable.FINAL_LEVEL:
+	if level.index >= LevelTable.FINAL_LEVEL or (job.pilot and level.index == 2):
 		job.phase = JobState.Phase.WON
 		events.append(GameEvent.new(&"JobWon", {"rep": job.rep_earned()}))
 		return
@@ -520,6 +553,7 @@ func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
 	if index < -1 or index >= options.size():
 		return "bad data index"
 	var source: StringName = job.pending_data["source"]
+	var compile_chip: bool = job.pilot and job.pending_data.get("operation", &"") == PilotRules.COMPILER
 	if index < 0:
 		events.append(GameEvent.new(&"DataPicked", {"card": -1, "source": String(source)}))
 	else:
@@ -536,11 +570,17 @@ func _pick_data(args: Dictionary, events: Array[GameEvent]) -> String:
 			if job.level.score >= job.level.target_score:
 				_complete_level(events)
 			else:
+				if compile_chip:
+					_refill_after_run(job.level, events)
 				job.phase = JobState.Phase.LEVEL
 	return ""
 
 
 func _take(option: Dictionary, source: StringName, events: Array[GameEvent]) -> void:
+	if job.pilot and job.pending_data.get("operation", &"") == PilotRules.COMPILER:
+		PilotRules.edit(option)
+		events.append(GameEvent.new(&"DataPicked", {"card": option.dest.uid, "entry": String(option.dest.entry_id), "source": "compiler"}))
+		return
 	if option.has("card"):
 		var card: CardInstance = option["card"]
 		job.deck.append(card)
@@ -714,6 +754,8 @@ func _abandon(events: Array[GameEvent]) -> String:
 func digest() -> int:
 	var parts: PackedStringArray = []
 	parts.append("%d|%d|%d|%d" % [job.phase, job.level_number, job.creds, job.levels_cleared])
+	if job.pilot:
+		parts.append("pilot")
 	var deck_ids: PackedStringArray = []
 	for c in job.deck:
 		deck_ids.append("%d:%s" % [c.uid, c.entry_id])
@@ -730,6 +772,8 @@ func digest() -> int:
 				t.uid, 1 if t.consumed else 0, 1 if t.discovered else 0,
 				",".join(PackedStringArray(t.ice.map(func(i: IceInstance) -> String: return str(i.uid)))),
 			])
+			if job.pilot:
+				parts.append("%s|%s" % [t.kind, t.sync_ready])
 			if t.discover_when != "":
 				parts.append("discover|%d|%s" % [t.uid, t.discover_when])
 			if t.category != &"":
