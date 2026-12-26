@@ -24,7 +24,7 @@ static var LEVELS: Array = [
 		"ice_tier_weights": [2, 4, 4], "free_tier1_db": false, "start_discovered": 1},
 ]
 ## Live demo targets since route version 10. They climb with Daemon picks and Script upgrades.
-static var DEMO_TARGETS: Array[int] = [400, 900, 1800, 2800]
+static var DEMO_TARGETS: Array[int] = [450, 1100, 2300, 3800]
 ## Live demo Database counts: one accessible node plus two or three hidden nodes.
 const DEMO_DB_COUNT: Array = [[3, 3], [3, 3], [4, 4], [4, 4]]
 

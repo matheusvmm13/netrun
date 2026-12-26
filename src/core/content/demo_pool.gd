@@ -18,6 +18,8 @@ static func cards(route_version: int) -> Dictionary:
 
 
 static func daemons(route_version: int) -> Dictionary:
+	if route_version >= BuildFit.VERSION:
+		return _id_set(DAEMONS + BUILD_DAEMONS + ([&"packet_train", &"splitter"] as Array[StringName]))
 	return _id_set(DAEMONS + BUILD_DAEMONS if route_version >= ScriptUpgrades.VERSION else DAEMONS)
 
 

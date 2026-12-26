@@ -164,7 +164,7 @@ func test_history_explains_database_shortfall_and_overflow_after_scrape() -> voi
 	var log_text := "\n".join(flow._history.back())
 	assert_str(log_text).contains("Database")
 	assert_str(log_text).not_contains(db.node_name)
-	assert_str(log_text).contains("Defended    /    Defense 60    /    45 Power short")
+	assert_str(log_text).contains("Defended    /    Defense 60    /    48 Power short")
 	assert_int(level.score).is_equal(0)
 	assert_bool(game._chain.has(game.history_button)).is_true()
 	TestFixtures.start_past_jack_in(flow, 1780000004)

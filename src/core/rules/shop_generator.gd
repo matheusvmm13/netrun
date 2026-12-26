@@ -22,7 +22,7 @@ static func daemon_offers(job: JobState, count: int, exclude: Array = []) -> Arr
 static func _pool(job: JobState, rarity: int, taken: Array) -> Array:
 	var pool: Array = []
 	for id in DaemonCatalogue.ids():
-		if int(DaemonCatalogue.DEFS[id]["rarity"]) != rarity:
+		if int(DaemonCatalogue.def(id)["rarity"]) != rarity:
 			continue
 		if not job.unlocked_daemons.has(id) or job.daemons.has(id) or taken.has(id):
 			continue
@@ -48,8 +48,21 @@ static func fill(job: JobState, shop: ShopState) -> void:
 	if job.routes and job.route_version >= 3:
 		if job.level_number == 1:
 			shop.daemon_slots = shop.daemon_slots.slice(0, 1)
-		if job.level_number <= 2:
+		if job.level_number <= 2 and not BuildFit.active(job):
 			shop.card_slots = shop.card_slots.slice(0, 1)
+	BuildFit.steer_cards(job, shop.card_slots, &"shop")
+	_steer_daemon(job, shop)
+
+
+## One Daemon in the Market fits the build, when there is one left.
+static func _steer_daemon(job: JobState, shop: ShopState) -> void:
+	if not BuildFit.active(job) or shop.daemon_slots.is_empty() \
+			or shop.daemon_slots.any(func(id: StringName) -> bool: return id != &"" and BuildFit.daemon_fits(job, id)):
+		return
+	var pool := DaemonCatalogue.ids().filter(func(id: StringName) -> bool:
+		return job.unlocked_daemons.has(id) and not job.daemons.has(id) and BuildFit.daemon_fits(job, id))
+	if not pool.is_empty():
+		shop.daemon_slots[0] = pool[job.rng.randi_range(&"shop", 0, pool.size() - 1)]
 
 
 static func reroll(job: JobState, shop: ShopState) -> void:

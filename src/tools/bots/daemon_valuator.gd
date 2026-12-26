@@ -18,7 +18,7 @@ const FINAL_SHOP_LEVEL: int = 4
 const CRED_PCT: float = 3.5
 
 static func utility_pct(daemon_id: StringName, next_level: int = 2) -> float:
-	var n: float = float(DaemonCatalogue.DEFS[daemon_id].get("n", 0))
+	var n: float = float(DaemonCatalogue.def(daemon_id).get("n", 0))
 	match daemon_id:
 		&"crowbar":
 			return n * 0.4
@@ -62,7 +62,7 @@ static func score_sets(job: JobState, sets: Array, rng: Pcg32, hands: int, next_
 	if job.level == null:
 		job.level = LevelState.new()
 	for n in hands:
-		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng), job.protocols, Protocols.scoring_only(job), job.script_levels)
+		var cands: Array = PlayFinder.subsets(_sample_hand(job.deck, rng), job.protocols, Protocols.scoring_only(job), job)
 		var ref: TargetNode = guarded[n % guarded.size()]
 		for k in sets.size():
 			job.daemons.assign(sets[k])

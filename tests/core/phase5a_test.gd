@@ -91,7 +91,7 @@ func test_older_route_versions_keep_the_wild_script() -> void:
 func test_chameleon_stays_logic_for_innate_bonuses() -> void:
 	var job := _engine().job
 	var comp := _play(job, ["2S", "6S", "9S", "JS", "3D:chameleon"])
-	assert_int(comp.force_points).is_equal(12)
+	assert_int(comp.force_points).is_equal(ProtocolPower.FORCE_POINTS[4])
 	assert_bool(_play(job, ["3H", "3D:chameleon"]).ghost_interrupt).is_false()
 
 

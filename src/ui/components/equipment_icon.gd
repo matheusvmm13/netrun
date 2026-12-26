@@ -5,6 +5,8 @@ extends Control
 const ICONS := {
 	&"overclock": preload("res://assets/ui/equipment/overclock.png"),
 	&"cache_line": preload("res://assets/ui/equipment/turbo_cache.png"),
+	&"packet_train": preload("res://assets/ui/equipment/packet_train.png"),
+	&"splitter": preload("res://assets/ui/equipment/splitter.png"),
 	&"filter": preload("res://assets/ui/equipment/signal_filter.png"),
 	&"duo": preload("res://assets/ui/equipment/duo.png"),
 	&"black_hat": preload("res://assets/ui/equipment/black_hat.png"),

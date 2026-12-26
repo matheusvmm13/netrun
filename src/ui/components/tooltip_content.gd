@@ -9,12 +9,12 @@ const SUIT_NAMES: Array[String] = ["Spade", "Heart", "Diamond", "Club"]
 ## Spades/clubs ink, hearts/diamonds pink (flat demo). Pixel Palette ink kept for parked art.
 const SUIT_INK: Array[Color] = [DemoPalette.INK, DemoPalette.PINK, DemoPalette.PINK, DemoPalette.INK]
 const RANK_NAMES := {14: "Ace", 13: "King", 12: "Queen", 11: "Jack"}
-## Protocol identity without Point, Mult, or Cred digits. Those bonuses play after commit.
+## What a protocol is for. The terminal shows the numbers for the selected cards.
 const PROTOCOL_IDENTITY := [
-	"Scoring Force cards add Points.",
-	"Two scoring Ghost cards interrupt one ICE effect.",
-	"Scoring Logic cards add Mult.",
-	"Scoring Cache cards earn Cred.",
+	"Force: 2 or more add Points.",
+	"Ghost: 2 or more interrupt ICE and cut Trace.",
+	"Logic: 2 or more add Mult.",
+	"Cache: 2 or more earn Creds, and Creds add Points.",
 ]
 
 static var _accent_regex: RegEx

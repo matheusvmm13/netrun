@@ -59,10 +59,10 @@ func test_the_clear_offer_explains_the_upgrade() -> void:
 	var job := flow.engine.job
 	job.script_plays = {Combos.PAIR: 3}
 	flow._reward.show_pending(Rewards.server_clear(job), "", job)
-	assert_str(flow._reward.get_node("%Sub").text).is_equal("Add one card, upgrade your Script, or skip.")
+	assert_str(flow._reward.get_node("%Sub").text).is_equal("Add one card, upgrade your build, or skip.")
 	var offer := flow._reward._row.get_child(2) as Button
-	assert_str(offer.accessibility_name).is_equal("Upgrade Echo")
-	assert_str(offer.accessibility_description).contains("Lv 1 to Lv 2").contains("10 Points × 2 Mult").contains("30 Points × 5 Mult").contains("most played")
+	assert_str(offer.accessibility_name).is_equal("Upgrade Matching build")
+	assert_str(offer.accessibility_description).contains("Lv 1 to Lv 2").contains("Echo 10 × 2").contains("15 × 3").contains("every Script with matching ranks")
 
 
 func test_the_offer_before_the_market_asks_for_a_daemon() -> void:
@@ -76,26 +76,26 @@ func test_the_offer_before_the_market_asks_for_a_daemon() -> void:
 
 func test_the_market_sells_one_upgrade_and_says_so() -> void:
 	var flow := await _market()
-	var offer := _button(flow, "Upgrade Echo")
-	assert_str(offer.accessibility_description).contains("5 Creds").contains("30 Points × 5 Mult")
+	var offer := _button(flow, "Upgrade build")
+	assert_str(offer.accessibility_description).contains("5 Creds").contains("15 × 3")
 	offer.pressed.emit()
 	assert_dict(flow.engine.job.script_levels).is_equal({Combos.PAIR: 1})
 	assert_int(flow.engine.job.creds).is_equal(15)
-	assert_object(_button(flow, "Upgrade Echo")).is_null()
-	assert_str(_labels(flow._relay.board)).contains("Echo is now Lv 2")
+	assert_object(_button(flow, "Upgrade build")).is_null()
+	assert_str(_labels(flow._relay.board)).contains("Matching build is now Lv 2")
 
 
 func test_the_market_upgrade_is_off_without_creds() -> void:
 	var flow := await _market(3)
-	assert_bool(_button(flow, "Upgrade Echo").disabled).is_true()
-	assert_str(_button(flow, "Upgrade Echo").accessibility_description).contains("Need 2 more")
+	assert_bool(_button(flow, "Upgrade build").disabled).is_true()
+	assert_str(_button(flow, "Upgrade build").accessibility_description).contains("Need 2 more")
 
 
 func test_the_market_names_the_upgrade_limit() -> void:
 	var flow := await _market()
 	flow.engine.job.script_levels = {Combos.PAIR: 3}
 	flow._market()
-	assert_object(_button(flow, "Upgrade Echo")).is_null()
+	assert_object(_button(flow, "Upgrade build")).is_null()
 	assert_str(_labels(flow._relay.board)).contains("3 upgrades is the maximum")
 
 
@@ -137,7 +137,7 @@ func test_the_library_counts_upgrades_in_base_scoring() -> void:
 	if not flow.profile.option("math"):
 		flow._relay._options.math.pressed.emit()
 	flow._relay._describe(Combos.PAIR)
-	assert_str(flow._relay._details.text).contains("Base 30 points × 5 Mult")
+	assert_str(flow._relay._details.text).contains("Base 15 points × 3 Mult")
 
 
 func test_the_vault_cue_uses_the_upgraded_mult() -> void:
@@ -147,7 +147,7 @@ func test_the_vault_cue_uses_the_upgraded_mult() -> void:
 	job.level.rule = &"aegis_adaptive"
 	job.level.used_combos[Combos.PAIR] = true
 	job.script_levels = {Combos.PAIR: 1}
-	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 5 -> 4")
+	assert_str(NetworkField._adaptive_cue(job, Combos.PAIR)).is_equal("ECHO   /   BASE MULT 3 -> 2")
 
 
 func test_bigger_hands_get_a_longer_and_louder_count_up() -> void:

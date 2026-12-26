@@ -225,6 +225,12 @@ func _render_power(jobs: float) -> void:
 		steps.append("%s+ in %s" % [step, _pct(_g(d.get("reached", {}), step), jobs)])
 	lines.append("- Jobs with a hand of: %s" % ", ".join(steps))
 	lines.append("- Clears that took one Run: %s" % ", ".join(quick))
+	var credit: Dictionary = d.get("credit", {})
+	var credits: PackedStringArray = []
+	for k: String in credit:
+		credits.append("L%s %s Daemons, %s upgrades (a protocol ran in %s of hands, at x3 or more in %s; a build of 2+ pieces behind %s)" % [k, _pct(_g(credit[k], "daemons"), _g(credit[k], "hands")), _pct(_g(credit[k], "upgrades"), _g(credit[k], "hands")), _pct(_g(credit[k], "protocol"), _g(credit[k], "hands")), _pct(_g(credit[k], "protocol3"), _g(credit[k], "hands")), _pct(_g(credit[k], "built"), _g(credit[k], "hands"))])
+	credits.sort()
+	lines.append("- Power a Main Server hand would lose without them: %s" % "; ".join(credits))
 	var b: Dictionary = _sub("builds")
 	var upgraded: Dictionary = b.get("upgraded", {})
 	if not upgraded.is_empty():

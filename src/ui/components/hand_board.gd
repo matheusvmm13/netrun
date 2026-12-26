@@ -67,6 +67,17 @@ func cards() -> Array[CardView]:
 	return out
 
 
+## Lights the hand cards that would make a protocol stronger. boosts comes from ProtocolPower.boosts.
+func show_boosts(boosts: Array[Dictionary]) -> void:
+	var suits := {}
+	for boost in boosts:
+		suits[int(boost.uid)] = int(boost.suit)
+	for card in cards():
+		var face := card.get_node_or_null("Protocol") as ProtocolFace
+		if face != null:
+			face.boost = suits.get(uid_of(card), -1) if card not in _selected else -1
+
+
 func is_selected(card: CardView) -> bool:
 	return card in _selected
 

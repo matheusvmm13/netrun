@@ -475,12 +475,10 @@ func test_scrape_can_prevent_trace_loss_and_restore_force() -> void:
 	guard.subs = [{"id": &"SUIT_LOCK", "suit": CardInstance.SPADES}]
 	job.level.main.ice.append(guard)
 	job.trace = RigRules.LIMIT - RigRules.base_trace(job, job.level.index) - 1
-	var force_index := 0
-	for i in job.level.hand.size():
-		if job.level.hand[i].suit == CardInstance.SPADES:
-			force_index = i
-			break
-	game._board.set_selection([force_index])
+	for i in 2:
+		job.level.hand[i] = CardInstance.parse("9S", job.level.hand[i].uid)
+	flow._open_level()
+	game._board.set_selection([0, 1])
 	assert_bool(game.trace_depends_on_ice()).is_true()
 	game.begin_live_run()
 	assert_bool(flow._relay.visible).is_true()

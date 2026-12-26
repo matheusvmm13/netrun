@@ -119,7 +119,7 @@ func test_every_fired_effect_agrees_with_the_final_interrupt_count() -> void:
 				types[card.suit] = int(types.get(card.suit, 0)) + 1
 				if card.effect_id == &"breaker" and not purged:
 					expected += 1
-		expected += int(int(types.get(CardInstance.HEARTS, 0)) >= 2) + int(types.size() == 4)
+		expected += ProtocolPower.GHOST_INTERRUPTS[int(types.get(CardInstance.HEARTS, 0))] + int(types.size() == 4)
 		assert_int(comp.breaks_available).is_equal(expected)
 
 func test_trace_parts_name_every_source_and_sum_to_the_gain() -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 static func ice_cost(job: JobState, ice: IceInstance) -> int:
 	var pct: int = 0
 	for daemon_id in job.daemons:
-		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		if d["hook"] == &"scrape_discount_pct":
 			pct += int(d["n"])
 	var c: int = ice.scrape_cost
@@ -16,7 +16,7 @@ static func ice_cost(job: JobState, ice: IceInstance) -> int:
 static func defense_of(job: JobState, node: TargetNode) -> int:
 	var def: int = node.defense
 	for daemon_id in job.daemons:
-		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		if d["hook"] == &"defense_discount_pct":
 			def = IceCatalogue.round5(def * (100 - int(d["n"])))
 	return def
@@ -24,7 +24,7 @@ static func defense_of(job: JobState, node: TargetNode) -> int:
 static func overflow_of(job: JobState, raw: int) -> int:
 	var o: int = raw
 	for daemon_id in job.daemons:
-		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		if d["hook"] == &"overflow_x":
 			o = o * int(d["n"]) / 100
 	return o

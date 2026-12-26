@@ -48,6 +48,11 @@ static func trace_parts(job: JobState, level: LevelState, comp: RunComputation) 
 			by_ice[uid].amount += _routine_trace(routine)
 	if not comp.pulse.is_empty():
 		parts.append({"source": "Security", "amount": SECURITY_TRACE, "interrupted": false})
+	if comp.ghost_trace > 0:
+		var total := 0
+		for part in parts:
+			total += int(part.amount)
+		parts.append({"source": "Ghost", "amount": -mini(comp.ghost_trace, maxi(0, total)), "interrupted": false})
 	return parts
 
 

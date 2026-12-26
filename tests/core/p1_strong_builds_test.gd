@@ -58,10 +58,11 @@ func _event(events: Array[GameEvent], type: StringName) -> GameEvent:
 	return null
 
 
+# Version 10 upgrades: one Script, a flat bonus. Since version 11 see protocol_power_test.gd.
 # --- upgrades and scoring ---------------------------------------------------------------------------
 
 func test_an_upgrade_adds_points_and_mult_to_that_script_only() -> void:
-	var job := _engine().job
+	var job := _engine(10).job
 	var pair := _play(job, ["9H", "9C"])
 	var ping := _play(job, ["9H"])
 	job.script_levels[Combos.PAIR] = 1
@@ -74,14 +75,14 @@ func test_an_upgrade_adds_points_and_mult_to_that_script_only() -> void:
 
 
 func test_upgrades_stack() -> void:
-	var job := _engine().job
+	var job := _engine(10).job
 	job.script_levels[Combos.PAIR] = 2
 	assert_int(ScriptUpgrades.base_points(job, Combos.PAIR)).is_equal(50)
 	assert_int(ScriptUpgrades.base_mult(job, Combos.PAIR)).is_equal(8)
 
 
 func test_the_vault_rule_and_ice_work_on_the_upgraded_script() -> void:
-	var job := _engine().job
+	var job := _engine(10).job
 	job.script_levels[Combos.PAIR] = 1
 	job.level.rule = &"aegis_adaptive"
 	job.level.used_combos[Combos.PAIR] = true
@@ -97,7 +98,7 @@ func test_the_vault_rule_and_ice_work_on_the_upgraded_script() -> void:
 
 
 func test_the_breakdown_names_the_script_level() -> void:
-	var job := _engine().job
+	var job := _engine(10).job
 	job.script_levels[Combos.PAIR] = 1
 	var comp := RunResolver.compute(job, job.level, job.level.main, TestFixtures.cards(["9H", "9C"]), true)
 	assert_str(comp.steps[0].source).is_equal("Echo Lv 2")
@@ -140,7 +141,8 @@ func test_jack_in_offers_three_different_daemons() -> void:
 
 
 func test_overdrive_and_ghost_protocol_are_in_the_daemon_pool() -> void:
-	assert_int(_engine().job.unlocked_daemons.size()).is_equal(8)
+	assert_int(_engine().job.unlocked_daemons.size()).is_equal(10)
+	assert_int(_engine(10).job.unlocked_daemons.size()).is_equal(8)
 	assert_array(_engine().job.unlocked_daemons.keys()).contains([&"overdrive", &"ghost_protocol"])
 	assert_int(_engine(9).job.unlocked_daemons.size()).is_equal(6)
 
@@ -222,8 +224,8 @@ func test_the_market_refuses_an_upgrade_it_cannot_sell() -> void:
 func test_targets_climb_with_the_stronger_builds() -> void:
 	var job := _engine().job
 	var targets := range(1, 5).map(func(i: int) -> int: return LevelTable.target_for(job, i))
-	assert_array(targets).contains_exactly([400, 900, 1800, 2800])
-	assert_int(job.level.target_score).is_equal(400)
+	assert_array(targets).contains_exactly([450, 1100, 2300, 3800])
+	assert_int(job.level.target_score).is_equal(450)
 	var old := _engine(9).job
 	assert_array(range(1, 5).map(func(i: int) -> int: return LevelTable.target_for(old, i))).contains_exactly([445, 770, 1405, 1555])
 	assert_int(old.level.target_score).is_equal(445)

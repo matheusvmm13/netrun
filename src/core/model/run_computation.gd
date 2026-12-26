@@ -9,6 +9,8 @@ var logic_bonus := 0
 var ghost_interrupt := false
 var full_set_interrupt := false
 var cache_gain := 0
+## Trace that scoring Ghost cards take off this Run.
+var ghost_trace := 0
 var pulse := ""
 var pulse_loss := 0
 var breaks_available := 0
@@ -71,8 +73,8 @@ var capture_steps := false
 var steps: Array[Dictionary] = []
 
 
-func checkpoint(source: String, points_now: int, mult_now: float, uid := -1, daemon := &"") -> void:
+func checkpoint(source: String, points_now: int, mult_now: float, uid := -1, daemon := &"", suit := -1) -> void:
 	if not capture_steps:
 		return
 	steps.append({"source": source, "points": points_now, "mult": mult_now,
-		"card_uid": uid, "daemon": daemon})
+		"card_uid": uid, "daemon": daemon, "protocol": suit})

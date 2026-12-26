@@ -631,7 +631,7 @@ func test_shop_buy_sell_and_ram_limit() -> void:
 
 func test_daemon_sell_prices_are_half_rounded_down() -> void:
 	for id in DaemonCatalogue.ids():
-		assert_int(DaemonCatalogue.sell_price(id)).is_equal(int(DaemonCatalogue.DEFS[id]["price"]) / 2)
+		assert_int(DaemonCatalogue.sell_price(id)).is_equal(int(DaemonCatalogue.def(id)["price"]) / 2)
 	assert_int(DaemonCatalogue.sell_price(&"overdrive")).is_equal(int(DaemonCatalogue.DEFS[&"overdrive"]["price"]) / 2)
 
 func test_shop_card_purchase_and_prices() -> void:
