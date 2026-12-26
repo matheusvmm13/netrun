@@ -190,6 +190,25 @@ Only one thing moves at a time. A plain hand takes about 2 seconds and a huge on
 
 Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalties cannot push Power below 25% of the unguarded result, except Kill Switch, which can end the Run.
 
+### Timing games
+
+A short timing game plays after Run is pressed and before the scoring sequence. If the target has ICE, the ICE pop-up comes first and is unchanged. The player taps once, with a click, Space or Enter, while the marker is on a zone.
+
+| Hand | Game | How it looks |
+| --- | --- | --- |
+| Matching ranks | Lock | A needle turns around a ring |
+| Sequence | Catch | Packets climb three lanes to a line |
+| One protocol | Tune | A diamond closes over bands |
+| Ping | Swing | A pendulum swings over an arc |
+
+- Green adds 5% Power. Gold adds 15%. A miss adds 1 Trace, and never ends the Job on its own. No tap changes nothing.
+- There is always one gold zone. Hands with more scoring cards have more green zones, up to three.
+- A running protocol changes the game. Force raises gold to 25%, Logic slows the marker, Cache pays 1 Cred on gold, and Ghost makes a miss free.
+- The bonus is the last step of the scoring sequence, as "Clean hit" or "Gold hit".
+- Timing games can be turned off in the menu. Reduced motion turns them off too.
+
+This is a rough version for the playtest. It stays only if players find it fun and still think about their hand first.
+
 ## 5. Servers
 
 | Layer | Target | Rule | Main ICE | Security on Run 3 |

@@ -11,6 +11,8 @@ var full_set_interrupt := false
 var cache_gain := 0
 ## Trace that scoring Ghost cards take off this Run.
 var ghost_trace := 0
+## Trace from a missed timing game.
+var timing_trace := 0
 var pulse := ""
 var pulse_loss := 0
 var breaks_available := 0

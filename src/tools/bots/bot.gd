@@ -4,14 +4,29 @@ extends RefCounted
 
 var bot_name: String = "bot"
 var rng: Pcg32 = Pcg32.new()
+## How often this bot hits the timing game, in percent. All zero means that it never taps.
+var tap_green := 0
+var tap_gold := 0
+var tap_miss := 0
+## Its own dice, so timing does not change what the bot plays.
+var _tap_rng: Pcg32 = Pcg32.new()
 ## Targets whose ICE effects this bot has seen, as "server:target".
 var _read_targets: Dictionary = {}
 
 func _init(p_seed: int = 1) -> void:
 	rng.seed_with(p_seed, 77)
+	_tap_rng.seed_with(p_seed, 78)
 
 func level_turn(_engine: JobEngine) -> Command:
 	return Commands.abandon()
+
+func tap() -> StringName:
+	var roll := _tap_rng.range_int(1, 100)
+	for pair: Array in [[TimingRules.GOLD, tap_gold], [TimingRules.GREEN, tap_green], [TimingRules.MISS, tap_miss]]:
+		if roll <= pair[1]:
+			return pair[0]
+		roll -= pair[1]
+	return TimingRules.NONE
 
 ## The demo keeps ICE effects unread until a Run reaches that target. Names and Scrape costs are always shown.
 func mark_read(job: JobState, target: TargetNode) -> void:

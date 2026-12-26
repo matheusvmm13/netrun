@@ -1,6 +1,14 @@
 extends GdUnitTestSuite
 
 
+func before() -> void:
+	GameSettings.timing_games = false
+
+
+func after() -> void:
+	GameSettings.timing_games = true
+
+
 func test_capture_uses_actual_scoring_cards_and_triggered_daemons() -> void:
 	var engine := JobEngine.create({"protocols": true, "seed": 12})
 	engine.start()

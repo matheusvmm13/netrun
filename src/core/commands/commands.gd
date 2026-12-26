@@ -31,6 +31,11 @@ static func run(target_id: int, card_uids: Array) -> Command:
 static func run_with_scrape(target_id: int, card_uids: Array, ice_uids: Array) -> Command:
 	return Command.new(RUN, {"target": target_id, "cards": card_uids.duplicate(), "pre_scrape": ice_uids.duplicate()})
 
+## The same Run with the result of its timing game (TimingRules.RESULTS).
+static func with_timing(command: Command, result: StringName) -> Command:
+	command.args["timing"] = result
+	return command
+
 static func pay_scrape(ice_uids: Array) -> Command:
 	return Command.new(PAY_SCRAPE, {"ice": ice_uids.duplicate()})
 
