@@ -78,6 +78,8 @@ static func run_job(config: Dictionary, bot: Bot) -> Dictionary:
 			rec["jack_out_level"] = job.level_number
 			break
 		var cmd: Command = _next_command(engine, bot)
+		if cmd.type == Commands.RUN and TimingRules.active(job):
+			Commands.with_timing(cmd, bot.tap())
 		var pre: Dictionary = _snapshot(job, cmd)
 		var creds_before: int = job.creds
 		var shopping: bool = job.phase == JobState.Phase.SHOP

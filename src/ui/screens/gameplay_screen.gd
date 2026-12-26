@@ -46,6 +46,7 @@ var _fast_forward: bool:
 	set(value):
 		_sequence.skipped = value
 @onready var _sequence := ScoreSequence.new()
+@onready var _timing := TimingGame.new()
 var _pacing_remaining := 1
 @onready var history_button := Button.new()
 @onready var deck_button := Button.new()
@@ -205,6 +206,8 @@ func _ready() -> void:
 	_sequence.cascade = _cascade
 	_sequence.screen = self
 	$OverlayLayer.add_child(_sequence)
+	_timing.name = "TimingGame"
+	$OverlayLayer.add_child(_timing)
 	$OverlayLayer.add_child(_encounter)
 	for button in [_pad.run_button, _inspect]:
 		button.mouse_entered.connect(_update_details)
@@ -369,6 +372,15 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := Han
 
 
 func _input(event: InputEvent) -> void:
+	if _timing.waiting():
+		var pressed: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+		if event is InputEventKey or event is InputEventJoypadButton:
+			pressed = event.pressed and not event.is_echo() and (event.is_action("ui_accept") or (event is InputEventKey and event.keycode == KEY_SPACE))
+		if pressed:
+			tap_timing()
+		if event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton:
+			get_viewport().set_input_as_handled()
+		return
 	if _playing_score and event is InputEventKey and event.keycode == KEY_SPACE:
 		if event.pressed and not event.echo:
 			_sequence.hurry()
@@ -698,6 +710,10 @@ func scrape_is_open() -> bool:
 	return _encounter.visible or (_scrape_waiting and _window.is_open())
 
 
+func tap_timing() -> void:
+	_timing.tap(_live.job, _preview.computation)
+
+
 func action_busy() -> bool:
 	return _busy or _scrape_waiting
 
@@ -849,6 +865,11 @@ func _resolve_live_run(confirmed := false) -> void:
 		_pay_scrape_open = false
 		_board.interaction_locked = false
 		command = Commands.run_with_scrape(target_uid, uids, purchases)
+	if TimingGame.wanted(_live.job):
+		_board.interaction_locked = true
+		_brief.hide()
+		Commands.with_timing(command, await _timing.play(_live.job, committed_preview, _field.global_position + NetworkField.CORE))
+		_board.interaction_locked = false
 	var events := _live.apply(command)
 	if _command_rejected(events):
 		_busy = false

@@ -1,5 +1,14 @@
 extends GdUnitTestSuite
 
+
+func before() -> void:
+	GameSettings.timing_games = false
+
+
+func after() -> void:
+	GameSettings.timing_games = true
+
+
 func _flow() -> RunFlow:
 	var flow := auto_free(load("res://src/game/run_flow.tscn").instantiate()) as RunFlow
 	add_child(flow)

@@ -39,7 +39,7 @@ static func routine_label(data: Dictionary) -> String:
 
 
 static func multiply_sources() -> PackedStringArray:
-	var names := PackedStringArray(["Glass Cannon"])
+	var names := PackedStringArray(["Glass Cannon"] + TimingRules.NAMES.values())
 	for daemon_id in DaemonCatalogue.ids():
 		var def: Dictionary = DaemonCatalogue.def(daemon_id)
 		if def.get("hook", &"") in [&"x_mult", &"x_mult_if_upgraded"]:
