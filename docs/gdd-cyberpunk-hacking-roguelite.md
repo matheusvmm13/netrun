@@ -20,7 +20,7 @@ You are Kestrel, a netrunner. A Job is one break-in against Aurum Trust. You pla
 | Deckbuilding first | The deck, Daemons, and Hardware are the build. Databases and the Market change the next Server. |
 | Hacking second | Each Run is a choice of target, Script, Interrupt, and Scrape. |
 | Extraction third | After a clear, Go Deeper leaves the Payout at risk. Jack Out banks it. |
-| Readable enemy | Known threats and a qualitative strength read are visible before commit. Exact Power waits for the slam. |
+| Readable enemy | Known threats and the Script's own Points x Mult are visible before Run. The total waits for the slam. |
 | Short Job | Four Aurum Trust layers. One Market. About 12–20 minutes. |
 
 ## 2. Current demo
@@ -30,7 +30,7 @@ F5 starts one Aurum Trust Job with Standard Issue.
 | Item | Current rule |
 |---|---|
 | Corporation | Aurum Trust only |
-| Layers | Public Gateway 450, Transaction Network 1,100, Secure Archives 2,300, Central Vault 3,800 |
+| Layers | Public Gateway 450, Transaction Network 1,150, Secure Archives 2,400, Central Vault 4,050 |
 | Deck | Standard Issue, 18 ordinary protocol cards |
 | Hand | 8 cards. Play 1 to 5. |
 | Runs | 6 per Server |
@@ -67,8 +67,8 @@ A Server is cleared when its score reaches the target. The fourth clear banks th
 ```text
 Deal 8 cards
   → select a target and 1 to 5 cards
+  → Run, when the marker is on a good zone
   → optional Scrape
-  → Run
   → ICE and Security resolve
   → cascade, slam, then the hit
   → redraw
@@ -155,68 +155,63 @@ A build upgrade adds 50% of the base Points and base Mult, rounded up, to every 
 
 ## 4. Scoring presentation
 
-The resolver still computes Points, Mult, and Power. Hiding them is a presentation rule.
+The display follows Balatro: the terminal shows the Script name, its level, and two boxes, Points x Mult. The art and colours are our own.
 
 | Moment | Show | Hide |
 |---|---|---|
-| Before commit | Script name, known threats, Trace cost and its sources, qualitative strength, what the selected protocol adds | Points, Mult, Power |
-| After commit | Points and Mult charge up in the terminal, one source at a time | The product |
-| Slam | Points and Mult crash into the final Power, which then fires at the target. From 500, 1,000 and 2,000 Power the number counts up for longer and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
+| Before Run | Script name and level, the Script's own Points and Mult, known threats, Trace cost and its sources, what the selected protocol adds, the timing marker on the target | What the cards and Daemons will add, and the total |
+| After Run | Points and Mult count up in their boxes, one source at a time | The product |
+| Slam | The boxes crash into the final Power, which then fires at the target. From 500, 1,000 and 2,000 Power the number counts up for longer and sounds louder. A new best hand of 500 or more is stamped | A second full formula |
 | After the hit | Run History as the optional breakdown | Nothing required |
 
-The terminal shows strength as a Signal meter: a word and up to five lit blocks under the Script name. It compares the selected hand with what the selected target still needs, and it never shows a number.
-
-| Signal | Meaning |
-|---|---|
-| Weak | Below 25% of what the target still needs |
-| Steady | From 25% |
-| Close | From 60% |
-| Strong | From 100%: this Run should break it |
-| Overload | From 150% |
-
-The meter counts everything the player can already see: cards, Script, Daemons, upgrades, and ICE that has been read. Unread ICE never moves it. The meter says `+ ICE UNREAD` instead, so the mystery is the ICE and the answer is to scout. Rules are never hidden: every Script, card, and Daemon explains itself. There is no exact Power preview.
+Nothing before the Run says how strong the hand is. The boxes show the same numbers for every Echo of one level, so the total stays a surprise. The threat list says `unread` for ICE the player has not met. Rules are never hidden: every Script, card, and Daemon explains itself.
 
 The sequence follows the real scoring order:
 
-1. **Commit.** The cards slam, the other controls dim, the music dips, and the Signal word flickers out.
-2. **Load.** The terminal shows the Script's base Points and Mult, in two colours.
-3. **Cards, protocols, and Daemons.** Each one jumps in turn and its number flies into the total. Each tick sounds a little higher.
-4. **ICE.** What ICE took drops the number in red. The ICE pop-up before the Run is separate and does not change.
-5. **Last multiplier.** A short silence, then the heaviest hit.
-6. **Fire.** Points and Mult crash into Power, which shoots into the target and fills the Breach bar. A broken Server is stamped, and 150% or more is an Overload.
-7. **Trace.** Trace moves last, so the tension comes back after the hit.
+1. **Commit.** The marker stops on its zone, the cards slam, the other controls dim, the music dips, and the boxes flash.
+2. **Cards, protocols, and Daemons.** Each one jumps in turn and its number flies into its box. Each tick sounds a little higher.
+3. **ICE.** What ICE took drops the number in red. The ICE pop-up before the Run is separate and does not change.
+4. **Timing.** A short silence, then gold or green multiplies Mult as the last and heaviest hit.
+5. **Fire.** Once this Run is enough to break the Server on its own, the boxes burn. They crash into Power, which shoots into the target and fills the Breach bar. A broken Server is stamped, and 150% or more is an Overload.
+6. **Trace.** Trace moves last, so the tension comes back after the hit.
 
 Only one thing moves at a time. A plain hand takes about 2 seconds and a huge one stays under 5. Hard shakes and the loudest sounds are only for big hands. The first tap, click, or Space plays the rest three times faster, and a second one ends it. Reduced motion skips the sequence. Generated Power, Scrape spend, and damage that reaches the target stay distinct.
 
 Power is floor(Points × Mult) after ICE, Daemons, and card effects. ICE penalties cannot push Power below 25% of the unguarded result, except Kill Switch, which can end the Run.
 
-### Timing games
+### Timing
 
-A short timing game plays after Run is pressed and before the scoring sequence. If the target has ICE, the ICE pop-up comes first and is unchanged. The player taps once, with a click, Space or Enter, while the marker is on a zone.
+A marker moves on the selected target. Pressing Run stops it, so there is no extra step. The target picks the game:
 
-| Hand | Game | How it looks |
-| --- | --- | --- |
-| Matching ranks | Lock | A needle turns around a ring |
-| Sequence | Catch | Packets climb three lanes to a line |
-| One protocol | Tune | A diamond closes over bands |
-| Ping | Swing | A pendulum swings over an arc |
+| Target | Game | Why |
+|---|---|---|
+| Main | A marker runs around a lock ring. It is 8% faster on each Server | Cracking the core |
+| Visible Database | Packets cross a line | Grabbing data as it flows |
+| Encrypted Database | A diamond closes over bands | Tuning in to the key |
+| Hidden Database | The marker swings and fades in and out | Catching a weak signal |
 
-- Green adds 5% Power. Gold adds 15%. A miss adds 1 Trace, and never ends the Job on its own. No tap changes nothing.
-- There is always one gold zone. Hands with more scoring cards have more green zones, up to three.
-- A running protocol changes the game. Force raises gold to 25%, Logic slows the marker, Cache pays 1 Cred on gold, and Ghost makes a miss free.
-- The bonus is the last step of the scoring sequence, as "Clean hit" or "Gold hit".
-- Timing games can be turned off in the menu. Reduced motion turns them off too.
+| Zone | Result |
+|---|---|
+| Gold | Mult ×1.25 |
+| Green | Mult ×1.1 |
+| Empty | A normal hand |
+| Red | A normal hand and 2 more Trace. It never ends the Job on its own |
 
-This is a rough version for the playtest. It stays only if players find it fun and still think about their hand first.
+- Every target has one gold, two green and one red zone. Each ICE on it adds a red zone, up to three.
+- The marker loops, so the player can take their time. The zones stay the same until a Run is spent.
+- The Database marked SECURITY is 25% faster.
+- Logic slows the marker, and Ghost takes the Trace out of red zones, while they run in the selected cards.
+- The timing is set when Run is pressed. The ICE pop-up or a Trace warning does not give a second try.
+- "Timing games" in the menu turns the marker off. Reduced motion turns it off too.
 
 ## 5. Servers
 
 | Layer | Target | Rule | Main ICE | Security on Run 3 |
 |---|---|---|---|---|
 | Public Gateway | 450 | None | None | None |
-| Transaction Network | 1,100 | 2 discards | 1 tier I | Lose 1 discard |
-| Secure Archives | 2,300 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
-| Central Vault | 3,800 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
+| Transaction Network | 1,150 | 2 discards | 1 tier I | Lose 1 discard |
+| Secure Archives | 2,400 | Tier II Main ICE | 1 tier II | Draw 1 fewer card |
+| Central Vault | 4,050 | Repeat a Script: −1 base Mult, min 1 | 1 tier II, then Black Ice | Lose up to 3 Creds |
 
 A clear pays the layer reward plus 2 Creds per unused Run above the old four-Run budget. Rewards: 4, 5, 10, then 14. Starting Creds: 4.
 
@@ -238,7 +233,7 @@ A Database has Defense. If remaining Power meets Defense, the breach succeeds, o
 | II | 35% | 55 / 34 / 11 |
 | III | 55% | 42 / 38 / 20 |
 
-Defense for targets 450 / 1,100 / 2,300 / 3,800: 90/160/250, 220/385/605, 460/805/1,265, 760/1,330/2,090. The Database marked SECURITY has 50% more (section 8).
+Defense for targets 450 / 1,150 / 2,400 / 4,050: 90/160/250, 230/405/635, 480/840/1,320, 810/1,420/2,230. The Database marked SECURITY has 50% more (section 8).
 
 Each Server has 3 Databases on the first two layers and 4 on the last two: one Visible, one Encrypted and the rest Hidden.
 
@@ -250,19 +245,19 @@ ICE guard a target. On the live demo, Scrape is paid before the Run. Paid ICE ar
 
 The board and Inspect ICE keep subroutines unread until a Run. The Scrape encounter shows the effects before commit. Inspect ICE after that Run still reports the ICE name, Scrape cost, and whether it may drop a card.
 
-| ICE | Role | Effects | Scrape on 450 / 1,100 / 2,300 / 3,800 | May guard Main |
+| ICE | Role | Effects | Scrape on 450 / 1,150 / 2,400 / 4,050 | May guard Main |
 |---|---|---|---|---|
-| Tripwire | Firewall | Last scoring card loses 5 points | 35 / 90 / 185 / 305 | Yes |
-| Sentry | Hunter | Mult −1, min 1; adds 2 extra Trace | 35 / 90 / 185 / 305 | Yes |
-| Tarpit | Leech | Lose 1 discard | 45 / 110 / 230 / 380 | Yes |
-| Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 40 / 100 / 205 / 340 | Yes |
-| Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 40 / 100 / 205 / 340 | Yes |
-| Leech | Leech | Lose 3 Creds; Power −10% | 35 / 90 / 185 / 305 | Yes |
-| Wraith | Scrambler | Disable card effects this Run; halve base Points | 100 / 240 / 505 / 835 | No |
-| Kill Switch | Black ICE Firewall | End the Run if Power is below 30% of the target | 100 / 240 / 505 / 835 | No |
-| Black Ice | Black ICE Scrambler | Remove the last scoring card until the next Server; Power −10% | 65 / 155 / 320 / 530 | Boss only |
+| Tripwire | Firewall | Last scoring card loses 5 points | 35 / 90 / 190 / 325 | Yes |
+| Sentry | Hunter | Mult −1, min 1; adds 2 extra Trace | 35 / 90 / 190 / 325 | Yes |
+| Tarpit | Leech | Lose 1 discard | 45 / 115 / 240 / 405 | Yes |
+| Barrier | Firewall | Last scoring card loses 8 points; shown protocol scores 0 and loses its effect | 40 / 105 / 215 / 365 | Yes |
+| Scrambler | Scrambler | Highest scoring card scores 0; draw 1 fewer | 40 / 105 / 215 / 365 | Yes |
+| Leech | Leech | Lose 3 Creds; Power −10% | 35 / 90 / 190 / 325 | Yes |
+| Wraith | Scrambler | Disable card effects this Run; halve base Points | 100 / 255 / 530 / 890 | No |
+| Kill Switch | Black ICE Firewall | End the Run if Power is below 30% of the target | 100 / 255 / 530 / 890 | No |
+| Black Ice | Black ICE Scrambler | Remove the last scoring card until the next Server; Power −10% | 65 / 160 / 335 / 565 | Boss only |
 
-Kill Switch thresholds: 135 / 330 / 690 / 1,140. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
+Kill Switch thresholds: 135 / 345 / 720 / 1,215. Crowbar cuts Scrape cost by 40% and rounds the result down to 5. A destroyed ICE may drop a one-use Salvage card. Salvage sits in 3 slots, can be a Queen or Ace, and stays hidden until the ICE is destroyed.
 
 The role label sits beside the name. Black ICE is a severity tag on a role. Subroutines stay unknown until the ICE fires, then Inspect ICE lists them.
 

@@ -1,65 +1,64 @@
 class_name TimingBoard
 extends RefCounted
-## One round of a timing game: where the zones are and where the marker is at any moment. The four games look
-## different, and all of them are a marker that travels from 0 to 1 over a row of zones.
+## The zones of one timing game. The four games look different, and all of them are a marker that travels
+## from 0 to 1 over a row of zones, again and again.
 
-## Seconds for one pass, and how many passes the player gets.
-const PASS := {TimingRules.SWEEP: 1.1, TimingRules.RING: 1.5, TimingRules.PACKETS: 2.6, TimingRules.PULSE: 1.3}
-const PASSES := {TimingRules.SWEEP: 3, TimingRules.RING: 2, TimingRules.PACKETS: 1, TimingRules.PULSE: 2}
+## Seconds for one pass.
+const PASS := {TimingRules.RING: 1.8, TimingRules.PACKETS: 2.4, TimingRules.PULSE: 1.9, TimingRules.FADE: 1.6}
 ## Seconds a zone is under the marker, at normal speed.
-const GREEN_SECONDS := 0.17
-const GOLD_SECONDS := 0.075
+const SECONDS := {TimingRules.GOLD: 0.1, TimingRules.GREEN: 0.18, TimingRules.RED: 0.15}
+const GREENS := 2
+## A press just off a gold or green zone still counts, because a player reacts to what the screen showed a moment ago.
 const GRACE := 0.025
 ## Logic slows the marker down.
 const SLOW := 1.35
-## The marker crosses this much before the first zone, so a pass never opens on one.
-const LEAD := 0.16
 
 var game: StringName
-## {"from", "to", "gold"} in order, between 0 and 1.
+## {"from", "to", "kind"} in order, between 0 and 1.
 var zones: Array[Dictionary] = []
-var pass_seconds := 1.0
 
 
-## Bigger hands leave more openings.
-static func greens(scoring_cards: int) -> int:
-	return clampi((scoring_cards + 1) / 2, 1, 3)
+func _init(which: StringName, reds: int, rng: RandomNumberGenerator) -> void:
+	game = which
+	var kinds: Array[StringName] = [TimingRules.GOLD]
+	for i in GREENS:
+		kinds.append(TimingRules.GREEN)
+	for i in reds:
+		kinds.append(TimingRules.RED)
+	for i in range(kinds.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var swap := kinds[i]
+		kinds[i] = kinds[j]
+		kinds[j] = swap
+	var cell := 1.0 / kinds.size()
+	for i in kinds.size():
+		var width: float = SECONDS[kinds[i]] / PASS[game]
+		var from := cell * i + rng.randf_range(0.0, cell - width)
+		zones.append({"from": from, "to": from + width, "kind": kinds[i]})
 
 
-func _init(kind: StringName, scoring_cards: int, slow: bool, rng: RandomNumberGenerator) -> void:
-	game = kind
-	pass_seconds = PASS[kind] * (SLOW if slow else 1.0)
-	var count := greens(scoring_cards) + 1
-	var gold_at := rng.randi_range(0, count - 1)
-	var cell := (1.0 - LEAD) / count
-	for i in count:
-		var gold := i == gold_at
-		var width: float = (GOLD_SECONDS if gold else GREEN_SECONDS) / PASS[kind]
-		var from := LEAD + cell * i + rng.randf_range(0.0, cell - width)
-		zones.append({"from": from, "to": from + width, "gold": gold})
+## Passes the marker makes in a second.
+func rate(pace: float, slow: bool) -> float:
+	return pace / (PASS[game] * (SLOW if slow else 1.0))
 
 
-func seconds() -> float:
-	return pass_seconds * PASSES[game]
-
-
-func position_at(time: float) -> float:
-	var passes := time / pass_seconds
+## Where the marker is after some passes. The weak signal swings back and forth and the others start over.
+func position_at(passes: float) -> float:
 	var part := fposmod(passes, 1.0)
-	return 1.0 - part if game == TimingRules.SWEEP and int(passes) % 2 == 1 else part
+	return 1.0 - part if game == TimingRules.FADE and posmod(floori(passes), 2) == 1 else part
 
 
 func at_position(spot: float) -> StringName:
 	for zone in zones:
 		if spot >= zone.from and spot <= zone.to:
-			return TimingRules.GOLD if zone.gold else TimingRules.GREEN
-	return TimingRules.MISS
+			return zone.kind
+	return TimingRules.NONE
 
 
-## A tap just off the edge of a zone still counts, because a player reacts to what the screen showed a moment ago.
-func tap(time: float) -> StringName:
-	for late: float in [0.0, GRACE, -GRACE]:
-		var hit := at_position(position_at(maxf(0.0, time - late)))
-		if hit != TimingRules.MISS:
+func press(passes: float) -> StringName:
+	var grace: float = GRACE / PASS[game]
+	for late: float in [0.0, grace, -grace]:
+		var hit := at_position(position_at(passes - late))
+		if hit in [TimingRules.GOLD, TimingRules.GREEN]:
 			return hit
-	return TimingRules.MISS
+	return at_position(position_at(passes))

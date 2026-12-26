@@ -78,7 +78,7 @@ func _fade_controls(alpha: float) -> void:
 		control.modulate.a = alpha
 
 
-## "No turning back": the cards slam into their slots and the Signal word flickers out.
+## "No turning back": the cards slam into their slots and the Points and Mult boxes flash.
 func commit(cards: Array) -> void:
 	for card: Control in cards:
 		Juice.pulse(card, 1.14, 0.18)
@@ -125,6 +125,9 @@ func _beat(beat: Dictionary, seconds: float, step: int, origin: Control) -> void
 	if origin != null:
 		_chip = str(beat.operator).get_slice(" ", 0)
 		_chip_ink = _ink_of(beat.kind)
+		if origin is TimingMarker:
+			_chip = "%s %s" % [str(beat.source).get_slice(" ", 0).to_upper(), _chip]
+			_chip_ink = DemoPalette.TERMINAL_GOLD if origin.result == TimingRules.GOLD else DemoPalette.TERMINAL_GREEN
 		if card:
 			Juice.flash(origin, Juice.bright())
 		else:

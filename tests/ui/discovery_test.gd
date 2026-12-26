@@ -177,11 +177,9 @@ func test_overload_uses_the_selected_goal_and_keeps_exact_total_hidden() -> void
 	level.score = level.target_score - score
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Strong")
-	assert_int(game._board.signal_cells).is_equal(25)
 	level.score = level.target_score - 1
 	game.preview_scrape()
 	assert_str(game._terminal._output.text).is_equal("Overload")
-	assert_int(game._board.signal_cells).is_equal(30)
 	assert_bool(game._terminal._base_chip.visible).is_false()
 
 

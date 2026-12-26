@@ -224,7 +224,7 @@ func test_the_market_refuses_an_upgrade_it_cannot_sell() -> void:
 func test_targets_climb_with_the_stronger_builds() -> void:
 	var job := _engine().job
 	var targets := range(1, 5).map(func(i: int) -> int: return LevelTable.target_for(job, i))
-	assert_array(targets).contains_exactly([450, 1100, 2300, 3800])
+	assert_array(targets).contains_exactly([450, 1150, 2400, 4050])
 	assert_int(job.level.target_score).is_equal(450)
 	var old := _engine(9).job
 	assert_array(range(1, 5).map(func(i: int) -> int: return LevelTable.target_for(old, i))).contains_exactly([445, 770, 1405, 1555])

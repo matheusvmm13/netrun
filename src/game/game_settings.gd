@@ -12,7 +12,7 @@ static var reduced_motion := false
 static var music_volume := 0.7
 static var sfx_volume := 0.8
 static var muted := false
-## The timing game before each Run. Without it every Run counts as no tap.
+## The moving marker on the target. Without it every Run has no timing bonus.
 static var timing_games := true
 
 

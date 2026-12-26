@@ -433,8 +433,9 @@ func sort_hand(by_protocol: bool) -> void:
 	layout(Juice.on())
 
 
-func set_signal_strength(tier: int) -> void:
-	signal_cells = TerminalTarget.lit_segments(tier, SIGNAL_CELLS)
+## The rail lights up behind the slots that are filled. It says nothing about how strong the hand is.
+func light_rail(cards: int) -> void:
+	signal_cells = SIGNAL_CELLS * clampi(cards, 0, MAX_SELECTED) / MAX_SELECTED
 	queue_redraw()
 
 

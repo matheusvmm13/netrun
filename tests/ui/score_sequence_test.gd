@@ -85,16 +85,12 @@ func test_the_terminal_charges_and_ends_on_the_real_power() -> void:
 	var seen: Array[int] = []
 	var powers: Array[int] = []
 	game.begin_live_run()
-	var hidden := [true]
 	assert_bool(await _until(func() -> bool:
-		if game._shell.stage == &"charge" and game._shell.signal_tier > 0:
-			hidden[0] = false
 		if game._shell.stage == &"charge" and (seen.is_empty() or seen.back() != game._shell.points):
 			seen.append(game._shell.points)
 		if game._shell.stage == &"power":
 			powers.append(game._shell.power)
 		return not game.action_busy())).is_true()
-	assert_bool(hidden[0]).is_true()
 	assert_array(seen).is_not_empty()
 	assert_array(powers).is_not_empty()
 	assert_int(powers.back()).is_equal(flow.engine.job.level.score)

@@ -4,10 +4,10 @@ extends RefCounted
 
 var bot_name: String = "bot"
 var rng: Pcg32 = Pcg32.new()
-## How often this bot hits the timing game, in percent. All zero means that it never taps.
+## How often this bot presses Run on each zone, in percent. All zero means no timing.
 var tap_green := 0
 var tap_gold := 0
-var tap_miss := 0
+var tap_red := 0
 ## Its own dice, so timing does not change what the bot plays.
 var _tap_rng: Pcg32 = Pcg32.new()
 ## Targets whose ICE effects this bot has seen, as "server:target".
@@ -22,7 +22,7 @@ func level_turn(_engine: JobEngine) -> Command:
 
 func tap() -> StringName:
 	var roll := _tap_rng.range_int(1, 100)
-	for pair: Array in [[TimingRules.GOLD, tap_gold], [TimingRules.GREEN, tap_green], [TimingRules.MISS, tap_miss]]:
+	for pair: Array in [[TimingRules.GOLD, tap_gold], [TimingRules.GREEN, tap_green], [TimingRules.RED, tap_red]]:
 		if roll <= pair[1]:
 			return pair[0]
 		roll -= pair[1]

@@ -5,10 +5,12 @@ extends RefCounted
 
 const RunnerTerminal = preload("res://src/ui/components/runner_terminal.gd")
 
-## The signal meter's words, by TerminalTarget.signal_tier.
+## How a hand reads against its target, by TerminalTarget.signal_tier. Only the older terminal shows it.
 const STRENGTH_WORDS := ["Awaiting input", "Weak", "Steady", "Close", "Strong", "Overload"]
-const STRENGTH_NOTES := ["", "Below 25% of what the target needs.", "At least 25% of what the target needs.",
-	"At least 60% of what the target needs.", "Reaches the target before ICE.", "At least 150% of what the target needs."]
+
+
+static func strength_word(tier: int) -> String:
+	return STRENGTH_WORDS[clampi(tier, 0, STRENGTH_WORDS.size() - 1)]
 
 
 static func subtotal(step: Dictionary) -> String:
@@ -166,7 +168,7 @@ const ORDINARY_BUDGET := 0.7
 static func beat_seconds(kind: StringName) -> float:
 	match kind:
 		&"base":
-			return 0.24
+			return 0.12
 		&"ice":
 			return 0.34
 		&"multiply":
@@ -270,10 +272,6 @@ static func read_uncertain(node: TargetNode, ice_decoded: bool, comp: RunComputa
 	if comp != null and comp.glass_uids.size() > 0:
 		return "A scoring card may break after the slam."
 	return ""
-
-
-static func strength_word(tier: int) -> String:
-	return STRENGTH_WORDS[clampi(tier, 0, STRENGTH_WORDS.size() - 1)]
 
 
 ## Why a Run adds Trace, such as "Server +7  ·  Sentry +4  ·  Tarpit interrupted".

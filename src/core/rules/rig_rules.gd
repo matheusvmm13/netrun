@@ -49,7 +49,7 @@ static func trace_parts(job: JobState, level: LevelState, comp: RunComputation) 
 	if not comp.pulse.is_empty():
 		parts.append({"source": "Security", "amount": SECURITY_TRACE, "interrupted": false})
 	if comp.timing_trace > 0:
-		parts.append({"source": "Missed hit", "amount": comp.timing_trace, "interrupted": false})
+		parts.append({"source": "Red timing", "amount": comp.timing_trace, "interrupted": false})
 	if comp.ghost_trace > 0:
 		var total := 0
 		for part in parts:

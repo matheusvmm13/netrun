@@ -46,7 +46,9 @@ var _fast_forward: bool:
 	set(value):
 		_sequence.skipped = value
 @onready var _sequence := ScoreSequence.new()
-@onready var _timing := TimingGame.new()
+@onready var _marker := TimingMarker.new()
+## The timing of the next Run once Run was pressed. A warning or a pop-up does not give a second try.
+var _timing := &""
 var _pacing_remaining := 1
 @onready var history_button := Button.new()
 @onready var deck_button := Button.new()
@@ -81,6 +83,8 @@ const BREACH_BEAT := 0.32
 const REFILL_BEAT := 0.32
 ## Very low screen shake when ICE fires.
 const ICE_SHAKE_PX := 3.0
+## How long the stopped marker shows before the hand scores.
+const TIMING_BEAT := 0.3
 
 var sample: Dictionary
 var _net_log := GameplayNetLog.new()
@@ -206,8 +210,11 @@ func _ready() -> void:
 	_sequence.cascade = _cascade
 	_sequence.screen = self
 	$OverlayLayer.add_child(_sequence)
-	_timing.name = "TimingGame"
-	$OverlayLayer.add_child(_timing)
+	_marker.name = "TimingMarker"
+	$Environment.add_child(_marker)
+	$Environment.move_child(_marker, %NodeZone.get_index() + 1)
+	# The press is the timing, not the release.
+	_pad.run_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	$OverlayLayer.add_child(_encounter)
 	for button in [_pad.run_button, _inspect]:
 		button.mouse_entered.connect(_update_details)
@@ -288,6 +295,8 @@ func bind_live(engine: JobEngine) -> void:
 	if _live != engine:
 		_best_hand = 0
 	_live = engine
+	_timing = &""
+	_marker.board = null
 	_seen.clear()
 	_revealed_ice.clear()
 	_ice_decoded.clear()
@@ -372,15 +381,6 @@ func _spend_and_refill(spent: Array[CardView], draw_count: int = -1, exit := Han
 
 
 func _input(event: InputEvent) -> void:
-	if _timing.waiting():
-		var pressed: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
-		if event is InputEventKey or event is InputEventJoypadButton:
-			pressed = event.pressed and not event.is_echo() and (event.is_action("ui_accept") or (event is InputEventKey and event.keycode == KEY_SPACE))
-		if pressed:
-			tap_timing()
-		if event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton:
-			get_viewport().set_input_as_handled()
-		return
 	if _playing_score and event is InputEventKey and event.keycode == KEY_SPACE:
 		if event.pressed and not event.echo:
 			_sequence.hurry()
@@ -493,11 +493,13 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		if signal_comp != null and t != null and not t.ice.is_empty() and not _ice_decoded.has(t.uid):
 			signal_comp = ScrapeRules.budget(_live.job, t, signal_comp.cards)
 		gain = signal_comp.hand_score if signal_comp != null else 0
-	_board.set_signal_strength(TerminalTarget.signal_tier(signal_comp, remaining) if selected_n else 0)
+	_board.light_rail(selected_n)
 	_hand_name.show_preview(_preview.title if _preview != null else "", gain, remaining)
 	_terminal.set_hand_status(combo, selected_n, gain, remaining)
 	if protocols:
 		_shell.sync(_live.job, combo if has_hand else "", preview_id() if has_hand else -1)
+		_shell.show_base(signal_comp.base_points if has_hand and signal_comp != null else 0,
+			float(signal_comp.base_mult) if has_hand and signal_comp != null else 0.0)
 		_terminal.show_signal(signal_comp, maxi(remaining, 1), breach, database)
 		_show_forecast(level, t, signal_comp)
 	else:
@@ -513,6 +515,7 @@ func preview_scrape(paid_rows: Array[int] = []) -> Settlement:
 		if _preview != null and _preview.computation != null:
 			prompt = not ScrapeRules.payable_ice(job, _preview.computation, t).is_empty()
 	_inspect.visible = _live != null and not costs.is_empty()
+	_refresh_marker()
 	_terminal.set_scrape_costs(costs, prompt)
 	return outcome
 
@@ -710,8 +713,24 @@ func scrape_is_open() -> bool:
 	return _encounter.visible or (_scrape_waiting and _window.is_open())
 
 
-func tap_timing() -> void:
-	_timing.tap(_live.job, _preview.computation)
+## Keeps the marker on the selected target. It stays where it stopped until the Run is over.
+func _refresh_marker() -> void:
+	if _busy or not _timing.is_empty():
+		return
+	if _live == null or target() == null or not TimingMarker.wanted(_live.job):
+		_marker.hide()
+		return
+	var comp := _preview.computation if _preview != null else null
+	_marker.slow = comp != null and TimingRules.running(_live.job, comp, CardInstance.DIAMONDS)
+	_marker.safe = comp != null and TimingRules.running(_live.job, comp, CardInstance.HEARTS)
+	_marker.coach = _live.job.level.index == 1 and not _board.selected_cards().is_empty()
+	_marker.aim(_live.job, target(), _marker_anchor(target().uid))
+
+
+func _marker_anchor(uid: int) -> Vector2:
+	var node := _database_view(uid)
+	return _target_anchor(uid) if node != null and uid != TargetNode.MAIN_ID \
+		else _field.global_position + NetworkField.SPRITE_ORIGIN + Vector2(80, 64)
 
 
 func action_busy() -> bool:
@@ -838,6 +857,8 @@ func _resolve_live_run(confirmed := false) -> void:
 		return
 	if _preview.computation == null:
 		return
+	if _timing.is_empty() and _marker.visible:
+		_timing = _marker.lock()
 	if not confirmed and _live.job.rig:
 		var known := _known_computation()
 		var lethal := _live.job.trace + known.trace_gain >= RigRules.LIMIT
@@ -865,11 +886,13 @@ func _resolve_live_run(confirmed := false) -> void:
 		_pay_scrape_open = false
 		_board.interaction_locked = false
 		command = Commands.run_with_scrape(target_uid, uids, purchases)
-	if TimingGame.wanted(_live.job):
+	if not _timing.is_empty():
 		_board.interaction_locked = true
-		_brief.hide()
-		Commands.with_timing(command, await _timing.play(_live.job, committed_preview, _field.global_position + NetworkField.CORE))
+		# A moment to read the timing before the hand scores. Its bonus lands last.
+		await get_tree().create_timer(TIMING_BEAT).timeout
 		_board.interaction_locked = false
+		Commands.with_timing(command, _timing)
+		_timing = &""
 	var events := _live.apply(command)
 	if _command_rejected(events):
 		_busy = false
@@ -1250,6 +1273,7 @@ func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> v
 	_sequence.start()
 	_sequence.dim([_pad, _guide, _inspect, history_button, deck_button] + _sort_buttons)
 	_pacing_remaining = maxi(1, remaining_before)
+	_shell.need = remaining_before if _live.job.level.selected_target == TargetNode.MAIN_ID else 0
 	await _sequence.commit(_board.selected_cards())
 	var cards := {}
 	for view in _board.selected_cards():
@@ -1302,6 +1326,8 @@ func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> v
 func _beat_origin(beat: Dictionary, cards: Dictionary) -> Control:
 	if cards.has(beat.card_uid):
 		return cards[beat.card_uid]
+	if str(beat.source) in TimingRules.NAMES.values():
+		return _marker
 	if beat.protocol >= 0:
 		# Every card of the protocol lights up, and the number leaves from the last one.
 		var last: CardView = null
@@ -1374,13 +1400,9 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	# The Trace breakdown already names every read ICE.
 	var listed := null if ice_decoded and not trace_parts.is_empty() else node
 	var threats := ScorePlayback.known_threats(listed, ice_decoded, Protocols.forecast(level))
-	var remaining := level.target_score - level.score
-	if node != null and not node.is_main:
-		remaining = ScrapeRules.defense_of(job, node)
 	var signal_comp := comp
 	if signal_comp != null and node != null and not node.ice.is_empty() and not ice_decoded:
 		signal_comp = ScrapeRules.budget(job, node, signal_comp.cards)
-	_shell.set_signal(TerminalTarget.signal_tier(signal_comp, maxi(remaining, 1)), _ice_unread(node))
 	var preview_comp := _preview.computation if _preview != null else comp
 	var uncertain := ScorePlayback.read_uncertain(node, ice_decoded, preview_comp)
 	var script_name := _preview.title if _preview != null else ""
