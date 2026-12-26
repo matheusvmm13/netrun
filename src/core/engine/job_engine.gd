@@ -429,7 +429,7 @@ func _complete_level(events: Array[GameEvent]) -> void:
 	level.cleared = true
 	var reward: int = Extraction.base_reward(job, level.index) + LevelTable.REWARD_PER_UNUSED_RUN * (maxi(0, level.runs_left - 2) if job.rig else level.runs_left)
 	for daemon_id in job.daemons:
-		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		if d["hook"] == &"level_creds":
 			reward += int(d["n"])
 	job.creds += reward
@@ -571,7 +571,7 @@ func _buy_daemon(args: Dictionary, events: Array[GameEvent]) -> String:
 	if slot < 0 or slot >= job.shop.daemon_slots.size() or job.shop.daemon_slots[slot] == &"":
 		return "empty slot"
 	var id: StringName = job.shop.daemon_slots[slot]
-	var price: int = int(DaemonCatalogue.DEFS[id]["price"])
+	var price: int = int(DaemonCatalogue.def(id)["price"])
 	if job.creds < price:
 		return "not enough Creds"
 	if job.daemons.size() >= job.ram:

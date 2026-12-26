@@ -7,7 +7,15 @@ enum Badge { BREAKER, MODIFIER, SINGLE_USE }
 const BADGES := preload("res://assets/ui/cards/badges.png")
 const BADGE_COLORS := [DemoPalette.BADGE_BREAKER, DemoPalette.BADGE_MODIFIER, DemoPalette.BADGE_SINGLE_USE]
 const RANK_SIZE := 26
+## Protocol inks for dark panels.
+static var bright_inks: Array[Color] = [DemoPalette.TERMINAL_ALERT, DemoPalette.TARGET_MINT, DemoPalette.TERMINAL_CYAN, DemoPalette.TERMINAL_GOLD]
 var card: CardInstance
+## The protocol this card would make stronger if it joined the selected cards, or -1.
+var boost := -1:
+	set(value):
+		if boost != value:
+			boost = value
+			queue_redraw()
 
 
 func _ready() -> void:
@@ -20,6 +28,9 @@ func _draw() -> void:
 	draw_set_transform(origin, 0, Vector2.ONE * scale_px)
 	if (get_parent() as CardView).selected:
 		_plate(-2, DemoPalette.TERMINAL_CYAN)
+		_plate(-1, DemoPalette.INK)
+	elif boost >= 0:
+		_plate(-3, bright_inks[boost])
 		_plate(-1, DemoPalette.INK)
 	draw_texture_rect_region(ATLAS, Rect2(0, -6, 40, 6), Rect2(0, 12, 40, 6), DemoPalette.TERMINAL_GOLD)
 	draw_texture_rect_region(ATLAS, Rect2(0, 0, 40, 56), Rect2(0, 18, 40, 56), DemoPalette.CREAM)

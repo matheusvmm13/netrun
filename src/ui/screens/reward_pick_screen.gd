@@ -62,7 +62,7 @@ func show_pending(pending: Dictionary, source_name := "", job: JobState = null) 
 			if _all_daemons(pending):
 				%Sub.text = "Install one Daemon, or skip."
 			elif pending.options.any(func(option: Dictionary) -> bool: return option.has("script")):
-				%Sub.text = "Add one card, upgrade your Script, or skip."
+				%Sub.text = "Add one card, upgrade your build, or skip."
 
 
 func _all_daemons(pending: Dictionary) -> bool:
@@ -141,7 +141,20 @@ func _slot(card: CardInstance, index: int, card_scale: float) -> Control:
 	slot.add_child(name_label)
 	slot.add_child(detail)
 	view.activated.connect(func(_card: CardView) -> void: _choose(index))
+	if BuildFit.option_fits(_job, {"card": card}):
+		slot.add_child(_fit_tag(15))
 	return slot
+
+
+func _fit_tag(font_size: int) -> Label:
+	var tag := Label.new()
+	tag.name = "Fits"
+	tag.text = BuildFit.FITS
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_theme_color_override("font_color", DemoPalette.TERMINAL_GOLD)
+	tag.add_theme_font_size_override("font_size", font_size)
+	return tag
 
 
 ## A reward that is not a card: a Daemon, a Script upgrade, Creds or Trace recovery.
@@ -153,9 +166,10 @@ func _boon(option: Dictionary, index: int) -> Button:
 		title = daemon.name
 		body = "Daemon    ·    uses 1 RAM\n\n" + daemon.text
 	elif option.has("script"):
-		title = "Upgrade %s" % Protocols.SCRIPTS[option.script]
+		title = "Upgrade %s" % ScriptUpgrades.target_name(_job, option.script)
 		var level := ScriptUpgrades.upgrades(_job, option.script) + 1
-		body = "Lv %d to Lv %d    ·    your most played Script\n\n%s" % [level, level + 1, ScriptUpgrades.change(_job, option.script).replace(" becomes ", "\nbecomes\n")]
+		body = "Lv %d to Lv %d\n\n%s\n\n%s %s" % [level, level + 1, ScriptUpgrades.reach(_job, option.script), Protocols.SCRIPTS[option.script],
+			ScriptUpgrades.change(_job, option.script, true).replace(" becomes ", "\nbecomes ")]
 	elif option.has("creds"):
 		title = "+%d Creds" % option.creds
 		body = "Spend them at the Market."
@@ -178,13 +192,18 @@ func _boon(option: Dictionary, index: int) -> Button:
 	label.add_theme_color_override("font_color", DemoPalette.CREAM)
 	button.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	if BuildFit.option_fits(_job, option):
+		var tag := _fit_tag(15)
+		button.add_child(tag)
+		tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 12)
+		button.accessibility_description = "%s. %s" % [BuildFit.FITS, body]
 	button.focus_entered.connect(func() -> void: _trait.text = "")
 	button.pressed.connect(func() -> void: _choose(index))
 	return button
 
 
 func _describe(card: CardInstance) -> void:
-	_trait.text = "%s     /     %s" % [TooltipContent.command_title(card), Protocols.TRAITS[card.suit]] if card.has_effect() else ""
+	_trait.text = "%s     /     %s" % [TooltipContent.command_title(card), ProtocolPower.rule(card.suit)] if card.has_effect() else ""
 
 
 func _choose(index: int) -> void:

@@ -152,7 +152,7 @@ static func _demo_turn(engine: JobEngine, bot: Bot) -> Command:
 	var cmd := bot.level_turn(engine)
 	if cmd.type == Commands.DISCARD and job.rig and job.trace + 1 >= RigRules.LIMIT:
 		var play: Dictionary = PlayFinder.best_plays(job, bot.as_read(job, job.level.main),
-			PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job.script_levels))[0]
+			PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job))[0]
 		cmd = Commands.run(TargetNode.MAIN_ID, PlayFinder.uids(play["cards"]))
 	if cmd.type != Commands.RUN:
 		return cmd
@@ -197,7 +197,7 @@ static func _surviving_run(job: JobState, chosen: TargetNode, chosen_cards: Arra
 	var found: Dictionary = _surviving_scrape(job, chosen, chosen_cards)
 	if not found.is_empty():
 		return found
-	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job.script_levels)
+	var plays: Array = PlayFinder.subsets(PlayFinder.pool(job.level), true, Protocols.scoring_only(job), job)
 	plays.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["estimate"] > b["estimate"])
 	var targets: Array = [job.level.main] + job.level.live_databases()
 	for play: Dictionary in plays:
@@ -234,12 +234,53 @@ static func _snapshot(job: JobState, cmd: Command) -> Dictionary:
 					if c.uid == int(uid):
 						n_salvage += 1
 			pre["salvage_played"] = n_salvage
+			if job.rig and t.is_main:
+				pre["credit"] = _credit(job, t, cmd.args["cards"], removed)
 	elif cmd.type == Commands.PAY_SCRAPE and not job.pending_run.is_empty():
 		var t2: TargetNode = job.level.target(int(job.pending_run["target_id"]))
 		pre["target_main"] = t2.is_main
 		pre["runs_left"] = job.level.runs_left
 		pre["ice"] = t2.ice.map(func(i: IceInstance) -> String: return String(i.ice_id))
 	return pre
+
+## Daemons and Script upgrades that back the kind of Script this Job plays most.
+static func _build_pieces(job: JobState) -> int:
+	var played := {}
+	for combo: int in job.script_plays:
+		var family := BuildFit.family_of(combo)
+		if family != &"":
+			played[family] = int(played.get(family, 0)) + int(job.script_plays[combo])
+	var main := &""
+	for family: StringName in played:
+		if played[family] > int(played.get(main, 0)):
+			main = family
+	if main == &"":
+		return 0
+	var pieces := 0
+	for id in job.daemons:
+		pieces += int(DaemonCatalogue.def(id).get("family", &"") == main)
+	for combo: int in job.script_levels:
+		if BuildFit.family_of(combo) == main:
+			pieces += int(job.script_levels[combo])
+	return pieces
+
+
+## What the same hand would score without Daemons, and without Script upgrades.
+static func _credit(job: JobState, target: TargetNode, card_uids: Array, removed: Array) -> Dictionary:
+	var rest := Bot.without(target, target.ice.filter(func(i: IceInstance) -> bool: return removed.has(i.uid)))
+	var cards: Array = card_uids.map(func(uid: int) -> CardInstance: return job.level.find_play_card(uid))
+	var daemons := job.daemons.duplicate()
+	var levels := job.script_levels
+	var full := RunResolver.compute(job, job.level, rest, cards)
+	job.daemons.clear()
+	var no_daemons := RunResolver.compute(job, job.level, rest, cards).hand_score
+	job.daemons.assign(daemons)
+	job.script_levels = {}
+	var no_upgrades := RunResolver.compute(job, job.level, rest, cards).hand_score
+	job.script_levels = levels
+	var counts := ProtocolPower.counts(job, full.cards, full.scoring)
+	return {"full": full.hand_score, "no_daemons": no_daemons, "no_upgrades": no_upgrades,
+		"protocol": int(ProtocolPower.active(job) and counts.max() >= ProtocolPower.FROM), "pieces": _build_pieces(job), "big": int(counts.max() >= 3)}
 
 static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Command, events: Array[GameEvent], job: JobState) -> void:
 	for e in events:
@@ -261,6 +302,8 @@ static func _observe(rec: Dictionary, cur: Dictionary, pre: Dictionary, cmd: Com
 				cur["hand_scores"].append(int(e.data["hand_score"]))
 				if pre.get("target_main", true):
 					cur["main_scores"].append(int(e.data["hand_score"]))
+				if pre.has("credit") and int(pre.credit.full) > 0:
+					cur.get_or_add("credit", []).append(pre.credit)
 				if not (pre.get("ice", []) as Array).is_empty():
 					cur["ice_runs"] += 1
 					var ung: int = int(e.data["unguarded"])

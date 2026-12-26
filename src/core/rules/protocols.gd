@@ -2,8 +2,6 @@ class_name Protocols
 extends RefCounted
 ## Script rules are opt-in for old replays and the historical balance suite.
 const NAMES := ["Force", "Ghost", "Logic", "Cache"]
-const TRAITS := ["Each scoring Force adds 3 points.", "Two scoring Ghost cards interrupt one ICE effect.",
-	"Two scoring Logic cards add 1 Mult.", "Two scoring Cache cards earn 1 Cred."]
 const SCRIPTS := ["Ping", "Echo", "Double Echo", "Fork", "Pipeline", "Bandwidth",
 	"Trinity", "Swarm", "Singularity", "Cascade", "Nexus", "Supernova", "Chain", "Stream"]
 const CHAIN := 12
@@ -57,7 +55,7 @@ static func wild_needs_effect(job: JobState) -> bool:
 ## Interrupts from the Script and its scoring cards. `locked` cards lost their protocol and
 ## `active` marks the card effects that still work, both by scoring position.
 static func scoring_breaks(cards: Array, scoring: Array[int], combo: int, active: Array[bool] = [],
-		locked: Array[bool] = [], report: RunComputation = null) -> int:
+		locked: Array[bool] = [], report: RunComputation = null, job: JobState = null) -> int:
 	var types := {}
 	var count := 0
 	for k in scoring.size():
@@ -66,11 +64,14 @@ static func scoring_breaks(cards: Array, scoring: Array[int], combo: int, active
 			types[c.suit] = int(types.get(c.suit, 0)) + 1
 		if c.effect_id == &"breaker" and (active.is_empty() or active[k]):
 			count += 1
-	var ghosts := int(types.get(CardInstance.HEARTS, 0)) >= 2
+	var ghost_cards := int(types.get(CardInstance.HEARTS, 0))
+	var ghosts := int(ghost_cards >= 2)
+	if ProtocolPower.active(job):
+		ghosts = ProtocolPower.GHOST_INTERRUPTS[ProtocolPower.strength(job, ghost_cards)]
 	if report != null:
-		report.ghost_interrupt = ghosts
+		report.ghost_interrupt = ghosts > 0
 		report.full_set_interrupt = types.size() == 4
-	return count + int(ghosts) + int(types.size() == 4) + int(combo in [CHAIN, STREAM])
+	return count + ghosts + int(types.size() == 4) + int(combo in [CHAIN, STREAM])
 
 
 ## Rules of older protocol Jobs: every selected card counts.

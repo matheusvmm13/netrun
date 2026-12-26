@@ -35,7 +35,7 @@ func _plate(ink: Color) -> StyleBoxFlat:
 
 ## A null command asks for a card to Purge instead of trading at once.
 func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobState,
-		command: Command, reason := "", selling := false) -> Button:
+		command: Command, reason := "", selling := false, fits := false) -> Button:
 	var button := Button.new()
 	button.position = rect.position
 	button.size = rect.size
@@ -48,6 +48,8 @@ func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobStat
 	var tag := cost if reason.is_empty() else reason
 	if reason in ["RAM full", "Slots full"]:
 		tag = cost + "   ·   " + reason
+	if fits:
+		tag += "   ·   " + (BuildFit.FITS if rect.size.x > 240 else "FITS")
 	button.accessibility_description = tag + ". " + detail
 	var ink := DemoPalette.PINK if selling else DemoPalette.GOLD
 	var base := _plate(DemoPalette.NAVY_2)
@@ -75,7 +77,8 @@ func _offer(rect: Rect2, title: String, detail: String, price: int, job: JobStat
 	else:
 		_label(button, Rect2(12, 5, w - 24, 25), title, 18, DemoPalette.CREAM if not button.disabled else DemoPalette.TEXT)
 		_label(button, Rect2(12, 32, w - 24, 21), tag, 15, ink if not button.disabled else DemoPalette.TEXT_DIM)
-		_label(button, Rect2(12, 55, w - 24, rect.size.y - 60), detail, 15, DemoPalette.TEXT if not button.disabled else DemoPalette.TEXT_DIM)
+		var narrow := w < 200
+		_label(button, Rect2(12, 52 if narrow else 55, w - (16 if narrow else 24), rect.size.y - 57), detail, 14 if narrow else 15, DemoPalette.TEXT if not button.disabled else DemoPalette.TEXT_DIM)
 	button.pressed.connect(purge_requested.emit if command == null else trade.emit.bind(command))
 	return button
 
@@ -150,7 +153,8 @@ func build(job: JobState) -> void:
 			_label(self, Rect2(LEFT + i * 366 + 12, 180, 328, 99), "Sold", 17, DemoPalette.TEXT_DIM)
 		else:
 			var d := DaemonCatalogue.def(id)
-			_offer(_slot(i, shop.daemon_slots.size(), 180, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "")
+			_offer(_slot(i, shop.daemon_slots.size(), 180, 99), d.name, d.text, d.price, job, Commands.buy_daemon(i), "RAM full" if full else "", false,
+				BuildFit.option_fits(job, {"daemon": id}))
 	_heading(289, "CHANGE YOUR DECK     %d cards" % job.deck.size())
 	var upgrades := ScriptUpgrades.active(job)
 	var slots := shop.card_slots.size() + (2 if upgrades else 1)
@@ -162,8 +166,8 @@ func build(job: JobState) -> void:
 		else:
 			var card := CardCatalogue.make_card(id, 0)
 			var effect := TooltipContent.command_effect(card)
-			_offer(_slot(i, slots, 319, 110), TooltipContent.command_title(card) + ("" if not card.has_effect() else "   ·   " + TooltipContent.special_name(card)),
-				effect, Economy.card_price(id), job, Commands.buy_card(i))
+			_offer(_slot(i, slots, 319, 110), TooltipContent.special_name(card) if card.has_effect() else TooltipContent.command_title(card),
+				"%s. %s" % [TooltipContent.command_title(card), effect] if card.has_effect() else effect, Economy.card_price(id), job, Commands.buy_card(i), "", false, BuildFit.option_fits(job, {"card": card}))
 	if upgrades:
 		_upgrade(_slot(slots - 2, slots, 319, 110), job)
 	purge = _offer(_slot(slots - 1, slots, 319, 110), "Purge a card", "Remove 1 card. The next Purge costs %d more." % Economy.PURGE_PRICE_STEP,
@@ -181,9 +185,11 @@ func build(job: JobState) -> void:
 func _upgrade(rect: Rect2, job: JobState) -> void:
 	var combo := ScriptUpgrades.favourite(job)
 	if ScriptUpgrades.can_upgrade(job) and job.shop.upgrade_available:
-		_offer(rect, "Upgrade %s" % Protocols.SCRIPTS[combo], ScriptUpgrades.change(job, combo), ScriptUpgrades.PRICE, job, Commands.buy_upgrade())
+		_offer(rect, "Upgrade build" if BuildFit.active(job) and BuildFit.family_of(combo) != &"" else "Upgrade %s" % Protocols.SCRIPTS[combo],
+			"%s %s%s" % [Protocols.SCRIPTS[combo], ScriptUpgrades.change(job, combo, true),
+				"" if ScriptUpgrades.reach(job, combo).is_empty() else ", and its build too."], ScriptUpgrades.PRICE, job, Commands.buy_upgrade())
 		return
 	var note := "%d upgrades is the maximum" % ScriptUpgrades.MAX_PER_JOB
 	if not job.shop.upgrade_available:
-		note = "%s is now Lv %d" % [Protocols.SCRIPTS[combo], ScriptUpgrades.upgrades(job, combo) + 1]
+		note = "%s is now Lv %d" % [ScriptUpgrades.target_name(job, combo), ScriptUpgrades.upgrades(job, combo) + 1]
 	_label(self, Rect2(rect.position + Vector2(12, 0), rect.size - Vector2(24, 0)), note, 17, DemoPalette.TEXT_DIM)

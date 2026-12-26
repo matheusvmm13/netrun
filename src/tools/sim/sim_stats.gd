@@ -95,6 +95,14 @@ static func add(stats: Dictionary, rec: Dictionary) -> void:
 		for lv: Dictionary in rec["levels"]:
 			if not (lv["main_scores"] as Array).is_empty():
 				_arr(_sub(power, "best"), str(lv["index"])).append(lv["main_scores"].max())
+			for credit: Dictionary in lv.get("credit", []):
+				var share: Dictionary = _sub(_sub(power, "credit"), str(lv["index"]))
+				_inc(share, "hands")
+				_inc(share, "daemons", 1.0 - float(credit.no_daemons) / float(credit.full))
+				_inc(share, "built", float(int(credit.get("pieces", 0)) >= 2))
+				_inc(share, "protocol", float(credit.get("protocol", 0)))
+				_inc(share, "protocol3", float(credit.get("big", 0)))
+				_inc(share, "upgrades", 1.0 - float(credit.no_upgrades) / float(credit.full))
 			if lv["cleared"] and lv["runs_used"] == 1:
 				_inc(_sub(power, "one_run"), str(lv["index"]))
 		for step in [500, 1000, 2000]:

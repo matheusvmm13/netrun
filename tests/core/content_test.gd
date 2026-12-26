@@ -147,7 +147,7 @@ func test_unlock_sets() -> void:
 	for id in CardCatalogue.special_ids():
 		total += int(CardCatalogue.entry(id)["unlock"])
 	for id in DaemonCatalogue.ids():
-		total += int(DaemonCatalogue.DEFS[id]["unlock"])
+		total += int(DaemonCatalogue.def(id)["unlock"])
 	for deck in StarterDecks.DECKS:
 		total += int(StarterDecks.DECKS[deck]["unlock"])
 	assert_int(total).is_equal(460)

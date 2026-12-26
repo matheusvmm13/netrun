@@ -29,6 +29,8 @@ var _breakdown_offered := false
 @onready var _encounter := preload("res://src/ui/components/ice_encounter.gd").new()
 @onready var _security := preload("res://src/ui/components/security_overlay.gd").new()
 @onready var _brief := RichTextLabel.new()
+## What the selected cards' protocols do, right under the cards.
+@onready var _protocol_line := RichTextLabel.new()
 @onready var _guide := Button.new()
 signal trace_warning(gain: int, discard: bool, unread: bool)
 var profile := DiscoveryProfile.new()
@@ -184,6 +186,20 @@ func _ready() -> void:
 	_brief.mouse_filter = MOUSE_FILTER_IGNORE
 	_brief.hide()
 	$HUD.add_child(_brief)
+	_protocol_line.name = "ProtocolLine"
+	_protocol_line.position = Vector2(258, 524)
+	_protocol_line.size = Vector2(764, 34)
+	_protocol_line.bbcode_enabled = true
+	_protocol_line.scroll_active = false
+	_protocol_line.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_protocol_line.mouse_filter = MOUSE_FILTER_IGNORE
+	_protocol_line.texture_filter = TEXTURE_FILTER_NEAREST
+	_protocol_line.add_theme_font_override("normal_font", ScoreSequence.PIXEL)
+	_protocol_line.add_theme_font_size_override("normal_font_size", 32)
+	_protocol_line.add_theme_color_override("default_color", DemoPalette.CREAM)
+	_protocol_line.add_theme_color_override("font_outline_color", DemoPalette.TERMINAL_INK)
+	_protocol_line.add_theme_constant_override("outline_size", 6)
+	$HUD.add_child(_protocol_line)
 	$HUD.add_child(_security)
 	_sequence.shell = _shell
 	_sequence.cascade = _cascade
@@ -1207,6 +1223,8 @@ func remaining_before_hit(node: TargetNode, previous_score: int) -> int:
 func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> void:
 	_playing_score = true
 	_brief.hide()
+	_protocol_line.text = ""
+	_board.show_boosts([])
 	_security.resolve(events)
 	_sequence.start()
 	_sequence.dim([_pad, _guide, _inspect, history_button, deck_button] + _sort_buttons)
@@ -1235,7 +1253,7 @@ func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> v
 					await _sequence.during(0.38)
 					_field.show_security_loss(0)
 			&"CachePaid":
-				_terminal.push_log("CACHE // +1 Cred", TerminalTarget.Voice.RUNNER)
+				_terminal.push_log("CACHE // +%d %s" % [ev.data.amount, "Cred" if ev.data.amount == 1 else "Creds"], TerminalTarget.Voice.RUNNER)
 			&"HandScored":
 				scored = ev.data
 	if not scored.is_empty():
@@ -1259,10 +1277,18 @@ func _play_script(events: Array, remaining_before: int, target_at: Vector2) -> v
 	_brief.hide()
 
 
-## Where a beat comes from: a card, a Daemon, or nothing for the Script, protocols and ICE.
+## Where a beat comes from: a card, a protocol's cards, a Daemon, or nothing for the Script and ICE.
 func _beat_origin(beat: Dictionary, cards: Dictionary) -> Control:
 	if cards.has(beat.card_uid):
 		return cards[beat.card_uid]
+	if beat.protocol >= 0:
+		# Every card of the protocol lights up, and the number leaves from the last one.
+		var last: CardView = null
+		for view: CardView in cards.values():
+			if view.get_node_or_null("Protocol") is ProtocolFace and view.get_node("Protocol").card.suit == beat.protocol:
+				Juice.flash(view, Juice.bright())
+				last = view
+		return last
 	var slot := _live.job.daemons.find(beat.daemon)
 	return _system.get_node_or_null("DaemonSlot%d/Mark" % (slot + 1)) if slot >= 0 else null
 
@@ -1339,6 +1365,18 @@ func _show_forecast(level: LevelState, node: TargetNode, comp: RunComputation) -
 	var script_name := _preview.title if _preview != null else ""
 	var trace_cost := known.trace_gain if known != null else 0
 	var lines := ScorePlayback.precommit_lines(script_name, threats, trace_cost, uncertain, trace_note)
+	var boosts: Array[Dictionary] = []
+	if comp != null and ProtocolPower.active(job):
+		var rest: Array = (level.hand + level.salvage).filter(func(c: CardInstance) -> bool: return not comp.cards.has(c))
+		boosts = ProtocolPower.boosts(job, comp.cards, rest)
+		var line := ScorePlayback.protocol_line(ProtocolPower.outlook(job, comp.cards, rest))
+		var idle := ProtocolPower.idle(job, comp.cards)
+		if line.is_empty() and idle >= 0:
+			line = ScorePlayback.idle_line(idle)
+		_protocol_line.text = "" if line.is_empty() else "[center]%s[/center]" % line
+	else:
+		_protocol_line.text = ""
+	_board.show_boosts(boosts)
 	if lines.is_empty():
 		lines.append(Protocols.forecast(level))
 	_hint_key = profile.hint_key(job, node, signal_comp if signal_comp != null else preview_comp)

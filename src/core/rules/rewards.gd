@@ -56,7 +56,7 @@ static func server_clear(job: JobState) -> Dictionary:
 	var upgrade := ScriptUpgrades.can_upgrade(job)
 	var entries := OfferGenerator.generate(job, OFFER_SIZE - 1 if upgrade else OFFER_SIZE, CLEAR_SPECIAL_PCT,
 		Economy.SHOP_CARD_RARITY_WEIGHTS, &"reward", true)
-	var options := card_options(job, entries)
+	var options := card_options(job, BuildFit.steer_cards(job, entries, &"reward"))
 	if upgrade:
 		options.append({"script": ScriptUpgrades.favourite(job)})
 	return offer(&"clear", options)
@@ -81,7 +81,7 @@ static func database(job: JobState, target: TargetNode, extra_data: int) -> Dict
 	if options.is_empty():
 		shown = int(tdef["shown"]) + extra_data
 	var entries := OfferGenerator.generate(job, shown, 100, tdef["rarity_weights"], &"data")
-	return offer(&"database", options + card_options(job, entries))
+	return offer(&"database", options + card_options(job, BuildFit.steer_cards(job, entries, &"data")))
 
 
 ## Up to three different Daemons the player does not have.
@@ -89,12 +89,30 @@ static func _daemon_options(job: JobState) -> Array:
 	var options: Array = []
 	var taken: Array[StringName] = []
 	for i in OFFER_SIZE:
-		var id := _pick_daemon(job, &"reward", taken)
+		var id := _build_daemon(job, i, taken)
+		if id == &"":
+			id = _pick_daemon(job, &"reward", taken)
 		if id == &"":
 			break
 		taken.append(id)
 		options.append({"daemon": id})
 	return options
+
+
+## Jack In shows one Daemon for each build. Later offers open with one that fits the build so far.
+static func _build_daemon(job: JobState, slot: int, taken: Array[StringName]) -> StringName:
+	if not BuildFit.active(job):
+		return &""
+	var pool: Array[StringName] = []
+	for id in DaemonCatalogue.ids():
+		if not job.unlocked_daemons.has(id) or job.daemons.has(id) or taken.has(id):
+			continue
+		if BuildFit.lean(job) == &"":
+			if DaemonCatalogue.def(id).get("family", &"") == BuildFit.FAMILIES[slot]:
+				pool.append(id)
+		elif slot == 0 and BuildFit.daemon_fits(job, id):
+			pool.append(id)
+	return &"" if pool.is_empty() else pool[job.rng.randi_range(&"reward", 0, pool.size() - 1)]
 
 
 static func _pick_daemon(job: JobState, stream: StringName, taken: Array[StringName] = []) -> StringName:

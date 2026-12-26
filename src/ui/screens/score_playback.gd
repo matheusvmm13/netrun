@@ -40,9 +40,9 @@ static func routine_label(data: Dictionary) -> String:
 
 static func multiply_sources() -> PackedStringArray:
 	var names := PackedStringArray(["Glass Cannon"])
-	for daemon_id in DaemonCatalogue.DEFS:
-		var def: Dictionary = DaemonCatalogue.DEFS[daemon_id]
-		if def.get("hook", &"") == &"x_mult":
+	for daemon_id in DaemonCatalogue.ids():
+		var def: Dictionary = DaemonCatalogue.def(daemon_id)
+		if def.get("hook", &"") in [&"x_mult", &"x_mult_if_upgraded"]:
 			names.append(str(def.name))
 	return names
 
@@ -119,6 +119,7 @@ static func cascade_beats(steps: Array) -> Array:
 		beat["mult"] = float(step.mult)
 		beat["card_uid"] = int(step.get("card_uid", -1))
 		beat["daemon"] = step.get("daemon", &"")
+		beat["protocol"] = int(step.get("protocol", -1))
 		beat["hush"] = false
 		beats.append(beat)
 	if last_multiply >= 0:
@@ -299,6 +300,32 @@ static func precommit_lines(script_name: String, threats: PackedStringArray, tra
 	if not uncertain.is_empty():
 		lines.append(uncertain)
 	return lines
+
+
+## The protocols of the selected cards in one line under them, from ProtocolPower.outlook: the strongest one with what
+## one more card adds, then the second one when it fits.
+static func protocol_line(outlook: Array[Dictionary]) -> String:
+	if outlook.is_empty():
+		return ""
+	var parts := PackedStringArray()
+	var row := outlook[0]
+	if not str(row.effect).is_empty():
+		parts.append(_protocol_part(row.suit, row.count, row.effect))
+	if int(row.next) > 0:
+		parts.append(_protocol_part(row.suit, row.next, row.next_effect) if parts.is_empty() else str(row.next_effect).to_upper())
+		parts[-1] = "[color=%s]1 MORE:[/color] " % TooltipContent.hex(DemoPalette.TERMINAL_MUTED) + parts[-1]
+	if outlook.size() > 1 and parts.size() == 1 and not str(outlook[1].effect).is_empty():
+		parts.append(_protocol_part(outlook[1].suit, outlook[1].count, outlook[1].effect))
+	return "     ".join(parts)
+
+
+## Why selected cards of one protocol do nothing yet.
+static func idle_line(suit: int) -> String:
+	return "[color=%s]%s[/color] COUNTS ONLY FOR CARDS THAT SCORE" % [TooltipContent.hex(ProtocolFace.bright_inks[suit]), str(Protocols.NAMES[suit]).to_upper()]
+
+
+static func _protocol_part(suit: int, count: int, effect: String) -> String:
+	return "[color=%s]%s x%d[/color] %s" % [TooltipContent.hex(ProtocolFace.bright_inks[suit]), str(Protocols.NAMES[suit]).to_upper(), count, effect.to_upper()]
 
 
 static func summarize(events: Array) -> PackedStringArray:

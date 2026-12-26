@@ -241,7 +241,7 @@ func guide(profile: DiscoveryProfile, selected := -1, job: JobState = null) -> v
 	_details.add_theme_font_size_override("font_size", 19)
 	_details.add_theme_color_override("font_color", DemoPalette.CREAM)
 	column.add_child(_details)
-	_line("Scoring Force, Logic and Cache cards can add protocol bonuses. Only scoring cards earn these.")
+	_line("Protocols start at 2 scoring cards and grow up to 5. Force adds Points, Logic adds Mult, Cache turns Creds into Points, Ghost interrupts ICE and cuts Trace.")
 	_line("A Breaker, two Ghosts or all four protocols grant an Interrupt when they score. Spare cards do not count.")
 	_line("Signal    /    Steady from 25% of the target, Close from 60%, Strong from 100%, Overload from 150%. Unread ICE is not counted.", DemoPalette.GOLD)
 	var settings := _library_row()

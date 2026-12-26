@@ -27,7 +27,7 @@ func shop_turn(engine: JobEngine) -> Command:
 			var id: StringName = job.shop.daemon_slots[i]
 			if id == &"":
 				continue
-			var price: int = int(DaemonCatalogue.DEFS[id]["price"])
+			var price: int = int(DaemonCatalogue.def(id)["price"])
 			if price <= job.creds and price > best_price:
 				best_price = price
 				best_slot = i

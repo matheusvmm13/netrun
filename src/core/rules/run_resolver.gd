@@ -49,7 +49,20 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 				var special: CardInstance = cards[scoring[k]]
 				var name := str(CardCatalogue.entry(special.entry_id).name) if CardCatalogue.has_entry(special.entry_id) else "Card effect"
 				report.checkpoint(name, points, mult, special.uid)
-	if job.protocols:
+	if ProtocolPower.active(job):
+		var counts := ProtocolPower.counts(job, cards, scoring, locked)
+		for suit in 4:
+			var add := ProtocolPower.points(job, suit, counts[suit])
+			var gain := ProtocolPower.mult(suit, counts[suit])
+			points += add
+			mult += gain
+			if report != null and suit == CardInstance.SPADES:
+				report.force_points = add
+			elif report != null and suit == CardInstance.DIAMONDS:
+				report.logic_bonus = gain
+			if capture and (add > 0 or gain > 0):
+				report.checkpoint("%s x%d" % [Protocols.NAMES[suit], counts[suit]], points, mult, -1, &"", suit)
+	elif job.protocols:
 		var logic := 0
 		for k in s:
 			if locked[k]:
@@ -71,7 +84,7 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 				report.checkpoint("Logic", points, mult)
 	var pair: bool = Combos.contains_pair(combo)
 	for daemon_id in job.daemons:
-		var d: Dictionary = DaemonCatalogue.DEFS[daemon_id]
+		var d: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
 		var before_points := points
 		var before_mult := mult
 		match d["hook"]:
@@ -82,7 +95,12 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 			&"add_mult_if_pair":
 				if pair:
 					mult += float(d["n"])
-			&"add_mult_per_suit":
+			&"add_mult_if_family":
+				if BuildFit.family_of(combo) == d["family"]:
+					mult += float(d["n"])
+			&"add_mult_per_play":
+				mult += float(mini(int(d["max"]), int(d["n"]) * int(job.script_plays.get(combo, 0))))
+			&"add_mult_per_suit", &"add_points_per_suit":
 				var cnt: int = 0
 				for k in s:
 					if locked[k]:
@@ -90,7 +108,10 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 					var c: CardInstance = cards[scoring[k]]
 					if c.suit == int(d["suit"]) or (active[k] and HandEvaluator.is_wild(c)):
 						cnt += 1
-				mult += float(d["n"]) * cnt
+				if d["hook"] == &"add_points_per_suit":
+					points += int(d["n"]) * cnt
+				else:
+					mult += float(d["n"]) * cnt
 		if capture and (points != before_points or mult != before_mult):
 			report.checkpoint(d.name, points, mult, -1, daemon_id)
 	if throttle > 0:
@@ -100,8 +121,8 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 			var label := "ICE · Mult at minimum" if before_ice == mult else "ICE · -%s Mult" % String.num(before_ice - mult).trim_suffix(".0")
 			report.checkpoint(label, points, mult)
 	for daemon_id in job.daemons:
-		var d2: Dictionary = DaemonCatalogue.DEFS[daemon_id]
-		if d2["hook"] == &"x_mult":
+		var d2: Dictionary = DaemonCatalogue.for_job(job, daemon_id)
+		if d2["hook"] == &"x_mult" or (d2["hook"] == &"x_mult_if_upgraded" and ScriptUpgrades.upgrades(job, combo) > 0):
 			mult *= float(d2["n"]) / 100.0
 			if capture:
 				report.checkpoint(d2.name, points, mult, -1, daemon_id)
@@ -117,7 +138,7 @@ static func _fold(job: JobState, level: LevelState, combo: int, cards: Array, sc
 ## Interrupts left once the ICE that gets through has suppressed its cards. ICE effects are stopped in order,
 ## so fewer Interrupts can only let more ICE through. The count falls until it agrees with what gets through.
 static func _live_breaks(target: TargetNode, cards: Array, cr: ComboResult, shield: Array[bool],
-		extra: int, comp: RunComputation) -> int:
+		extra: int, comp: RunComputation, job: JobState) -> int:
 	var subs: Array = []
 	for ice in target.ice:
 		subs.append_array(ice.subs)
@@ -139,7 +160,7 @@ static func _live_breaks(target: TargetNode, cards: Array, cr: ComboResult, shie
 					elif sub["id"] == &"SUIT_LOCK" and (cards[cr.scoring[k]] as CardInstance).suit == int(sub["suit"]):
 						active[k] = false
 						locked[k] = true
-		var next := extra + Protocols.scoring_breaks(cards, cr.scoring, cr.combo, active, locked, comp)
+		var next := extra + Protocols.scoring_breaks(cards, cr.scoring, cr.combo, active, locked, comp, job)
 		if breaks < 0:
 			granted = next
 		if next == breaks:
@@ -191,9 +212,9 @@ static func _compute(job: JobState, level: LevelState, target: TargetNode, cards
 
 	var breaks: int = 0
 	if job.has_daemon(&"ghost_protocol"):
-		breaks += int(DaemonCatalogue.DEFS[&"ghost_protocol"]["n"])
+		breaks += int(DaemonCatalogue.for_job(job, &"ghost_protocol")["n"])
 	if Protocols.scoring_only(job):
-		breaks = _live_breaks(target, cards, cr, shield, breaks, comp)
+		breaks = _live_breaks(target, cards, cr, shield, breaks, comp, job)
 	elif job.protocols:
 		breaks += Protocols.break_count(cards, cr.combo, comp)
 	elif pair:
@@ -273,6 +294,10 @@ static func _compute(job: JobState, level: LevelState, target: TargetNode, cards
 			if not locked[k] and cards[scoring[k]].suit == CardInstance.CLUBS:
 				cache += 1
 		comp.cache_gain = 1 if cache >= 2 else 0
+		if ProtocolPower.active(job):
+			var counts := ProtocolPower.counts(job, cards, scoring, locked)
+			comp.cache_gain = ProtocolPower.CACHE_CREDS[counts[CardInstance.CLUBS]]
+			comp.ghost_trace = ProtocolPower.GHOST_TRACE[counts[CardInstance.HEARTS]]
 		# Network-wide security runs independently of target ICE.
 		if Protocols.pulse(level):
 			comp.pulse = Protocols.ALERTS[level.index - 1]
