@@ -141,14 +141,15 @@ func step(to: int) -> String:
 		tunnel_charges += 1
 		_say("TUNNEL: free LINK charge ready.", &"good")
 	map.nodes[to].seen = true
+	# The breach starts before its Trace is spent, so the target matches the one shown.
 	if to == hunter_at:
-		_spend(cost)
 		_begin_encounter(&"hunter", to)
+		_spend(cost)
 		return ""
 	if map.blocks(to):
-		_spend(cost)
 		var kind: StringName = &"ice" if map.nodes[to].type == &"ice" else (&"advanced" if map.nodes[to].data.get("advanced", false) else &"firewall")
 		_begin_encounter(kind, to)
+		_spend(cost)
 		return ""
 	player = to
 	_arrive(to)
@@ -322,13 +323,35 @@ func _move_hunter() -> void:
 			_begin_encounter(&"hunter", player)
 
 
+## Restore as few cut links as possible: the ones on the cheapest way back to the player.
 func _reconnect() -> void:
 	hunter_blocked = 0
 	var keys := map.edges.keys()
 	keys.sort()
-	for k in keys:
-		if map.edges[k].cut and not map.connected(hunter_at, player):
-			map.edges[k].cut = false
+	var cost := {hunter_at: 0} # cut links that must be rebuilt to get there
+	var via := {}
+	var todo: Array[int] = [hunter_at]
+	while not todo.is_empty():
+		var at: int = todo.pop_front()
+		for k in keys:
+			var e: Dictionary = map.edges[k]
+			if e.hidden or (e.a != at and e.b != at):
+				continue
+			var next: int = e.b if e.a == at else e.a
+			var total: int = cost[at] + int(e.cut)
+			if cost.has(next) and cost[next] <= total:
+				continue
+			cost[next] = total
+			via[next] = k
+			if e.cut:
+				todo.push_back(next)
+			else:
+				todo.push_front(next)
+	var step := player
+	while step != hunter_at and via.has(step):
+		var e: Dictionary = map.edges[via[step]]
+		e.cut = false
+		step = e.b if e.a == step else e.a
 	_say("THE JUDGE rebuilt a link.", &"bad", {"fx": &"alert"})
 
 

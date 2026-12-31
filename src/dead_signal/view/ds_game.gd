@@ -39,6 +39,9 @@ var banner := 0.0
 # Offer panel
 var pick_index := -1
 var pick_card := -1
+var focus_id := "" # keyboard and pad focus inside a panel
+var focus_arg: Variant = null
+var _window_was: Array = []
 
 # Breach
 var chosen: Array[int] = []
@@ -53,6 +56,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	_load_settings()
+	var w := get_window()
+	_window_was = [w.content_scale_mode, w.content_scale_aspect, w.content_scale_size, w.content_scale_stretch]
 	_scale_window()
 	get_window().size_changed.connect(_scale_window)
 	seed_value = fresh_seed()
@@ -78,6 +83,11 @@ func _exit_tree() -> void:
 	var w := get_window()
 	if w.size_changed.is_connected(_scale_window):
 		w.size_changed.disconnect(_scale_window)
+	# Put the window back, so whatever runs next is not left at this canvas size.
+	w.content_scale_mode = _window_was[0]
+	w.content_scale_aspect = _window_was[1]
+	w.content_scale_size = _window_was[2]
+	w.content_scale_stretch = _window_was[3]
 
 
 static func fresh_seed() -> int:
@@ -239,6 +249,11 @@ func _walk_queue(delta: float) -> void:
 		queue.clear()
 		return
 	var next: int = queue.pop_front()
+	if run.map.blocks(next) or next == run.hunter_at:
+		queue.clear()
+		selected = next
+		toast("Travel stopped before a breach.", &"warn")
+		return
 	var known := {}
 	for i in run.map.nodes.size():
 		if run.map.nodes[i].seen:
@@ -345,6 +360,58 @@ func discard() -> void:
 		AudioManager.sfx(&"discard")
 
 
+# ---------------------------------------------------------------- panel focus
+
+const PANEL_HITS: Array[String] = ["choose", "leave", "pick_card", "pick_suit", "pick_slot", "close"]
+
+
+## A reward panel or one of its pickers is open and takes the arrows.
+func in_panel() -> bool:
+	if overlay in [&"pick_card", &"pick_suit", &"pick_slot"]:
+		return true
+	return screen == &"net" and overlay == &"" and not run.offer.is_empty()
+
+
+## The focused target among those drawn last frame, or empty before the first arrow.
+func focused() -> Dictionary:
+	for h in ui.hits:
+		if h.id == focus_id and h.arg == focus_arg:
+			return h
+	return {}
+
+
+func move_focus(dir: Vector2) -> void:
+	var from := focused()
+	var best := {}
+	var best_score := INF
+	for h in ui.hits:
+		if not PANEL_HITS.has(h.id):
+			continue
+		if from.is_empty():
+			if best.is_empty() or best.id in ["leave", "close"]:
+				best = h
+			continue
+		var d: Vector2 = (h.rect as Rect2).get_center() - (from.rect as Rect2).get_center()
+		var along := d.dot(dir)
+		if along < 1.0:
+			continue
+		var score := along + absf(d.dot(dir.orthogonal())) * 3.0
+		if score < best_score:
+			best = h
+			best_score = score
+	if not best.is_empty():
+		focus_id = best.id
+		focus_arg = best.arg
+
+
+func press_focus() -> void:
+	var h := focused()
+	if h.is_empty():
+		move_focus(Vector2.RIGHT)
+	else:
+		_press(h)
+
+
 # ---------------------------------------------------------------- input
 
 func _gui_input(event: InputEvent) -> void:
@@ -409,7 +476,10 @@ func cancel() -> void:
 	elif mode != &"":
 		mode = &""
 	elif screen == &"net" and run and not run.offer.is_empty():
-		act(func(): run.close_offer(); return "")
+		if run.offer.kind == &"spoils":
+			toast("Pick a reward, or choose SKIP REWARD.", &"warn")
+		else:
+			act(func(): run.close_offer(); return "")
 	elif screen == &"breach":
 		chosen.clear()
 	else:
@@ -454,6 +524,10 @@ func _draw() -> void:
 			DsScreens.slot_picker(self)
 	if banner > 0.0:
 		DsScreens.hunter_banner(self)
+	if in_panel():
+		var h := focused()
+		if not h.is_empty():
+			ui.frame((h.rect as Rect2).grow(2), DsPalette.TEXT)
 	ui.draw_tip(VIEW)
 	if crt:
 		for y in range(0, int(VIEW.y), 3):

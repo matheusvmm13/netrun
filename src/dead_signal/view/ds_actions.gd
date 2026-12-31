@@ -162,6 +162,9 @@ static func picked_card(g: DsGame, uid: int) -> void:
 
 static func key(g: DsGame, event: InputEventKey) -> void:
 	var code := event.keycode
+	if g.banner > 0.0:
+		g.banner = 0.0
+		return
 	if code == KEY_ESCAPE:
 		g.cancel()
 		return
@@ -178,6 +181,9 @@ static func key(g: DsGame, event: InputEventKey) -> void:
 	if code == KEY_TAB or code == KEY_I:
 		press(g, "deck", null)
 		return
+	if g.in_panel():
+		panel_key(g, code)
+		return
 	if g.screen == &"end":
 		if code == KEY_ENTER:
 			g.start_run(DsGame.fresh_seed())
@@ -188,6 +194,21 @@ static func key(g: DsGame, event: InputEventKey) -> void:
 		breach_key(g, code)
 	else:
 		net_key(g, code)
+
+
+const ARROWS := {
+	KEY_UP: Vector2.UP, KEY_W: Vector2.UP, KEY_DOWN: Vector2.DOWN, KEY_S: Vector2.DOWN,
+	KEY_LEFT: Vector2.LEFT, KEY_A: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_D: Vector2.RIGHT,
+}
+
+
+static func panel_key(g: DsGame, code: int) -> void:
+	if ARROWS.has(code):
+		g.move_focus(ARROWS[code])
+	elif code in [KEY_ENTER, KEY_SPACE]:
+		g.press_focus()
+	elif g.overlay == &"" and code >= KEY_1 and code <= KEY_6 and code - KEY_1 < g.run.offer.options.size():
+		choose(g, code - KEY_1)
 
 
 static func breach_key(g: DsGame, code: int) -> void:
@@ -214,8 +235,6 @@ static func breach_key(g: DsGame, code: int) -> void:
 static func net_key(g: DsGame, code: int) -> void:
 	var run := g.run
 	if not run.offer.is_empty():
-		if code >= KEY_1 and code <= KEY_6 and code - KEY_1 < run.offer.options.size():
-			choose(g, code - KEY_1)
 		return
 	match code:
 		KEY_W, KEY_UP: direction(g, Vector2.UP)

@@ -229,7 +229,8 @@ static func offer(g: DsGame) -> void:
 	ui.text(r.position + Vector2(10, 6), o.title, DsPalette.GOLD, 2)
 	if o.kind == &"market":
 		ui.text(Vector2(r.position.x + 110, r.position.y + 8), "you have %d cr" % run.credits, DsPalette.MUTED)
-	ui.button(Rect2(r.end.x - 76, r.position.y + 6, 68, 14), "LEAVE [ESC]", "leave")
+	var leave := "SKIP REWARD" if o.kind == &"spoils" else "LEAVE [ESC]"
+	ui.button(Rect2(r.end.x - 76, r.position.y + 6, 68, 14), leave, "leave")
 	var x := r.position.x + (total - count * (w + 6) + 6) / 2.0
 	for i in count:
 		var opt: Dictionary = o.options[i]

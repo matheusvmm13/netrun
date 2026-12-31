@@ -399,7 +399,10 @@ static func _bottom(g: DsGame) -> void:
 		else:
 			var route := run.route_to(id)
 			if route.ok:
-				ui.button(button, "GO  %d TRACE" % route.cost, "go", id, "", DsPalette.PLAYER)
+				# A route that ends on security stops one step short (DsGame._walk_queue).
+				var breach: bool = run.map.blocks(id) or id == run.hunter_at
+				var label := "APPROACH  %d TRACE" % run.move_cost(route.path.size() - 1) if breach else "GO  %d TRACE" % route.cost
+				ui.button(button, label, "go", id, "", DsPalette.PLAYER)
 			else:
 				ui.text(Vector2(right, bar.position.y + 6), route.reason, DsPalette.GOLD, 1, 2)
 	elif not g.queue.is_empty():
