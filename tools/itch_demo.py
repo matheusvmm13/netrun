@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -10,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GODOT = os.environ.get("GODOT", "godot")
 
 
-def build():
-    destination = ROOT / "export" / "NETRUN-itch.zip"
+def build(scene=None, name="NETRUN-itch"):
+    """Export the web build. `scene` swaps the main scene, for the Dead Signal prototype."""
+    destination = ROOT / "export" / (name + ".zip")
     destination.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         stage = Path(work) / "game"
@@ -27,6 +29,10 @@ def build():
         preset = stage / "export_presets.cfg"
         preset.write_text(preset.read_text().replace('exclude_filter="tests',
             'exclude_filter="addons/godot_mcp_toolkit/*, art_preview/*, tests', 1))
+        if scene:
+            project.write_text("\n".join(
+                'run/main_scene="%s"' % scene if line.startswith("run/main_scene=") else line
+                for line in project.read_text().splitlines()) + "\n")
         # On a clean checkout the custom theme depends on unimported fonts and textures.
         settings = project.read_text()
         project.write_text("\n".join(line for line in settings.splitlines()
@@ -50,4 +56,7 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    if "--dead-signal" in sys.argv[1:]:
+        build("res://src/dead_signal/dead_signal.tscn", "DeadSignal-web")
+    else:
+        build()

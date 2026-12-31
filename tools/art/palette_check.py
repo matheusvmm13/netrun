@@ -33,6 +33,8 @@ CODE_EXTS = {".gd", ".tscn", ".tres", ".gdshader"}
 CODE_BASELINE = ROOT / "art" / "palette" / "code_baseline.txt"
 GENERATED_PALETTE_GD = "src/ui/palette.gd"
 DEMO_PALETTE_GD = "src/ui/demo_palette.gd"
+# Dead Signal keeps its own palette beside its views.
+DS_PALETTE_GD = "src/dead_signal/view/ds_palette.gd"
 DEMO_RGB_SET = set()  # filled lazily from demo_palette.gd
 PREVIEWS = ROOT / "art" / "style-bible"
 EDGE_MANIFEST = PREVIEWS / "glyph_edges.json"
@@ -231,11 +233,9 @@ def load_demo_rgb_set():
     global DEMO_RGB_SET
     if DEMO_RGB_SET:
         return DEMO_RGB_SET
-    path = ROOT / DEMO_PALETTE_GD
-    if not path.exists():
-        return set()
     out = set()
-    for m in re.finditer(r'Color\("([0-9a-fA-F]{6})"\)', path.read_text()):
+    text = "".join((ROOT / p).read_text() for p in (DEMO_PALETTE_GD, DS_PALETTE_GD) if (ROOT / p).exists())
+    for m in re.finditer(r'Color\("([0-9a-fA-F]{6})"\)', text):
         h = m.group(1).lower()
         out.add((int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)))
     DEMO_RGB_SET = out
@@ -295,7 +295,7 @@ def check_code():
             if p.suffix not in CODE_EXTS or not p.is_file():
                 continue
             r = rel(p)
-            if r in (GENERATED_PALETTE_GD, DEMO_PALETTE_GD) or r in baseline:
+            if r in (GENERATED_PALETTE_GD, DEMO_PALETTE_GD, DS_PALETTE_GD) or r in baseline:
                 continue
             errs = check_code_file(p)
             if errs:
