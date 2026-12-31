@@ -239,11 +239,18 @@ static func _nodes(g: DsGame, origin: Vector2) -> void:
 			ui.icon("backdoor", c + Vector2(6, 2), DsPalette.PLAYER)
 		if i == g.selected or (g.mode == &"link_b" and i == g.link_from):
 			ui.frame(box.grow(4), DsPalette.TEXT)
-		if g.mode == &"link_a" or (g.mode == &"backdoor" and run.backdoor_check(i) == "") \
+		if (g.mode == &"link_a" and _has_partner(run, i)) or (g.mode == &"backdoor" and run.backdoor_check(i) == "") \
 				or (g.mode == &"link_b" and run.link_check(g.link_from, i) == ""):
-			if g.mode != &"link_a" or run.map.nodes[i].seen:
-				ui.frame(box.grow(3), DsPalette.alpha(DsPalette.POSITIVE, 0.8))
+			ui.frame(box.grow(3), DsPalette.POSITIVE)
 		ui.hit(Rect2(c - Vector2(10, 10), Vector2(20, 20)).intersection(MAP_RECT), "node", i)
+
+
+## Whether LINK has anywhere to go from this node.
+static func _has_partner(run: DsRun, id: int) -> bool:
+	for j in run.map.nodes.size():
+		if run.map.linkable(id, j) and run.link_check(id, j) == "":
+			return true
+	return false
 
 
 static func _actors(g: DsGame, origin: Vector2) -> void:
@@ -317,10 +324,11 @@ static func _overlay_text(g: DsGame) -> void:
 	if g.mode != &"":
 		var say: String = {&"link_a": "LINK: pick the first end", &"link_b": "LINK: pick the other end (%d Trace)" % run.link_cost(),
 			&"cut": "CUT: pick a marked link (%d Trace)" % run.cut_cost(), &"backdoor": "BACKDOOR: pick a destination (%d Trace)" % DsBalance.COST_BACKDOOR}[g.mode]
+		say += " - ESC cancels"
 		var w := ui.width(say) + 14
-		var r := Rect2(MAP_RECT.get_center().x - w / 2, MAP_RECT.end.y - 20, w, 16)
+		var r := Rect2(floorf(MAP_RECT.get_center().x - w / 2), MAP_RECT.end.y - 20, w, 16)
 		ui.panel(r, DsPalette.BG, DsPalette.POSITIVE)
-		ui.text(Vector2(r.get_center().x, r.position.y + 2), say + " - ESC cancels", DsPalette.POSITIVE, 0, 1)
+		ui.text(Vector2(r.get_center().x, r.position.y + 2), say, DsPalette.POSITIVE, 0, 1)
 	if g.alert > 0.0 and not g.reduced_motion and fmod(g.alert, 0.3) < 0.15:
 		ui.frame(MAP_RECT, DsPalette.DANGER)
 		ui.frame(MAP_RECT.grow(-1), DsPalette.DANGER)

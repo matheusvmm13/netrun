@@ -24,7 +24,8 @@ static func top(g: DsGame) -> void:
 	for pct in marks:
 		var at: float = x + budget * tick * pct / 100.0
 		ui.rect(Rect2(at - 1, 15, 1, 14), DsPalette.TEXT)
-		ui.text(Vector2(at - 2, 5), marks[pct], DsPalette.DANGER if run.thresholds_hit.has(pct) else DsPalette.MUTED, 1, 2)
+		var last: bool = pct == 100
+		ui.text(Vector2(at - 2 if last else at + 3, 5), marks[pct], DsPalette.DANGER if run.thresholds_hit.has(pct) else DsPalette.MUTED, 1, 2 if last else 0)
 	ui.hit(Rect2(x, 14, budget * tick, 16), "none", null, "",
 		"25%%: firewalls harder. 50%%: new firewalls. 75%%: routes close, LINK/CUT +1. 100%%: THE JUDGE.")
 	# Hunter

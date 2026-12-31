@@ -416,13 +416,13 @@ func cancel() -> void:
 		selected = -1
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.pressed and not event.echo:
-		DsActions.key(self, event)
-
-
+## Keys are read here so Tab and the arrows never turn into Control focus moves.
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton and event.pressed:
+	if event is InputEventKey:
+		if event.pressed and not event.echo:
+			DsActions.key(self, event)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed:
 		DsActions.joy(self, event.button_index)
 		accept_event()
 

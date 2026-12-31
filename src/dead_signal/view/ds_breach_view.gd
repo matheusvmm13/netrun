@@ -106,7 +106,7 @@ static func _readout(g: DsGame, preview: Dictionary, play: Dictionary) -> void:
 			notes.append(s.label)
 	var text := "  >  ".join(notes) if play.is_empty() else label
 	if text != "":
-		ui.text(Vector2(mid, 232), text, DsPalette.RARE, 0, 1)
+		ui.text(Vector2(mid, 228), text, DsPalette.RARE, 0, 1)
 	if not play.is_empty() and finished:
 		var word: String = {&"win": "ACCESS GRANTED", &"loss": "BREACH FAILED", &"continue": "%d TO GO" % maxi(0, play.result.target - play.result.score_after)}[play.result.outcome]
 		ui.text(Vector2(mid, 256), word, DsPalette.POSITIVE if play.result.outcome == &"win" else DsPalette.GOLD, 3, 1)
