@@ -41,6 +41,7 @@ var pick_index := -1
 var pick_card := -1
 var focus_id := "" # keyboard and pad focus inside a panel
 var focus_arg: Variant = null
+var _window_was: Array = []
 
 # Breach
 var chosen: Array[int] = []
@@ -55,6 +56,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	_load_settings()
+	var w := get_window()
+	_window_was = [w.content_scale_mode, w.content_scale_aspect, w.content_scale_size, w.content_scale_stretch]
 	_scale_window()
 	get_window().size_changed.connect(_scale_window)
 	seed_value = fresh_seed()
@@ -80,6 +83,11 @@ func _exit_tree() -> void:
 	var w := get_window()
 	if w.size_changed.is_connected(_scale_window):
 		w.size_changed.disconnect(_scale_window)
+	# Put the window back, so whatever runs next is not left at this canvas size.
+	w.content_scale_mode = _window_was[0]
+	w.content_scale_aspect = _window_was[1]
+	w.content_scale_size = _window_was[2]
+	w.content_scale_stretch = _window_was[3]
 
 
 static func fresh_seed() -> int:
