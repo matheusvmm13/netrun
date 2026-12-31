@@ -25,17 +25,19 @@ Web build: `python3 tools/itch_demo.py --dead-signal` writes `export/DeadSignal-
 | Confirm / cancel | Bottom button / right click | Enter / Esc | A / B |
 | LINK, CUT, SCAN, BACKDOOR | Sidebar | L, C, X, B | Y is SCAN |
 | Use the site you are on | OPEN | E | X |
+| Rewards, shop and card pickers | Click | Arrows, Enter (1-6 for rewards) | D-pad, A, B |
 | Select cards | Click | 1-8, or left/right then up | D-pad, A |
 | Execute, discard, sort | Buttons | Enter, X, R / T | X, Y |
 | Deck, help, debug | Buttons | Tab, H, F1 | Back, Start |
 
-The gamepad mapping covers movement, cards and confirmation. It has not been tried on hardware and does not reach LINK, CUT or BACKDOOR.
+The gamepad mapping covers movement, cards, rewards, the shop and confirmation. It has not been tried on hardware and does not reach LINK, CUT or BACKDOOR.
 
 ## Decisions taken where the brief left room
 
 - The canvas is 640×360 with integer scaling: 2× at 720p, 3× at 1080p, 4× at 1440p.
 - You never stand on active security. You breach it from the node next to it and move in on a win, so a failure cannot retrigger by itself. There is no retreat once a breach starts.
-- CUT is refused if it would strand any location. The one exception is isolating the Hunter, which rebuilds the link after 3 ticks.
+- Clicking a distant enemy walks up to it; the breach needs its own press. ICE spoils are only dropped with SKIP REWARD.
+- CUT is refused if it would strand any location. The one exception is isolating the Hunter, which rebuilds only the cut links on its way back after 3 ticks.
 - Routers, safehouses and the entry are Backdoor points. SCAN works anywhere.
 - The vault has ICE on its ordinary approaches. Hidden links, LINK and BACKDOOR can offer another way.
 - "Sector" (TROJAN, BACKLASH) means the whole run.
