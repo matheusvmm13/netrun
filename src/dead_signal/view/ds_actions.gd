@@ -55,6 +55,44 @@ static func press(g: DsGame, id: String, arg: Variant) -> void:
 		"discard": g.discard()
 		"sort": g.sort_by_suit = arg
 		"fast": g.fast = not g.fast
+		"clear": g.chosen.clear()
+		"reg_left":
+			var i: int = arg
+			if i > 0 and i < g.chosen.size():
+				var uid := g.chosen[i]
+				g.chosen[i] = g.chosen[i - 1]
+				g.chosen[i - 1] = uid
+		"legacy":
+			g.legacy = not g.legacy
+			g.save_settings()
+		"preset":
+			var all := DsRules.PRESETS
+			g.preset = all[(all.find(g.preset) + 1) % all.size()]
+			g.save_settings()
+		"sync":
+			g.sync_variant = &"progressive" if g.sync_variant == &"direct" else &"direct"
+			g.save_settings()
+		"tutorial":
+			g.tutorial_page = 0
+			g.tutorial_off.clear()
+			g.overlay = &"tutorial"
+		"tut":
+			if arg == 0:
+				g.close_tutorial()
+			else:
+				g.tutorial_page += arg
+				g.tutorial_off.clear()
+		"tut_card":
+			if g.tutorial_off.has(arg):
+				g.tutorial_off.erase(arg)
+			else:
+				g.tutorial_off[arg] = true
+		"lab": g.lab.press(g, arg)
+		"lab_card": g.lab.toggle_custom(arg)
+		"pick_hw":
+			var index := g.pick_index
+			if g.act(func(): return g.run.choose(index, arg)):
+				g.overlay = &""
 		"debug": debug(g, arg)
 
 
@@ -138,7 +176,9 @@ static func choose(g: DsGame, index: int) -> void:
 		return
 	var opt: Dictionary = run.offer.options[index]
 	g.pick_index = index
-	if opt.kind in [&"upgrade", &"remove", &"duplicate", &"suit"]:
+	if opt.kind == &"hardware" and (g.run as DsProtocolRun).hardware.size() >= DsBalance.HARDWARE_SLOTS:
+		g.overlay = &"pick_hw"
+	elif opt.kind in [&"upgrade", &"remove", &"duplicate", &"suit"]:
 		g.overlay = &"pick_card"
 		g.pick_card = -1
 	elif opt.kind == &"daemon" and run.daemons.size() >= DsBalance.SLOTS:
@@ -162,6 +202,7 @@ static func picked_card(g: DsGame, uid: int) -> void:
 
 static func key(g: DsGame, event: InputEventKey) -> void:
 	var code := event.keycode
+	g.keys_used = true
 	if g.banner > 0.0:
 		g.banner = 0.0
 		return
@@ -182,6 +223,9 @@ static func key(g: DsGame, event: InputEventKey) -> void:
 		press(g, "deck", null)
 		return
 	if g.in_panel():
+		if g.screen == &"lab" and g.overlay == &"" and code == KEY_P:
+			g.lab.press(g, ["practice"])
+			return
 		panel_key(g, code)
 		return
 	if g.screen == &"end":
@@ -207,7 +251,7 @@ static func panel_key(g: DsGame, code: int) -> void:
 		g.move_focus(ARROWS[code])
 	elif code in [KEY_ENTER, KEY_SPACE]:
 		g.press_focus()
-	elif g.overlay == &"" and code >= KEY_1 and code <= KEY_6 and code - KEY_1 < g.run.offer.options.size():
+	elif g.overlay == &"" and g.screen == &"net" and code >= KEY_1 and code <= KEY_6 and code - KEY_1 < g.run.offer.options.size():
 		choose(g, code - KEY_1)
 
 
@@ -216,7 +260,7 @@ static func breach_key(g: DsGame, code: int) -> void:
 		g.finish_playback()
 		return
 	var hand := g.hand_sorted()
-	if code >= KEY_1 and code <= KEY_8:
+	if code >= KEY_1 and code <= KEY_9:
 		if code - KEY_1 < hand.size():
 			g.toggle_card(hand[code - KEY_1].uid)
 		return

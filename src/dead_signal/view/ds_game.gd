@@ -43,6 +43,16 @@ var focus_id := "" # keyboard and pad focus inside a panel
 var focus_arg: Variant = null
 var _window_was: Array = []
 
+# Combat mode. Protocol Combat is the default; the poker prototype stays as the legacy mode.
+var legacy := false
+var preset: StringName = &"tactical"
+var sync_variant: StringName = &"direct"
+var taught := false
+var keys_used := false
+var tutorial_page := 0
+var tutorial_off := {}
+var lab := DsLab.new()
+
 # Breach
 var chosen: Array[int] = []
 var cursor := 0
@@ -66,6 +76,9 @@ func _ready() -> void:
 		var wanted := str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('seed') || ''", true))
 		if wanted.is_valid_int() and wanted.to_int() > 0:
 			seed_value = wanted.to_int()
+		var mode_arg := str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('mode') || ''", true))
+		legacy = legacy or mode_arg == "poker"
+	legacy = legacy or "--legacy" in OS.get_cmdline_user_args()
 	grab_focus()
 
 
@@ -100,6 +113,10 @@ func _load_settings() -> void:
 		crt = cfg.get_value("view", "crt", true)
 		reduced_motion = cfg.get_value("view", "reduced_motion", false)
 		tips = cfg.get_value("view", "tips", true)
+		taught = cfg.get_value("view", "taught", false)
+		legacy = cfg.get_value("combat", "legacy", false)
+		preset = StringName(cfg.get_value("combat", "preset", "tactical"))
+		sync_variant = StringName(cfg.get_value("combat", "sync", "direct"))
 	elif OS.has_feature("web"):
 		reduced_motion = bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true))
 
@@ -109,13 +126,29 @@ func save_settings() -> void:
 	cfg.set_value("view", "crt", crt)
 	cfg.set_value("view", "reduced_motion", reduced_motion)
 	cfg.set_value("view", "tips", tips)
+	cfg.set_value("view", "taught", taught)
+	cfg.set_value("combat", "legacy", legacy)
+	cfg.set_value("combat", "preset", String(preset))
+	cfg.set_value("combat", "sync", String(sync_variant))
 	cfg.save(SETTINGS)
+
+
+## True while the run fights with Protocol Combat.
+func proto() -> bool:
+	return run is DsProtocolRun
 
 
 func start_run(p_seed: int) -> void:
 	seed_value = p_seed
-	run = DsRun.new(p_seed)
+	lab.active = false
+	run = DsRun.new(p_seed) if legacy else DsProtocolRun.new(p_seed, DsRules.preset(preset, sync_variant))
+	reset_view()
 	screen = &"net"
+	_consume()
+	AudioManager.sfx(&"access_granted")
+
+
+func reset_view() -> void:
 	overlay = &""
 	selected = -1
 	mode = &""
@@ -129,8 +162,7 @@ func start_run(p_seed: int) -> void:
 	hunter_t = 1.0
 	banner = 0.0
 	alert = 0.0
-	_consume()
-	AudioManager.sfx(&"access_granted")
+	keys_used = false
 
 
 func animating() -> bool:
@@ -190,6 +222,9 @@ func _consume() -> void:
 func _sync_screen() -> void:
 	if not playback.is_empty():
 		return
+	if lab.active and run.enc == null:
+		lab.finish(self)
+		return
 	if run.over:
 		screen = &"end"
 		overlay = &""
@@ -202,6 +237,9 @@ func _sync_screen() -> void:
 			queue.clear()
 			selected = -1
 		screen = &"breach"
+		if proto() and tips and not taught and not lab.active:
+			overlay = &"tutorial"
+			tutorial_page = 0
 	else:
 		screen = &"net"
 
@@ -287,8 +325,9 @@ func hand_sorted() -> Array[CardInstance]:
 	if run.enc == null:
 		return out
 	out.assign(run.enc.hand)
+	var by_value := proto() and not sort_by_suit
 	out.sort_custom(func(a: CardInstance, b: CardInstance) -> bool:
-		if sort_by_suit and a.suit != b.suit:
+		if sort_by_suit and not by_value and a.suit != b.suit:
 			return a.suit < b.suit
 		if a.rank != b.rank:
 			return a.rank > b.rank
@@ -299,12 +338,24 @@ func hand_sorted() -> Array[CardInstance]:
 func toggle_card(uid: int) -> void:
 	if chosen.has(uid):
 		chosen.erase(uid)
-	elif chosen.size() < DsBalance.MAX_SELECT:
+	elif chosen.size() < select_limit():
 		chosen.append(uid)
 	else:
-		toast("At most 5 cards.", &"warn")
+		toast("At most %d cards." % select_limit(), &"warn")
 		return
 	AudioManager.sfx(&"card_select", 0.05)
+
+
+func select_limit() -> int:
+	return run.enc.registers if proto() and run.enc != null else DsBalance.MAX_SELECT
+
+
+## The hand card under the pointer, or -1.
+func hovered_card() -> int:
+	if ui.mouse.x < 0:
+		return -1
+	var hit := ui.hit_at(ui.mouse)
+	return hit.arg if hit.get("id", "") == "card" else -1
 
 
 func execute() -> void:
@@ -315,10 +366,12 @@ func execute() -> void:
 		toast(why, &"warn")
 		return
 	var enc := run.enc
-	var snapshot := {
+	var snapshot: Dictionary = DsTerminal.snapshot(enc) if proto() else {
 		"label": enc.label, "target": enc.target, "before": enc.score, "vuln": enc.vuln,
 		"hands": enc.hands - 1, "discards": enc.discards,
 	}
+	if proto():
+		snapshot.bandwidth -= chosen.size()
 	var result := run.play(chosen)
 	chosen.clear()
 	playback = {"result": result, "snap": snapshot, "beat": 0, "clock": 0.0, "hold": 0.0}
@@ -330,9 +383,11 @@ func execute() -> void:
 func _advance_playback(delta: float) -> void:
 	var steps: Array = playback.result.steps
 	var speed := 4.0 if fast else 1.0
+	# A Protocol execution plays out in about a second; poker hands keep their slower count.
+	var beat_time := minf(0.14, 0.7 / steps.size()) if proto() else SCORE_BEAT
 	if playback.beat < steps.size():
 		playback.clock += delta * speed
-		if playback.clock >= SCORE_BEAT:
+		if playback.clock >= beat_time:
 			playback.clock = 0.0
 			playback.beat += 1
 			AudioManager.sfx(&"score_tick", 0.02)
@@ -340,7 +395,7 @@ func _advance_playback(delta: float) -> void:
 		if playback.hold == 0.0:
 			AudioManager.sfx(&"breach_hit" if playback.result.outcome == &"win" else &"score_pop")
 		playback.hold += delta * speed
-		if playback.hold >= 1.1:
+		if playback.hold >= (0.45 if proto() else 1.1):
 			finish_playback()
 
 
@@ -349,6 +404,13 @@ func finish_playback() -> void:
 		return
 	playback = {}
 	_consume()
+
+
+func close_tutorial() -> void:
+	overlay = &""
+	if not taught:
+		taught = true
+		save_settings()
 
 
 func discard() -> void:
@@ -362,12 +424,14 @@ func discard() -> void:
 
 # ---------------------------------------------------------------- panel focus
 
-const PANEL_HITS: Array[String] = ["choose", "leave", "pick_card", "pick_suit", "pick_slot", "close"]
+const PANEL_HITS: Array[String] = ["choose", "leave", "pick_card", "pick_suit", "pick_slot", "close",
+	"pick_hw", "tut", "tut_card", "lab", "lab_card"]
+const PANEL_OVERLAYS: Array[StringName] = [&"pick_card", &"pick_suit", &"pick_slot", &"pick_hw", &"tutorial", &"lab_hand"]
 
 
 ## A reward panel or one of its pickers is open and takes the arrows.
 func in_panel() -> bool:
-	if overlay in [&"pick_card", &"pick_suit", &"pick_slot"]:
+	if overlay in PANEL_OVERLAYS or (screen == &"lab" and overlay == &""):
 		return true
 	return screen == &"net" and overlay == &"" and not run.offer.is_empty()
 
@@ -423,6 +487,7 @@ func _gui_input(event: InputEvent) -> void:
 			dragged = true
 			pan -= event.relative
 	elif event is InputEventMouseButton:
+		keys_used = false
 		ui.mouse = event.position
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
@@ -472,7 +537,12 @@ func cancel() -> void:
 		queue.clear()
 		toast("Travel cancelled.")
 	elif overlay != &"":
-		overlay = &""
+		if overlay == &"tutorial":
+			close_tutorial()
+		elif overlay == &"lab_hand":
+			overlay = &""
+		else:
+			overlay = &""
 	elif mode != &"":
 		mode = &""
 	elif screen == &"net" and run and not run.offer.is_empty():
@@ -482,6 +552,8 @@ func cancel() -> void:
 			act(func(): run.close_offer(); return "")
 	elif screen == &"breach":
 		chosen.clear()
+	elif screen == &"lab":
+		lab.leave(self)
 	else:
 		selected = -1
 
@@ -508,20 +580,42 @@ func _draw() -> void:
 		&"net":
 			DsNetView.draw(self)
 		&"breach":
-			DsBreachView.draw(self)
+			if proto():
+				DsTerminal.draw(self)
+			else:
+				DsBreachView.draw(self)
+		&"lab":
+			lab.draw(self)
 		&"end":
 			DsScreens.ending(self)
 	match overlay:
 		&"help":
-			DsScreens.help(self)
+			if run != null and screen != &"title":
+				if proto():
+					DsProtocolScreens.help(self)
+				else:
+					DsScreens.help(self)
+			elif legacy:
+				DsScreens.help(self)
+			else:
+				DsProtocolScreens.help(self)
 		&"deck":
-			DsScreens.deck(self)
+			if proto():
+				DsProtocolScreens.deck(self)
+			else:
+				DsScreens.deck(self)
 		&"debug":
 			DsScreens.debug(self)
 		&"pick_card", &"pick_suit":
 			DsScreens.picker(self)
 		&"pick_slot":
 			DsScreens.slot_picker(self)
+		&"pick_hw":
+			DsProtocolScreens.hardware_picker(self)
+		&"tutorial":
+			DsProtocolScreens.tutorial(self)
+		&"lab_hand":
+			lab.draw_hand(self)
 	if banner > 0.0:
 		DsScreens.hunter_banner(self)
 	if in_panel():

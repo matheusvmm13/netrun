@@ -41,7 +41,11 @@ static func title(g: DsGame) -> void:
 	ui.icon("judge", boss.position + Vector2(10, 10), DsPalette.DANGER, 3)
 	ui.text(boss.position + Vector2(96, 10), "HUNTER: THE JUDGE", DsPalette.DANGER, 2)
 	var y := ui.paragraph(boss.position + Vector2(96, 30), "Deploys when Trace reaches %d. It walks the network to find you." % DsBalance.TRACE_BUDGET, 232)
-	ui.paragraph(Vector2(boss.position.x + 96, y + 3), "A repeated hand type scores half. Target %d." % DsBalance.ENCOUNTERS[&"hunter"].target, 232, DsPalette.GOLD)
+	var twist := "A repeated hand type scores half. Target %d." % DsBalance.ENCOUNTERS[&"hunter"].target
+	if not g.legacy:
+		twist = "BLACKLIST: the numbers you just ran give half Power next time. Target %d." % int(
+			DsBalance.PROTOCOL_ENCOUNTERS[&"hunter"].target * DsRules.preset(g.preset, g.sync_variant).target_scale())
+	ui.paragraph(Vector2(boss.position.x + 96, y + 3), twist, 232, DsPalette.GOLD)
 	ui.text(Vector2(320, 180), "SEED %d" % g.seed_value, DsPalette.GOLD, 2, 1)
 	ui.button(Rect2(214, 178, 40, 18), "-1", "seed_step", -1)
 	ui.button(Rect2(386, 178, 40, 18), "+1", "seed_step", 1)
@@ -50,8 +54,16 @@ static func title(g: DsGame) -> void:
 	ui.button(Rect2(150, 272, 110, 18), "CRT: %s" % ("ON" if g.crt else "OFF"), "crt")
 	ui.button(Rect2(265, 272, 110, 18), "MOTION: %s" % ("LOW" if g.reduced_motion else "FULL"), "motion")
 	ui.button(Rect2(380, 272, 110, 18), "TIPS: %s" % ("ON" if g.tips else "OFF"), "tips")
+	ui.button(Rect2(150, 296, 110, 18), "COMBAT LAB", "lab", ["open"])
 	ui.button(Rect2(265, 296, 110, 18), "HOW TO PLAY", "help")
-	ui.text(Vector2(320, 340), "Mouse, keyboard or gamepad. Experimental prototype.", DsPalette.INACTIVE, 1, 1)
+	ui.button(Rect2(380, 296, 110, 18), "MODE: %s" % ("POKER" if g.legacy else "PROTOCOL"), "legacy", null, "", DsPalette.ORANGE,
+		"POKER is the earlier prototype, kept to compare.")
+	if not g.legacy:
+		ui.button(Rect2(200, 318, 116, 18), "DECK: %s" % DsRules.TABLE[g.preset].name, "preset", null, "", DsPalette.GOLD,
+			"Hand size, registers and bandwidth of a run.")
+		ui.button(Rect2(324, 318, 116, 18), "SYNC: %s" % DsRules.SYNC_NAMES[g.sync_variant], "sync", null, "", DsPalette.PLAYER,
+			"DIRECT multiplies by the number of cards. PROGRESSIVE gives x2, x2, x3, x4.")
+	ui.text(Vector2(320, 342), "Mouse, keyboard or gamepad. Experimental prototype.", DsPalette.INACTIVE, 1, 1)
 
 
 static func ending(g: DsGame) -> void:
@@ -69,8 +81,8 @@ static func ending(g: DsGame) -> void:
 		"Seed %d" % run.seed_value,
 		"Trace %d/%d    steps %d" % [run.trace, DsBalance.TRACE_BUDGET, run.stats.steps],
 		"Breaches won %d, lost %d" % [run.stats.wins, run.stats.losses],
-		"Best hand %d    integrity %d" % [best, run.integrity],
-		"Daemons: " + (", ".join(run.daemons.map(func(d): return DsHud.short_name(DsDaemons.get_def(d).name))) if not run.daemons.is_empty() else "none"),
+		"Best %s %d    integrity %d" % ["BREACH" if g.proto() else "hand", best, run.integrity],
+		"Daemons: " + (", ".join(run.daemons.map(func(d): return DsHud.short_name(run.daemon_def(d).name))) if not run.daemons.is_empty() else "none"),
 	]
 	for i in lines.size():
 		ui.text(Vector2(320, 162 + i * 15), lines[i], DsPalette.MUTED, 0, 1)
@@ -156,6 +168,9 @@ static func picker(g: DsGame) -> void:
 	if run.offer.is_empty():
 		g.overlay = &""
 		return
+	if g.proto():
+		DsProtocolScreens.picker(g)
+		return
 	var kind: StringName = run.offer.options[g.pick_index].kind
 	var r := Rect2(30, 30, 580, 300)
 	var what: String = {&"upgrade": "UPGRADE a card (+10 power when it scores)", &"remove": "REMOVE a card",
@@ -182,7 +197,7 @@ static func slot_picker(g: DsGame) -> void:
 	var r := Rect2(100, 80, 440, 200)
 	_window(g, r, "SLOTS FULL: REPLACE WHICH DAEMON?")
 	for i in run.daemons.size():
-		var d := DsDaemons.get_def(run.daemons[i])
+		var d := run.daemon_def(run.daemons[i])
 		var box := Rect2(r.position.x + 10 + (i % 2) * 212, r.position.y + 28 + (i / 2) * 54, 208, 50)
 		ui.button(box, "", "pick_slot", i, "", DsPalette.DANGER)
 		ui.icon(d.id, box.position + Vector2(5, 14), DsPalette.TEXT, 2)
@@ -193,7 +208,7 @@ static func slot_picker(g: DsGame) -> void:
 static func _describe(run: DsRun, opt: Dictionary) -> Array:
 	match opt.kind:
 		&"daemon":
-			var d := DsDaemons.get_def(opt.id)
+			var d := run.daemon_def(opt.id)
 			var text: String = d.text
 			if opt.has("bonus"):
 				text += " Also +%d credits." % opt.bonus
@@ -201,13 +216,22 @@ static func _describe(run: DsRun, opt: Dictionary) -> Array:
 		&"credits":
 			return ["credit", "%d CREDITS" % opt.amount, "Spend at a Black Market.", DsPalette.GOLD, "FUNDS"]
 		&"upgrade":
-			return ["workshop", "UPGRADE CARD", "A card gains +%d power when it scores." % DsBalance.UPGRADE_POWER, DsPalette.RARE, "DECK"]
+			var gain: int = DsBalance.PROTOCOL_UPGRADE if run is DsProtocolRun else DsBalance.UPGRADE_POWER
+			return ["workshop", "UPGRADE CARD", ("A card gains +%d Power." if run is DsProtocolRun else "A card gains +%d power when it scores.") % gain, DsPalette.RARE, "DECK"]
 		&"remove":
-			return ["cut", "REMOVE CARD", "Thin the deck (minimum %d)." % DsBalance.MIN_DECK, DsPalette.DANGER, "DECK"]
+			return ["cut", "REMOVE CARD", "Thin the deck (minimum %d)." % run.min_deck(), DsPalette.DANGER, "DECK"]
 		&"duplicate":
 			return ["cache", "COPY CARD", "Add a second copy of a card.", DsPalette.POSITIVE, "DECK"]
 		&"suit":
+			if run is DsProtocolRun:
+				return ["jump", "CONVERT CARD", "Change a card's protocol.", DsPalette.PLAYER, "DECK"]
 			return ["jump", "CHANGE SUIT", "Move a card to another suit.", DsPalette.PLAYER, "DECK"]
+		&"card":
+			return [DsProtocol.ICONS[opt.protocol], "%s %d%s" % [DsProtocol.NAMES[opt.protocol], opt.value, " +" if opt.boost else ""],
+				"Add this card to the deck.", DsUi.protocol_light(opt.protocol), "NEW CARD"]
+		&"hardware":
+			var part: Dictionary = DsProtocolRun.HARDWARE[opt.id]
+			return [part.icon, part.name, part.text, DsPalette.ORANGE, "HARDWARE"]
 		&"heal":
 			return ["heart_ui", "REPAIRS", "", DsPalette.POSITIVE, ""]
 		&"cool":
@@ -220,9 +244,13 @@ static func offer(g: DsGame) -> void:
 	var run := g.run
 	var o := run.offer
 	var count: int = o.options.size()
-	var w := 92.0
-	var total: float = maxf(300.0, count * (w + 6) + 14)
-	var r := Rect2(floorf(368 - total / 2), 56, total, 196)
+	# More than five options wrap onto a second, shorter row.
+	var per := count if count <= 5 else (count + 1) / 2
+	var rows := 1 if count <= 5 else 2
+	var w := 92.0 if rows == 1 else 104.0
+	var height := 158.0 if rows == 1 else 130.0
+	var total: float = maxf(300.0, per * (w + 6) + 14)
+	var r := Rect2(floorf(368 - total / 2), 56 if rows == 1 else 38, total, 38 + rows * (height + 4))
 	ui.hits.clear()
 	ui.tip = ""
 	ui.panel(r, DsPalette.PANEL, DsPalette.GOLD)
@@ -231,22 +259,26 @@ static func offer(g: DsGame) -> void:
 		ui.text(Vector2(r.position.x + 110, r.position.y + 8), "you have %d cr" % run.credits, DsPalette.MUTED)
 	var leave := "SKIP REWARD" if o.kind == &"spoils" else "LEAVE [ESC]"
 	ui.button(Rect2(r.end.x - 76, r.position.y + 6, 68, 14), leave, "leave")
-	var x := r.position.x + (total - count * (w + 6) + 6) / 2.0
+	var x := r.position.x + (total - per * (w + 6) + 6) / 2.0
 	for i in count:
 		var opt: Dictionary = o.options[i]
 		var info := _describe(run, opt)
 		if opt.kind == &"heal":
 			info = ["heart_ui", "REPAIRS", "Integrity +%d." % opt.amount, DsPalette.POSITIVE, "SAFEHOUSE"]
-		var box := Rect2(x + i * (w + 6), r.position.y + 28, w, 158)
+		var box := Rect2(x + (i % per) * (w + 6), r.position.y + 28 + (i / per) * (height + 4), w, height)
 		var why := run.choice_block(i)
 		ui.rect(box, DsPalette.BG)
 		if why == "" and ui.over(box):
 			ui.rect(box, DsPalette.RAISED)
 		ui.frame(box, info[3] if why == "" else DsPalette.INACTIVE)
-		ui.icon(info[0], box.position + Vector2(box.size.x / 2 - 11, 8), info[3] if why == "" else DsPalette.INACTIVE, 2 if info[0] != "heart_ui" and info[0] != "credit" else 3)
-		var y := ui.paragraph(Vector2(box.get_center().x, box.position.y + 36), info[1], w - 6, DsPalette.GOLD, 0, 1)
-		ui.text(Vector2(box.get_center().x, y), info[4], DsPalette.INACTIVE, 1, 1)
-		ui.paragraph(Vector2(box.get_center().x, y + 12), info[2], w - 8, DsPalette.TEXT if why == "" else DsPalette.INACTIVE, 1, 1)
+		var scale := 3 if info[0] in ["heart_ui", "credit", "tri", "square", "circle", "diamond"] else 2
+		var top := 8.0 if rows == 1 else 4.0
+		ui.icon(info[0], box.position + Vector2(box.size.x / 2 - 11, top), info[3] if why == "" else DsPalette.INACTIVE, scale)
+		var y := ui.paragraph(Vector2(box.get_center().x, box.position.y + top + 28), info[1], w - 6, DsPalette.GOLD, 0, 1)
+		if rows == 1:
+			ui.text(Vector2(box.get_center().x, y), info[4], DsPalette.INACTIVE, 1, 1)
+			y += 12
+		ui.paragraph(Vector2(box.get_center().x, y), info[2], w - 8, DsPalette.TEXT if why == "" else DsPalette.INACTIVE, 1, 1)
 		var foot := "[%d] %s" % [i + 1, "BUY %d cr" % opt.price if opt.has("price") else "TAKE"]
 		if opt.get("sold", false):
 			foot = "SOLD"
@@ -277,7 +309,7 @@ static func debug(g: DsGame) -> void:
 	var r := Rect2(150, 50, 340, 260)
 	_window(g, r, "DEVELOPER DEBUG (not gameplay)", "close", DsPalette.DANGER)
 	var free := run.unowned()
-	var next: String = DsDaemons.get_def(free[g.debug_daemon % free.size()]).name if not free.is_empty() else "-"
+	var next: String = run.daemon_def(free[g.debug_daemon % free.size()]).name if not free.is_empty() else "-"
 	var buttons := [
 		["copy", "Copy seed %d" % run.seed_value], ["restart", "Restart this seed"],
 		["new", "New seed"], ["reveal", "Reveal map"],

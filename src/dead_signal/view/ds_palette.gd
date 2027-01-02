@@ -13,6 +13,7 @@ const DANGER := Color("f05462")
 const GOLD := Color("f3be55")
 const RARE := Color("ac82eb")
 const POSITIVE := Color("88d498")
+const ORANGE := Color("ff9640") ## REP
 const GOLD_DARK := Color("8a6a2c") ## Circuit traces and frames
 const CIRCUIT := Color("23223a") ## Board decoration
 const TRACE_LINK := Color("5b4a32") ## Live link body

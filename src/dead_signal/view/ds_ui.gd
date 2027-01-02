@@ -181,3 +181,32 @@ static func suit_ink(suit: int) -> Color:
 ## Suit colour on dark panels.
 static func suit_light(suit: int) -> Color:
 	return [DsPalette.TEXT, DsPalette.DANGER, DsPalette.GOLD, DsPalette.POSITIVE][suit]
+
+
+## Protocol colour on dark panels and on card edges.
+static func protocol_light(p: int) -> Color:
+	return [DsPalette.DANGER, DsPalette.GOLD, DsPalette.PLAYER, DsPalette.RARE][p]
+
+
+static func protocol_ink(p: int) -> Color:
+	return [DsPalette.DANGER.darkened(0.3), DsPalette.GOLD.darkened(0.5), DsPalette.PLAYER.darkened(0.55), DsPalette.RARE.darkened(0.4)][p]
+
+
+## A Protocol Combat card: big printed number, protocol shape and colour.
+func pcard(c: CardInstance, r: Rect2, dim := false) -> void:
+	var edge := protocol_light(c.suit)
+	var ink := protocol_ink(c.suit)
+	var shape: String = DsProtocol.ICONS[c.suit]
+	rect(r, DsPalette.MUTED if dim else DsPalette.TEXT)
+	rect(Rect2(r.position, Vector2(r.size.x, 4)), edge)
+	rect(Rect2(r.position.x, r.end.y - 4, r.size.x, 4), edge)
+	frame(r, DsPalette.INK)
+	if r.size.y >= 50:
+		text(Vector2(r.get_center().x + 1, r.position.y + 5), str(c.rank), ink, 3, 1)
+		icon(shape, Vector2(r.get_center().x - 7, r.end.y - 22), ink, 2)
+	else:
+		text(Vector2(r.get_center().x, r.position.y + 4), str(c.rank), ink, 2, 1)
+		icon(shape, Vector2(r.get_center().x - 3, r.end.y - 14), ink)
+	if DsProtocol.upgraded(c):
+		rect(Rect2(r.end.x - 11, r.position.y + 1, 10, 9), DsPalette.RARE)
+		text(Vector2(r.end.x - 6, r.position.y), "+", DsPalette.TEXT, 1, 1)

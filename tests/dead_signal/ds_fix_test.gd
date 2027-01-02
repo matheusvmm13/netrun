@@ -5,6 +5,7 @@ extends DsTestBase
 func _screen(run: DsRun = null) -> DsGame:
 	var game: DsGame = auto_free((load("res://src/dead_signal/dead_signal.tscn") as PackedScene).instantiate())
 	add_child(game)
+	game.legacy = true
 	game.start_run(15)
 	game.reduced_motion = true
 	if run != null:

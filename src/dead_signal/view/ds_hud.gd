@@ -39,7 +39,11 @@ static func top(g: DsGame) -> void:
 		var away: int = run.map.distances(run.hunter_at).get(run.player, -1)
 		status = "ISOLATED" if away < 0 else "%d away, %s" % [away, run.hunter_speed_text()]
 	ui.text(Vector2(497, 19), status, DsPalette.TEXT, 1)
-	ui.hit(Rect2(464, 3, 130, 28), "none", null, "", "Boss: playing a hand type a second time halves its score. Target %d in 5 hands." % run.target_for(&"hunter"))
+	var rule := "Boss: playing a hand type a second time halves its score. Target %d in 5 hands." % run.target_for(&"hunter")
+	if run is DsProtocolRun:
+		rule = "Boss BLACKLIST: numbers you just ran give half Power next time. Target %d, %d bandwidth." % [
+			run.target_for(&"hunter"), (run as DsProtocolRun).bandwidth_for(&"hunter")]
+	ui.hit(Rect2(464, 3, 130, 28), "none", null, "", rule)
 	ui.button(Rect2(602, 8, 32, 18), "HELP", "help")
 
 
@@ -58,7 +62,7 @@ static func sidebar(g: DsGame) -> void:
 		var r := Rect2(5 + (i % 2) * 44, 65 + (i / 2) * 36, 42, 34)
 		ui.rect(r, DsPalette.BG)
 		if i < run.daemons.size():
-			var d := DsDaemons.get_def(run.daemons[i])
+			var d := run.daemon_def(run.daemons[i])
 			var colour := DsPalette.RARE if d.rarity == &"rare" else DsPalette.PLAYER
 			if glowing(g, d.id):
 				ui.rect(r, colour)
@@ -89,16 +93,35 @@ static func sidebar(g: DsGame) -> void:
 	if run.tunnel_charges > 0:
 		ui.text(Vector2(48, y), "free LINK x%d" % run.tunnel_charges, DsPalette.POSITIVE, 1, 1)
 	if run.overflow > 0:
-		ui.text(Vector2(48, y + 10), "overflow +%d" % run.overflow, DsPalette.GOLD, 1, 1)
+		ui.text(Vector2(48, y + 9), "overflow +%d" % run.overflow, DsPalette.GOLD, 1, 1)
 	if run.zero_day_armed and run.has(&"zeroday"):
-		ui.text(Vector2(48, y + 20), "ZERO DAY armed", DsPalette.RARE, 1, 1)
+		ui.text(Vector2(48, y + 18), "ZERO DAY armed", DsPalette.RARE, 1, 1)
+	if run is DsProtocolRun:
+		var fitted: Array[StringName] = (run as DsProtocolRun).hardware
+		for i in DsBalance.HARDWARE_SLOTS:
+			var r := Rect2(5 + i * 44, 295, 42, 19)
+			ui.rect(r, DsPalette.BG)
+			if i < fitted.size():
+				var part: Dictionary = DsProtocolRun.HARDWARE[fitted[i]]
+				ui.frame(r, DsPalette.ORANGE)
+				ui.icon(part.icon, r.position + Vector2(15, 4), DsPalette.ORANGE)
+				ui.hit(r, "none", null, "", "%s: %s" % [part.name, part.text])
+			else:
+				ui.frame(r, DsPalette.RAISED)
+				ui.text(Vector2(r.get_center().x, r.position.y + 5), "HW", DsPalette.INACTIVE, 1, 1)
+				ui.hit(r, "none", null, "", "Empty hardware slot.")
 	ui.button(Rect2(5, 318, 86, 18), "DECK %d  [TAB]" % run.deck.size(), "deck")
-	ui.text(Vector2(48, 343), "F1 debug", DsPalette.INACTIVE, 1, 1)
+	if g.lab.active:
+		ui.button(Rect2(5, 340, 86, 16), "EXIT LAB", "lab", ["leave"], "", DsPalette.PLAYER)
+	else:
+		ui.text(Vector2(48, 343), "F1 debug", DsPalette.INACTIVE, 1, 1)
 
 
 static func short_name(name: String) -> String:
 	return {"TWIN.EXE": "TWIN", "BLOODSPORT": "BLOOD", "OVERFLOW": "OVRFLW", "GHOST PROTOCOL": "PROTO",
-		"BACKLASH": "BKLASH", "ZERO DAY": "0-DAY", "SANDBOX": "SNDBOX", "CASCADE": "CASCDE"}.get(name, name)
+		"BACKLASH": "BKLASH", "ZERO DAY": "0-DAY", "SANDBOX": "SNDBOX", "CASCADE": "CASCDE",
+		"OVERCLOCK": "OVRCLK", "RESONANCE": "RESON", "UNDERFLOW": "UNDRFL", "COMPRESSION": "COMPRS",
+		"MICROCODE": "uCODE", "DIVIDEND": "DIVID"}.get(name, name)
 
 
 ## True while the playing hand is on a step this Daemon caused.
@@ -110,4 +133,4 @@ static func glowing(g: DsGame, id: StringName) -> bool:
 	if beat < 0 or beat >= steps.size():
 		return false
 	var s: Dictionary = steps[beat]
-	return s.source == id or String(s.label).contains(String(DsDaemons.get_def(id).name))
+	return s.source == id or String(s.label).contains(String(g.run.daemon_def(id).name))

@@ -228,8 +228,17 @@ static func _nodes(g: DsGame, origin: Vector2) -> void:
 			if run.map.blocks(i):
 				ui.frame(box.grow(2), colour)
 				var suit: String = ["spade", "heart", "diamond", "club"][n.vuln]
-				ui.rect(Rect2(c + Vector2(4, -14), Vector2(9, 9)), DsPalette.BG)
-				ui.icon(suit, c + Vector2(5, -13), DsUi.suit_light(n.vuln))
+				var ink := DsUi.suit_light(n.vuln)
+				var mark: bool = true
+				if g.proto():
+					var weak := (run as DsProtocolRun).vuln_for(i, (run as DsProtocolRun).kind_at(i))
+					mark = weak >= 0
+					if mark:
+						suit = DsProtocol.ICONS[weak]
+						ink = DsUi.protocol_light(weak)
+				if mark:
+					ui.rect(Rect2(c + Vector2(4, -14), Vector2(9, 9)), DsPalette.BG)
+					ui.icon(suit, c + Vector2(5, -13), ink)
 			elif pulse:
 				ui.frame(box.grow(2), DsPalette.alpha(colour, 0.35))
 			ui.icon(n.type, c - Vector2(5, 5), colour)
@@ -349,7 +358,7 @@ static func tip_text(g: DsGame) -> String:
 	if run.daemons.is_empty() and run.stats.wins == 0:
 		return "Find a DATA CACHE (gold box) for your first software."
 	if run.stats.wins == 0:
-		return "Red boxes are security. The suit beside them is their weak point."
+		return "Red boxes are security. The %s beside them is their weak point." % ("shape" if g.proto() else "suit")
 	if here.type == &"router":
 		return "At a Router: L links two nodes, C cuts a link."
 	return ""
@@ -369,21 +378,39 @@ static func _bottom(g: DsGame) -> void:
 		id = run.player
 	var n: Dictionary = run.map.nodes[id]
 	var info: Array = NAMES[n.type]
+	var small := ""
 	var title: String = info[0]
 	var line: String = info[1]
-	if run.map.blocks(id):
+	if g.proto() and (run.map.blocks(id) or id == run.hunter_at):
+		var p := run as DsProtocolRun
+		var e := p.encounter_info(id)
+		title = e.name
+		var weak: String = "No weakness" if e.vuln < 0 else "Weak %s +%d" % [DsProtocol.NAMES[e.vuln], p.rules.vuln_bonus * (2 if e.modifier == &"amplifier" else 1)]
+		line = "Target %d  Bandwidth %d  %s  1 Trace per run" % [e.target, e.bandwidth, weak]
+		var rule := "Numbers you just ran give half Power next time." if e.kind == &"hunter" else ""
+		if e.modifier != &"":
+			rule = "%s: %s" % [DsProtocol.MODIFIERS[e.modifier].name, DsProtocol.MODIFIERS[e.modifier].text]
+		var stakes := "Win ends the demo, loss ends the run." if e.kind == &"hunter" else "Win +%d cr, fail -%d integrity." % [e.credits, e.damage]
+		small = (rule + "  " if rule != "" else "") + stakes
+	elif run.map.blocks(id):
 		var e := run.encounter_info(id)
 		title = e.name
 		line = "Target %d, %d hands, %d discards. Weak: %s. Win +%d cr, fail -%d." % [
 			e.target, e.hands, e.discards, ["Spades", "Hearts", "Diamonds", "Clubs"][e.vuln], e.credits, e.damage]
+	elif g.proto() and n.type == &"workshop" and not n.done:
+		line = "Upgrade, remove, copy or convert one card. Single use."
 	elif n.done and n.type != &"relay":
 		line = "Used up." if n.type != &"firewall" and n.type != &"ice" else "Breached. Passable."
-	if id == run.hunter_at:
+	if id == run.hunter_at and not g.proto():
 		title = "THE JUDGE"
 		line = "Target %d, 5 hands. Repeating a hand type halves its score." % run.target_for(&"hunter")
 	ui.icon("hunter" if id == run.hunter_at else n.type, bar.position + Vector2(7, 8), node_colour(n), 2)
 	ui.text(bar.position + Vector2(34, 4), title + ("  (you are here)" if id == run.player else ""), DsPalette.GOLD, 2)
-	ui.text(bar.position + Vector2(34, 22), line, DsPalette.TEXT)
+	if small == "":
+		ui.text(bar.position + Vector2(34, 22), line, DsPalette.TEXT)
+	else:
+		ui.text(bar.position + Vector2(34, 19), line, DsPalette.TEXT, 1)
+		ui.text(bar.position + Vector2(34, 29), small, DsPalette.ORANGE if "run" in small or ":" in small else DsPalette.MUTED, 1)
 	var right := bar.end.x - 6
 	var button := Rect2(right - 108, bar.position.y + 4, 108, 18)
 	if id == run.player:
