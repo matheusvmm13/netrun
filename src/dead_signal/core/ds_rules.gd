@@ -8,8 +8,8 @@ const TABLE := {
 	&"micro": {"name": "MICRO", "hand": 5, "registers": 3, "bandwidth": 6, "scale": [0.55, 0.50]},
 	&"compact": {"name": "COMPACT", "hand": 6, "registers": 4, "bandwidth": 8, "scale": [0.85, 0.75]},
 	&"tactical": {"name": "TACTICAL", "hand": 7, "registers": 4, "bandwidth": 8, "scale": [1.0, 0.85]},
-	&"extended": {"name": "EXTENDED", "hand": 7, "registers": 5, "bandwidth": 10, "scale": [1.45, 1.25]},
-	&"classic": {"name": "CLASSIC", "hand": 8, "registers": 5, "bandwidth": 10, "scale": [1.65, 1.4]},
+	&"extended": {"name": "EXTENDED", "hand": 7, "registers": 5, "bandwidth": 10, "scale": [1.25, 1.1]},
+	&"classic": {"name": "CLASSIC", "hand": 8, "registers": 5, "bandwidth": 10, "scale": [1.4, 1.2]},
 }
 const SYNC_NAMES := {&"direct": "DIRECT", &"progressive": "PROGRESSIVE"}
 
@@ -25,6 +25,7 @@ var vuln_bonus := DsBalance.VULN_BONUS ## 0 switches vulnerabilities off
 var wild_one := false ## Experimental: a printed 1 copies another card's value for REP
 var modifiers_on := true ## Advanced security and ICE carry one restriction
 var daemons_off: Array[StringName] = []
+var kind_scale := {} ## per-enemy target multipliers, for balance trials
 
 
 static func preset(id: StringName = &"tactical", p_sync: StringName = &"direct") -> DsRules:
@@ -44,6 +45,7 @@ func copy() -> DsRules:
 			"discards", "vuln_bonus", "wild_one", "modifiers_on"]:
 		r.set(p, get(p))
 	r.daemons_off.assign(daemons_off)
+	r.kind_scale = kind_scale.duplicate()
 	return r
 
 

@@ -144,12 +144,16 @@ func _run() -> void:
 	game.chosen.assign([u[0], u[1]])
 	game.banner = 0.0
 	await _shot("10-judge-blacklist")
-	(game.run as DsProtocolRun).enc.target = 5
-	game.reduced_motion = true
-	game.execute()
-	game.finish_playback()
+	# The ending shot is a run the simulation bot really won, not a forced one.
+	for seed_value in range(1, 60):
+		game.start_run(seed_value)
+		DsProtocolBot.new().play_run(game.run)
+		if game.run.won:
+			break
+	game.screen = &"end"
+	game.overlay = &""
+	game.banner = 0.0
 	await _shot("11-victory")
-	game.reduced_motion = false
 	game.run = null
 	game.screen = &"title"
 	game.overlay = &"tutorial"

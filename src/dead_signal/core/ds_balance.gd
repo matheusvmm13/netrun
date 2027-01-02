@@ -94,9 +94,9 @@ const MAX_REGISTERS := 5
 ## bandwidth and discards are added to the preset's values.
 const PROTOCOL_ENCOUNTERS := {
 	&"firewall": {"name": "FIREWALL", "target": 140, "bandwidth": 0, "discards": 0, "credits": 5, "damage": 2},
-	&"advanced": {"name": "ADVANCED FIREWALL", "target": 130, "bandwidth": 0, "discards": 0, "credits": 8, "damage": 2},
-	&"ice": {"name": "BLACK ICE", "target": 175, "bandwidth": 2, "discards": 0, "credits": 10, "damage": 3},
-	&"hunter": {"name": "THE JUDGE", "target": 300, "bandwidth": 4, "discards": 1, "credits": 0, "damage": 99},
+	&"advanced": {"name": "ADVANCED FIREWALL", "target": 150, "bandwidth": 0, "discards": 0, "credits": 8, "damage": 2},
+	&"ice": {"name": "BLACK ICE", "target": 220, "bandwidth": 2, "discards": 0, "credits": 10, "damage": 3},
+	&"hunter": {"name": "THE JUDGE", "target": 600, "bandwidth": 4, "discards": 1, "credits": 0, "damage": 99},
 }
 const MONITOR_SCALE := 0.12 # Trace 25%: standard firewalls need this much more
 const ADVANCED_MODIFIERS: Array[StringName] = [&"antivirus", &"scrambler", &"filter", &"amplifier"]

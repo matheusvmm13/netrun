@@ -236,10 +236,11 @@ func _sync_screen() -> void:
 			mode = &""
 			queue.clear()
 			selected = -1
+			# The first breach of all opens the tutorial once.
+			if proto() and tips and not taught and not lab.active:
+				overlay = &"tutorial"
+				tutorial_page = 0
 		screen = &"breach"
-		if proto() and tips and not taught and not lab.active:
-			overlay = &"tutorial"
-			tutorial_page = 0
 	else:
 		screen = &"net"
 

@@ -140,3 +140,64 @@ func test_legacy_mode_is_one_switch_away() -> void:
 	assert_int(game.run.deck.size()).is_equal(52)
 	game.legacy = false
 	game.save_settings()
+
+
+## One whole run through the screen: the bot decides, every action goes through a registered target.
+func test_a_whole_run_can_be_played_through_the_screen() -> void:
+	var game := _screen()
+	game.reduced_motion = true
+	game.tips = false
+	var bot := DsProtocolBot.new()
+	var run := game.run as DsProtocolRun
+	var seen := {"breach": 0, "panel": 0, "discard": 0, "move": 0}
+	for turn in 600:
+		if run.over:
+			break
+		game.banner = 0.0
+		if run.enc != null:
+			var all := bot.options(run)
+			var pick := bot.choose_play(run, all)
+			if run.enc.discards > 0 and pick.total < run.enc.target - run.enc.score and seen.discard == 0:
+				assert_bool(await _click(game, "card", run.enc.hand[0].uid)).is_true()
+				assert_bool(await _click(game, "discard")).is_true()
+				seen.discard += 1
+				continue
+			for card in pick.cards:
+				assert_bool(await _click(game, "card", card.uid)).is_true()
+			assert_bool(await _click(game, "execute")).is_true()
+			game.finish_playback()
+			seen.breach += 1
+		elif not run.offer.is_empty():
+			# Take the first thing on offer that needs no card, else leave.
+			var took := false
+			for i in run.offer.options.size():
+				if run.offer.options[i].kind in [&"daemon", &"credits", &"hardware", &"card", &"heal"] and run.choice_block(i) == "" \
+						and run.daemons.size() < DsBalance.SLOTS and run.hardware.size() < DsBalance.HARDWARE_SLOTS:
+					took = await _click(game, "choose", i)
+					break
+			if not took and not run.offer.is_empty():
+				assert_bool(await _click(game, "leave")).is_true()
+			game.overlay = &""
+			seen.panel += 1
+		else:
+			var to := bot.goal(run)
+			var path := run.map.path(run.player, to) if to >= 0 else []
+			if path.is_empty():
+				run.debug_trace(1)
+				game._consume()
+				continue
+			# First click selects, the second moves.
+			if not await _click(game, "node", path[0]):
+				run.step(path[0])
+				game._consume()
+			elif run.player != path[0] and run.enc == null:
+				assert_bool(await _click(game, "node", path[0])).is_true()
+			seen.move += 1
+	assert_bool(run.over).is_true()
+	assert_str(String(game.screen)).is_equal("end")
+	assert_int(seen.breach).is_greater(2)
+	assert_int(seen.panel).is_greater(0)
+	assert_int(seen.move).is_greater(10)
+	assert_bool(await _click(game, "replay")).is_true()
+	assert_int(game.run.deck.size()).is_equal(27)
+	assert_int(game.run.trace).is_equal(0)

@@ -51,7 +51,7 @@ func choose_play(run: DsProtocolRun, all: Array) -> Dictionary:
 			var follow_cost := 0
 			var left: int = bandwidth - o.cost
 			for p in all:
-				if p.mask & o.mask == 0 and p.cost <= left and p.total > follow:
+				if p.mask & o.mask == 0 and p.cost <= left and p.total > follow and p.total <= o.total:
 					follow = p.total
 					follow_cost = p.cost
 			# Two executions that finish beat any rate.

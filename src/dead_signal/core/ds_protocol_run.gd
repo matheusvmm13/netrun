@@ -74,7 +74,7 @@ func bandwidth_for(kind: StringName) -> int:
 # ---------------------------------------------------------------- enemies
 
 func target_for(kind: StringName) -> int:
-	var target := float(def_of(kind).target) * rules.target_scale()
+	var target := float(def_of(kind).target) * rules.target_scale() * float(rules.kind_scale.get(kind, 1.0))
 	if thresholds_hit.has(25) and (kind == &"firewall" or kind == &"advanced"):
 		target *= 1.0 + DsBalance.MONITOR_SCALE
 	return int(roundf(target / 5.0)) * 5

@@ -1,5 +1,7 @@
 # Dead Signal · network exploration prototype
 
+> On the `prototype/dead-signal-protocols` branch, Protocol Combat is the default and this document describes the **legacy poker mode**. See [dead-signal-protocols.md](dead-signal-protocols.md).
+
 An experimental mode beside NETRUN. Explore a generated AURUM network, breach security with poker hands, collect Daemons and beat THE JUDGE, the Hunter that deploys when Trace reaches 60. The main NETRUN demo is unchanged.
 
 ![Netspace](dead-signal/network.png)

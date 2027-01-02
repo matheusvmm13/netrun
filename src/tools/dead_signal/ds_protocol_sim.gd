@@ -4,7 +4,7 @@ extends SceneTree
 ## sections: openings, encounters, experiments, runs, calibrate
 ## args: hands=50000 fights=1000 runs=300 preset=tactical sync=direct
 
-var args := {"section": "openings", "hands": "50000", "fights": "1000", "runs": "300", "preset": "", "sync": ""}
+var args := {"section": "openings", "hands": "50000", "fights": "1000", "runs": "300", "preset": "", "sync": "", "scale": ""}
 
 
 func _init() -> void:
@@ -430,7 +430,12 @@ func _runs() -> void:
 				var daemons := {}
 				var held := {}
 				for s in range(1, runs + 1):
-					var run := DsProtocolRun.new(s, DsRules.preset(preset, variant))
+					var rules := DsRules.preset(preset, variant)
+					# scale=firewall,advanced,ice,hunter multipliers to trial new targets
+					var k4: PackedStringArray = str(args.scale).split(",", false)
+					for i in k4.size():
+						rules.kind_scale[[&"firewall", &"advanced", &"ice", &"hunter"][i]] = float(k4[i])
+					var run := DsProtocolRun.new(s, rules)
 					var r: Dictionary = bot.play_run(run)
 					won += int(r.won)
 					stalled += int(r.stalled)

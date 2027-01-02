@@ -357,8 +357,8 @@ static func debug(g: DsGame, what: String) -> void:
 			if not run.daemons.is_empty():
 				run.daemons.pop_back()
 		"encounter":
-			g.act(run.debug_encounter)
 			g.overlay = &""
+			g.act(run.debug_encounter)
 		"trace":
 			g.act(func(): run.debug_trace(5); return "")
 		"hunter":
