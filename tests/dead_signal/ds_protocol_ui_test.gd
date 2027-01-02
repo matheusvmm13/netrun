@@ -201,3 +201,48 @@ func test_a_whole_run_can_be_played_through_the_screen() -> void:
 	assert_bool(await _click(game, "replay")).is_true()
 	assert_int(game.run.deck.size()).is_equal(27)
 	assert_int(game.run.trace).is_equal(0)
+
+
+func _card(uid: int, value: int, protocol: int) -> CardInstance:
+	return CardInstance.make(uid, value, protocol, &"")
+
+
+func test_combinations_are_named_with_the_cards_that_form_them() -> void:
+	var pair := DsTerminal.combos(DsProtocol.score([_card(1, 7, 0), _card(2, 5, 1), _card(3, 7, 2)]))
+	assert_int(pair.size()).is_equal(1)
+	assert_str(pair[0].label).is_equal("PAIR OF 7S")
+	assert_array(pair[0].indices).is_equal([0, 2])
+	var synced := DsTerminal.combos(DsProtocol.score([_card(1, 3, 0), _card(2, 5, 0), _card(3, 8, 0)]))
+	assert_int(synced.size()).is_equal(1)
+	assert_str(synced[0].label).is_equal("3 FORCE IN SYNC")
+	assert_array(DsTerminal.combos({})).is_empty()
+
+
+func test_hand_hints_say_what_a_card_would_build() -> void:
+	var picked := [_card(1, 7, 0)]
+	assert_str(DsTerminal.hint(_card(2, 7, 1), picked)).is_equal("rep")
+	assert_str(DsTerminal.hint(_card(3, 2, 0), picked)).is_equal("sync")
+	assert_str(DsTerminal.hint(_card(4, 7, 0), picked)).is_equal("both")
+	assert_str(DsTerminal.hint(_card(5, 2, 1), picked)).is_equal("")
+	assert_str(DsTerminal.hint(_card(6, 7, 1), [])).is_equal("")
+
+
+func test_playback_calls_out_every_step_then_ends() -> void:
+	var game := _screen()
+	game.reduced_motion = false
+	game.act(game.run.debug_encounter)
+	var run := game.run as DsProtocolRun
+	run.enc.target = 9999
+	game.chosen.assign([game.hand_sorted()[0].uid, game.hand_sorted()[1].uid])
+	game.execute()
+	var steps: int = game.playback.result.steps.size()
+	var seen := {}
+	for i in 400:
+		if game.playback.is_empty():
+			break
+		seen[game.playback.beat] = true
+		game.queue_redraw()
+		game._process(0.05)
+		await await_millis(1)
+	assert_bool(game.playback.is_empty()).is_true()
+	assert_int(seen.size()).is_equal(steps + 1)

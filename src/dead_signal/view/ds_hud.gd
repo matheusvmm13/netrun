@@ -58,16 +58,26 @@ static func sidebar(g: DsGame) -> void:
 	ui.hit(Rect2(4, 38, 52, 14), "none", null, "", "Integrity. At zero the run ends.")
 	ui.hit(Rect2(58, 38, 34, 14), "none", null, "", "Credits, spent at a Black Market.")
 	ui.text(Vector2(6, 55), "DAEMONS", DsPalette.MUTED, 1)
+	var armed: Array = []
+	if run is DsProtocolRun and g.screen == &"breach" and run.enc != null and g.playback.is_empty():
+		armed = (run as DsProtocolRun).preview(g.chosen).get("daemons", [])
 	for i in DsBalance.SLOTS:
 		var r := Rect2(5 + (i % 2) * 44, 65 + (i / 2) * 36, 42, 34)
 		ui.rect(r, DsPalette.BG)
 		if i < run.daemons.size():
 			var d := run.daemon_def(run.daemons[i])
 			var colour := DsPalette.RARE if d.rarity == &"rare" else DsPalette.PLAYER
-			if glowing(g, d.id):
+			var fired := glowing(g, d.id)
+			if fired:
+				if not g.reduced_motion:
+					r.position.x += 3
 				ui.rect(r, colour)
 				colour = DsPalette.BG
 			ui.frame(r, DsPalette.RARE if d.rarity == &"rare" else DsPalette.PLAYER)
+			# Lit while the selected cards would trigger it.
+			if not fired and armed.has(d.id):
+				ui.frame(r.grow(1), DsPalette.TEXT)
+				ui.frame(r.grow(-1), DsPalette.TEXT)
 			ui.icon(d.id, r.position + Vector2(10, 2), colour, 2)
 			ui.text(Vector2(r.get_center().x, r.position.y + 24), short_name(d.name), colour if colour == DsPalette.BG else DsPalette.TEXT, 1, 1)
 			ui.hit(r, "none", null, "", "%s: %s" % [d.name, d.text])
@@ -133,4 +143,8 @@ static func glowing(g: DsGame, id: StringName) -> bool:
 	if beat < 0 or beat >= steps.size():
 		return false
 	var s: Dictionary = steps[beat]
-	return s.source == id or String(s.label).contains(String(g.run.daemon_def(id).name))
+	var name := String(g.run.daemon_def(id).name)
+	# "GHOST" must not light for a GHOST protocol card.
+	if g.run is DsProtocolRun:
+		return s.source == id or String(s.label).begins_with(name + " ")
+	return s.source == id or String(s.label).contains(name)

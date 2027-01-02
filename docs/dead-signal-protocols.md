@@ -56,6 +56,17 @@ Resolution order, implemented once in `ds_protocol.gd` and used by preview, play
 - 2 discard actions, each up to a register's worth of cards, at no bandwidth or Trace cost.
 - Reaching the target wins, even with the last bandwidth. Running out of bandwidth fails.
 
+## Reading a hand
+
+Before you execute, the terminal names every combination:
+
+- Registers that share a number are framed orange and labelled (PAIR 7, TRIPLE 7). Synced cards sit inside one cyan rail.
+- Each register shows what its card adds to POWER.
+- Cards in hand are badged +REP, +SYNC or +BOTH when they would build on the selection.
+- Daemons that the selection would trigger are outlined in the sidebar.
+
+Executing plays the hand out one activation at a time: each card scores, then each multiplier and Daemon is called out, its card or slot lights up, and it joins the ACTIVATED list. This takes about two to four seconds. Click or press a key to skip, or set SPEED x4. With reduced motion the result and the full list appear at once.
+
 ## Controls
 
 | Action | Mouse or touch | Keyboard | Gamepad |

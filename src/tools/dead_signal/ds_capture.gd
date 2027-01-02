@@ -107,6 +107,26 @@ func _run() -> void:
 		if h.id == "card" and h.arg == u[4]:
 			game.ui.mouse = (h.rect as Rect2).get_center()
 	await _shot("06-hover-sync-lost")
+	# The same stacked hand mid-playback: on the SYNC step, on a Daemon step, and at the total.
+	game.ui.mouse = Vector2(-1, -1)
+	game.chosen.assign([u[0], u[1], u[2], u[3]])
+	(game.run as DsProtocolRun).enc.target = 5000
+	game.reduced_motion = false
+	game.execute()
+	var steps: Array = game.playback.result.steps
+	for wanted: StringName in [&"sync", &"resonance", &"total"]:
+		for i in steps.size():
+			if steps[i].source == wanted:
+				game.playback.beat = i + 1
+		if wanted == &"total":
+			game.playback.beat = steps.size()
+			game.playback.hold = 0.4
+		game.playback.clock = 0.15
+		game.set_process(false)
+		game.queue_redraw()
+		await _shot("06b-playback-%s" % wanted)
+	game.set_process(true)
+	game.finish_playback()
 	game.ui.mouse = Vector2(-1, -1)
 	game.start_run(15)
 	run = game.run

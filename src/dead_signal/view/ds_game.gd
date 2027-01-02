@@ -384,19 +384,23 @@ func execute() -> void:
 func _advance_playback(delta: float) -> void:
 	var steps: Array = playback.result.steps
 	var speed := 4.0 if fast else 1.0
-	# A Protocol execution plays out in about a second; poker hands keep their slower count.
-	var beat_time := minf(0.14, 0.7 / steps.size()) if proto() else SCORE_BEAT
+	# A Protocol execution calls out each activation in turn; poker hands keep their own count.
+	var beat_time := SCORE_BEAT
+	if proto():
+		beat_time = 0.12 if playback.beat < 1 else DsTerminal.step_time(steps[playback.beat - 1])
 	if playback.beat < steps.size():
 		playback.clock += delta * speed
 		if playback.clock >= beat_time:
 			playback.clock = 0.0
 			playback.beat += 1
-			AudioManager.sfx(&"score_tick", 0.02)
+			# Multipliers and Daemons get a heavier sound than a card.
+			var big: bool = proto() and playback.beat <= steps.size() and steps[playback.beat - 1].kind in [&"power", &"rep", &"sync"]
+			AudioManager.sfx(&"score_pop" if big else &"score_tick", 0.02)
 	else:
 		if playback.hold == 0.0:
 			AudioManager.sfx(&"breach_hit" if playback.result.outcome == &"win" else &"score_pop")
 		playback.hold += delta * speed
-		if playback.hold >= (0.45 if proto() else 1.1):
+		if playback.hold >= (1.2 if proto() else 1.1):
 			finish_playback()
 
 
