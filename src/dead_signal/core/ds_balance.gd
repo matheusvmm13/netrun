@@ -83,3 +83,31 @@ const GHOST_EVERY := 4
 const TUNNEL_EVERY := 10
 const PROTOCOL_CLUBS := 3
 const PROTOCOL_REFUND := 2
+
+# ---- Protocol Combat (the default mode; the values above stay for the legacy poker mode) ----
+const VULN_BONUS := 3 # Power per card of the weak protocol
+const PROTOCOL_UPGRADE := 3
+const PROTOCOL_MIN_DECK := 15
+const HARDWARE_SLOTS := 2
+const MAX_REGISTERS := 5
+## Targets are for Tactical with Direct Sync; DsRules.target_scale() adjusts the other presets.
+## bandwidth and discards are added to the preset's values.
+const PROTOCOL_ENCOUNTERS := {
+	&"firewall": {"name": "FIREWALL", "target": 140, "bandwidth": 0, "discards": 0, "credits": 5, "damage": 2},
+	&"advanced": {"name": "ADVANCED FIREWALL", "target": 130, "bandwidth": 0, "discards": 0, "credits": 8, "damage": 2},
+	&"ice": {"name": "BLACK ICE", "target": 175, "bandwidth": 2, "discards": 0, "credits": 10, "damage": 3},
+	&"hunter": {"name": "THE JUDGE", "target": 300, "bandwidth": 4, "discards": 1, "credits": 0, "damage": 99},
+}
+const MONITOR_SCALE := 0.12 # Trace 25%: standard firewalls need this much more
+const ADVANCED_MODIFIERS: Array[StringName] = [&"antivirus", &"scrambler", &"filter", &"amplifier"]
+const ICE_MODIFIERS: Array[StringName] = [&"compressor", &"antivirus", &"scrambler", &"filter"]
+const PRICE_HARDWARE := 12
+const PRICE_UPGRADE := 4
+
+const OVERCLOCK_BONUS := 10
+const UNDERFLOW_BONUS := 6
+const MICROCODE_LIMIT := 10
+const PROTOCOL_ZERO_DAY := 2.0
+const PROTOCOL_BACKLASH_CAP := 6
+const PROTOCOL_OVERFLOW_CAP := 60
+const DIVIDEND_CREDITS := 3

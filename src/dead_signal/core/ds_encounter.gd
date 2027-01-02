@@ -17,6 +17,15 @@ var hand: Array[CardInstance] = []
 var used_combos: Array = []
 var hands_played := 0
 
+# Protocol Combat
+var bandwidth := 0
+var max_bandwidth := 0
+var registers := 4
+var hand_size := 0
+var modifier: StringName = &""
+var blacklist: Array = []
+var discard_pile: Array[CardInstance] = []
+
 
 func refill() -> void:
 	while hand.size() < DsBalance.HAND_SIZE and not draw.is_empty():

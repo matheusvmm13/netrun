@@ -46,9 +46,47 @@ var _shuffle := Pcg32.new()
 func _init(p_seed: int = 1) -> void:
 	seed_value = p_seed
 	map = DsMapGen.generate(p_seed)
-	deck = DsCard.make_deck()
+	deck = _make_deck()
 	_shuffle.seed_with(p_seed, 7)
 	_arrive(0)
+
+
+# ---------------------------------------------------------------- what DsProtocolRun replaces
+
+func _make_deck() -> Array[CardInstance]:
+	return DsCard.make_deck()
+
+
+func def_of(kind: StringName) -> Dictionary:
+	return DsBalance.ENCOUNTERS[kind]
+
+
+func daemon_def(id: StringName) -> Dictionary:
+	return DsDaemons.get_def(id)
+
+
+func daemon_list() -> Array:
+	return DsDaemons.LIST
+
+
+func min_deck() -> int:
+	return DsBalance.MIN_DECK
+
+
+func card_label(c: CardInstance) -> String:
+	return DsCard.name_of(c)
+
+
+func _extra_block(_opt: Dictionary) -> String:
+	return ""
+
+
+func _extra_choose(_opt: Dictionary, _arg: int) -> String:
+	return "Nothing to choose."
+
+
+func _backlash_text() -> String:
+	return "BACKLASH: +%s amp." % str(backlash_bonus())
 
 
 func _rng(stream: int) -> Pcg32:
@@ -474,7 +512,7 @@ func cut(a: int, b: int) -> String:
 	if map.edges[k].original and not backlashed.has(k):
 		backlashed.append(k)
 		if has(&"backlash"):
-			_say("BACKLASH: +%s amp." % str(backlash_bonus()), &"good")
+			_say(_backlash_text(), &"good")
 	_spend(cost)
 	_settle()
 	return ""
@@ -563,7 +601,7 @@ func backdoor(to: int) -> String:
 
 func unowned(rarity: StringName = &"") -> Array[StringName]:
 	var out: Array[StringName] = []
-	for d in DsDaemons.LIST:
+	for d in daemon_list():
 		if not daemons.has(d[0]) and (rarity == &"" or d[2] == rarity):
 			out.append(d[0])
 	return out
@@ -652,13 +690,13 @@ func choice_block(index: int) -> String:
 		return "Needs %d credits." % opt.price
 	if opt.kind == &"daemon" and daemons.has(opt.id):
 		return "Already installed."
-	if opt.kind == &"remove" and deck.size() <= DsBalance.MIN_DECK:
+	if opt.kind == &"remove" and deck.size() <= min_deck():
 		return "The deck cannot get smaller."
 	if opt.kind == &"heal" and integrity >= DsBalance.INTEGRITY:
 		return "Integrity is full."
 	if opt.kind == &"cool" and deployed():
 		return "Too late: the Hunter is out."
-	return ""
+	return _extra_block(opt)
 
 
 ## `arg` is a card uid (card operations) or the slot to replace (daemons with full slots).
@@ -676,7 +714,7 @@ func choose(index: int, arg := -1, suit := -1) -> String:
 			else:
 				daemons.append(opt.id)
 			credits += int(opt.get("bonus", 0))
-			_say("%s installed." % DsDaemons.get_def(opt.id).name, &"good", {"fx": &"install", "id": opt.id})
+			_say("%s installed." % daemon_def(opt.id).name, &"good", {"fx": &"install", "id": opt.id})
 		&"credits":
 			credits += opt.amount
 			_say("+%d credits." % opt.amount, &"good")
@@ -704,6 +742,10 @@ func choose(index: int, arg := -1, suit := -1) -> String:
 		&"cool":
 			trace = maxi(0, trace - int(opt.amount))
 			_say("Trace reduced by %d." % opt.amount, &"good")
+		_:
+			var refused := _extra_choose(opt, arg)
+			if refused != "":
+				return refused
 	if offer.kind == &"market":
 		credits -= opt.price
 		opt.sold = true
@@ -857,7 +899,7 @@ func _lose() -> void:
 	if done.kind == &"hunter":
 		_finish(false, "THE JUDGE closed your session.")
 		return
-	var damage: int = DsBalance.ENCOUNTERS[done.kind].damage
+	var damage: int = def_of(done.kind).damage
 	if has(&"sandbox") and not sandbox_used and done.kind != &"ice":
 		sandbox_used = true
 		damage = 0
@@ -880,9 +922,25 @@ func _win(result: Dictionary) -> void:
 	var n: Dictionary = map.nodes[done.node]
 	n.done = true
 	player = done.node
-	var reward: int = DsBalance.ENCOUNTERS[done.kind].credits
+	var reward: int = def_of(done.kind).credits
 	credits += reward
 	_say("Breach complete. +%d credits." % reward, &"good", {"fx": &"win", "node": done.node})
+	_win_effects(done, result)
+	_arrive(player)
+	if done.kind == &"ice":
+		offer = {"kind": &"spoils", "node": done.node, "title": "ICE SPOILS", "options": _spoils(_rng(9000 + done.node))}
+	_settle()
+
+
+func _spoils(rng: Pcg32) -> Array:
+	var opts: Array = []
+	for id in _draw_daemons(rng, 2, &"rare"):
+		opts.append({"kind": &"daemon", "id": id})
+	opts.append({"kind": &"upgrade" if rng.bounded(2) == 0 else &"duplicate"})
+	return opts
+
+
+func _win_effects(done: DsEncounter, result: Dictionary) -> void:
 	if has(&"overflow"):
 		overflow = mini(DsBalance.OVERFLOW_CAP, int((done.score - done.target) * DsBalance.OVERFLOW_RATE))
 		if overflow > 0:
@@ -900,15 +958,6 @@ func _win(result: Dictionary) -> void:
 		if clubs >= DsBalance.PROTOCOL_CLUBS:
 			trace = maxi(0, trace - DsBalance.PROTOCOL_REFUND)
 			_say("GHOST PROTOCOL refunded %d Trace." % DsBalance.PROTOCOL_REFUND, &"good")
-	_arrive(player)
-	if done.kind == &"ice":
-		var rng := _rng(9000 + done.node)
-		var opts: Array = []
-		for id in _draw_daemons(rng, 2, &"rare"):
-			opts.append({"kind": &"daemon", "id": id})
-		opts.append({"kind": &"upgrade" if rng.bounded(2) == 0 else &"duplicate"})
-		offer = {"kind": &"spoils", "node": done.node, "title": "ICE SPOILS", "options": opts}
-	_settle()
 
 
 func _worm() -> void:
