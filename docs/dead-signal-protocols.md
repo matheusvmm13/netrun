@@ -20,6 +20,8 @@ godot --path . res://src/dead_signal/dead_signal.tscn -- --legacy  # poker proto
 python3 tools/itch_demo.py --dead-signal                          # export/DeadSignal-web.zip
 ```
 
+To play on a phone, `python3 tools/artifact_demo.py` (after the web build) writes `export/artifact/`, the files for a private claude.ai artifact page. Play it sideways.
+
 On the web, `?seed=15` replays a network and `?mode=poker` opens the legacy mode. The title screen also switches MODE, the combat preset (DECK) and the Sync variant, and opens the Combat Lab.
 
 ## Scoring rules
@@ -205,7 +207,7 @@ Direct is one rule to learn, keeps REP and SYNC in balance and leaves more reaso
 - Bandwidth and the weak bonus swing results sharply: ICE goes 8% / 19% / 34% at 7 / 8 / 9 bandwidth (its own +2 on top), and 4% / 19% / 50% at weak +0 / +3 / +6.
 - Wild One raises ICE from 19% to 58%, so it stays off.
 - Judge targets assume a built deck; a run that finds little equipment will lose there.
-- On an emulated phone the canvas scales only 2×, so the game is small with black borders.
+- On a phone the game fills the screen at an uneven pixel scale, and there is no hover preview.
 - Not checked: a real phone or tablet, gamepad hardware, and a full run played by hand. Whole runs were driven through the screen by an automated test and by the bot.
 
 ## Next playtest

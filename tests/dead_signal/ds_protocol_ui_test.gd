@@ -246,3 +246,19 @@ func test_playback_calls_out_every_step_then_ends() -> void:
 		await await_millis(1)
 	assert_bool(game.playback.is_empty()).is_true()
 	assert_int(seen.size()).is_equal(steps + 1)
+
+
+func test_a_finger_tap_leaves_nothing_hovering() -> void:
+	var game := _screen()
+	game.act(game.run.debug_encounter)
+	await _draw_frame(game)
+	var card: Dictionary = game.ui.hits.filter(func(h): return h.id == "card")[0]
+	for pressed in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.device = InputEvent.DEVICE_ID_EMULATION
+		tap.position = (card.rect as Rect2).get_center()
+		tap.pressed = pressed
+		game._gui_input(tap)
+	assert_array(game.chosen).is_equal([card.arg])
+	assert_int(game.hovered_card()).is_equal(-1)

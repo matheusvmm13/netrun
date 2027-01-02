@@ -281,6 +281,7 @@ static func _registers(g: DsGame, head: Dictionary, shown: Dictionary, play: Dic
 				ui.hit(face, "card", c.uid, "", "Click to remove.")
 				if i > 0:
 					ui.button(Rect2(r.position.x - 8, r.position.y + 18, 11, 14), "<", "reg_left", i)
+					ui.hit(Rect2(r.position.x - 12, r.position.y + 12, 18, 26), "reg_left", i) # finger-sized
 		else:
 			ui.text(r.get_center() - Vector2(0, 5), "--", DsPalette.INACTIVE, 0, 1)
 	# One rail around every synced card.

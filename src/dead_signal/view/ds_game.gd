@@ -87,7 +87,9 @@ func _scale_window() -> void:
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	w.content_scale_size = Vector2i(VIEW)
-	var roomy := w.size.x >= 1280 and w.size.y >= 720
+	# A phone has no room to spare: fill it, even at an uneven pixel scale.
+	var handheld := OS.has_feature("web_ios") or OS.has_feature("web_android")
+	var roomy := w.size.x >= 1280 and w.size.y >= 720 and not handheld
 	w.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if roomy else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	set_deferred("size", VIEW)
 
@@ -507,6 +509,9 @@ func _gui_input(event: InputEvent) -> void:
 				if drag_from != Vector2.INF and not dragged:
 					_press(ui.hit_at(event.position))
 				drag_from = Vector2.INF
+				# A finger leaves nothing hovering. Taps on info-only spots keep their tip open.
+				if event.device == InputEvent.DEVICE_ID_EMULATION and ui.hit_at(event.position).get("id", "") != "none":
+					ui.mouse = Vector2(-1, -1)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 			cancel()
 		elif event.pressed and screen == &"net" and event.button_index == MOUSE_BUTTON_WHEEL_UP:
